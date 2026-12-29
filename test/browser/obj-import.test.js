@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -70,7 +71,7 @@ test("OBJ ZIP preserves palette slot 255, identical colors and customized orient
   const original = encodeWorkspace(initialData(new VoxelDocument(volume, palette)));
   await page.setInputFiles("#input", file("original.vbox", original));
   await page.waitForFunction(() => document.querySelector("#filename").textContent === "original.vbox");
-  await page.click("#file-button");
+  await openMenu(page, "export");
   await page.click("#export-more");
   await page.selectOption("#export-format", "obj");
   await page.selectOption("#export-profile", "magic");

@@ -1,0 +1,96 @@
+/* shadcn/ui semantic tokens. Keep the workpiece, guides and camera independent
+   of the surrounding chrome. Only the editor takes the user's accent. */
+:root {
+  color-scheme: light;
+  --background: #fafbfc;
+  --foreground: #20242d;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --secondary: #edf0f4;
+  --muted: #eef1f5;
+  --muted-foreground: #5a6575;
+  --accent: #e3e8ef;
+  --border: #dce0e7;
+  --input: #cfd6df;
+  --destructive: #c12a3b;
+  --warning: #934400;
+  --primary: #09796c;
+  --primary-foreground: #ffffff;
+  --primary-hover: #066357;
+  --field: #ffffff;
+  --bar: #ffffff;
+  --edge: #d3d9e1;
+  --raised: #fff;
+  --track: #c9d1dd;
+  --indicator: #758092;
+  --shadow: 0 1px 3px #12224018, 0 0 0 1px #1222400a;
+  --floating-shadow: 0 8px 28px #0f172a24, 0 1px 4px #0f172a12;
+  --x: #bd344a;
+  --y: #307a42;
+  --z: #2164ba;
+  --radius: 8px;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: calc(var(--radius) + 2px);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --ring: var(--primary);
+  --selected: color-mix(in srgb, var(--primary) 13%, var(--background));
+  --selected-hover: color-mix(in srgb, var(--primary) 21%, var(--background));
+  --selected-foreground: color-mix(in srgb, var(--primary) 75%, var(--foreground));
+  --selection-line: color-mix(in srgb, var(--primary) 40%, transparent);
+  --stage: #384452;
+}
+:root.dark {
+  color-scheme: dark;
+  --background: #1d2026;
+  --foreground: #eff1f5;
+  --card: #242830;
+  --popover: #23262e;
+  --secondary: #30353e;
+  --muted: #16191f;
+  --muted-foreground: #adb6c4;
+  --accent: #363c45;
+  --border: #343941;
+  --input: #3c424c;
+  --destructive: #ff8d90;
+  --warning: #ffd093;
+  --primary: #6fe4cc;
+  --primary-foreground: #092521;
+  --primary-hover: #8cf0db;
+  --field: #181b21;
+  --bar: #181a1f;
+  --edge: #0f1115;
+  --raised: #373d47;
+  --track: #474e5a;
+  --indicator: #818a9a;
+  --shadow: 0 1px 3px #0003, inset 0 0 0 1px #ffffff0c;
+  --floating-shadow: 0 10px 32px #080b1247, 0 2px 6px #080b1226;
+  --x: #ff908f;
+  --y: #9add90;
+  --z: #83bdff;
+}
+:root[data-accent="blue"] {
+  --primary: light-dark(#225fc6, #8fbbff);
+  --primary-hover: light-dark(#1b4fa8, #adcfff);
+  --primary-foreground: light-dark(#fff, #0e2142);
+}
+:root[data-accent="violet"] {
+  --primary: light-dark(#7141cf, #c5abff);
+  --primary-hover: light-dark(#6230bc, #d2bfff);
+  --primary-foreground: light-dark(#fff, #2b1752);
+}
+:root[data-accent="amber"] {
+  --primary: light-dark(#a04d00, #ffc06c);
+  --primary-hover: light-dark(#8e4500, #ffd495);
+  --primary-foreground: light-dark(#fff, #372006);
+}
+
+/* The 3D surface can be customized independently in View settings. */
+:is(#orientation, #model-gizmo, #world-gizmo, #camera-cube) {
+  --x: #ff908f;
+  --y: #9add90;
+  --z: #83bdff;
+}

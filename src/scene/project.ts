@@ -7,10 +7,11 @@ import type { CameraSnapshot } from "../model/document.ts";
 import { naturalOrder, restoreFragment } from "../editor/indices.ts";
 import { Journal, History, batch } from "../editor/history.ts";
 import { EditorSession } from "../editor/session.ts";
+import { adjustModelPivot } from "./model-pivot.ts";
 import { VoxelDocument } from "../model/document.ts";
 import { extent } from "../editor/region.ts";
 import { evaluateGraph, initialData, validateScene, copyModel } from "./graph.ts";
-import { validFrame, insertKey } from "./frames.ts";
+import { validFrame, insertKey, sameShape } from "./frames.ts";
 import { flatten } from "./volume.ts";
 import { GroupLinkError, syncGroupLinks } from "./group-links.ts";
 
@@ -108,6 +109,7 @@ export class Project extends History<SceneDocument> {
   #id = 1;
   #sessions = new WeakMap<VoxelDocument, EditorSession>();
   #draft: Draft | undefined;
+  #detachedFrame: VoxelDocument | undefined;
   #removedOrder = new WeakMap<VoxelDocument, readonly number[]>();
   selection: Set<string>;
   activeId: string;
@@ -162,6 +164,22 @@ export class Project extends History<SceneDocument> {
       )
         this.#removedOrder.set(owner.doc, this.colorOrder);
       if (owner.doc !== doc) doc.invalidate(command.chunks);
+      // Undo removes a held frame's first key before the journal restores
+      // its selection. Transfer only that mask to the fresh draft. A linked
+      // clipboard may still own the detached document.
+      const detached = this.#detachedFrame;
+      this.#detachedFrame = undefined;
+      if (method === "undo" && detached && owner.doc === detached) {
+        const saved = owner.captureSelection?.();
+        if (saved && this.#needsDraft && this.active.visible && !this.active.locked) {
+          const session = this.session;
+          const layer = session.doc.layers[detached.layers.indexOf(saved.layer)];
+          if (layer?.visible) {
+            session.selectLayer(layer);
+            session.restoreSelection({ layer, selection: saved.selection });
+          }
+        }
+      }
     });
     super(doc, journal);
     this.selection = new Set<string>();
@@ -191,12 +209,24 @@ export class Project extends History<SceneDocument> {
       !node.shapes.some((k) => k.frame === this.doc.frame)
     );
   }
-  // When a frame holds the previous shape, prepare a copy-on-write document.
+  // Native ping-pong tracks can reuse every model on the return trip.
+  // An explicit key still counts as a key, but editing it must leave the
+  // corresponding frame on the other half of the track unchanged.
+  get #needsDraft() {
+    const { node, model } = this.active;
+    return (
+      this.heldFrame ||
+      (node.shapes.length > 1 &&
+        node.shapes.some((k) => k.frame === this.doc.frame) &&
+        node.shapes.some((k) => k.frame !== this.doc.frame && k.model === model))
+    );
+  }
+  // For a held frame or repeated key, prepare a copy-on-write document.
   // It is NOT a project model until the first non-empty edit. Scrubbing,
   // navigation, selection, palette changes and cancelled strokes add no keys.
   #editableModel() {
     const source = this.active.doc;
-    if (!this.heldFrame || this.active.locked || !this.active.visible) return source;
+    if (!this.#needsDraft || this.active.locked || !this.active.visible) return source;
     if (
       this.#draft?.source === source &&
       this.#draft.revision === source.revision &&
@@ -225,20 +255,15 @@ export class Project extends History<SceneDocument> {
     const modelId = this.next("m"),
       models = new Map(before.models);
     models.set(modelId, model);
-    const nodes = before.nodes.map((n) =>
-      n !== it.node
-        ? n
-        : {
-            ...n,
-            shapes: insertKey(n.shapes, { frame, model: modelId }),
-          },
-    );
+    const shapes = insertKey(it.node.shapes, { frame, model: modelId });
+    const nodes = before.nodes.map((n) => (sameShape(n, it.node) ? { ...n, shapes } : n));
     const after = { ...before, models, nodes };
     if (!this.#prepare(after)) return null;
     this.#draft = undefined;
     const detach = () => {
       this.#removedOrder.set(model, this.colorOrder);
       this.doc.state = before;
+      if (this.doc.frame === frame && this.activeId === draft.id) this.#detachedFrame = model;
     };
     const withFrame = (edit: Command): Command => ({
       bytes: (edit.bytes ?? 256) + nodes.length * 8 + 1024,
@@ -285,6 +310,7 @@ export class Project extends History<SceneDocument> {
       session.canModify = () =>
         this.active.visible && !this.active.locked && this.#editableModel() === model;
       session.prepareEdit = (command) => this.#frameCommand(model, command);
+      session.adjustPivot = (delta) => adjustModelPivot(this, model, delta);
       Object.defineProperty(session, "clipboard", {
         get: () => this.clipboard,
         set: (value: Fragment | null) => {

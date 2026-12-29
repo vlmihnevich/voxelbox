@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { EditorSession } from "../editor/session.ts";
 import type { MeshVolume } from "../io/mesh-profile.ts";
@@ -325,9 +326,11 @@ export function exportDialog({
     dialog.showModal();
     return true;
   }
-  ref("more").onclick = () => openExport();
+  bindFileAction("export-more", () => openExport());
+  bindFileAction("export-jpeg-file", () => openExport("jpeg"));
   for (const kind of ["obj", "ply", "slices"] as const)
-    ref(kind).onclick = () =>
-      save(kind, ...defaults()).catch((error: unknown) => status(errorText(error)));
+    bindFileAction(`export-${kind}`, () =>
+      save(kind, ...defaults()).catch((error: unknown) => status(errorText(error))),
+    );
   return openExport;
 }

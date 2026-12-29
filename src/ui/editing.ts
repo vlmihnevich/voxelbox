@@ -19,7 +19,8 @@ import type { Guide, ViewSession } from "../view/guides.ts";
 import type { Ray } from "../model/raycast.ts";
 import { mapVec3, type Vec3, type Point, type Voxel } from "../model/volume.ts";
 import { parent } from "./controls.ts";
-import { fits, bounds } from "../editor/region.ts";
+import { keys } from "./bindings.ts";
+import { fits, bounds, wrapPlacement } from "../editor/region.ts";
 import { cost } from "../editor/sweep.ts";
 import { screenSelection } from "../editor/screen.ts";
 import { FaceDraft } from "../editor/extrusion.ts";
@@ -61,6 +62,7 @@ const delta = (a: Point, b: Point) => mapVec3(a, (n, i) => n - b[i]);
 function combine(brush: Brush, e: PointerEvent): CombineMode {
   return e.shiftKey ? (e.altKey ? "subtract" : "add") : e.altKey ? "subtract" : brush.combine;
 }
+const clearHint = () => (keys.profile === "magic" ? "Ctrl + D" : "Esc") + " снимет выделение";
 function outline(canvas: HTMLCanvasElement) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.style.cssText = "pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:2";
@@ -144,6 +146,7 @@ export function modeling({
         p: Vec2;
         normalOnly: boolean;
         projector: NormalDrag | null;
+        wrapped?: { at: string; view: ViewSession };
       });
   let g: Gesture | null = null;
   // A rejected drag often ends over empty space. Keep the reason from
@@ -338,6 +341,19 @@ export function modeling({
       g.last = cell;
     }
   }
+  // The real placement keeps its logical offset for the coordinate hint. The
+  // ghost shows the same cells after they cross the edge of the grid.
+  function wrappedView(shift: Extract<Gesture, { kind: "shift" }>, s: EditorSession) {
+    const { placement, doc, active, selection } = s;
+    if (placement?.mode !== "move" || !placement.fragment.cyclic) return null;
+    const at = placement.origin.join();
+    if (shift.wrapped?.at !== at) {
+      const placed = wrapPlacement(doc.size, placement.fragment, placement.origin);
+      const view = { doc, active, selection, placement: { ...placement, ...placed } };
+      shift.wrapped = { at, view };
+    }
+    return shift.wrapped.view;
+  }
   function start(p: Vec2, e: PointerEvent) {
     clearRefusal();
     const s = getSession(),
@@ -368,7 +384,7 @@ export function modeling({
       return;
     }
     if (ctrl) {
-      if (!hit || !s.beginDrag(hit.hit)) {
+      if (!hit || !s.beginDrag(hit.hit, keys.profile === "magic")) {
         status(
           s.selection
             ? "Начните перенос на вокселе выделения."
@@ -586,8 +602,8 @@ export function modeling({
     )
       message =
         brush.mask === "inside"
-          ? "За пределами выделения · Esc снимет выделение"
-          : "Внутри исключённой области · Esc снимет выделение";
+          ? "За пределами выделения · " + clearHint()
+          : "Внутри исключённой области · " + clearHint();
     return message ? { message, cell: pick.hit, normal: pick.normal } : null;
   }
   function feedback(p: Vec2 | null) {
@@ -736,6 +752,12 @@ export function modeling({
         });
         if (cells.length) guide.range = { min, max };
       }
+    }
+    if (g?.kind === "shift") {
+      const { size } = s.doc;
+      const preview = wrappedView(g, s);
+      if (preview && hover) hover = mapVec3(hover, (n, i) => ((n % size[i]) + size[i]) % size[i]);
+      return hover ? { hover, guide, preview } : { guide, preview };
     }
     return hover ? { hover, guide } : { guide };
   }

@@ -487,3 +487,12 @@ footer {
     font-size: 11px;
   }
 }
+@media (max-width: 520px) {
+  .top {
+    flex-wrap: wrap;
+  }
+  #collection {
+    order: 4;
+    flex-basis: 100%;
+  }
+}

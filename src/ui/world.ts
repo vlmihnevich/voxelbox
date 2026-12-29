@@ -86,6 +86,7 @@ export function worldEditor(context: EditorContext) {
       anchor = undefined;
       cancel();
     }
+    objects.magic = keys.profile === "magic";
     return objects;
   }
   function chooseAll(hidden = false) {
@@ -292,11 +293,7 @@ export function worldEditor(context: EditorContext) {
       drawGizmo(marquee);
       return;
     }
-    const origin = array
-      ? centerOf(array.box)
-      : roots.length === 1
-        ? roots[0].transform.t
-        : centerOf(required(getObjects().box, "граница выбора"));
+    const origin = array ? centerOf(array.box) : required(getObjects().anchor, "опора выбора");
     const base = preview?.matrix ? add(origin, preview.matrix.t) : origin;
     handles = worldHandles(camera, base, wh(), !!array);
     if (!handles) {
@@ -397,10 +394,7 @@ export function worldEditor(context: EditorContext) {
   function startMove(pos: Vec2, axis: number, copy?: CopyMode, surface = false): Movement | undefined {
     const p = getProject(),
       roots = p.roots;
-    const origin =
-      roots.length === 1
-        ? roots[0].transform.t
-        : centerOf(required(getObjects().box, "граница выбора"));
+    const origin = required(getObjects().anchor, "опора выбора");
     const motion = projectedAxes(camera, origin, ...wh());
     const bounds = getObjects().box;
     if (!motion || !bounds) return;

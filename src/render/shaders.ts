@@ -224,7 +224,7 @@ vec4 integrate(vec3 o, vec3 d) {
           continue;
         }
       } else {
-        vec3 attenuation = exp(-inside.density * hit.t * (1. - inside.color));
+        vec3 attenuation = transmittance(inside,hit.t);
         if (inside.kind == 3) {
           float light = inside.emission * (1. - exp(-inside.density * hit.t));
           radiance += weight * inside.color * light;

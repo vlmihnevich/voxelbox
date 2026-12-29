@@ -1,6 +1,7 @@
 import type { Point } from "../model/volume.ts";
 import type { SceneNode, SceneState } from "./graph.ts";
 import type { Transform } from "./transform.ts";
+import { sameShape } from "./frames.ts";
 type Branch = { node: SceneNode; count: number }[];
 type Tree = ReturnType<typeof index>;
 type Limits = { count: number; height: number };
@@ -29,13 +30,11 @@ function localEquals(a: SceneNode, b: SceneNode) {
       a.visible === b.visible &&
       a.locked === b.locked &&
       a.layer === b.layer &&
-      a.model === b.model &&
+      sameShape(a, b) &&
       a.groupRef === b.groupRef &&
       pose(a, b) &&
-      !!a.loopShape === !!b.loopShape &&
       !!a.loopTransform === !!b.loopTransform &&
-      track(a.keys, b.keys, pose) &&
-      track(a.shapes, b.shapes, (x, y) => x.model === y.model))
+      track(a.keys, b.keys, pose))
   );
 }
 

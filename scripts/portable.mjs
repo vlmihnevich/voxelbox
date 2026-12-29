@@ -59,6 +59,8 @@ for (const [name, path] of Object.entries({
   "three.txt": "node_modules/three/LICENSE",
   "earcut.txt": "scripts/licenses/earcut.txt",
   "fflate.txt": "scripts/licenses/fflate.txt",
+  "shadcn.txt": "scripts/licenses/shadcn.txt",
+  "appearance.txt": "scripts/licenses/appearance.txt",
   "Golos-Text.txt": "src/ui/fonts/OFL.txt",
   "oidn-webgpu.txt": "node_modules/oidn-webgpu/LICENSE",
   "oidn-weights.txt": "scripts/licenses/oidn-weights.txt",

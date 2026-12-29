@@ -18,10 +18,10 @@
   stroke-width: 2px;
 }
 #rotation-guide {
-  color: var(--accent);
+  color: var(--primary);
 }
 #model-gizmo.invalid #rotation-guide {
-  color: var(--danger);
+  color: var(--destructive);
 }
 #model-gizmo #rotation-guide :is(circle, path) {
   pointer-events: none;

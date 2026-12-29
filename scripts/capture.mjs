@@ -33,6 +33,27 @@ async function screenshot(name) {
   });
   await page.screenshot({ path: path(name) });
 }
+async function showMenus() {
+  const close = () => page.keyboard.press("Escape");
+  await page.click("#file-button");
+  await page.waitForSelector("#file-menu");
+  await screenshot("Menu.png");
+  await page.hover("#export-button");
+  await page.waitForSelector("#export-menu");
+  await screenshot("Export.png");
+  await close();
+  await page.click("#help");
+  await page.locator("#key-categories button").filter({ hasText: "Файл и история" }).click();
+  await page.locator("#hotkeys").screenshot({ path: path("Shortcuts.png") });
+  await close();
+  await page.click("#theme-toggle");
+  await page.click('#appearance [value="light"]');
+  await page.click('#appearance [value="blue"]');
+  await screenshot("Appearance.png");
+  await page.click('#appearance [value="dark"]');
+  await page.click('#appearance [value="teal"]');
+  await close();
+}
 async function finished(samples) {
   await page.waitForFunction(
     (n) => Number(document.querySelector("#render-panel")?.dataset.samples) >= n,
@@ -53,11 +74,13 @@ try {
       );
     });
     await screenshot("Editor.png");
+    if (options.includes("--ui")) await showMenus();
   }
   const orbit = options.includes("--orbit");
   const quick = options.includes("--proof");
-  const samples = quick ? 12 : orbit ? 64 : 1024;
-  const side = quick ? 640 : orbit ? 960 : 1800;
+  const ui = options.includes("--ui");
+  const samples = quick ? 12 : orbit || ui ? 64 : 1024;
+  const side = quick ? 640 : orbit || ui ? 960 : 1800;
   // Load a temporary print-resolution copy. The working example keeps its
   // regular quality settings and opens cleanly, including on slower hardware.
   const { data, view } = decodeWorkspace(await readFile(path("Harbor.vbox")));
@@ -78,7 +101,7 @@ try {
     await render();
     if (!orbit) {
       await finished(samples);
-      await download(quick ? "proof.png" : "Harbor.png", () => page.click("#rt-save"));
+      if (!ui) await download(quick ? "proof.png" : "Harbor.png", () => page.click("#rt-save"));
       if (!quick) {
         await screenshot("Renderer.png");
         await page.click('button[data-panel="palette"]');

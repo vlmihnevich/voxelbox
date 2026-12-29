@@ -1,13 +1,13 @@
 import type { Project } from "../scene/project.ts";
-import { mapVec3 } from "../model/volume.ts";
 import type { ConsoleContext, Execution, ParsedCommand } from "./console-context.ts";
-import { Objects, transformSelection } from "../scene/objects.ts";
-import { combineObjects } from "../scene/boolean.ts";
+import { Objects } from "../scene/objects.ts";
+import { combineObjects, type BooleanOperation } from "../scene/boolean.ts";
 import { addFrame, hasCurrentFrame } from "../scene/animation.ts";
 import { fitObjects } from "../scene/fit.ts";
 import { paintObjects } from "../scene/recolor.ts";
 import { arity, axis, displacement, index, int, numeric, requireValue, vec } from "./console-values.ts";
 import { commands } from "./console-catalog.ts";
+import { keys } from "./bindings.ts";
 import { timelineCommands, timelineSettingNames } from "./console-timeline.ts";
 
 function objectCommand(p: Project, [action = "list", ...args]: string[]) {
@@ -70,12 +70,12 @@ function objectCommand(p: Project, [action = "list", ...args]: string[]) {
 
 const editors = new WeakMap<Project, Objects>();
 export function sceneEditor(ctx: ConsoleContext, p: Project): Objects {
-  if (ctx.world) return ctx.world.getObjects();
-  let editor = editors.get(p);
+  let editor = ctx.world?.getObjects() ?? editors.get(p);
   if (!editor) {
     editor = new Objects(p);
     editors.set(p, editor);
   }
+  editor.magic = (ctx.profile ?? keys.profile) === "magic";
   return editor;
 }
 
@@ -88,6 +88,11 @@ export function runScene(ctx: Execution | ConsoleContext, { name, args }: Parsed
   }
   requireValue("objects" in ctx && ctx.objects, "Сцена недоступна.");
   const objects = ctx.objects;
+  const combine = (op: BooleanOperation) => {
+    const done = ctx.world?.combine?.(op) ?? combineObjects(p, op, { magic: objects.magic });
+    requireValue(done || !p.linkError, p.linkError ?? undefined);
+    return done;
+  };
   if (name === "osel_layer" && args.length === 1 && args[0] === "0") args = [];
   switch (name) {
     case "object":
@@ -106,13 +111,12 @@ export function runScene(ctx: Execution | ConsoleContext, { name, args }: Parsed
       arity(args, 1, 2);
       const i = axis(key.at(-1));
       requireValue(p.roots.length, "Выберите объект.");
-      if (raw == null) return key + " " + p.roots.map((it) => it.transform.t[i]).join(" ");
+      const positions =
+        objects.magic && objects.position ? [objects.position] : p.roots.map((it) => it.transform.t);
+      if (raw == null) return key + " " + positions.map((t) => t[i]).join(" ");
       const target = int(raw, -5000, 5000);
-      if (p.roots.every((it) => it.transform.t[i] === target)) return key + " " + target;
-      return transformSelection(p, (it) => ({
-        r: [1, 2, 3],
-        t: mapVec3(it.transform.t, (n, j) => (j === i ? target - n : 0)),
-      }));
+      if (positions.every((t) => t[i] === target)) return key + " " + target;
+      return objects.place(i, target);
     }
     case "m_paste":
       requireValue(!args.length || (args.length === 1 && ["r", "i", "t"].includes(args[0])));
@@ -209,14 +213,13 @@ export function runScene(ctx: Execution | ConsoleContext, { name, args }: Parsed
     case "odel":
       return objects.remove();
     case "ounion":
-      return combineObjects(p, "union");
+      return combine("union");
     case "osub":
-    case "orep": {
-      const op = name === "osub" ? "subtract" : "replace";
-      return ctx.world?.combine?.(op) ?? combineObjects(p, op);
-    }
+      return combine("subtract");
+    case "orep":
+      return combine("replace");
     case "ointer":
-      return combineObjects(p, "intersect");
+      return combine("intersect");
     default:
       throw Error("Неизвестное действие с объектами.");
   }

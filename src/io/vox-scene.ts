@@ -34,7 +34,6 @@ export function encodeSceneVox(data: VoxScene, { bake = false, portableFps = fal
     _vb_interpolate: Number(timeline.interpolate),
     ...(portableFps && notes && { _vb_rate_note: notes[31] }),
   });
-  for (const doc of data.models.values()) writer.model(doc.visibleVolume);
   writeGraph(writer, data, bake);
   const rgba = new Uint8Array(1024);
   for (let i = 1; i < 256; i++) {
@@ -318,7 +317,7 @@ export function decodeSceneVox(
     warn,
     checkVolume,
   );
-  const nodes = sceneNodes(graph, models, layers, warn, version);
+  const nodes = sceneNodes(graph, models, layers, warn, version, checkVolume);
   const data = validateScene({
     palette,
     materials,

@@ -17,6 +17,7 @@ export interface BrushPresets {
   faceDiagonal?: boolean;
   rselColor?: boolean;
   rselDiagonal?: boolean;
+  region?: boolean;
   draw?: Exclude<BrushShape, "fill">;
   geo?: "line" | "square" | "circle";
   hollow?: boolean;

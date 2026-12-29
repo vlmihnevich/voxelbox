@@ -6,8 +6,8 @@ import {
   type Voxel,
   type VoxelWriter,
 } from "../model/volume.ts";
-import type { VoxelDocument } from "../model/document.ts";
-import { propertyChange, type Journal, type Command } from "./history.ts";
+import type { Layer, VoxelDocument } from "../model/document.ts";
+import { batch, propertyChange, type Journal, type Command, type SelectionState } from "./history.ts";
 import {
   bounds,
   capture,
@@ -17,6 +17,7 @@ import {
   occupiedBounds,
   placedSelection,
   placementCommand,
+  wrapPlacement,
   type Fragment,
   type Placement,
 } from "./region.ts";
@@ -32,6 +33,7 @@ import {
 } from "./mask.ts";
 import { naturalOrder, restoreFragment } from "./indices.ts";
 import { LayerSession, validDelta } from "./layers.ts";
+import { transformGrid } from "./grid-transform.ts";
 import {
   flipFragment,
   rotateFragment,
@@ -60,6 +62,7 @@ export class EditorSession extends LayerSession {
   clipboard: Fragment | null = null;
   anchor: Vec3 | null = null;
   anchorMode: CombineMode = "replace";
+  #replaced: Selection | null = null;
   canModify?: () => boolean;
   prepareEdit?: (command: Command) => Command | null;
   get placement() {
@@ -88,6 +91,13 @@ export class EditorSession extends LayerSession {
     this.anchor = null;
     this.placement = null;
     this.#projection = null;
+  }
+  captureSelection(): SelectionState | null {
+    return this.selection && { layer: this.active, selection: this.selection };
+  }
+  // A mask belongs to one layer. Never apply it to another active layer.
+  restoreSelection({ layer, selection }: SelectionState) {
+    if (layer === this.active) this.setSelection(selection);
   }
   override get editable() {
     return super.editable && (this.canModify?.() ?? true);
@@ -156,9 +166,17 @@ export class EditorSession extends LayerSession {
     if (!this.active.visible || !this.active.volume.contains(...cell)) return false;
     if (this.anchor) return this.selectBox(this.anchor, cell, mode ?? this.anchorMode);
     this.anchorMode = mode ?? "replace";
+    this.#replaced = this.selection;
     if (this.anchorMode === "replace") this.selection = null;
     this.anchor = [...cell];
     this.placement = null;
+    return true;
+  }
+  // Abandon an unfinished box and keep the mask it was going to replace.
+  cancelCorner() {
+    if (!this.anchor) return false;
+    this.setSelection(this.selection ?? this.#replaced);
+    this.anchor = null;
     return true;
   }
   selectBox(first: Point, last: Point, mode?: CombineMode) {
@@ -220,12 +238,12 @@ export class EditorSession extends LayerSession {
     if (done) this.clearSelection();
     return done;
   }
-  beginDrag(cell: Point | null) {
+  beginDrag(cell: Point | null, cyclic = false) {
     if (!this.editable || this.placement || !cell) return false;
     const owner = this.doc.owner(cell);
     if (this.selection) {
       if (owner !== this.active || !this.isSelected(...cell)) return false;
-      return this.beginPlacement("move");
+      return this.beginPlacement("move", cyclic);
     }
     const targets = this.targets;
     if (!owner || !targets.includes(owner) || targets.some((l) => !l.visible || l.locked)) return false;
@@ -237,6 +255,7 @@ export class EditorSession extends LayerSession {
     const volume = volumes.length === 1 ? volumes[0] : new VoxelVolume(this.doc.size);
     if (volumes.length > 1) volume.compose(volumes);
     const fragment = capture(volume, box);
+    if (cyclic) fragment.cyclic = true;
     this.anchor = null;
     this.placement = {
       mode: "move",
@@ -247,10 +266,11 @@ export class EditorSession extends LayerSession {
     };
     return true;
   }
-  beginPlacement(mode: Placement["mode"]) {
+  beginPlacement(mode: Placement["mode"], cyclic = false) {
     if (!this.editable || !["move", "paste", "duplicate"].includes(mode)) return false;
     const fragment = mode === "paste" ? this.clipboard : this.fragment();
     if (!fragment) return false;
+    if (cyclic && mode === "move") fragment.cyclic = true;
     const origin: Vec3 = [...fragment.origin];
     if (
       mode === "duplicate" &&
@@ -285,10 +305,29 @@ export class EditorSession extends LayerSession {
         this.placement = null;
         return true;
       }
-      return this.moveLayers(shift);
+      return p.fragment.cyclic ? this.#cycleLayers(targets, shift) : this.moveLayers(shift);
     }
-    this.execute(placementCommand(this.active.volume, p.source, p.fragment, p.origin));
-    this.setSelection(placedSelection(this.doc.size, p.fragment, p.origin));
+    const { fragment, origin } = wrapPlacement(this.doc.size, p.fragment, p.origin);
+    this.execute(placementCommand(this.active.volume, p.source, fragment, origin));
+    this.setSelection(placedSelection(this.doc.size, fragment, origin));
+    return true;
+  }
+  #cycleLayers(targets: Layer[], shift: Vec3) {
+    if (targets.some((l) => !l.visible || l.locked)) return false;
+    const { size } = this.doc;
+    const grid = bounds(
+      [0, 0, 0],
+      mapVec3(size, (n) => n - 1),
+    );
+    const command = batch(
+      targets.map(({ volume }) => {
+        const source = capture(volume, grid);
+        const { fragment, origin } = wrapPlacement(size, { ...source, cyclic: true }, shift);
+        return placementCommand(volume, source, fragment, origin);
+      }),
+    );
+    this.execute(command);
+    this.clearSelection();
     return true;
   }
   #transform(fn: (source: Fragment) => Fragment | null, delta: Point = [0, 0, 0], domain?: Selection) {
@@ -313,16 +352,20 @@ export class EditorSession extends LayerSession {
     }
     return this.selection ? this.#transform((f) => f, delta) : this.moveLayers(delta);
   }
-  rotate(axis: number, turns = 1) {
+  rotate(axis: number, turns = 1, magic = false) {
+    if (magic) return transformGrid(this, { kind: "rotate", axis, turns });
     return this.#transform((f) => rotateFragment(f, axis, turns));
   }
-  rotateDegrees(axis: number, degrees: number) {
+  rotateDegrees(axis: number, degrees: number, magic = false) {
+    if (magic) return transformGrid(this, { kind: "angle", axis, degrees });
     return this.#transform((f) => turnFragment(f, axis, degrees));
   }
-  shear(axis: number, first: number, second?: number) {
+  shear(axis: number, first: number, second = 0, magic = false) {
+    if (magic) return transformGrid(this, { kind: "shear", axis, first, second });
     return this.#transform((f) => shearFragment(f, axis, first, second));
   }
-  diagonal(axis: number) {
+  diagonal(axis: number, magic = false) {
+    if (magic) return transformGrid(this, { kind: "diagonal", axis });
     return this.#transform((f) => diagonalFragment(f, axis));
   }
   loop(delta: Point) {
@@ -330,13 +373,29 @@ export class EditorSession extends LayerSession {
     const domain: Selection = { min: [0, 0, 0], max: mapVec3(this.doc.size, (n) => n - 1) };
     return this.#transform((f) => wrapFragment(f, delta), [0, 0, 0], domain);
   }
-  flip(axis: number) {
+  flip(axis: number, magic = false) {
+    if (magic) return transformGrid(this, { kind: "flip", axis });
     return this.#transform((f) => flipFragment(f, axis));
   }
-  scale(factor: number | Point) {
+  scale(factor: number | Point, magic = false) {
+    if (magic) {
+      const factors: Point = typeof factor === "number" ? [factor, factor, factor] : factor;
+      return transformGrid(this, { kind: "scale", factors });
+    }
     return this.#transform((f) => scaleFragment(f, factor));
   }
-  repeat(axis: number, count: number) {
+  override scaleModel(double: boolean, magic = false) {
+    if (magic && this.selection)
+      return double ? this.scale(2, true) : transformGrid(this, { kind: "half" });
+    return super.scaleModel(double, magic);
+  }
+  repeat(axis: number, count: number, magic = false) {
+    if (magic) {
+      if (![0, 1, 2].includes(axis)) return false;
+      const factors: Vec3 = [1, 1, 1];
+      factors[axis] = count;
+      return transformGrid(this, { kind: "repeat", factors });
+    }
     return this.#transform((f) => repeatFragment(f, axis, count));
   }
 }

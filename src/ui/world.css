@@ -31,7 +31,7 @@ body:not([data-mode="world"]) #world-gizmo {
   stroke-width: 2;
 }
 #world-gizmo .world-marquee {
-  stroke: var(--accent);
+  stroke: var(--primary);
   fill: #ffb4541c;
   stroke-dasharray: 5 3;
 }
@@ -68,8 +68,9 @@ body[data-mode="render"] #viewport {
   background: var(--field);
 }
 .object-row.chosen {
-  background: #30433f;
-  color: #c5f6e8;
+  box-shadow: inset 2px 0 var(--primary);
+  background: var(--selected);
+  color: var(--selected-foreground);
 }
 .object-row.dim .object-title {
   opacity: 0.6;
@@ -105,13 +106,13 @@ body[data-mode="render"] #viewport {
   font-variant-numeric: tabular-nums;
   font-weight: 400;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .object-title small:empty {
   display: none;
 }
 .object-row .flat {
-  color: var(--muted);
+  color: var(--muted-foreground);
   width: 28px;
   padding: 4px;
 }
@@ -140,6 +141,7 @@ body[data-mode="render"] #viewport {
 }
 #world-panel {
   --property-label: clamp(92px, 36%, 116px);
+  font-size: var(--text-ui);
 }
 #world-panel,
 #world-layers {
@@ -219,7 +221,7 @@ body[data-mode="render"] #viewport {
 #leave-group {
   width: 100%;
   justify-content: flex-start;
-  color: var(--accent);
+  color: var(--primary);
   margin-bottom: 4px;
   padding-inline: 0;
 }
@@ -252,10 +254,10 @@ body[data-mode="render"] #viewport {
 #world-boolean label[for] {
   width: var(--property-label);
   flex-shrink: 0;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 #world-layers .row label {
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 #scene-layer-color {
   width: 32px;
@@ -289,7 +291,7 @@ body[data-mode="render"] #viewport {
   top: 0;
   margin: -12px calc(0px - var(--gutter)) 0;
   padding: 12px var(--gutter) 8px;
-  background: var(--panel);
+  background: var(--background);
 }
 #render-layers .rt-layer-count {
   margin-left: 4px;
@@ -306,7 +308,7 @@ body[data-mode="render"] #viewport {
 }
 #render-layers .rt-layer-list button[aria-pressed="true"]:not(:hover) {
   background: none;
-  color: var(--ink);
+  color: var(--foreground);
 }
 #render-layers .rt-layer-list button:hover {
   opacity: 1;
@@ -319,7 +321,8 @@ body[data-mode="render"] #viewport {
 }
 #world-panel .axes label {
   background: var(--field);
-  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--input);
+  border-radius: var(--radius-md);
   padding-left: 8px;
   gap: 0;
   font-weight: 500;
@@ -327,16 +330,20 @@ body[data-mode="render"] #viewport {
 #world-panel .axes input {
   width: 0;
   padding-inline: 2px 6px;
+  border: none;
   background: none;
 }
+#world-panel .axes label:hover {
+  box-shadow: inset 0 0 0 1px var(--indicator);
+}
 #world-panel .axes label:focus-within {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 #world-panel .axes input:focus {
   outline: none;
 }
 #world-panel .axes input:invalid {
-  color: var(--danger);
+  color: var(--destructive);
 }
 #world-panel .world-axis-action {
   display: grid;
@@ -344,11 +351,11 @@ body[data-mode="render"] #viewport {
   gap: 4px;
   grid-template-columns: calc(var(--property-label) + 4px) repeat(3, minmax(0, 1fr));
   min-height: 32px;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .world-axis-action button {
   font-weight: 500;
-  color: var(--ink);
+  color: var(--foreground);
   padding-inline: 0;
 }
 #world-panel .world-placement {
@@ -368,7 +375,7 @@ body[data-mode="render"] #viewport {
   flex: 0.7;
 }
 #world-panel #gizmo-mode {
-  color: var(--accent);
+  color: var(--primary);
   margin-right: -4px;
 }
 #world-panel .world-more {
@@ -382,12 +389,12 @@ body[data-mode="render"] #viewport {
 }
 #world-panel .world-more summary {
   min-height: 36px;
-  font-size: 12px;
+  font-size: var(--text-ui);
   font-weight: 500;
 }
 #world-panel .world-more summary:hover,
 #world-panel .world-more details[open] > summary {
-  color: var(--ink);
+  color: var(--foreground);
 }
 #world-panel .world-more details[open] > summary {
   margin-bottom: 4px;
@@ -440,11 +447,11 @@ body[data-mode="render"] #viewport {
   margin-bottom: 0;
 }
 #array-info {
-  color: var(--accent);
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
 #array-info.warning {
-  color: var(--danger);
+  color: var(--destructive);
 }
 #world-stamp select,
 #stamp-turns {
@@ -470,7 +477,7 @@ body[data-mode="render"] #viewport {
   content: "";
   position: absolute;
   inset: -5px 0 auto;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
 }
 .world-rename {
   justify-content: space-between;

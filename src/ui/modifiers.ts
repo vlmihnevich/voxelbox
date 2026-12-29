@@ -1,4 +1,5 @@
 import type { EditorContext } from "./context.ts";
+import { keys } from "./bindings.ts";
 import { parent, required } from "./controls.ts";
 import {
   effectElement as $,
@@ -239,6 +240,7 @@ export function modifiers({
       return {
         ...common,
         action: actionName("filter"),
+        neighbors: keys.profile === "magic" ? 26 : 6,
         iterations: $("steps-row").hidden ? 1 : $("steps", "input").valueAsNumber,
       };
     if (type === "generate")

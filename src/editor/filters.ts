@@ -32,6 +32,8 @@ export interface FilterOptions {
   scale?: number;
   amount?: number;
   operation?: "add" | "paint" | "erase" | "replace";
+  // Dilation and erosion only. 26 also counts edge and corner contacts.
+  neighbors?: 6 | 26;
 }
 
 // Workers receive a dense, transferable copy. The session and its chunk storage
@@ -173,6 +175,33 @@ function morphology(source: Uint8Array, [w, h, d]: Point, action: FilterAction, 
   return result;
 }
 
+// A 3×3×3 neighbourhood separates into one pass per axis, so 26 neighbours
+// cost three short passes. Cells outside the model count as empty.
+function cube(source: Uint8Array, size: Point, expand: boolean, color: number) {
+  let input = new Uint8Array(source.length),
+    output = new Uint8Array(source.length);
+  for (let i = 0; i < source.length; i++) input[i] = Number(source[i] !== 0);
+  let stride = 1;
+  for (const length of size) {
+    const span = stride * length;
+    for (let start = 0; start < source.length; start += span)
+      for (let at = 0; at < span; at++) {
+        const i = start + at,
+          before = at >= stride ? input[i - stride] : 0,
+          after = at + stride < span ? input[i + stride] : 0;
+        output[i] = expand ? input[i] | before | after : input[i] & before & after;
+      }
+    [input, output] = [output, input];
+    stride = span;
+  }
+  const result = source.slice();
+  for (let i = 0; i < result.length; i++) {
+    if (!input[i]) result[i] = 0;
+    else if (!source[i]) result[i] = color;
+  }
+  return result;
+}
+
 // Deterministic integer hash for procedural texture, independent of traversal.
 export function randomCell(x: number, y: number, z: number, seed: number) {
   let v = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ seed;
@@ -301,9 +330,12 @@ export function applyFilter({ source, size, mask }: FilterData, options: FilterO
     return constrain(generate(source, size, options), source, mask);
   if (!["shell", "erode", "dilate", "clean", "smooth"].includes(action))
     throw new RangeError("Неизвестная операция.");
+  const diagonal = options.neighbors === 26 && (action === "dilate" || action === "erode");
   let result = source;
   for (let i = 0; i < iterations; i++) {
-    result = morphology(result, size, action === "shell" ? "erode" : action, color);
+    result = diagonal
+      ? cube(result, size, action === "dilate", color)
+      : morphology(result, size, action === "shell" ? "erode" : action, color);
     if (action !== "shell") constrain(result, source, mask);
   }
   if (action === "shell") {

@@ -9,6 +9,9 @@ test("offline action inspector replays each archived pair and downloads the meas
   const archive = await readFile(new URL("../parity/measurements.zip", import.meta.url));
   const files = unzipSync(archive);
   const { rows } = projectPairs(archive);
+  const verification = await readFile(new URL("../parity/verification.zip", import.meta.url));
+  const verified = projectPairs(verification, { verified: true });
+  const freshFiles = unzipSync(verification);
   const browser = await launch();
   t.after(() => browser.close());
   const page = await browser.newPage({ offline: true, viewport: { width: 1440, height: 900 } });
@@ -32,6 +35,8 @@ test("offline action inspector replays each archived pair and downloads the meas
       await page.screenshot({ path: process.env.VOXELBOX_AUDIT_PREVIEW + name + ".png" });
   };
   await open("QGroupGroundKey");
+  assert.equal(await page.textContent("#shape"), "0");
+  await page.click("#before");
   await preview("ground");
   assert.equal(await page.locator("nav button").count(), rows.length);
   assert.equal(await page.textContent("#shape"), "208");
@@ -49,6 +54,13 @@ test("offline action inspector replays each archived pair and downloads the meas
   await preview("difference");
   await page.click("#colors");
   await open("Esc");
+  // Changing the hash preserves the deliberately selected edition.
+  await page.click("#after");
+  assert.match(await page.textContent("#count-b"), /^357 /);
+  const latest = page.waitForEvent("download");
+  await page.click("#file-b");
+  assert.ok((await readFile(await (await latest).path())).equals(freshFiles["QA-13/replay2/esc.vox"]));
+  await page.click("#before");
   assert.match(await page.textContent("#count-a"), /^357 /);
   assert.match(await page.textContent("#count-b"), /^0 /);
   await preview("esc");
@@ -85,6 +97,14 @@ test("offline action inspector replays each archived pair and downloads the meas
     assert.equal(await page.textContent("#tint"), String(row.delta.tint));
     assert.ok((await page.textContent("#count-b")).startsWith(row.b.points.length + " "));
     assert.equal(await page.getAttribute("#file-b", "title"), row.b.file);
+  }
+  await page.click("#after");
+  for (const row of verified.rows) {
+    await page.locator('nav [data-id="' + row.id + '"]').evaluate((b) => b.click());
+    await page.waitForSelector('[aria-current][data-id="' + row.id + '"]', { state: "attached" });
+    assert.equal(await page.textContent("#shape"), String(row.delta.shape));
+    assert.equal(await page.textContent("#tint"), String(row.delta.tint));
+    assert.equal(await page.textContent("#note"), row.note);
   }
   await open("QOddScale");
   await page.click("#more summary");

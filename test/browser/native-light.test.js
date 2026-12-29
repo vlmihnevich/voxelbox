@@ -5,10 +5,11 @@ import { editor } from "./launch.js";
 import { rod, ramp, flat } from "../reference/fixtures.mjs";
 import { imageFromEditor, openReference } from "../reference/render.mjs";
 import { encodeSceneVox } from "../../src/io/vox-scene.ts";
+import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 
 async function fixture(t, data) {
   const { page, errors } = await editor(t);
-  await openReference(page, Buffer.from(encodeSceneVox(data)));
+  await openReference(page, Buffer.from(data instanceof Uint8Array ? data : encodeSceneVox(data)));
   t.after(() => assert.deepEqual(errors, []));
   return async (settings, positions, samples = 3, width = 256, height = 256) => {
     const file = await imageFromEditor(page, width, height, samples, { denoise: 0, ...settings });
@@ -26,6 +27,49 @@ async function fixture(t, data) {
     );
   };
 }
+
+test("native-index glass matches normal transmittance through eight slab thicknesses", async (t) => {
+  const files = unzipSync(await readFile(new URL("../../parity/verification.zip", import.meta.url)));
+  const read = await fixture(t, files["Glass/TintSaved.vox"]);
+  // Centre samples from MagicaVoxel, uniform light, density 0.08, no denoising.
+  // The native file omits IOR for an uninterrupted ray (n=1).
+  const positions = [0, 1, 2, 3, 4].flatMap((row) =>
+    Array.from({ length: 8 }, (_, i) => [12 + i * 24, 16 + row * 32]),
+  );
+  for (const [gamma, level, red, green, blue] of [
+    [
+      1,
+      204,
+      [204, 193, 183, 164, 147, 131, 105, 84],
+      [204, 200, 197, 190, 183, 177, 165, 153],
+      [204, 203, 202, 200, 197, 195, 191, 187],
+    ],
+    [
+      2.2,
+      230,
+      [230, 218, 206, 185, 166, 148, 119, 95],
+      [230, 226, 222, 215, 207, 200, 186, 173],
+      [230, 229, 228, 225, 223, 220, 216, 211],
+    ],
+  ]) {
+    const pixels = await read({ gamma }, positions, 3, 192, 160);
+    for (let i = 0; i < 8; i++) {
+      const expected = [
+        [level, level, level],
+        [red[i], green[i], blue[i]],
+        [red[i], red[i], red[i]],
+        i ? [0, 0, 0] : [level, level, level],
+      ];
+      for (const [row, channels] of expected.entries()) {
+        const actual = pixels[[0, 2, 3, 4][row] * 8 + i];
+        assert.ok(
+          channels.every((v, k) => Math.abs(v - actual[k]) <= 1),
+          JSON.stringify({ gamma, i, channels, actual }),
+        );
+      }
+    }
+  }
+});
 
 test("the reference gray wedge matches measured ACES steps at gamma 1 and 2.2", async (t) => {
   const read = await fixture(t, ramp());

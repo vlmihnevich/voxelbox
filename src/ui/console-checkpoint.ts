@@ -82,7 +82,11 @@ export function commandCheckpoint(
     const unchanged = sceneCheckpoint(project, commands);
     return () => resources() && unchanged();
   }
-  if (commands.every((c) => scope(c) === "shared" || ["pal", "pal_sel", "color"].includes(c.name)))
+  if (
+    commands.every(
+      (c) => scope(c) === "shared" || ["pal", "pal_sel", "color", "rgb", "pal_add"].includes(c.name),
+    )
+  )
     return resources;
   const unchanged = modelCheckpoint(session.doc);
   return () => resources() && unchanged();

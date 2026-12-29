@@ -7,7 +7,13 @@ function domain(s: EditorSession): Selection {
   return s.selection ?? { min: [0, 0, 0], max: mapVec3(s.doc.size, (n) => n - 1) };
 }
 
-export function modifySpace(s: EditorSession, action: "rev" | "zero" | "full" | "fill", color: number) {
+// Full adds to holes by default. Replacing also recolours the occupied cells.
+export function modifySpace(
+  s: EditorSession,
+  action: "rev" | "zero" | "full" | "fill",
+  color: number,
+  replace = false,
+) {
   if (!s.editable) return false;
   const box = domain(s),
     volume = s.active.volume;
@@ -15,6 +21,8 @@ export function modifySpace(s: EditorSession, action: "rev" | "zero" | "full" | 
     return s.patch((set) =>
       visitSelection(box, (x, y, z) => set(x, y, z, volume.get(x, y, z) ? 0 : color)),
     );
+  if (action === "full" && replace)
+    return s.patch((set) => visitSelection(box, (x, y, z) => set(x, y, z, color)));
   return s.execute(boxCommand(volume, box, action === "zero" ? 0 : color, action !== "full"));
 }
 
@@ -33,7 +41,13 @@ export function mirror(s: EditorSession, axis: number) {
   );
 }
 
-export function primitive(s: EditorSession, kind: "elli" | "cyl" | "pyra" | "cone", color: number) {
+// Add the shape to holes, or replace the contents of the region with it.
+export function primitive(
+  s: EditorSession,
+  kind: "elli" | "cyl" | "pyra" | "cone",
+  color: number,
+  replace = false,
+) {
   const box = domain(s),
     volume = s.active.volume;
   const [a, b, c] = box.min,
@@ -48,7 +62,8 @@ export function primitive(s: EditorSession, kind: "elli" | "cyl" | "pyra" | "con
         kind === "pyra"
           ? Math.max(Math.abs(u), Math.abs(v)) <= r
           : u * u + v * v + (kind === "elli" ? (2 * t - 1) ** 2 : 0) <= r * r;
-      if (inside && !volume.get(x, y, z)) set(x, y, z, color);
+      if (replace) set(x, y, z, inside ? color : 0);
+      else if (inside && !volume.get(x, y, z)) set(x, y, z, color);
     }),
   );
 }

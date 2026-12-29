@@ -658,6 +658,7 @@ test("a group property edit preserves other values and skips incompatible materi
   await openPanel(page, "palette");
   async function materials() {
     await page.click("#pal-more");
+    await page.click("#pal-files-button");
     const pending = page.waitForEvent("download");
     await page.click("#pal-export");
     return JSON.parse(await readFile(await (await pending).path(), "utf8")).materials;

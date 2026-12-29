@@ -23,6 +23,8 @@ const definitions = {
   info: shared("[colors]"),
   log: shared("[scene|colors]"),
   index: shared("[индекс]"),
+  rgb: model("R G B · каналы 0–255 для выбранных цветов"),
+  pal_add: model("r|g|b|h|s|v число · оттенок в градусах, остальные каналы 0–255"),
   set: shared("параметр [значение или ^] · help set"),
   pal: model(
     "sort [порядок] | fill [индекс] | grad [A B] | swap A B | set A B | bw | mac | mask | paste | paste_region",
@@ -157,6 +159,7 @@ export const commandOptions = {
   cam: cameraNames,
   render: Object.keys(settingsSchema),
   help: Object.keys(commands),
+  pal_add: ["r", "g", "b", "h", "s", "v"],
   pal: ["sort", "fill", "grad", "swap", "set", "mask", "bw", "mac", "paste", "paste_region"],
   pal_sel: ["all", "none", "inv", "used", "sel", "flag", "copy", "copy_region"],
   get xs() {

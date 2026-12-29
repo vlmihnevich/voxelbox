@@ -32,7 +32,7 @@ export function promptDialog<T>(
     dialog.setAttribute("aria-label", title);
     const text = document.createElement("p");
     text.style.cssText =
-      "margin:10px 0 14px;line-height:1.55;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere";
+      "margin:10px 0 14px;line-height:1.55;color:var(--muted-foreground);white-space:pre-line;overflow-wrap:anywhere";
     text.textContent = message;
     form.append(heading, text);
     const result = build?.(form);

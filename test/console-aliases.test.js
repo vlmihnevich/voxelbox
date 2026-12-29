@@ -94,3 +94,35 @@ if (root)
       assert.equal(list.length, Number(line.includes("|")), line);
     }
   });
+
+test("native RGB and channel edits match the saved palette, operate on a group and undo as one", () => {
+  const { p, run } = fixture();
+  const palette = p.doc.palette;
+  const original = palette.slice();
+  const colors = new Map([
+    ["r 20", 0xadccff],
+    ["g 20", 0x99e0ff],
+    ["h 20", 0x99aaff],
+    ["s 20", 0x85c2ff],
+    ["v -20", 0x8dbceb],
+  ]);
+  for (const [args, rgb] of colors) {
+    run("index 79 | rgb 153 204 255 | pal_add " + args);
+    assert.equal(p.doc.palette[79], rgb, args);
+    assert.equal(p.undoStack.length, 1);
+    run("undo");
+    assert.deepEqual(p.doc.palette, original);
+  }
+  run("pal_sel sel 5 7 | rgb 100 120 50 | pal_add b 220");
+  assert.equal(p.doc.palette[5], 0x6478ff);
+  assert.equal(p.doc.palette[7], 0x6478ff);
+  assert.equal(p.doc.palette[6], original[6]);
+  assert.equal(p.undoStack.length, 1);
+  assert.throws(() => run("rgb 1 2 3 | pal_add ? 10"));
+  assert.throws(() => run("rgb -1 2 3"));
+  assert.throws(() => run("rgb 10 11 999"));
+  assert.equal(p.doc.palette[5], 0x6478ff);
+  assert.equal(p.undoStack.length, 1);
+  run("undo");
+  assert.deepEqual(p.doc.palette, original);
+});

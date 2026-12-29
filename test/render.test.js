@@ -70,9 +70,30 @@ test("MATL modern dictionaries and legacy properties convert to render data", ()
   assert.equal(materialFromVox({ _type: "_metal", _weight: ".7" }).metalness, 0.7);
   assert.equal(materialFromVox({ _type: "_glass", _ior: ".5" }).ior, 1.5);
   assert.equal(materialFromVox({ _type: "_glass", _ri: "1.2", _ior: ".8" }).ior, 1.2);
+  const clear = materialFromVox({ _type: "_glass", _trans: "1", _alpha: "1" });
+  assert.equal(clear.ior, 1);
+  assert.equal(clear.density, 0);
+  assert.equal(normalizeMaterial({ type: "glass" }).ior, 1.5);
   const source = materialFromVox({ _type: "_emit", _emit: ".2", _flux: "2" });
   assert.deepEqual(source, { type: "emit", emission: 0.2, flux: 2 });
   assert.equal(emissionEnergy(source), 20);
+});
+
+test("TR-Shadow follows native defaults only on native scene import and round-trips an explicit choice", () => {
+  const native = [
+    { _type: "_bounce", _diffuse: "4" },
+    { _type: "_setting", _ground: "1" },
+  ];
+  assert.equal(settingsFromVox(native, { sceneLens: true }).translucentShadows, false);
+  assert.equal(settingsFromVox(native).translucentShadows, undefined);
+  assert.equal(settingsFromVox([], { sceneLens: true }).translucentShadows, undefined);
+  for (const flag of [false, true]) {
+    const records = settingsToVox({ translucentShadows: flag });
+    const after = settingsFromVox(records, { sceneLens: true });
+    assert.equal(after.translucentShadows ?? true, flag);
+    for (const d of records) delete d._vb_tr;
+    assert.equal(settingsFromVox(records, { sceneLens: true }).translucentShadows, undefined);
+  }
 });
 
 test("rOBJ render fields preserve angles, colors, optics, film and flags", () => {

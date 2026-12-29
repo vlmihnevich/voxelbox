@@ -116,7 +116,7 @@ function executeLine(
         (c) =>
           ["scene", "shared"].includes(c.scope) ||
           (isPanelAction(c) && c.name !== "s_patt") ||
-          ["frame", "undo", "redo", "pal", "pal_sel", "color"].includes(c.name) ||
+          ["frame", "undo", "redo", "pal", "pal_sel", "color", "rgb", "pal_add"].includes(c.name) ||
           (c.name === "set" && ["pt_mode", "b_obj", "a_time"].includes(c.args[0])),
       ),
       "Выберите видимый незаблокированный объект.",

@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -15,7 +16,7 @@ async function workspace(t) {
     Object.defineProperty(window, "showSaveFilePicker", { value: undefined, configurable: true }),
   );
   const file = async (id) => {
-    await page.click("#file-button");
+    await openMenu(page, id.startsWith("export") ? "export" : "file");
     await page.click("#" + id);
   };
   const snapshot = async (id) => {

@@ -5,6 +5,7 @@ import { mapVec3, type Vec3, type Point } from "../model/volume.ts";
 import type { SceneLayer, SceneNode, SceneState } from "../scene/graph.ts";
 import type { Timeline, TransformKey, ShapeKey } from "../scene/frames.ts";
 import type { Transform } from "../scene/transform.ts";
+import type { CheckVolume } from "./volume-budget.ts";
 import { lookup } from "../scene/state.ts";
 
 type NodeHeader = { id: number; attrs: VoxDictionary };
@@ -20,7 +21,7 @@ type VoxShape = NodeHeader & {
   type: "nSHP";
   model: number;
   shapes: { model: number; frame: number }[];
-  localShapes?: ShapeKey[];
+  local?: { model: string; shapes: ShapeKey[] };
 };
 type VoxGroup = NodeHeader & { type: "nGRP"; children: number[] };
 export type VoxNode = VoxTransform | VoxShape | VoxGroup;
@@ -30,8 +31,8 @@ type GroupPlan = { children: number[] };
 type FileRecord = GroupPlan | { node: SceneNode; child: number } | { shape: SceneNode };
 
 import { check, int32 } from "./vox-binary.ts";
-import { objectNode } from "../scene/graph.ts";
-import { validFrame, transformAt } from "../scene/frames.ts";
+import { copyModel, objectNode } from "../scene/graph.ts";
+import { shapeIndex, validFrame, transformAt } from "../scene/frames.ts";
 import { maxNodes } from "../scene/group-links.ts";
 
 export function integer(value: string) {
@@ -149,6 +150,7 @@ export function sceneNodes(
   layers: Map<number, SceneLayer>,
   warn: (message: string) => void,
   version: number,
+  checkVolume?: CheckVolume,
 ): SceneNode[] {
   const names = Array.from(models.keys());
   const modelName = (i: number) => {
@@ -169,6 +171,35 @@ export function sceneNodes(
       warn("Модели без графа прочитаны как последовательность кадров.");
     }
     return [node];
+  }
+  // XYZI is storage. Only traversing the same nSHP a second time denotes
+  // another placement of the same editable shape. Independent shapes get
+  // separate copy-on-write documents. Repeated keys within a track reuse
+  // the same document until the project edits one of those frames.
+  const used = new Set<number>(),
+    shared = new Map<number, string>();
+  function localShape(child: VoxShape) {
+    if (child.local) return child.local;
+    const local = child.attrs._vb_shared === "1" ? shared : new Map<number, string>();
+    function claim(index: number) {
+      if (local.has(index)) return lookup(local, index);
+      let id = modelName(index);
+      if (used.has(index)) {
+        const source = lookup(models, id);
+        const doc = copyModel(source);
+        checkVolume?.(doc.visibleVolume);
+        const { materials, render, cameras, notes } = source;
+        Object.assign(doc, { materials, render, cameras, notes });
+        id = "m" + (models.size + 1);
+        models.set(id, doc);
+      }
+      used.add(index);
+      local.set(index, id);
+      return id;
+    }
+    const model = claim(child.model);
+    const shapes = child.shapes.map((key) => ({ frame: key.frame, model: claim(key.model) }));
+    return (child.local = { model, shapes });
   }
   const transforms: VoxTransform[] = [],
     childIds = new Map<number, number>();
@@ -239,7 +270,7 @@ export function sceneNodes(
       namesByTransform.set(tr.id, name);
       const node = objectNode(
         "n" + seq,
-        group ? null : modelName(child.model),
+        group ? null : localShape(child).model,
         layer,
         name,
         [...tr.t],
@@ -257,11 +288,7 @@ export function sceneNodes(
       if (attrs._loop === "1") node.loopTransform = true;
       if (!group && child.attrs._loop === "1") node.loopShape = true;
       node.keys = tr.localKeys ??= tr.keys.map((k) => ({ frame: k.frame, t: [...k.t], r: [...k.r] }));
-      if (!group)
-        node.shapes = child.localShapes ??= child.shapes.map((k) => ({
-          frame: k.frame,
-          model: modelName(k.model),
-        }));
+      if (!group) node.shapes = localShape(child).shapes;
       nodes.push(node);
       parent = node.id;
     }
@@ -372,7 +399,8 @@ function insertSamples(frames: KeyFields[], node: SceneNode, interpolate: boolea
 function planGraph(nodes: SceneNode[]) {
   const byParent = new Map<string | null, SceneNode[]>(),
     groups = new Map<string, number>(),
-    shapes = new Map<string, number>();
+    shapes = new Map<SceneNode, number>(),
+    shape = shapeIndex<SceneNode>();
   for (const node of nodes) {
     const siblings = byParent.get(node.parent);
     if (siblings) siblings.push(node);
@@ -384,19 +412,21 @@ function planGraph(nodes: SceneNode[]) {
     const transform = { node, child: 0 },
       index = plan.push(transform);
     const group = node.model === null;
-    const key = group ? node.groupRef : !node.shapes.length && !node.loopShape ? node.model : null;
-    const cache = group ? groups : shapes;
-    if (key && cache.has(key)) {
-      transform.child = lookup(cache, key);
+    const prior = group ? node.groupRef && groups.get(node.groupRef) : shapes.get(shape(node));
+    if (prior) {
+      transform.child = prior;
       return index;
     }
     transform.child = plan.length + 1;
-    if (key) cache.set(key, transform.child);
     if (group) {
+      if (node.groupRef) groups.set(node.groupRef, transform.child);
       const record: GroupPlan = { children: [] };
       plan.push(record);
       record.children = (byParent.get(node.id) ?? []).toReversed().map(visit);
-    } else plan.push({ shape: node });
+    } else {
+      shapes.set(shape(node), transform.child);
+      plan.push({ shape: node });
+    }
     return index;
   }
   root.children = (byParent.get(null) ?? []).toReversed().map(visit);
@@ -408,7 +438,52 @@ export function writeGraph(
   data: Pick<SceneState, "models" | "nodes" | "layers" | "timeline">,
   bake: boolean,
 ) {
-  const models = new Map([...data.models.keys()].map((id, index) => [id, index]));
+  const plan = planGraph(data.nodes);
+  // VBOX also supports linking individual documents across otherwise
+  // different tracks. Preserve that explicit relationship as an extension.
+  // Native nSHP records without it remain independent.
+  const owners = new Map<string, SceneNode>(),
+    shared = new Set<SceneNode>();
+  for (const record of plan) {
+    if (!("shape" in record)) continue;
+    const node = record.shape;
+    const ids = new Set(node.shapes.map((k) => k.model));
+    if (node.model) ids.add(node.model);
+    for (const id of ids) {
+      const prior = owners.get(id);
+      if (prior) shared.add(prior).add(node);
+      owners.set(id, node);
+    }
+  }
+  const models = new Map<string, number>(),
+    storage = new Map<object, number>(),
+    trackStorage = new Map<SceneNode, Set<object>>();
+  let count = 0;
+  for (const [id, doc] of data.models) {
+    const owner = owners.get(id),
+      volume = doc.visibleVolume;
+    // Distinct nSHP nodes can reuse a physical XYZI, even across animation
+    // tracks. Never fold two independent edits within a single track, or
+    // a document explicitly shared by different VBOX tracks.
+    let key: object = doc;
+    if (owner && !shared.has(owner)) {
+      const identity = volume.storageIdentity;
+      if (!owner.shapes.length) key = identity;
+      else {
+        const seen = trackStorage.get(owner) ?? new Set<object>();
+        if (!seen.has(identity)) key = identity;
+        seen.add(identity);
+        trackStorage.set(owner, seen);
+      }
+    }
+    let index = storage.get(key);
+    if (index === undefined) {
+      index = count++;
+      storage.set(key, index);
+      writer.model(volume);
+    }
+    models.set(id, index);
+  }
   writer.chunk("nTRN", 0, {}, 1, -1, -1, 1, {});
   function writeTransform(index: number, node: SceneNode, child: number) {
     const attrs = attributes(node);
@@ -437,6 +512,7 @@ export function writeGraph(
     const shapeAttrs: Record<string, string | number> = {},
       shape = lookup(models, node.model);
     if (node.loopShape) shapeAttrs._loop = "1";
+    if (shared.has(node)) shapeAttrs._vb_shared = "1";
     const keys: [number, Record<string, number>][] = node.shapes.map(({ frame, model }) => [
       lookup(models, model),
       { _f: frame },
@@ -450,7 +526,6 @@ export function writeGraph(
     } else keys.push([shape, {}]);
     writer.chunk("nSHP", child, shapeAttrs, keys.length, keys);
   }
-  const plan = planGraph(data.nodes);
   for (let id = 1; id <= plan.length; id++) {
     const record = plan[id - 1];
     if ("children" in record) writer.chunk("nGRP", id, {}, record.children.length, record.children);

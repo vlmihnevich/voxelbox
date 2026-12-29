@@ -3,6 +3,7 @@ import type { VoxelDocument } from "../model/document.ts";
 import { hasKey } from "../model/values.ts";
 import { $, press, input, button, query, eventElement } from "./controls.ts";
 import { palettePresets } from "./palette-presets.ts";
+import { paletteMenu } from "./palette-menu.ts";
 import { hex } from "../model/palette.ts";
 import { matching, selected as inMask, visitOccupied } from "../editor/mask.ts";
 import {
@@ -185,6 +186,7 @@ export function palettePanel(options: PaletteOptions) {
   const renderStrip = colorStrip({ ...context, paintColor });
   const renderQuick = quickColors(pick);
   const renderNotes = paletteNotes(context, row, (i) => choose([i]));
+  paletteMenu();
   const presets = palettePresets((palette) => command({ palette }, "Палитра заменена"));
   paletteFiles(context, presets.remember);
   const subset = input("pal-subset");
@@ -471,7 +473,9 @@ export function palettePanel(options: PaletteOptions) {
     button("pal-random").disabled = !many || !s.editable || !s.active.volume.count || !!s.placement;
     button("pal-ramp").disabled = selected.size < 3;
     button("pal-paste").disabled = !clipboard;
-    $("pal-paste").textContent = many ? "Вставить в выбранные ячейки" : "Вставить с текущего индекса";
+    $("pal-paste-label").textContent = many
+      ? "Вставить в выбранные ячейки"
+      : "Вставить с текущего индекса";
     renderNotes(s.doc, active);
     const selectionChanged = lastActive !== active || lastSet !== selected || lastUsage !== usage;
     for (const [offset, b] of buttons.entries()) {

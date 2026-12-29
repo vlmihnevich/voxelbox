@@ -22,6 +22,7 @@ async function setup(t) {
 
 async function openRow(page, index) {
   await chip(page, index).click({ button: "right" });
+  await page.click("#pal-notes-button");
   await page.focus(note);
 }
 
@@ -34,6 +35,8 @@ async function checkRow(page, row, index, value) {
 
 async function exportPalette(page) {
   if (!(await page.isVisible("#pal-menu"))) await page.click("#pal-more");
+  if (await page.isVisible("#pal-notes")) await page.click("#pal-notes .pal-back");
+  await page.click("#pal-files-button");
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#pal-export")]);
   return JSON.parse(await readFile(await download.path(), "utf8"));
 }

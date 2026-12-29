@@ -6,7 +6,7 @@ import { readdirSync } from "node:fs";
 // tsc --strict catches implicit parameters, but not a variable that acquires
 // the type of JSON.parse, an untyped collection, or an explicit escape hatch.
 const root = resolve("src");
-const files = readdirSync(root, { recursive: true }).filter((file) => file.endsWith(".ts"));
+const files = readdirSync(root, { recursive: true }).filter((file) => /\.tsx?$/.test(file));
 const api = new API();
 const problems = [];
 let checked = 0,

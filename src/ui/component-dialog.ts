@@ -1,24 +1,4 @@
-import { $, input, parent, query } from "./controls.ts";
-import { icon } from "./icons.ts";
-
-export function menuButton(
-  anchor: string,
-  id: string,
-  title: string,
-  symbol: string,
-  click: () => void,
-) {
-  const button = document.createElement("button");
-  button.id = id;
-  button.append(icon(symbol), title);
-  button.onclick = () => {
-    // Native dialogs restore focus to the previous control. The popup item
-    // becomes hidden as soon as the modal opens, so use its visible trigger.
-    $("file-button").focus({ preventScroll: true });
-    click();
-  };
-  $(anchor).after(button);
-}
+import { input, parent, query } from "./controls.ts";
 
 export function modal(id: string, title: string, body: string, submit: string) {
   const dialog = document.createElement("dialog");

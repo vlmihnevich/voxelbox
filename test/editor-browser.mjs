@@ -1,3 +1,4 @@
+import { openMenu } from "./browser/menubar.js";
 // Browser-only smoke test. Run independently via node --test test/editor-browser.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -85,7 +86,7 @@ test("modifier panel, off-thread voxel shaders, compile error and cancellation",
 
 test("F1 console runs grouped edits, history, layer controls, world commands and shaders", async (t) => {
   const { page, errors } = await editor(t);
-  await page.waitForSelector("#console-toggle", { state: "attached" });
+  await page.waitForSelector("#command-console", { state: "attached" });
   const panel = page.locator("#command-console");
   const field = panel.locator("input");
   async function enter(line) {
@@ -135,7 +136,7 @@ test("F1 console runs grouped edits, history, layer controls, world commands and
   assert.match(await enter("window.alert(0)"), /Неизвестная/);
   await field.press("Escape");
   assert.equal(await panel.isVisible(), false);
-  await page.click("#file-button");
+  await openMenu(page, "view");
   await page.click("#console-toggle");
   await field.focus();
   assert.ok(await panel.isVisible());

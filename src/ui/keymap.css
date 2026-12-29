@@ -1,118 +1,227 @@
+/* A searchable command directory. Keep the search and profile pinned while
+   a single category or all matching commands scroll beneath them. */
 #hotkeys {
-  width: min(880px, 96vw);
-  padding: 16px 18px;
+  width: min(760px, 96vw);
+  height: min(616px, 92dvh);
+  max-height: 92dvh;
+  padding: 0;
+  border-radius: 14px;
 }
 #hotkeys[open] {
   display: flex;
   flex-direction: column;
 }
 #hotkeys .section-heading {
-  margin-bottom: 14px;
+  margin: 0;
+  padding: 18px 18px 14px 22px;
 }
-#key-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px 28px;
-  align-content: start;
+#hotkeys-title {
+  font-size: 18px;
+  font-weight: 580;
+  letter-spacing: -0.35px;
+}
+#hotkeys .section-heading button {
+  width: 30px;
+  height: 30px;
 }
 .shortcut-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  padding: 0 22px 16px;
+  border-bottom: 1px solid var(--border);
 }
 .shortcut-bar nav {
   display: flex;
-  gap: 3px;
+}
+.shortcut-bar nav button {
+  background: transparent;
+  color: var(--muted-foreground);
+  padding-inline: 12px;
+}
+.shortcut-bar nav button:is([aria-pressed="true"], :hover) {
+  color: var(--foreground);
+  background: var(--raised);
+  box-shadow: var(--shadow);
 }
 .shortcut-bar label {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
-#key-profile {
-  color: var(--ink);
+#key-profile,
+#key-search,
+#key-category {
+  height: 34px;
 }
 #key-search {
-  margin-left: auto;
-  width: 220px;
-  padding-inline: 10px;
+  flex: 1;
+  padding-inline: 32px 10px;
+  background-position: 10px center;
+  background-repeat: no-repeat;
+  background-size: 15px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23848d9a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E");
 }
 #key-settings-hint {
   display: flex;
   align-items: center;
-  color: var(--muted);
+  color: var(--muted-foreground);
   justify-content: space-between;
   gap: 12px;
-  margin-top: 10px;
+  padding: 12px 22px;
 }
 #key-status.warning {
-  color: var(--danger);
+  color: var(--destructive);
 }
 #keys-reset {
-  min-width: 134px;
+  flex: none;
+}
+.shortcut-content {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+#key-categories {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 10px;
+  gap: 2px;
+  overflow-y: auto;
+  flex: 0 0 196px;
+  background: var(--background);
+  border-right: 1px solid var(--border);
+}
+#key-categories button {
+  flex: none;
+  justify-content: flex-start;
+  padding-inline: 12px;
+  min-height: 36px;
+}
+#key-categories button:not(:hover, [aria-pressed="true"]) {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+#key-category {
+  display: none;
 }
 .key-scroll {
-  min-height: 0;
-  padding: 14px 8px 0 0;
-  margin-right: -8px;
+  flex: 1;
+  min-width: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  padding: 0 24px 18px;
 }
-#binding-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 24px;
+.key-scroll:focus-visible {
+  outline: 2px solid var(--selection-line);
+  outline-offset: -2px;
 }
+#key-list h3 {
+  color: var(--foreground);
+  background: var(--popover);
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  font-weight: 550;
+  padding: 20px 0 10px;
+  position: sticky;
+  top: 0;
+}
+#key-list p,
 #binding-list p {
   min-width: 0;
-  padding-block: 4px;
-  border-bottom: 1px solid var(--line);
+  min-height: 38px;
+  padding-block: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
+#key-list p + p,
+#binding-list p {
+  border-top: 1px solid var(--border);
+}
+#key-list p span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--muted-foreground);
+}
+#key-list kbd {
+  font:
+    500 12px/21px "Golos Text",
+    sans-serif;
+  min-width: 24px;
+  text-align: center;
+  border-radius: 5px;
+  color: var(--foreground);
+  background: var(--secondary);
+  padding: 0 6px;
+  border: 1px solid var(--input);
+}
+#binding-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
 #binding-list button {
   min-width: 50px;
-  font: 12px var(--mono);
+  font: 13px var(--mono);
 }
 #binding-list button.custom {
-  color: var(--accent);
+  color: var(--primary);
 }
 #binding-list button.listening {
-  color: var(--on-accent);
-  background: var(--accent);
+  color: var(--primary-foreground);
+  background: var(--primary);
 }
-@media (max-width: 780px) {
-  #key-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 640px) {
-  #hotkeys {
-    padding: 10px 12px;
+@media (max-width: 700px) {
+  #hotkeys .section-heading {
+    padding: 12px;
   }
   .shortcut-bar {
+    padding: 0 12px 12px;
     gap: 8px;
     justify-content: space-between;
   }
-  #key-list,
-  #binding-list {
-    grid-template-columns: minmax(0, 1fr);
+  .shortcut-bar nav button {
+    padding-inline: 6px;
+    font-size: 12px;
   }
   #key-search {
-    width: 100%;
+    flex-basis: 100%;
   }
   #key-settings-hint {
-    align-items: flex-start;
-    flex-direction: column-reverse;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  #key-categories {
+    display: none;
+  }
+  .shortcut-content {
+    flex-direction: column;
+  }
+  #key-category {
+    display: flex;
+    flex: none;
+    margin: 12px 12px 0;
+  }
+  #key-list h3 {
+    padding-block: 12px 6px;
+  }
+  #key-category:not([hidden]) + .key-scroll h3 {
+    display: none;
+  }
+  #binding-list {
+    grid-template-columns: 1fr;
+  }
+  .key-scroll {
+    padding: 6px 12px 14px;
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 480px) {
   .shortcut-bar label {
     font-size: 0;
     gap: 0;

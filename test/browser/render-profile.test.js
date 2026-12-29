@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { editor } from "./launch.js";
@@ -155,7 +156,7 @@ test("native TXT shows appearance losses before download", async (t) => {
   await field.press("Enter");
   await page.waitForFunction(() => !document.querySelector("#command-console form button").disabled);
   await field.press("Escape");
-  await page.click("#file-button");
+  await openMenu(page, "import");
   await page.click("#component-open");
   await page.click("#component-txt");
   await page.selectOption("#component-profile", "render");

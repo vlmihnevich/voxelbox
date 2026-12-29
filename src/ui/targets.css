@@ -16,7 +16,7 @@
 }
 #layers:has(#paint-layer:enabled:is(:hover, :focus-visible)) .layer-row.selected,
 #layers:has(#select-layer:enabled:is(:hover, :focus-visible)) .layer-row.active {
-  box-shadow: inset 2px 0 var(--accent);
+  box-shadow: inset 2px 0 var(--primary);
 }
 #tool-tip {
   max-width: min(360px, calc(100vw - 12px));
@@ -37,11 +37,11 @@
   font-weight: 500;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--border);
   padding-left: 10px;
 }
 #guide-info[data-limited] #guide-volume {
-  color: #f5ce88;
+  color: var(--warning);
 }
 #blocked-face {
   position: absolute;
@@ -57,7 +57,7 @@
   filter: drop-shadow(0 1px 1px #12151d);
 }
 #pointer-context {
-  color: #e1e6eb;
+  color: var(--foreground);
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;

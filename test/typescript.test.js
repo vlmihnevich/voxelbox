@@ -15,7 +15,8 @@ test("the application has a single source tree and checks every TypeScript modul
     [],
   );
   const { include, compilerOptions } = JSON.parse(readFileSync(join(project, "tsconfig.json"), "utf8"));
-  assert.deepEqual(include, ["src/**/*.ts"]);
+  assert.deepEqual(include, ["src/**/*.ts", "src/**/*.tsx"]);
+  assert.equal(compilerOptions.jsx, "react-jsx");
   for (const key of [
     "strict",
     "exactOptionalPropertyTypes",

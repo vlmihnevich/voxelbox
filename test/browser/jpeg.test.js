@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -49,7 +50,7 @@ test("JPEG takes a clean view, flattens alpha onto the selected background and l
   );
   assert.notDeepEqual(result.center, result.corner);
   assert.equal(await page.textContent("#dirty"), "");
-  await page.click("#file-button");
+  await openMenu(page, "export");
   await page.click("#export-more");
   await page.selectOption("#export-format", "iso");
   assert.ok(await page.isVisible("#export-turn"));
@@ -79,7 +80,7 @@ test("JPEG renders the current output at its own resolution and does not save th
     }
   });
   await page.waitForFunction(() => document.querySelector("#render-panel").dataset.samples === "2");
-  await page.click("#file-button");
+  await openMenu(page, "export");
   await page.click("#export-more");
   await page.selectOption("#export-format", "jpeg");
   const result = await shoot(page);

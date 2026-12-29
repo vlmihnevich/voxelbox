@@ -111,7 +111,10 @@ export function syncBrush(b: Brush, tool: BrushTool) {
     const preset = id(marquee, b.select);
     if (preset) p.marquee = preset;
   }
-  if (region) b.fillScope = b.select === "connected" ? "region" : "all";
+  if (region) {
+    p.region = b.select === "connected";
+    b.fillScope = p.region ? "region" : "all";
+  }
 }
 
 function drawMode(b: Brush) {
@@ -170,6 +173,8 @@ const shortcuts = {
 export function nativeBrushKey(ctx: BrushPanel, action: string) {
   requireValue(hasKey(shortcuts, action));
   const draft = brushSettings(ctx);
+  // The native N starts with Same Palette Color. Any explicit choice wins.
+  if (action === "connected" && ctx.brush?.presets.region === undefined) draft.set(["b_region", "0"]);
   draft.set(shortcuts[action]);
   draft.commit();
 }
@@ -266,6 +271,7 @@ export function brushSettings(ctx: BrushPanel) {
       case "b_region": {
         const connected = checked(raw, b.fillScope !== "all");
         if (write) {
+          p.region = connected;
           b.fillScope = connected ? "region" : "all";
           if (regionSelection(b)) b.select = connected ? "connected" : "color";
         }

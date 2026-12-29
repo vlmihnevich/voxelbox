@@ -36,6 +36,10 @@
       </aside>
       <section aria-labelledby="title">
         <div class="top">
+          <div class="switch" role="group" aria-label="Этап сравнения">
+            <button id="before" aria-pressed="false">До</button>
+            <button id="after" aria-pressed="true">Сейчас</button>
+          </div>
           <span id="collection"></span><span id="sequence"></span
           ><button id="prev" aria-label="Предыдущая проверка">←</button
           ><button id="next" aria-label="Следующая проверка">→</button>
@@ -76,13 +80,16 @@
           <div id="records"></div>
         </details>
         <footer>
-          MagicaVoxel 0.99.7.2 Win64 · Voxelbox 34731ab · 29 декабря 2026<br />Форма восстановлена по
-          VOX. Цвета показаны без материалов. Масштаб и ракурс общие для обеих сторон.
+          MagicaVoxel 0.99.7.2 Win64 · <span id="revision"></span> · 29 декабря 2026<br />Форма
+          восстановлена по VOX. Цвета показаны без материалов. Масштаб и ракурс общие для обеих сторон.
         </footer>
       </section>
     </main>
     <script id="audit" type="application/json">
       AUDIT_DATA
+    </script>
+    <script id="original" type="application/octet-stream">
+      ORIGINAL_DATA
     </script>
     <!-- application -->
   </body>

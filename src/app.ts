@@ -22,7 +22,7 @@ import { newBrush } from "./editor/brushes.ts";
 import { OrbitCamera, occupiedBounds } from "./view/camera.ts";
 import { viewpoints } from "./view/viewpoints.ts";
 import { Viewport } from "./view/viewport.ts";
-import { icon } from "./ui/icons.ts";
+import { bindFileAction } from "./ui/file-commands.ts";
 import { $, press, button, eventElement } from "./ui/controls.ts";
 import { navigation } from "./ui/navigation.ts";
 import { syncBrush } from "./ui/console-brush.ts";
@@ -30,6 +30,7 @@ import { commandConsole } from "./ui/console.ts";
 import { compass } from "./ui/compass.ts";
 import { panelLayout } from "./ui/layout.ts";
 import { workspace } from "./ui/workspace.ts";
+import { installToggleGroups } from "./ui/toggle-group.ts";
 import { shaderBrush } from "./ui/shader-brush.ts";
 import { manipulation } from "./ui/manipulation.ts";
 import { libraryPanel } from "./ui/library.ts";
@@ -46,11 +47,13 @@ import { shortcuts } from "./ui/shortcuts.ts";
 import { modifiers } from "./ui/modifiers.ts";
 import { targetFeedback } from "./ui/target-feedback.ts";
 import { interactionOptions } from "./ui/interaction-options.ts";
+import { installAppearance } from "./ui/appearance.ts";
 
 function status(text: string) {
   $("message").textContent = text;
 }
 
+installAppearance(status);
 const canvas = $("viewport", "canvas");
 function createViewport() {
   try {
@@ -129,7 +132,7 @@ window.addEventListener(
   true,
 );
 const display = viewSettings(base);
-const context: EditorContext = { ...base, interactions: interactionOptions($("raster-options")) };
+const context: EditorContext = { ...base, interactions: interactionOptions($("view-interaction")) };
 const manip = manipulation(context);
 const edit = modeling({ ...context, beginBox: (stroke, mode) => manip.beginBox(stroke, mode) });
 const target = targetFeedback(canvas);
@@ -254,6 +257,7 @@ function replace(next: Project, view: WorkspaceView = {}) {
   edit.releaseHints();
   render?.stop();
   viewport.world.dispose();
+  next.journal.restoresSelection = project.journal.restoresSelection;
   project = next;
   views.read(view.orbits);
   components.read(view.shaderPresets);
@@ -413,6 +417,7 @@ const world = worldEditor(context);
 context.interactions.refresh();
 const library = libraryPanel({ ...context, world });
 const modelList = modelObjects({ ...context, openModel });
+installToggleGroups();
 const ui = workspace({ ...context, previewColor: palette.previewColor });
 const advanced = advancedBrush(context);
 function playbackFrame(frame: number) {
@@ -532,12 +537,7 @@ async function captureWindow() {
     status(errorText(error));
   }
 }
-const windowButton = document.createElement("button");
-windowButton.id = "capture-window";
-windowButton.innerHTML = "<span>Снимок окна</span><kbd>Ctrl 6</kbd>";
-windowButton.prepend(icon("image"));
-windowButton.onclick = () => requestAnimationFrame(captureWindow);
-$("export-png").after(windowButton);
+bindFileAction("capture-window", () => requestAnimationFrame(captureWindow));
 shortcuts({
   ...context,
   zoom,

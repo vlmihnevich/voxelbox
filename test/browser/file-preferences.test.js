@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -88,7 +89,7 @@ test("F1 VOX resources omit only the requested chunks, while full VBOX round-tri
   await page.check("#vox-profile-dialog [value=materials]");
   await page.click("#vox-profile-dialog [data-cancel]");
   assert.equal(await run("set save_mtl"), "save_mtl 0");
-  await page.click("#file-button");
+  await openMenu(page, "export");
   const quick = await download("#export-scene");
   assert.deepEqual(
     tags(quick).filter((tag) => optional.includes(tag)),
@@ -135,7 +136,7 @@ test("F1 selected local VOX, quick OBJ and volume exports share scope and preser
   assert.deepEqual(data.nodes[0].r, [1, 2, 3]);
   assert.equal(data.nodes[0].keys.length, 0);
   assert.equal(data.models.get("m1").visibleVolume.get(2, 1, 0), 7);
-  await page.click("#file-button");
+  await openMenu(page, "export");
   assert.deepEqual(Object.keys(unzipSync(await download("#export-obj"))), ["001-A_B.obj"]);
   await run("o qb");
   assert.equal(await page.inputValue("#export-scope"), "selected");
@@ -205,11 +206,14 @@ test("late exchange results cannot publish a cancelled scope or close a reopened
   await run("o qb");
   await page.selectOption("#export-scope", "selected");
   await page.check("#export-local");
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
+    // Menu items now live in the open portal only. Exercise the same
+    // command synchronously, before the pending download gets a turn.
+    const { runFileAction } = await import("/src/ui/file-commands.ts");
     const click = (id) => document.getElementById(id).click();
     click("export-confirm");
     click("export-cancel");
-    click("export-more");
+    if (!runFileAction("export-more")) throw Error("Missing export menu command");
   });
   assert.equal(await page.inputValue("#export-scope"), "current");
   await page.selectOption("#export-format", "xraw");

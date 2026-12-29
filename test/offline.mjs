@@ -1,3 +1,4 @@
+import { openMenu } from "./browser/menubar.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -36,7 +37,7 @@ test("standalone HTML works without network access, including workers, rendering
   assert.equal(await page.locator("#swatches .chip").count(), 255);
   await page.click('button[data-panel="tools"]');
   const wait = page.waitForEvent("download");
-  await page.click("#file-button");
+  await openMenu(page, "export");
   await page.click("#export-scene");
   const scene = decodeSceneVox(await readFile(await (await wait).path()));
   assert.equal(scene.data.models.values().next().value.visibleVolume.count, 40129);
@@ -47,7 +48,7 @@ test("standalone HTML works without network access, including workers, rendering
   const model = new VoxelDocument();
   model.layers[0].volume.set(1, 2, 3, 12);
   const prepared = encodeWorkspace(initialData(model, "Метка"));
-  await page.click("#file-button");
+  await openMenu(page, "import");
   await page.click("#import-scene");
   await page.setInputFiles("#scene-file", {
     name: "marker.vbox",
@@ -149,6 +150,7 @@ test("standalone HTML works without network access, including workers, rendering
     assert.equal(await page.textContent("#error"), "");
     const value = Number(await page.getAttribute("#percent", "data-value"));
     assert.ok(Number.isFinite(value) && value > 0);
+    assert.ok(value <= 5, id + " exceeds the 5% tolerance: " + value);
     assert.equal(
       await page.locator("#tolerance").evaluate((el) => el.classList.contains("over")),
       value > 5,

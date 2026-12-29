@@ -29,7 +29,7 @@
   margin-bottom: 6px;
 }
 .component-dialog label:has(input:disabled) {
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .component-dialog label:has(input:enabled) {
   cursor: pointer;
@@ -46,10 +46,10 @@
   white-space: pre-line;
 }
 .component-dialog [role="alert"] {
-  color: var(--danger);
+  color: var(--destructive);
 }
 .component-warnings {
-  color: var(--accent);
+  color: var(--primary);
   line-height: 1.5;
 }
 .component-warnings:not(:empty),
@@ -57,7 +57,7 @@
   margin-top: 10px;
 }
 .component-picker span {
-  color: var(--muted);
+  color: var(--muted-foreground);
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
@@ -71,12 +71,12 @@
   gap: 2px 18px;
   padding: 6px 0;
   margin-bottom: 8px;
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--border);
 }
 .component-list small {
   margin-left: auto;
   font: 11px var(--mono);
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .component-list input {
   flex-shrink: 0;

@@ -1,3 +1,4 @@
+import { openMenu } from "../browser/menubar.js";
 // QA-14. Compare a static copy and a linked instance from MagicaVoxel.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -15,14 +16,14 @@ for (const [label, source] of [
     const { page, errors } = await editor({ after: (f) => cleanup.unshift(f) });
     const text = (s) => page.getByText(s, { exact: true }).filter({ visible: true }).first();
     const save = async (stage) => {
-      await text("Файл").click();
+      await openMenu(page, "export");
       const [download] = await Promise.all([
         page.waitForEvent("download"),
         page.locator("#export-scene").click(),
       ]);
       await download.saveAs(join(dir, label + stage + ".vox"));
     };
-    await page.mouse.click(1312, 24);
+    await page.click("#help");
     await page
       .locator("select:visible")
       .filter({ hasText: "MagicaVoxel" })

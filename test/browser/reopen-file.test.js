@@ -21,6 +21,7 @@ test("delayed close cannot clear the next file or stop a newly opened import wor
     for (const interrupted of [false, true]) {
       const second = await page.evaluate(
         async ({ button, dialog, input, bytes, interrupted }) => {
+          const { runFileAction } = await import("/src/ui/file-commands.ts");
           const $ = (name) => document.getElementById(name);
           const box = $(dialog),
             field = $(input);
@@ -33,7 +34,7 @@ test("delayed close cannot clear the next file or stop a newly opened import wor
             field.dispatchEvent(new Event("change", { bubbles: true }));
           }
           const open = () => {
-            $(button).click();
+            if (!runFileAction(button)) throw Error("Missing import action " + button);
             if (dialog === "components") $("component-import").click();
           };
           open();

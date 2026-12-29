@@ -52,6 +52,9 @@ export async function packScene<T extends Pick<SceneData, "models" | "patterns">
 ) {
   const transfer: ArrayBuffer[] = [],
     models = new Map<string, TransferLayer[]>();
+  // Scene VOX exports flatten each document. Keep one transferred buffer
+  // for independent shapes which still share their original COW storage.
+  const snapshots = visible && !clip && !byModel ? new WeakMap<object, TransferLayer>() : null;
   let total = 0;
   for (const [id, doc] of data.models) {
     const layers: TransferLayer[] = [];
@@ -60,6 +63,11 @@ export async function packScene<T extends Pick<SceneData, "models" | "patterns">
       ? [{ name: "Слой 1", locked: false, visible: true, volume: clip?.volume ?? doc.visibleVolume }]
       : doc.layers;
     for (const { volume, name, visible: shown, locked } of sources) {
+      const previous = snapshots?.get(volume.storageIdentity);
+      if (previous) {
+        layers.push(previous);
+        continue;
+      }
       const box = clip?.box,
         min = box?.min ?? [0, 0, 0];
       const size = box ? extent(box) : volume.size;
@@ -89,14 +97,16 @@ export async function packScene<T extends Pick<SceneData, "models" | "patterns">
       await visitVolume(volume, record, checkpoint, box);
       if (clip && !count) throw Error("В выделении нет вокселей.");
       transfer.push(cells.buffer);
-      layers.push({
+      const packed = {
         name,
         visible: shown,
         locked,
         size,
         dense,
         cells: dense ? cells : cells.subarray(0, at),
-      });
+      };
+      layers.push(packed);
+      snapshots?.set(volume.storageIdentity, packed);
       if (checkpoint) await checkpoint();
     }
     models.set(id, layers);
@@ -110,12 +120,16 @@ export async function unpackScene<
   T extends { palette: Uint32Array; models: Map<string, TransferLayer[]>; patterns?: never },
 >(data: T, checkpoint?: Checkpoint, map?: Uint8Array) {
   const models = new Map<string, VoxelDocument>();
+  const restored = new WeakMap<TransferLayer, VoxelVolume>();
   for (const [id, layers] of data.models) {
     let doc: VoxelDocument | undefined;
-    for (const { name, visible, locked, size, dense, cells } of layers) {
-      const volume = new VoxelVolume(size),
+    for (const layer of layers) {
+      const { name, visible, locked, size, dense, cells } = layer;
+      const prior = restored.get(layer);
+      const volume = prior ? prior.clone() : new VoxelVolume(size),
         [w, h] = size;
-      for (let base = 0; base < cells.length; base += 65536) {
+      if (!prior) restored.set(layer, volume);
+      for (let base = 0; !prior && base < cells.length; base += 65536) {
         const end = Math.min(cells.length, base + 65536);
         if (dense) {
           for (let i = base; i < end; i++)

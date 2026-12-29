@@ -16,7 +16,7 @@ function progress(name: string, controller: AbortController) {
     <div class="row" style="justify-content:space-between">
       <div style="min-width:0">
         <h2 role="status">Чтение файла…</h2>
-        <p style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)"></p>
+        <p style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted-foreground)"></p>
       </div>
       <button type="button" title="Отменить открытие (Esc)">Отмена</button>
     </div>

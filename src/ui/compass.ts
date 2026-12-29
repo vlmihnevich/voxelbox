@@ -64,10 +64,11 @@ export function compass(context: CompassContext) {
   const fieldset = document.createElement("div");
   fieldset.innerHTML = `
     <label class="row">Ориентация<select id="view-widget"><option value="cube">Куб видов</option><option value="axes">Оси</option><option value="off">Скрыть</option></select></label>
-    <label class="row"><input type="checkbox" id="ruler">Линейка</label>
+    <label class="row"><input type="checkbox" id="ruler">Линейка</label>`;
+  $("view-steps").innerHTML = `
     <label class="row">Шаг по XY<input type="number" min="0.01" max="100" id="xy-step" step="any" value="1"></label>
     <label class="row">Шаг по Z<input type="number" min="0.01" max="100" id="z-step" step="any" value="1"></label>`;
-  $("view-options").append(fieldset);
+  $("view-camera-pane").append(fieldset);
   const cube = cubeWidget(context),
     ruler = rulerWidget(context);
   const choice = select("view-widget"),

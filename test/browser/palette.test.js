@@ -64,11 +64,13 @@ test("palette row notes, usage mask and files survive an import or its cancellat
   assert.ok(hidden > 0 && hidden < 255);
   await page.click("#pal-filter");
   await chip(page, 255).click({ button: "right" });
+  await page.click("#pal-notes-button");
   await page.fill("#pal-note", "Окна");
   await page.press("#pal-note", "Enter");
   assert.equal(await page.textContent("#pal-annotation"), "Окна");
   for (const format of ["json", "png", "rgb"]) {
     await page.click("#pal-more");
+    await page.click("#pal-files-button");
     await page.selectOption("#pal-format", format);
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#pal-export")]);
     const data = await readFile(await download.path());
@@ -115,6 +117,7 @@ test("the renderer edits materials for a palette group as a single history entry
   await openPanel(page, "palette");
   async function readMaterials() {
     await page.click("#pal-more");
+    await page.click("#pal-files-button");
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#pal-export")]);
     return JSON.parse(await readFile(await download.path(), "utf8")).materials;
   }
@@ -225,6 +228,7 @@ test("four palette shortcuts share the preset menu, keep a full manual import an
   assert.equal(await page.inputValue("#pal-preset"), "pal1");
   await page.keyboard.press("Escape");
   await page.click("#pal-more");
+  await page.click("#pal-presets-button");
   await page.selectOption("#pal-preset", "artist");
   await page.click("#pal-default");
   assert.deepEqual(await colors(page), previous);

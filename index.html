@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#212225" />
+    <meta name="theme-color" content="#181a1f" />
     <title>Voxelbox — воксельный редактор</title>
     <script type="importmap">
       { "imports": {
@@ -12,6 +12,7 @@
         "oidn-webgpu": "./node_modules/oidn-webgpu/dist/oidn.js"
       } }
     </script>
+    <link rel="stylesheet" href="./src/ui/theme.css" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./src/ui/extended.css" />
     <link rel="stylesheet" href="./src/ui/rotation.css" />
@@ -22,6 +23,9 @@
     <link rel="stylesheet" href="./render.css" />
     <link rel="stylesheet" href="./src/ui/workspace.css" />
     <link rel="stylesheet" href="./src/ui/targets.css" />
+    <link rel="stylesheet" href="./src/ui/world-menu.css" />
+    <link rel="stylesheet" href="./src/ui/appearance.css" />
+    <link rel="stylesheet" href="./src/ui/palette-menu.css" />
   </head>
   <body data-mode="model">
     <header class="topbar">
@@ -36,43 +40,17 @@
             <path fill="#37c69f" d="M22.4 15 17 18v4.4l5.4-3Z"/>
           </svg><span>Voxelbox</span>
         </h1>
-        <button id="file-button" class="flat" aria-controls="file-menu" aria-expanded="false" aria-label="Файл">
-          <i data-icon="menu"></i><span>Файл</span><i data-icon="chevron"></i>
-        </button>
-        <div id="file-menu" class="popup menu" hidden>
-          <h3 id="file-name-mobile"></h3>
-          <div class="file-column">
-            <h3>Проект</h3>
-            <button id="new"><i data-icon="new"></i>Новый проект</button>
-            <button id="open"><i data-icon="open"></i>Открыть…</button>
-            <button id="demo"><i data-icon="cube"></i>Демо-модель</button>
-            <button id="recover"><i data-icon="history"></i>Резервные копии</button>
-            <h3>Сохранение</h3>
-            <button data-click="save"><i data-icon="save"></i>Сохранить проект<kbd>Ctrl S</kbd></button>
-            <button id="save-as"><i data-icon="save-as"></i>Сохранить как…</button>
-            <h3>Редактор</h3>
-            <button data-click="timeline-toggle"><i data-icon="film"></i>Шкала времени</button>
-            <button data-click="help"><i data-icon="help"></i>Сочетания клавиш<kbd>?</kbd></button>
-          </div>
-          <div class="file-column">
-            <h3>Импорт</h3>
-            <button id="import-image"><i data-icon="image"></i>Изображение</button>
-            <button id="import-obj"><i data-icon="mesh"></i>Модель OBJ</button>
-            <button id="frame-import"><i data-icon="film"></i>Кадры анимации…</button>
-            <input type="file" id="frame-files" hidden multiple accept=".png,.jpg,.jpeg,.webp,.vox,.vbox">
-            <h3>Экспорт</h3>
-            <button id="export" title="Объединить видимые слои в одну модель MagicaVoxel"><i data-icon="cube"></i>Модель<kbd>VOX</kbd></button>
-            <button id="export-scene"><i data-icon="world"></i>Сцена<kbd>VOX</kbd></button>
-            <button id="export-obj"><i data-icon="mesh"></i>Поверхность<kbd>OBJ</kbd></button>
-            <button id="export-ply"><i data-icon="mesh"></i>Поверхность<kbd>PLY</kbd></button>
-            <button id="export-png"><i data-icon="image"></i>Изображение<kbd>PNG</kbd></button>
-            <button id="export-slices"><i data-icon="layers"></i>Срезы</button>
-          </div>
+        <div id="main-menu">
+          <button type="button" id="file-button" aria-label="Файл" aria-haspopup="menu" aria-expanded="false"><i data-icon="menu"></i><span>Файл</span></button>
+          <button type="button" id="import-button" aria-haspopup="menu" aria-expanded="false">Импорт</button>
+          <button type="button" id="export-button" aria-haspopup="menu" aria-expanded="false">Экспорт</button>
+          <button type="button" id="view-button" aria-haspopup="menu" aria-expanded="false">Вид</button>
         </div>
+        <input type="file" id="frame-files" hidden multiple accept=".png,.jpg,.jpeg,.webp,.vox,.vbox" />
         <input hidden type="file" id="input" accept=".vox,.vbox" />
         <span class="file"><i data-icon="document"></i><strong id="filename">untitled.vbox</strong><span id="dirty"></span></span>
       </div>
-      <nav id="modes" aria-label="Режим работы">
+      <nav id="modes" data-slot="toggle-group" data-variant="segmented" aria-label="Режим работы">
         <button data-mode="model" aria-pressed="true"><i data-icon="cube"></i>Модель</button>
         <button data-mode="world" aria-pressed="false"><i data-icon="world"></i>Мир</button>
         <button data-mode="render" aria-pressed="false"><i data-icon="render"></i>Рендер</button>
@@ -82,15 +60,16 @@
         <button id="redo" class="flat" aria-label="Повторить" title="Повторить (Ctrl/⌘ Shift Z)"><i data-icon="redo"></i></button>
         <button id="timeline-toggle" class="flat" aria-label="Шкала времени" title="Шкала времени" aria-controls="timeline" aria-pressed="false"><i data-icon="film"></i></button>
         <button id="help" class="flat" aria-label="Сочетания клавиш" title="Сочетания клавиш (?)"><i data-icon="help"></i></button>
-        <button id="save" aria-label="Сохранить проект" title="Сохранить проект (Ctrl/⌘ S)"><i data-icon="save"></i><span>Сохранить</span></button>
+        <span id="appearance-control"><button id="theme-toggle" type="button" class="flat" aria-label="Оформление" title="Оформление"><i data-icon="sun"></i></button></span>
+        <button id="save" data-slot="button" data-variant="default" data-size="sm" aria-label="Сохранить проект" title="Сохранить проект (Ctrl/⌘ S)"><i data-icon="save"></i><span>Сохранить</span></button>
       </div>
     </header>
     <main data-panel="tools">
       <nav id="tool-rail" aria-label="Панель инструментов">
-        <div id="rail-geometry" role="group" aria-label="Преобразования"></div>
+        <div id="rail-geometry" data-slot="toggle-group" role="group" aria-label="Преобразования"></div>
         <button id="rail-color" aria-controls="palette" aria-label="Открыть палитру" title="Текущий цвет · Открыть палитру"></button>
       </nav>
-      <nav class="panel-switch" aria-label="Рабочая панель">
+      <nav class="panel-switch" data-slot="toggle-group" data-variant="line" aria-label="Рабочая панель">
         <button data-panel="tools" aria-controls="inspector" aria-pressed="true"><i data-icon="sliders"></i><span>Кисть</span></button>
         <button id="material-tab" data-panel="palette" aria-controls="palette" aria-pressed="false"><span id="quick-color"></span><span id="panel-color">Палитра</span><span id="material-scope-badge" aria-label="Все 255 цветов">×255</span></button>
         <button id="panel-layers" data-panel="layers" aria-controls="stack-tabs" aria-pressed="false">Слои</button>
@@ -98,7 +77,7 @@
       </nav>
       <aside id="inspector" class="left" aria-label="Инструменты модели">
         <section id="toolbox" aria-label="Инструменты">
-          <div id="tools" role="group" aria-label="Действие">
+          <div id="tools" data-slot="toggle-group" role="group" aria-label="Действие">
             <button data-tool="add" aria-pressed="true" aria-label="Добавить" title="Добавлять воксели (A / T)"><i data-icon="add"></i><span>Добавить</span><kbd>A</kbd></button>
             <button data-tool="erase" aria-pressed="false" aria-label="Стереть" title="Стирать воксели (E / R)"><i data-icon="eraser"></i><span>Стереть</span><kbd>E</kbd></button>
             <button data-tool="paint" aria-pressed="false" aria-label="Покрасить" title="Красить воксели (P)"><i data-icon="brush"></i><span>Покрасить</span><kbd>P</kbd></button>
@@ -111,7 +90,7 @@
             <h2 id="brush-verb">Добавить</h2>
             <span id="brush-action"><span></span><kbd></kbd></span>
           </div>
-          <div id="brushes" class="tool-grid" role="group" aria-label="Форма кисти">
+          <div id="brushes" data-slot="toggle-group" class="tool-grid" role="group" aria-label="Форма кисти">
             <button data-brush="voxel" title="Свободное рисование (V)"><i data-icon="cube"></i>Воксель</button>
             <button data-brush="line" title="Прямая линия (L)"><i data-icon="line"></i>Линия</button>
             <button data-brush="box" title="Прямоугольный объём (B)"><i data-icon="box"></i>Блок</button>
@@ -132,7 +111,7 @@
         </section>
         <section id="select-panel" hidden>
           <div class="section-heading"><h2>Выделить</h2><span id="select-method"></span></div>
-          <div id="select-tools" class="tool-grid" role="group" aria-label="Способ выделения">
+          <div id="select-tools" data-slot="toggle-group" class="tool-grid" role="group" aria-label="Способ выделения">
             <button data-select="box" title="По двум противоположным углам"><i data-icon="box"></i>Объём</button>
             <button data-select="marquee" title="Рамка на экране"><i data-icon="marquee"></i>Рамка</button>
             <button data-select="lasso" title="Контур на экране"><i data-icon="lasso"></i>Лассо</button>
@@ -140,7 +119,7 @@
             <button data-select="connected" title="Связанные воксели"><i data-icon="connected"></i>Связные</button>
             <button data-select="color" title="Все воксели одного цвета"><i data-icon="pipette"></i>По цвету</button>
           </div>
-          <div id="select-modes" class="row segments">
+          <div id="select-modes" data-slot="toggle-group" class="row segments">
             <button data-combine="replace" aria-label="Новое выделение" title="Новое выделение"><i data-icon="replace"></i></button>
             <button data-combine="add" aria-label="Добавить к выделению" title="Добавить к выделению"><i data-icon="union"></i></button>
             <button data-combine="subtract" aria-label="Вычесть из выделения" title="Вычесть из выделения"><i data-icon="subtract"></i></button>
@@ -152,7 +131,7 @@
             <label for="radius">Радиус</label>
             <input type="range" id="radius-range" min="0" max="16" aria-label="Радиус кисти">
             <input id="radius" type="number" min="0" max="16">
-            <div id="brush-tips" role="group" aria-label="Форма следа">
+            <div id="brush-tips" data-slot="toggle-group" role="group" aria-label="Форма следа">
               <button data-tip="cube" title="Кубический след" aria-label="Куб"><i data-icon="cube"></i></button>
               <button data-tip="round" title="Круглый след" aria-label="Шар"><i data-icon="sphere"></i></button>
             </div>
@@ -171,7 +150,7 @@
               <option value="off">Не учитывать</option>
             </select>
           </label>
-          <div class="row" id="mirror">Зеркало
+          <div class="row" id="mirror" data-slot="toggle-group" data-variant="outline" role="group" aria-label="Зеркало">Зеркало
             <button data-mirror="x" title="Зеркало по X">X</button>
             <button data-mirror="y" title="Зеркало по Y">Y</button>
             <button data-mirror="z" title="Зеркало по Z">Z</button>
@@ -251,21 +230,21 @@
         <canvas id="viewport" tabindex="0" aria-label="Воксельная сетка. Левая кнопка применяет инструмент. Правая вращает модель. Средняя кнопка или Shift с правой сдвигает вид. Стрелки вращают камеру, плюс и минус меняют масштаб."></canvas>
         <canvas id="render-canvas" aria-hidden="true"></canvas>
         <div class="stage-top">
-          <div class="view-group">
+          <div class="view-group" data-slot="button-group">
             <button id="touch-draw" aria-label="Рисовать пальцем" title="Рисовать пальцем" aria-pressed="false"><i data-icon="brush"></i></button>
             <button id="projection" title="Переключить проекцию (O)"><i data-icon="cube"></i><span id="view-label">Ортография</span></button>
             <button id="views" aria-label="Ракурсы" title="Ракурсы" aria-controls="view-menu" aria-expanded="false"><i data-icon="chevron"></i></button>
             <div class="popup menu" id="view-menu" hidden>
               <button data-view="iso">Изометрия</button>
-              <button data-view="front">Спереди<kbd>−Y</kbd></button>
-              <button data-view="back">Сзади<kbd>+Y</kbd></button>
-              <button data-view="left">Слева<kbd>−X</kbd></button>
-              <button data-view="right">Справа<kbd>+X</kbd></button>
-              <button data-view="top">Сверху<kbd>+Z</kbd></button>
-              <button data-view="bottom">Снизу<kbd>−Z</kbd></button>
+              <button data-view="front">Спереди<span class="view-axis">−Y</span></button>
+              <button data-view="back">Сзади<span class="view-axis">+Y</span></button>
+              <button data-view="left">Слева<span class="view-axis">−X</span></button>
+              <button data-view="right">Справа<span class="view-axis">+X</span></button>
+              <button data-view="top">Сверху<span class="view-axis">+Z</span></button>
+              <button data-view="bottom">Снизу<span class="view-axis">−Z</span></button>
             </div>
           </div>
-          <div class="view-group">
+          <div class="view-group" data-slot="button-group">
             <button id="reset" title="Вписать модель (F)" aria-label="Вписать модель"><i data-icon="focus"></i></button>
             <button id="grid" title="Сетка" aria-label="Сетка"><i data-icon="grid"></i></button>
             <button id="edges" title="Рёбра" aria-label="Рёбра"><i data-icon="edges"></i></button>
@@ -344,7 +323,7 @@
           <label class="row" title="Повторять геометрию между крайними ключами"><input id="loop-shape" type="checkbox">Модель</label>
           <button id="frame-render" data-close>Экспорт анимации</button>
           <hr>
-          <button id="frame-open" data-click="frame-import" data-close>Импортировать кадры…</button>
+          <button id="frame-open" data-close>Импортировать кадры…</button>
           <button id="frame-pack" data-close>Объекты в анимацию…</button>
           <button id="frame-unpack" data-close>Ключи в объекты…</button>
         </div>
@@ -422,50 +401,75 @@
             <button id="pal-gradient" data-close>Градиент по крайним цветам</button>
             <p id="pal-scope" class="hint"></p>
           </div>
-          <div id="pal-menu" class="popup" hidden>
-            <div class="row segments">
-              <button id="pal-all" data-close>Все</button>
-              <button id="pal-invert" data-close>Инверсия</button>
-              <button id="pal-clear" data-close>Снять</button>
-            </div>
-            <div class="menu">
-              <button id="pal-row" data-close>Выбрать ряд</button>
-              <button id="pal-used" data-close>Выбрать занятые цвета</button>
-              <button id="pal-select" title="Shift добавляет к выделению, Shift + Alt вычитает" data-close>Выделить воксели по цветам</button>
-              <button id="pal-flag" title="Shift добавляет цвета, Shift + Alt вычитает" data-close>Выбрать цвета выделения</button>
-              <button id="pal-random" title="Раскрасить воксели активного слоя выбранными цветами" data-close>Случайная раскраска</button>
+          <div id="pal-menu" class="popup" role="dialog" aria-label="Меню палитры" hidden>
+            <div id="pal-commands" role="menu" aria-label="Действия с палитрой">
+              <div role="group" aria-label="Выбор цветов">
+                <button id="pal-all" role="menuitem" data-close>Выбрать все цвета<kbd data-key="A"></kbd></button>
+                <button id="pal-row" role="menuitem" data-close>Выбрать ряд</button>
+                <button id="pal-used" role="menuitem" data-close>Выбрать занятые цвета</button>
+                <button id="pal-invert" role="menuitem" data-close>Инвертировать выбор<kbd data-key="I"></kbd></button>
+                <button id="pal-clear" role="menuitem" title="Оставить только текущий цвет" data-close>Снять выделение</button>
+              </div>
               <hr>
-              <button id="pal-copy" data-close>Копировать цвета и материалы</button>
-              <button id="pal-paste" data-close>Вставить с текущего индекса</button>
-              <button id="pal-copy-hex" data-close>Копировать HEX</button>
-              <button id="pal-paste-hex" data-close>Вставить HEX</button>
+              <div role="group" aria-label="Воксели">
+                <button id="pal-select" role="menuitem" title="Shift добавляет к выделению, Alt вычитает" data-close>Выделить воксели по цветам</button>
+                <button id="pal-flag" role="menuitem" title="Shift добавляет цвета, Alt вычитает" data-close>Выбрать цвета выделения</button>
+                <button id="pal-random" role="menuitem" title="Раскрасить воксели активного слоя выбранными цветами" data-close>Случайная раскраска</button>
+              </div>
+              <hr>
+              <div role="group" aria-label="Буфер обмена">
+                <button id="pal-copy" role="menuitem" data-close>Копировать цвета и материалы<kbd data-key="C"></kbd></button>
+                <button id="pal-paste" role="menuitem" data-close><span id="pal-paste-label">Вставить с текущего индекса</span><kbd data-key="V"></kbd></button>
+                <button id="pal-copy-hex" role="menuitem" data-close>Копировать HEX</button>
+                <button id="pal-paste-hex" role="menuitem" data-close>Вставить HEX</button>
+              </div>
+              <hr>
+              <div role="group" aria-label="Управление палитрой">
+                <button id="pal-notes-button" role="menuitem" aria-controls="pal-notes">Заметки к рядам<i data-icon="chevronRight"></i></button>
+                <button id="pal-files-button" role="menuitem" aria-controls="pal-files">Импорт и экспорт<i data-icon="chevronRight"></i></button>
+                <button id="pal-presets-button" role="menuitem" aria-controls="pal-presets">Готовые палитры<i data-icon="chevronRight"></i></button>
+              </div>
             </div>
-            <hr>
-            <label for="pal-note" id="pal-row-label">Заметка к ряду</label>
-            <input id="pal-note" maxlength="256" autocomplete="off" placeholder="Название или заметка">
-            <hr>
-            <label class="row"><input type="checkbox" id="pal-subset">Импорт в выбранные ячейки</label>
-            <button id="pal-import" data-close>Открыть палитру…</button>
-            <input type="file" id="pal-file" hidden accept=".json,.txt,.png">
-            <div class="row">
-              <select id="pal-format" aria-label="Формат палитры">
-                <option value="json">JSON · всё</option>
-                <option value="rgb">TXT · RGB</option>
-                <option value="png">PNG · RGB</option>
-              </select>
-              <button id="pal-export" data-close>Сохранить</button>
+            <div id="pal-notes" class="pal-page" role="group" aria-labelledby="pal-notes-button" hidden>
+              <button class="pal-back" aria-label="Вернуться в меню палитры"><i data-icon="chevronRight"></i>Заметки к рядам</button>
+              <div class="pal-fields">
+                <label for="pal-note" id="pal-row-label">Заметка к ряду</label>
+                <input id="pal-note" maxlength="256" autocomplete="off" placeholder="Название или заметка">
+              </div>
             </div>
-            <hr>
-            <div class="row">
-              <select id="pal-preset" aria-label="Готовая палитра">
-                <option value="basic">0 · Стандартная VOX</option>
-                <option value="artist" selected>1 · Оттенки</option>
-                <option value="gray">2 · Серая шкала</option>
-                <option value="clay">3 · Глина</option>
-                <option value="studio">Студия</option>
-                <option value="clear">Чистая палитра</option>
-              </select>
-              <button id="pal-default" title="Заменить все цвета выбранной палитрой" data-close>Применить</button>
+            <div id="pal-files" class="pal-page" role="group" aria-labelledby="pal-files-button" hidden>
+              <button class="pal-back" aria-label="Вернуться в меню палитры"><i data-icon="chevronRight"></i>Импорт и экспорт</button>
+              <div class="pal-fields">
+                <h3>Импорт</h3>
+                <label class="row"><input type="checkbox" id="pal-subset">Только в выбранные ячейки</label>
+                <button id="pal-import" data-variant="outline" data-close><i data-icon="open"></i>Открыть палитру…</button>
+                <input type="file" id="pal-file" hidden accept=".json,.txt,.png">
+              </div>
+              <hr>
+              <div class="pal-fields">
+                <label for="pal-format">Формат экспорта</label>
+                <select id="pal-format" aria-label="Формат палитры">
+                  <option value="json">JSON · цвета, материалы и заметки</option>
+                  <option value="rgb">TXT · цвета RGB</option>
+                  <option value="png">PNG · цвета RGB</option>
+                </select>
+                <button id="pal-export" data-variant="outline" data-close><i data-icon="save"></i>Сохранить палитру…</button>
+              </div>
+            </div>
+            <div id="pal-presets" class="pal-page" role="group" aria-labelledby="pal-presets-button" hidden>
+              <button class="pal-back" aria-label="Вернуться в меню палитры"><i data-icon="chevronRight"></i>Готовые палитры</button>
+              <div class="pal-fields">
+                <select id="pal-preset" aria-label="Готовая палитра">
+                  <option value="basic">0 · Стандартная VOX</option>
+                  <option value="artist" selected>1 · Оттенки</option>
+                  <option value="gray">2 · Серая шкала</option>
+                  <option value="clay">3 · Глина</option>
+                  <option value="studio">Студия</option>
+                  <option value="clear">Чистая палитра</option>
+                </select>
+                <canvas id="pal-preset-preview" width="16" height="16" aria-label="Образцы цветов выбранной палитры"></canvas>
+                <button id="pal-default" title="Заменить все цвета выбранной палитрой" class="primary" data-close>Заменить все цвета</button>
+              </div>
             </div>
           </div>
           <div id="quick-swatches" role="group" aria-label="Быстрые цвета"></div>
@@ -491,7 +495,7 @@
           </div>
           <p id="pal-annotation" hidden></p>
         </section>
-        <nav id="stack-tabs" aria-label="Состав проекта">
+        <nav id="stack-tabs" data-slot="toggle-group" data-variant="line" aria-label="Состав проекта">
           <button id="layers-tab" aria-pressed="true" aria-controls="layers"><i data-icon="layers"></i>Слои <span id="layer-count"></span></button>
           <button id="objects-tab" aria-pressed="false" aria-controls="model-objects"><i data-icon="world"></i>Объекты <span id="model-object-count"></span></button>
         </nav>
@@ -539,21 +543,25 @@
         <button class="flat" aria-label="Закрыть" data-close><i data-icon="close"></i></button>
       </div>
       <div class="shortcut-bar">
-        <nav aria-label="Раздел справки">
+        <nav aria-label="Раздел справки" data-slot="toggle-group" data-variant="segmented">
           <button id="keys-help" aria-controls="key-list" aria-pressed="true">Справка</button>
           <button id="keys-edit" aria-controls="binding-list" aria-pressed="false">Назначения</button>
         </nav>
         <label>Профиль<select id="key-profile"><option value="voxelbox">Voxelbox</option><option value="magic">MagicaVoxel</option></select></label>
-        <input type="search" id="key-search" aria-label="Найти команду" placeholder="Команда или клавиша">
+        <input type="search" id="key-search" aria-label="Найти команду" placeholder="Команда или клавиша" autofocus>
       </div>
       <div id="key-settings-hint" hidden>
         <span id="key-status" role="status"></span>
         <button id="keys-reset" title="Вернуть стандартные клавиши активного профиля">Сбросить профиль</button>
       </div>
-      <div class="key-scroll">
-        <div id="key-list"></div>
-        <div id="binding-list" hidden></div>
-        <p class="hint" id="key-empty" hidden>Нет совпадений</p>
+      <div class="shortcut-content">
+        <nav id="key-categories" data-slot="toggle-group" aria-label="Категории команд"></nav>
+        <select id="key-category" aria-label="Категория команд"></select>
+        <div class="key-scroll" tabindex="0" role="region" aria-label="Список команд">
+          <div id="key-list"></div>
+          <div id="binding-list" hidden></div>
+          <p class="hint" id="key-empty" hidden>Нет совпадений</p>
+        </div>
       </div>
     </dialog>
     <script type="module" src="./src/app.ts"></script>

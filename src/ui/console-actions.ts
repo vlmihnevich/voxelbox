@@ -1,3 +1,4 @@
+import { runFileAction, type FileCommand } from "./file-commands.ts";
 import type { ConsoleContext, ParsedCommand } from "./console-context.ts";
 import { nativeProfiles, type NativeProfile } from "../io/native-settings.ts";
 import { hasKey } from "../model/values.ts";
@@ -91,6 +92,11 @@ export function isPanelAction({ name, args }: ParsedCommand) {
     (name === "set" && panelSettings.includes(args[0])) ||
     (hasKey(paletteButtons, name) && Object.hasOwn(paletteButtons[name], args[0]))
   );
+}
+
+function menuCommand(id: FileCommand, message: string) {
+  requireValue(runFileAction(id), "Действие меню сейчас недоступно.");
+  return message;
 }
 
 function click(button: string | HTMLElement | null, message?: string) {
@@ -305,9 +311,9 @@ export function runAction(ctx: ConsoleContext, { name, args, sprites }: ParsedCo
       return click("rt-hdr", "Выберите панораму HDR");
     case "snap":
       oneOf(args, actionOptions.snap);
-      if (arg) return click("export-png", "Запрошен снимок сцены PNG");
+      if (arg) return menuCommand("export-png", "Запрошен снимок сцены PNG");
       ctx.closeConsole();
-      return click("capture-window", "Запрошен снимок окна PNG");
+      return menuCommand("capture-window", "Запрошен снимок окна PNG");
     case "name":
       arity(args, 0, 1);
       return "Имя для сохранения · " + ctx.files.suggestName(arg);
@@ -316,8 +322,11 @@ export function runAction(ctx: ConsoleContext, { name, args, sprites }: ParsedCo
     case "i_model":
       oneOf(args, ["<drop>"]);
       if (sprites)
-        return click("frame-import", "Выберите кадры для нового проекта с повтором воспроизведения.");
-      if (name === "open") return click("open", "Выберите проект");
+        return menuCommand(
+          "frame-import",
+          "Выберите кадры для нового проекта с повтором воспроизведения.",
+        );
+      if (name === "open") return menuCommand("open", "Выберите проект");
       ctx.components.openScene(name === "i" ? "scene" : "model");
       return name === "i" ? "Выберите сцену" : "Выберите файл и модель";
     case "i_comp":
@@ -333,7 +342,7 @@ export function runAction(ctx: ConsoleContext, { name, args, sprites }: ParsedCo
       }
     case "o":
       oneOf(args, actionOptions.o);
-      if (arg === "vox") return click("vox-profile", "Настройте экспорт VOX");
+      if (arg === "vox") return menuCommand("vox-profile", "Настройте экспорт VOX");
       ctx.interchange.openExport(hasKey(formats, arg) ? formats[arg] : undefined);
       return "Настройте экспорт";
     case "i_pal":
@@ -370,9 +379,9 @@ export function runAction(ctx: ConsoleContext, { name, args, sprites }: ParsedCo
     case "o_pal":
       return click("pal-export", "Запрошен экспорт палитры");
     case "new":
-      return click("new", "Укажите размеры проекта");
+      return menuCommand("new", "Укажите размеры проекта");
     case "recover":
-      return click("recover-models", "Выберите файл для восстановления моделей и палитры");
+      return menuCommand("recover-models", "Выберите файл для восстановления моделей и палитры");
     case "save":
     case "saveas":
       return ctx.files.save(name === "saveas");

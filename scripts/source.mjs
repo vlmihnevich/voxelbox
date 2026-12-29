@@ -20,6 +20,7 @@ const paths = [
   "style.css",
   "render.css",
   "parity/measurements.zip",
+  "parity/verification.zip",
 ];
 
 // Only the named source directories. Never include installed dependencies,
@@ -32,7 +33,7 @@ async function visit(folder, allowed) {
     if (entry.isFile() && allowed.test(entry.name)) paths.push(path);
   }
 }
-await visit("src", /\.(ts|css|tza|woff2|png|txt)$/);
+await visit("src", /\.(tsx?|css|tza|woff2|png|txt)$/);
 await visit("test", /\.(js|mjs|cpp)$|^Dockerfile$/);
 await visit("scripts", /\.(mjs|html|md|txt)$/);
 await visit("parity", /\.(md|js|html|css)$/);

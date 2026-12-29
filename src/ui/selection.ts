@@ -16,6 +16,7 @@ import {
   eventElement,
 } from "./controls.ts";
 import { icon } from "./icons.ts";
+import { keys } from "./bindings.ts";
 
 const dimensions = (size: Point) => size.join(" × ");
 
@@ -31,19 +32,20 @@ function transformationTools(
   };
   const transform = (name: string, axis: number, direction = 1) => {
     const s = getSession();
+    const magic = keys.profile === "magic";
     let result: boolean;
     if (name === "move") {
       const delta: Vec3 = [0, 0, 0];
       delta[axis] = direction;
       result = s.move(delta);
-    } else if (name === "scale") result = s.scale(Number(select("scale").value));
+    } else if (name === "scale") result = s.scale(Number(select("scale").value), magic);
     else if (name === "repeat") {
       if (!input("repeat").reportValidity() || !input("repeat").value) return;
-      result = s.repeat(select("repeat-axis").selectedIndex, input("repeat").valueAsNumber);
+      result = s.repeat(select("repeat-axis").selectedIndex, input("repeat").valueAsNumber, magic);
     } else if (name !== "rotate" && name !== "flip") return;
     else if (s.placement) result = s.transformPlacement(axis, name, direction);
-    else if (name === "rotate") result = s.rotate(axis, direction);
-    else result = s.flip(axis);
+    else if (name === "rotate") result = s.rotate(axis, direction, magic);
+    else result = s.flip(axis, magic);
     status(result ? "Преобразование выполнено" : "Без изменений. Проверьте границы модели и выделение");
     refresh();
   };
@@ -331,6 +333,16 @@ export function selectionPanel(
       };
     },
   );
+  const clearButtons = [
+    query<HTMLButtonElement>(root, "[data-action=clear]"),
+    query<HTMLButtonElement>(strip, "[data-quick=clear]"),
+  ];
+  function labelClear() {
+    const key = keys.profile === "magic" ? "Ctrl D" : "Esc";
+    for (const button of clearButtons) button.title = "Снять выделение (" + key + ")";
+  }
+  labelClear();
+  window.addEventListener("voxelbox-bindings", labelClear);
   return {
     act,
     render(s: EditorSession, tool: BrushTool) {

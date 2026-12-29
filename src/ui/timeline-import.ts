@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { VoxelDocument } from "../model/document.ts";
 import type { Material } from "../model/materials.ts";
 import type { Vec3 } from "../model/volume.ts";
@@ -224,8 +225,10 @@ export function sequenceImport({ openProject, status }: ImportOptions, ready: ()
       busy = false;
     }
   }
-  $("frame-import").onclick = () => $("frame-files").click();
   const picker = input("frame-files");
+  const chooseFrames = () => picker.click();
+  bindFileAction("frame-import", chooseFrames);
+  $("frame-open").onclick = chooseFrames;
   picker.onchange = () => {
     const files = [...(picker.files ?? [])];
     picker.value = "";

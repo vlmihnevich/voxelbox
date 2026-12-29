@@ -1,6 +1,6 @@
-import { artistPalette, defaultPalette, studioPalette } from "../model/palette.ts";
+import { artistPalette, defaultPalette, hex, studioPalette } from "../model/palette.ts";
 import { hasKey } from "../model/values.ts";
-import { select } from "./controls.ts";
+import { $, select } from "./controls.ts";
 
 const stock = {
   artist: artistPalette,
@@ -21,9 +21,23 @@ export function paletteSlot(name: string) {
 export function palettePresets(apply: (colors: Uint32Array) => void) {
   const menu = select("pal-preset");
   const imported = new Map<string, Uint32Array>();
-  function use() {
+  function chosen() {
     const key = menu.value;
-    const palette = hasKey(stock, key) ? stock[key]() : imported.get(key)?.slice();
+    return hasKey(stock, key) ? stock[key]() : imported.get(key)?.slice();
+  }
+  function preview() {
+    const palette = chosen();
+    const ctx = $("pal-preset-preview", "canvas").getContext("2d");
+    if (!ctx || !palette) return;
+    for (let i = 1; i < palette.length; i++) {
+      ctx.fillStyle = hex(palette[i]);
+      ctx.fillRect((i - 1) % 16, (i - 1) >> 4, 1, 1);
+    }
+  }
+  $("pal-presets").addEventListener("panelopen", preview);
+  menu.addEventListener("input", preview);
+  function use() {
+    const palette = chosen();
     if (palette) apply(palette);
   }
   function recall(key: PalettePosition) {

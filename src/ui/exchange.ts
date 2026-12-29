@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import { abortReason } from "./controls.ts";
 import type { EditorContext } from "./context.ts";
 import type { fileActions } from "./files.ts";
@@ -27,7 +28,6 @@ function imageMode(value: string): PixelMode {
   throw Error("Неизвестный режим изображения.");
 }
 import { $ } from "./controls.ts";
-import { icon } from "./icons.ts";
 import { indexedDocument } from "../io/image.ts";
 import { exportDialog } from "./exchange-export.ts";
 import { loadImages, unpackSlices } from "../io/image-files.ts";
@@ -108,16 +108,6 @@ function fileInput(id: string, accept: string, load: (files: File[]) => void) {
     if (files.length) load(files);
   };
   return input;
-}
-
-function extraButton(after: string, id: string, label: string, extension: string, symbol: string) {
-  const b = document.createElement("button");
-  b.id = id;
-  const kbd = document.createElement("kbd");
-  kbd.textContent = extension;
-  b.append(icon(symbol), label, kbd);
-  $(after).after(b);
-  return b;
 }
 
 export function exchange({
@@ -341,14 +331,8 @@ export function exchange({
     ".obj,.mtl,.png,.zip,.ply,.qb,.xraw,.slab,.vox,.xyz",
     importFiles,
   );
-  $("import-image").onclick = () => images.click();
-  $("import-image").title = "Спрайт, карта высот, стопка срезов или ZIP с PNG";
-  $("import-obj").onclick = () => models.click();
-  $("import-obj").replaceChildren(icon("mesh"), "Модель или объём…");
-  $("import-obj").title = "OBJ с MTL и PNG вместе или в ZIP, PLY, QB, XRAW, SLAB6 или XYZ";
-  $("export-slices").replaceChildren(icon("layers"), "Лист срезов");
-  const more = extraButton("export-slices", "export-more", "Другие форматы…", "", "sliders");
-  more.title = "Снимок JPEG, область экспорта, QB, XRAW, SLAB6, спрайты и сетки";
+  bindFileAction("import-image", () => images.click());
+  bindFileAction("import-obj", () => models.click());
   const openExport = exportDialog({
     getProject,
     getVolume,

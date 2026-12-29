@@ -1,3 +1,4 @@
+import { openMenu } from "../browser/menubar.js";
 // QA-13. Independent fixture and observer. No editor state or VOX codecs imported.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,7 +40,7 @@ async function probe(dir, linkedFixture) {
     };
     const save = async (file, world = false) => {
       const path = join(dir, file + ".vox");
-      await button("Файл");
+      await openMenu(p, "export");
       const [dl] = await Promise.all([
         p.waitForEvent("download"),
         p.locator(world ? "#export-scene" : "#export").click(),
@@ -47,7 +48,7 @@ async function probe(dir, linkedFixture) {
       await dl.saveAs(path);
       inspect(path);
     };
-    await p.mouse.click(1312, 24);
+    await p.click("#help");
     await p
       .locator("select:visible")
       .filter({ hasText: "MagicaVoxel" })

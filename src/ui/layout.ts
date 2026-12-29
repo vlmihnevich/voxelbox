@@ -28,7 +28,7 @@ export function panelLayout({ getMode, status, refresh, resetView, canvas }: Edi
   let config = saved(),
     pending: { id: number; x: number; width: number } | undefined,
     active: { mode: Mode; right: number; scale: number; largest: number; limit: number };
-  const root = $("view-options");
+  const root = $("view-controls-pane");
   const group = document.createElement("details");
   group.innerHTML = `
     <summary>Интерфейс</summary>

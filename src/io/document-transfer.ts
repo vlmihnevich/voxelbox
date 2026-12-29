@@ -54,8 +54,18 @@ export function prepareDocument(
   if (data.palette.buffer instanceof ArrayBuffer) transfer.push(data.palette.buffer);
   if (data.environment?.bytes.buffer instanceof ArrayBuffer)
     transfer.push(data.environment.bytes.buffer);
+  // Independent shapes may begin on the same XYZI. Structured cloning
+  // preserves this reference, so send the sparse blocks just once.
+  const snapshots = new WeakMap<object, VolumeSnapshot>();
   function pack(doc: VoxelDocument) {
-    return doc.layers.map((layer) => packLayer(layer, transfer));
+    return doc.layers.map((layer) => {
+      const { volume, ...properties } = layer;
+      const chunks = snapshots.get(volume.storageIdentity);
+      if (chunks) return { ...properties, chunks };
+      const packed = packLayer(layer, transfer);
+      snapshots.set(volume.storageIdentity, packed.chunks);
+      return packed;
+    });
   }
   const models = new Map<string, PackedLayer[]>();
   for (const [id, doc] of data.models) {
@@ -79,6 +89,7 @@ export async function restoreDocument(
 ): Promise<DecodedDocument> {
   if ("slab" in result) return result;
   const { data } = result;
+  const restored = new WeakMap<VolumeSnapshot, VoxelVolume>();
   async function restore(packed: PackedLayer[]) {
     const layers: Layer[] = [];
     // Pop in input order without shifting a large array on every iteration.
@@ -87,7 +98,10 @@ export async function restoreDocument(
       const layer = packed.pop();
       if (!layer) break;
       const { chunks, ...properties } = layer;
-      layers.push({ ...properties, volume: await VoxelVolume.fromChunks(chunks, checkpoint) });
+      const previous = restored.get(chunks);
+      const volume = previous ? previous.clone() : await VoxelVolume.fromChunks(chunks, checkpoint);
+      if (!previous) restored.set(chunks, volume);
+      layers.push({ ...properties, volume });
       if (checkpoint) await checkpoint();
     }
     if (!layers.length) throw Error("В модели нет слоёв.");

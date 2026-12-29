@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -67,7 +68,7 @@ async function start(t, size, host = original()) {
 }
 
 async function menu(page) {
-  await page.click("#file-button");
+  await openMenu(page, "import");
   await page.click("#import-scene");
   await page.locator("#import-scene-dialog").waitFor();
 }

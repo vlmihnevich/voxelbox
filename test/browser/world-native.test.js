@@ -180,6 +180,7 @@ test("Shift with an axis respects the reference switch and keeps the original vi
   await page.mouse.dblclick(...screen(609, 379));
   assert.equal(await page.getAttribute("body", "data-mode"), "world");
   await page.click("#view-settings");
+  await page.click("#view-controls-tab");
   await page.click("#interaction-options summary");
   assert.ok(!(await page.isChecked("#drag-reference")));
   await page.check("#switch-object");

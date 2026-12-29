@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -42,7 +43,7 @@ async function start(t, width = 1100) {
 }
 
 async function panel(page) {
-  await page.click("#file-button");
+  await openMenu(page, "import");
   await page.click("#component-open");
 }
 async function download(page, id) {

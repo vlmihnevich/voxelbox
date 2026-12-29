@@ -24,6 +24,51 @@ const variants = ["Flat", "Optics", ...Object.keys(surfaces), "Glazing"];
 const samples = (id) => (id === "Glazing256" ? 256 : 64);
 const saved = (id) => (id === "Glazing256" ? "Glazing" : id) + "Saved.vox";
 const referenceShots = ["Harbor", "Perspective", ...variants, "Glazing256"];
+// Eight thicknesses and five tints at normal incidence, a uniform white
+// environment behind them. Gamma is varied independently of optical depth.
+const plates = ["Tint", "TintGamma", "TintBend"];
+function attenuationChart(id) {
+  const doc = new VoxelDocument(new VoxelVolume([48, 40, 20]));
+  for (const [row, color] of [0x000000, 0x808080, 0x80ccee, 0xffd569, 0xffffff].entries()) {
+    const i = 1 + row;
+    doc.palette[i] = color;
+    doc.materials[i] = {
+      type: "glass",
+      ior: id === "TintBend" ? 1.52 : 1,
+      density: 0.08,
+      roughness: 0,
+    };
+    for (const [col, depth] of [0, 1, 2, 4, 6, 8, 12, 16].entries()) {
+      for (let x = 0; x < 6; x++)
+        for (let y = 0; y < 8; y++)
+          for (let z = 0; z < depth; z++) {
+            doc.layers[0].volume.set(6 * col + x, 8 * row + y, z, i);
+          }
+    }
+  }
+  const data = initialData(doc, "Glass plates");
+  const camera = new OrbitCamera(doc.size);
+  camera.setView("top");
+  camera.target = [0, 0, 8];
+  camera.fitByHeight = true;
+  camera.zoom = 48 / (0.68 * 40);
+  data.cameras = { 0: camera.snapshot() };
+  data.render = {
+    antiAlias: false,
+    sky: "uniform",
+    skyColor: 0xffffff,
+    skyPower: 0.8,
+    ground: false,
+    sun: false,
+    tone: "linear",
+    colorProfile: "power",
+    gamma: id === "TintGamma" ? 2.2 : 1,
+    exposure: 0,
+    denoise: 0,
+    bloom: 0,
+  };
+  return data;
+}
 function pixels(id, editor) {
   const data = execFileSync(
     "ffmpeg",
@@ -204,9 +249,15 @@ for (const id of names.length ? names : mode === "measure" ? referenceShots : va
         );
     continue;
   }
-  assert.ok(variants.includes(id) || (id === "Glazing256" && mode !== "fixtures"));
+  assert.ok(
+    variants.includes(id) || plates.includes(id) || (id === "Glazing256" && mode !== "fixtures"),
+  );
   if (mode === "fixtures") {
-    await writeFile(join(dir, id + ".vox"), encodeSceneVox(chart(id)), { flag: "wx" });
+    await writeFile(
+      join(dir, id + ".vox"),
+      encodeSceneVox(plates.includes(id) ? attenuationChart(id) : chart(id)),
+      { flag: "wx" },
+    );
   } else if (mode === "native") {
     await capture(id);
   } else if (mode === "web") {

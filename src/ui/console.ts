@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { ConsolePanelContext, ConsoleContext } from "./console-context.ts";
 import { parseJson, errorText, isList, hasKey } from "../model/values.ts";
 import { $, parent, query } from "./controls.ts";
@@ -32,12 +33,6 @@ export function commandConsole(context: ConsolePanelContext) {
   style.rel = "stylesheet";
   style.href = new URL("./console.css", import.meta.url).href;
   document.head.append(style);
-  const button = document.createElement("button");
-  button.id = "console-toggle";
-  button.setAttribute("aria-controls", "command-console");
-  button.setAttribute("aria-expanded", "false");
-  button.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9 0h7"/></svg>Консоль<kbd>F1</kbd>`;
-  query(document, '#file-menu [data-click="help"]').before(button);
   const panel = document.createElement("aside");
   panel.id = "command-console";
   panel.hidden = true;
@@ -143,7 +138,6 @@ export function commandConsole(context: ConsolePanelContext) {
   }
   function toggle(show: boolean) {
     panel.hidden = !show;
-    button.setAttribute("aria-expanded", String(show));
     if (!show) context.canvas.focus({ preventScroll: true });
     else {
       cursor = history.length;
@@ -186,7 +180,7 @@ export function commandConsole(context: ConsolePanelContext) {
   document.getElementById("fx-live")?.addEventListener("click", () => {
     if (!panel.hidden && document.body.classList.contains("shader-active")) toggle(false);
   });
-  button.onclick = () => toggle(!!panel.hidden);
+  bindFileAction("console-toggle", () => toggle(!!panel.hidden));
   query(panel, "[data-close]").onclick = () => toggle(false);
   query(panel, "[data-clear]").onclick = () => {
     log.replaceChildren();

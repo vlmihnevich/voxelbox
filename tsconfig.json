@@ -3,6 +3,7 @@
     "target": "ES2022",
     "lib": ["ES2024", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
     "module": "ESNext",
+    "jsx": "react-jsx",
     "rootDir": "src",
     "moduleResolution": "Bundler",
     "strict": true,
@@ -18,5 +19,5 @@
     "skipLibCheck": false,
     "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

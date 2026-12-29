@@ -8,6 +8,44 @@ export type TransformTrack = Transform & { keys: TransformKey[]; loopTransform?:
 type ShapeTrack = { model: string | null; shapes: ShapeKey[]; loopShape?: boolean };
 type Key = { frame: number };
 
+// A VBOX model id names an editable document. Two placements can share
+// just one document (e.g. after unpacking an animation), or the whole
+// track. Only the latter share edits to the list of keys. Ignore poses.
+export function sameShape(a: ShapeTrack, b: ShapeTrack) {
+  return (
+    a.model === b.model &&
+    !!a.loopShape === !!b.loopShape &&
+    (a.shapes === b.shapes ||
+      (a.shapes.length === b.shapes.length &&
+        a.shapes.every((k, i) => k.frame === b.shapes[i].frame && k.model === b.shapes[i].model)))
+  );
+}
+
+// Intern tracks for one operation. Most models have a single track and
+// linked VOX placements even share the same key array.
+export function shapeIndex<T extends ShapeTrack>() {
+  const first = new Map<string, T>(),
+    variants = new Map<string, T>();
+  return (node: T) => {
+    if (!node.model) return node;
+    const prior = first.get(node.model);
+    if (!prior) {
+      first.set(node.model, node);
+      return node;
+    }
+    if (sameShape(prior, node)) return prior;
+    const id = JSON.stringify([
+      node.model,
+      !!node.loopShape,
+      node.shapes.map((k) => [k.frame, k.model]),
+    ]);
+    const variant = variants.get(id);
+    if (variant) return variant;
+    variants.set(id, node);
+    return node;
+  };
+}
+
 export const LAST_FRAME = 360;
 export const defaultTimeline = (): Timeline => ({
   start: 0,

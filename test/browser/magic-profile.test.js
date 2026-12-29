@@ -91,7 +91,8 @@ test("magic: T, R and G leave global colour replacement before the next click", 
 });
 
 test("magic: quick paint, I and G keep the connected mask across undo and redo", async (t) => {
-  const { page, key, point, mask, cells, colour } = await pair(t);
+  const { page, key, command, point, mask, cells, colour } = await pair(t);
+  await command("set b_region 1");
   await key("n");
   await point(8);
   await mask(1);
@@ -116,7 +117,8 @@ test("magic: quick paint, I and G keep the connected mask across undo and redo",
 });
 
 test("magic: face paint leaves the active mask in place on undo", async (t) => {
-  const { key, point, mask, cells } = await pair(t);
+  const { key, command, point, mask, cells } = await pair(t);
+  await command("set b_region 1");
   await key("n");
   await point(8);
   await key("g");

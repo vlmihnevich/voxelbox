@@ -26,7 +26,10 @@ const menus = {
       "sel_col",
     ],
   ],
-  "ui/popup_import.hidden": [["file-button"], ["open", "i", "i_model"]],
+  "ui/popup_import.hidden": [
+    ["import-button", "file-button"],
+    ["open", "i", "i_model"],
+  ],
 };
 
 export function panelAliases(list: ParsedCommand[]) {
@@ -69,6 +72,12 @@ export function panelAliases(list: ParsedCommand[]) {
       if (typeof document === "undefined") return;
       for (const id of triggers) {
         const trigger = document.getElementById(id);
+        // On phones the single menu trigger owns all four pages.
+        if (
+          id === "file-button" &&
+          document.getElementById("file-menu")?.dataset.activeMenu !== "import"
+        )
+          continue;
         if (trigger?.getAttribute("aria-expanded") === "true") trigger.click();
       }
     },

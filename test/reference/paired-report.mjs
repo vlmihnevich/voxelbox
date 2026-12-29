@@ -193,11 +193,23 @@ function buildRow(entries, left, right, meta) {
   const delta = difference(a, b);
   return { ...meta, delta, a: display(a, left), b: display(b, right) };
 }
-export function projectPairs(zip) {
+export function projectPairs(zip, { verified = false } = {}) {
   const entries = unzipSync(zip);
+  const outcomes = {
+    Esc: "Из 441 ячейки удалены 84. В обоих редакторах осталось 357. Проверка отмены вернула и геометрию, и исходное выделение.",
+    Copies:
+      "Показан второй объект. При перекраске первого в MagicaVoxel второй сохранил все свои цвета и до, и после обмена с Voxelbox.",
+    Keys: "Кадр 1 второго экземпляра пуст в обоих случаях. Обмен через Voxelbox сохранил общую форму и 441 ячейку кадра 0.",
+    Region:
+      "При первом выборе через N затронуты оба участка цвета 53. После удаления осталось 357 ячеек.",
+    Drag: "Обе программы перенесли через границу 24 вокселя. На другой стороне сетки они сохранили свои координаты по Y и Z.",
+    Loop: "Здесь сравниваются два разных жеста. J → «Цикл» работает внутри маски. Для перехода через край всей модели теперь используется Ctrl и перетаскивание.",
+  };
   const rows = probes.map((p) => {
     const path = (s) => (p.folder ?? "QA-13") + "/" + s + ".vox";
-    return buildRow(entries, path(p.left), path(p.right), { ...p, key: "QA", via: p.layer === 0 });
+    const row = buildRow(entries, path(p.left), path(p.right), { ...p, key: "QA", via: p.layer === 0 });
+    if (verified && outcomes[p.id]) row.note = outcomes[p.id];
+    return row;
   });
   for (const [id, item] of Object.entries({ ...suite(false).cases, ...suite(true).cases })) {
     const { title, command } = item;

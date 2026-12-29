@@ -16,6 +16,10 @@ import {
   rotate,
   mirror,
   around,
+  add,
+  sub,
+  pivot,
+  worldBox,
   mergeBoxes,
   centerOf,
   validTransform,
@@ -24,13 +28,14 @@ import { insertKey } from "./frames.ts";
 import { composeTrack } from "./reparent.ts";
 import { repeatPlan, ancestors, moveToParent } from "./world-tools.ts";
 import { maxNodes } from "./group-links.ts";
-import { visitFragment } from "../editor/region.ts";
+import { extent, visitFragment } from "../editor/region.ts";
 
 type ObjectClipboard = {
   nodes: SceneNode[];
   models: Map<string, VoxelDocument>;
   entries: Map<string, SceneNode[]>;
   linked: boolean;
+  frameOnly: boolean;
   groups: Map<string, string>;
   colorOrder: readonly number[];
 };
@@ -125,8 +130,14 @@ export function transformSelection(
   return project.commit({ nodes: project.state.nodes.map((n) => changes.get(n.id) ?? n) });
 }
 
+// Same convention as a model pivot: the lower of two middle cells. Unlike a
+// rounded centre it does not drift when odd and even sides change places.
+const anchorOf = (box: Bounds) => add(box.min, pivot(extent(box)));
+
 export class Objects {
   readonly project: Project;
+  // Follow MagicaVoxel: several objects or a group behave as one rigid body.
+  magic = false;
   declare transform?: Transform;
   declare clipboard?: ObjectClipboard;
   constructor(project: Project) {
@@ -134,6 +145,18 @@ export class Objects {
   }
   get box() {
     return mergeBoxes(this.project.roots.map((it) => it.box));
+  }
+  // The fixed point of rotations. A single model always keeps its own pivot.
+  get anchor() {
+    const roots = this.project.roots,
+      box = this.box;
+    if (!box) return null;
+    if (roots.length === 1 && (roots[0].doc || !this.magic)) return roots[0].transform.t;
+    return this.magic ? anchorOf(box) : centerOf(box);
+  }
+  // Coordinates shown for the selection and changed by numeric input.
+  get position() {
+    return this.magic ? this.anchor : (this.project.roots[0]?.transform.t ?? null);
   }
   change(id: string, patch: NodePatch) {
     const p = this.project,
@@ -219,11 +242,16 @@ export class Objects {
   }
   orient(axis: number, kind: "flip" | "rotate" = "rotate", turns = 1) {
     const roots = this.project.roots;
-    const box = this.box;
-    if (!box) return false;
-    const center = roots.length === 1 ? roots[0].transform.t : centerOf(box);
+    const box = this.box,
+      anchor = this.anchor;
+    if (!box || !anchor) return false;
     const r = kind === "flip" ? mirror(axis) : rotate(axis, turns);
-    return transformSelection(this.project, around(r, center));
+    const matrix = around(r, anchor);
+    if (this.magic && !(roots.length === 1 && roots[0].doc)) {
+      const turned = worldBox(compose(matrix, { ...identity(), t: box.min }), extent(box));
+      matrix.t = add(matrix.t, sub(anchor, anchorOf(turned)));
+    }
+    return transformSelection(this.project, matrix);
   }
   resetRotation() {
     return transformSelection(this.project, (it) => around(inverse(it.transform).r, it.transform.t));
@@ -231,12 +259,23 @@ export class Objects {
   align(axis: number, side: "min" | "center" | "max" | "ground") {
     const box = this.box;
     if (!box || (this.project.roots.length < 2 && side !== "ground")) return false;
+    const middle = this.magic ? anchorOf : centerOf;
     const location = (b: Bounds) =>
-      side === "max" ? b.max[axis] : side === "center" ? centerOf(b)[axis] : b.min[axis];
+      side === "max" ? b.max[axis] : side === "center" ? middle(b)[axis] : b.min[axis];
     const target = side === "ground" ? 0 : location(box);
+    const together = this.magic && side === "ground";
     return transformSelection(this.project, (it) => {
       const m = identity();
-      m.t[axis] = target - location(it.box);
+      m.t[axis] = target - location(together ? box : it.box);
+      return m;
+    });
+  }
+  // Set one world coordinate. A rigid selection keeps its inner distances.
+  place(axis: number, value: number) {
+    const anchor = this.magic ? this.anchor : null;
+    return transformSelection(this.project, (it) => {
+      const m = identity();
+      m.t[axis] = value - (anchor ?? it.transform.t)[axis];
       return m;
     });
   }
@@ -256,11 +295,7 @@ export class Objects {
     });
   }
   resetAxis(axis: number) {
-    return transformSelection(this.project, (it) => {
-      const m = identity();
-      m.t[axis] = -it.transform.t[axis];
-      return m;
-    });
+    return this.place(axis, 0);
   }
   repeat(axis: number, count: number, spacing = 0, linked = true) {
     if (![0, 1, 2].includes(axis) || !Number.isInteger(count) || count < 2) return false;
@@ -364,7 +399,7 @@ export class Objects {
     const groups = new Map<string, string>();
     if (linked && !frameOnly)
       for (const it of roots) if (!it.doc) groups.set(it.node.id, it.node.groupRef ?? p.next("g"));
-    return { nodes, models, entries, linked, groups, colorOrder: p.colorOrder };
+    return { nodes, models, entries, linked, frameOnly, groups, colorOrder: p.colorOrder };
   }
   copy(linked = false, frameOnly = false) {
     const clip = this.#capture(linked, frameOnly);
@@ -372,19 +407,20 @@ export class Objects {
     this.clipboard = clip;
     return true;
   }
-  paste(offset: Vec3 = [2, 2, 0]) {
+  paste(offset: Vec3 = this.magic ? [0, 0, 0] : [2, 2, 0]) {
     let clip = this.clipboard;
-    if (clip?.groups.size) {
+    if (clip?.linked && !clip.frameOnly) {
       const captured = clip;
       // В буфере ссылки поза соответствует моменту копирования, а содержимое
-      // живой группы берём на момент вставки. После вырезания остаётся снимок.
+      // живой формы или группы берём на момент вставки. После вырезания остаётся снимок.
       const graph = this.project.graph,
         source = new Map(clip.nodes.map((n) => [n.id, n]));
       const roots = [...clip.entries.keys()].map((id) => {
         const current = graph.byId.get(id),
           ref = captured.groups.get(id);
-        if (!ref || (current && (!lookup(source, id).groupRef || current.node.groupRef === ref)))
-          return current;
+        const original = lookup(source, id);
+        if (!ref) return current?.node.model === original.model ? current : undefined;
+        if (current && (!original.groupRef || current.node.groupRef === ref)) return current;
         const group = graph.groupRefs.get(ref)?.[0];
         return group && graph.byId.get(group.id);
       });
@@ -402,6 +438,12 @@ export class Objects {
         live.nodes = live.nodes.map((n) => {
           const root = original.get(n.id);
           if (!root) return n;
+          if (root.model) {
+            const placed = { ...root, shapes: n.shapes };
+            if (n.loopShape === undefined) delete placed.loopShape;
+            else placed.loopShape = n.loopShape;
+            return placed;
+          }
           const placed = { ...n, t: root.t, r: root.r, keys: root.keys, parent: root.parent };
           if (root.loopTransform === undefined) delete placed.loopTransform;
           else placed.loopTransform = root.loopTransform;

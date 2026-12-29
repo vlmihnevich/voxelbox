@@ -290,7 +290,9 @@ export type VoxDictionary = Record<string, string>;
 export function materialFromVox(dict: VoxDictionary) {
   const type = dict._type === "_plastic" ? "metal" : dict._type?.slice(1);
   const weight = Number(dict._weight);
-  const attenuation = Number(type === "media" ? dict._weight : dict._att);
+  const attenuation = Number(
+    type === "media" ? dict._weight : (dict._att ?? (type === "glass" ? "0" : undefined)),
+  );
   const legacyDensity = Math.min(0.1, -Math.log(1 - 0.4 * attenuation));
   const power = Number(dict._emit ?? (type === "emit" ? weight : 0));
   const flux = Math.min(4, Math.max(0, Number(dict._flux ?? 0)));
@@ -299,7 +301,9 @@ export function materialFromVox(dict: VoxDictionary) {
     roughness: Number(dict._rough),
     metalness: dict._type === "_plastic" ? 0 : Number(dict._metal ?? (type === "metal" ? weight : 0)),
     specular: Number(dict._spec ?? Number(dict._sp) - 1),
-    ior: Number(dict._ri ?? Number(dict._ior) + 1),
+    // Native glass omits both IOR fields for an index-matched interface.
+    // Keep the editor's default for newly created glass separate from VOX.
+    ior: Number(dict._ri ?? Number(dict._ior ?? (type === "glass" ? 0 : undefined)) + 1),
     transmission: Number(dict._trans ?? dict._alpha ?? weight),
     density: Number(dict._d ?? legacyDensity),
     emission: Number(dict._vb_emission ?? power),
@@ -404,6 +408,11 @@ export function settingsFromVox(
   { standaloneLens = false, sceneLens = false } = {},
 ) {
   const out: Partial<Record<keyof RenderSettings, SettingValue>> = {};
+  // TR-Shadow is off in the reference application and a native Save As
+  // doesn't serialize this toggle. Older Voxelbox exports (marked by the
+  // bounce limit) used the Voxelbox default. Never change a saved VBOX.
+  const nativeScene =
+    sceneLens && dicts.some((d) => d._type === "_bounce" && d._vb_limit === undefined);
   // Before normalized bloom aspect was written, Voxelbox alone used the
   // shader's extinction directly in rOBJ. Both signatures exclude native VOX.
   const legacyFog =
@@ -486,6 +495,8 @@ export function settingsFromVox(
         if (d._vb_bloom === "0") out.bloomEnabled = false;
         break;
       case "_setting":
+        if (d._vb_tr !== undefined) out.translucentShadows = d._vb_tr === "1";
+        else if (nativeScene) out.translucentShadows = false;
         if (d._vb_prim) out.shape = d._vb_prim;
         if (d._bg_c === "1") out.background = "color";
         if (d._scale) [out.scaleX, out.scaleY, out.scaleZ] = d._scale.trim().split(/\s+/).map(Number);
@@ -516,6 +527,7 @@ export function settingsToVox(
     _fog_uni: { _d: fogToVox(s.fog) },
     _bloom: { _scale: radiusToVox(s.radius), _aspect: aspectToVox(s.bloomAspect) },
     _setting: {
+      _vb_tr: Number(s.translucentShadows),
       _bg_c: Number(s.background === "color"),
       _scale: [s.scaleX, s.scaleY, s.scaleZ].join(" "),
     },

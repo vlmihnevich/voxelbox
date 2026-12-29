@@ -385,10 +385,10 @@ export function worldPanel({
           refresh();
           return;
         }
-        const item = getProject().roots[0];
-        if (!item) return;
+        const from = getObjects().position;
+        if (!from) return;
         const delta: Vec3 = [0, 0, 0];
-        delta[axis] = field.valueAsNumber - item.transform.t[axis];
+        delta[axis] = field.valueAsNumber - from[axis];
         run((o) => o.move(delta), "Положение не изменилось");
       }),
   );
@@ -422,15 +422,18 @@ export function worldPanel({
     refresh();
   };
   function combine(op: BooleanOperation) {
-    const p = getProject();
+    const p = getProject(),
+      { magic } = getObjects();
     // The console can change selection and combine within the same stroke,
     // before the base selector has rendered the new list of objects.
-    if (p !== operandProject || (op !== "subtract" && op !== "replace")) return combineObjects(p, op);
+    if (p !== operandProject || (op !== "subtract" && op !== "replace"))
+      return combineObjects(p, op, { magic });
     const base = p.leaves.find((it) => it.node.id === preferredBase && !operands.has(it.node.id));
     return combineObjects(p, op, {
       ...(base && { baseId: base.node.id }),
       operands,
       keep: input("keep-operands").checked,
+      magic,
     });
   }
   for (const op of ["union", "subtract", "intersect", "replace", "xor"] as const)
@@ -510,22 +513,29 @@ export function worldPanel({
       preferredBase = undefined;
       operandProject = p;
     }
+    const { magic, position: origin } = getObjects();
     const bases = leaves.filter((it) => !operands.has(it.node.id));
-    const base =
-      bases.find((it) => it.node.id === preferredBase) ??
-      bases.find((it) => it.node.id === p.activeId) ??
-      bases[0];
+    const preferred = bases.find((it) => it.node.id === preferredBase);
+    const base = preferred ?? bases.find((it) => it.node.id === p.activeId) ?? bases[0];
     const others = operands.size
       ? [...operands].map((id) => lookup(graph.byId, id))
-      : leaves.filter((it) => it !== base);
+      : magic
+        ? []
+        : leaves.filter((it) => it !== base);
     const title = (it: SceneEntry) => it.node.name + " · " + it.node.id;
     dropdown("bool-base").replaceChildren(...bases.map((it) => new Option(title(it), it.node.id)));
     dropdown("bool-base").disabled = !base;
     if (base) dropdown("bool-base").value = base.node.id;
+    if (magic && bases.length > 1) {
+      dropdown("bool-base").prepend(new Option("Все основы · " + bases.length, ""));
+      if (!preferred) dropdown("bool-base").value = "";
+    }
     button("mark-operands").disabled = !leaves.length || !editable || leaves.some((it) => !it.visible);
     button("clear-operands").disabled = !operands.size;
     $("object-operands").textContent = !others.length
-      ? "Выберите объекты для операции."
+      ? magic
+        ? "Для вычитания и замены отметьте резец."
+        : "Выберите объекты для операции."
       : (operands.size ? "Закреплено " : "Операндов ") +
         others.length +
         " · " +
@@ -650,11 +660,11 @@ export function worldPanel({
       prev = marker;
     }
     const activeLayer = p.state.layers.find((l) => l.id === p.layerId);
-    for (const b of $("object-menu-popup").querySelectorAll("button"))
-      b.disabled =
-        ["rename", "collapse", "expand", "hide", "show", "solo"].includes(
-          b.dataset.worldAction ?? "",
-        ) && !obj;
+    // F1 also invokes the fold commands when the menu is closed.
+    const menu = $("object-menu-popup");
+    if (menu.hidden)
+      for (const b of menu.querySelectorAll("button"))
+        b.disabled = ["collapse", "expand"].includes(b.dataset.worldAction ?? "") && !obj;
     if (document.activeElement !== input("object-name"))
       input("object-name").value = single ? obj.node.name : "";
     if (document.activeElement !== input("scene-layer-name"))
@@ -725,7 +735,7 @@ export function worldPanel({
       !base?.visible || base.locked || !others.length || others.some((it) => it.locked || !it.visible);
     for (const b of panel.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('[id^="align-"]'))
       b.disabled = !editable || roots.length < 2;
-    setAxes(xyz, obj?.transform.t ?? [0, 0, 0]);
+    setAxes(xyz, origin ?? [0, 0, 0]);
     xyz.forEach((f) => (f.disabled = !editable));
   }
   return { render, combine };

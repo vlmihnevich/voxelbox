@@ -1,10 +1,24 @@
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { inspector } from "./action-view.js";
 const el = (id) => document.getElementById(id);
-const { rows, sections } = JSON.parse(el("audit").textContent);
+const { rows: prior, current, sections } = JSON.parse(el("audit").textContent);
 const engine = inspector([el("a"), el("b")]);
-const archive = el("archive").getAttribute("href").split(",")[1];
-const files = unzipSync(Uint8Array.from(atob(archive), (ch) => ch.charCodeAt(0)));
+const archive = el("archive");
+const afterZip = archive.getAttribute("href");
+const beforeZip = "data:application/zip;base64," + el("original").textContent.trim();
+const byID = new Map(prior.map((row) => [row.id, row]));
+for (const row of current) row.gap ??= byID.get(row.id)?.gap;
+let rows, files;
+function revision(before) {
+  rows = before ? prior : current;
+  archive.href = before ? beforeZip : afterZip;
+  archive.download = before ? "Voxelbox-measurements.zip" : "Voxelbox-verification.zip";
+  files = unzipSync(Uint8Array.from(atob(archive.href.split(",")[1]), (ch) => ch.charCodeAt(0)));
+  text("revision", before ? "Voxelbox 34731ab" : "Voxelbox после исправлений");
+  el("before").setAttribute("aria-pressed", String(before));
+  el("after").setAttribute("aria-pressed", String(!before));
+  select(active?.id ?? location.hash.slice(1));
+}
 let active,
   visible = [];
 const links = new Map();
@@ -27,8 +41,15 @@ function select(id) {
   text("title", item.label);
   text("collection", sections[key]);
   text("command", command);
-  text("badge", delta.same ? "Совпало" : "GAP-" + item.gap + " · в журнале →");
-  if (delta.same) el("badge").removeAttribute("href");
+  text(
+    "badge",
+    delta.same
+      ? item.gap
+        ? "Совпало · GAP-" + item.gap + " →"
+        : "Совпало"
+      : "GAP-" + item.gap + " · в журнале →",
+  );
+  if (!item.gap) el("badge").removeAttribute("href");
   else el("badge").href = "History.html#GAP-" + item.gap;
   el("badge").toggleAttribute("data-same", delta.same);
   text("first", via ? "Без обмена" : "MagicaVoxel");
@@ -164,6 +185,8 @@ function display(contrast) {
 }
 el("colors").onclick = () => display(false);
 el("differences").onclick = () => display(true);
+el("before").onclick = () => revision(true);
+el("after").onclick = () => revision(false);
 el("reset").onclick = engine.reset;
 el("prev").onclick = () => step(-1);
 el("next").onclick = () => step(1);
@@ -178,4 +201,4 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("hashchange", () => select(location.hash.slice(1)));
 new ResizeObserver(revealActive).observe(el("list"));
-select(location.hash.slice(1));
+revision(false);

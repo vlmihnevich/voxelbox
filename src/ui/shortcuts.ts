@@ -1,3 +1,4 @@
+import { runFileAction, type FileCommand } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { BrushShape, BrushTool } from "../editor/brushes.ts";
 import type { Binding } from "./bindings.ts";
@@ -89,6 +90,15 @@ export function shortcuts({
     if (getTool() === "select" && brush.select === "brush") refresh();
     else chooseTool(["pick", "select"].includes(getTool()) ? "add" : getTool());
   };
+  let profile = keys.profile;
+  function syncProfile() {
+    getSession().journal.restoresSelection = keys.profile === "magic";
+    // N in the other profile is not a choice of connectivity for this one.
+    if (profile !== keys.profile) delete brush.presets.region;
+    profile = keys.profile;
+  }
+  syncProfile();
+  window.addEventListener("voxelbox-bindings", syncProfile);
   const cameraControls = cameraKeys({ camera, canvas, redraw, refresh, zoom });
   window.addEventListener("keydown", (e) => {
     if (e.defaultPrevented || document.querySelector("dialog[open]")) return;
@@ -122,6 +132,7 @@ export function shortcuts({
       fn();
     };
     const click = (id: string) => run(() => $(id).click());
+    const actionFromMenu = (id: FileCommand) => run(() => runFileAction(id));
     if (!mod && !e.altKey && e.target === canvas && cameraControls.canFly(key))
       return run(() => cameraControls.startFlight(key));
     if (mod && key === "Digit6") return run(captureWindow);
@@ -130,12 +141,13 @@ export function shortcuts({
       e.preventDefault();
       return;
     }
-    if (mod && key === "KeyS") return click(e.shiftKey ? "save-as" : "save");
-    if (mod && key === "KeyO") return click("open");
+    if (mod && key === "KeyS") return actionFromMenu(e.shiftKey ? "save-as" : "file-save");
+    if (mod && key === "KeyO") return actionFromMenu("open");
     if (mod && key === "KeyZ") return click(e.shiftKey ? "redo" : "undo");
     if (mod && key === "KeyY") return click("redo");
-    if (mod && key === "KeyP") return e.shiftKey ? run(() => catalog.duplicate()) : click("new");
-    if (key === "F1" && document.getElementById("console-toggle")) return click("console-toggle");
+    if (mod && key === "KeyP")
+      return e.shiftKey ? run(() => catalog.duplicate()) : actionFromMenu("new");
+    if (key === "F1") return actionFromMenu("console-toggle");
     if (key === "Tab" && e.target === canvas && !mod)
       return run(() =>
         mode === "world" ? world.level(e.shiftKey) : setMode(mode === "render" ? "return" : "world"),
@@ -164,14 +176,20 @@ export function shortcuts({
     if (mod || e.altKey) return;
     if (key === "Escape")
       return run(() => {
-        if (mode === "render") setMode("return");
-        else {
-          s.clearSelection();
-          refresh();
+        if (mode === "render") {
+          setMode("return");
+          return;
         }
+        // Delete without a mask clears the whole layer in this profile.
+        // Only an explicit command such as Ctrl+D may drop the selection.
+        if (!magic) s.clearSelection();
+        else if (!s.cancelCorner() && s.selection)
+          status("Выделение сохранено · Ctrl + D снимет выделение");
+        refresh();
       });
     if (key === "Digit5") return click("reset");
-    if (key === "Digit6") return e.shiftKey ? run(() => openExport("jpeg")) : click("export-png");
+    if (key === "Digit6")
+      return e.shiftKey ? run(() => openExport("jpeg")) : actionFromMenu("export-png");
     if (key === "Digit7") return click("save-view");
     if (key === "Digit8") return click("load-view");
     if (/^Numpad[0-9]$/.test(key))
@@ -250,7 +268,7 @@ export function shortcuts({
         });
       if (action === "full" || action === "repaint")
         return run(() => {
-          modifySpace(s, action === "full" ? "full" : "fill", getColor());
+          modifySpace(s, action === "full" ? "full" : "fill", getColor(), magic);
           refresh();
         });
       if (action === "decrease" || action === "increase")
@@ -260,7 +278,7 @@ export function shortcuts({
         });
       if (key === "Delete" || key === "Backspace")
         return run(() => {
-          if (magic && !s.selection) {
+          if (magic && !s.selection && !s.anchor && !s.placement) {
             modifySpace(s, "zero", getColor());
             refresh();
           } else selection.act("delete");

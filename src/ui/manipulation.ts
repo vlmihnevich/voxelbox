@@ -1,3 +1,4 @@
+import { runFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import { mapVec3, type Point, type Vec3 } from "../model/volume.ts";
 import { errorText, hasKey } from "../model/values.ts";
@@ -604,7 +605,7 @@ export function manipulation({
         e.stopImmediatePropagation();
         fn();
       };
-      if (e.code === "F1") return handled(() => $("console-toggle").click());
+      if (e.code === "F1") return handled(() => runFileAction("console-toggle"));
       if (e.key === "Enter" && document.getElementById("command-console")?.hidden === false)
         return handled(() => query<HTMLInputElement>($("command-console"), "input").focus());
       if (e.key === "Tab" && e.target === canvas)

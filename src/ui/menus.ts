@@ -12,28 +12,29 @@ import { $, axisInputs, setAxes, query, input, eventElement } from "./controls.t
 const shortcuts: KeyRows = {
   "Работа мышью": [
     ["Вращение", "ПКМ"],
-    ["Сдвиг", "СКМ"],
+    ["Сдвиг камеры", "СКМ"],
     ["Масштаб", "Колесо"],
     ["Вращение", "X + ЛКМ"],
-    ["Сдвиг", "Пробел + ЛКМ"],
+    ["Сдвиг камеры", "Пробел + ЛКМ"],
     ["Масштаб", "Z + ЛКМ"],
     ["Взять цвет", "Alt + ЛКМ"],
-    ["Радиус", "Ctrl Alt + ЛКМ"],
+    ["Изменить радиус кисти", "Ctrl Alt + ЛКМ"],
     ["Перемещение", "Ctrl + ЛКМ"],
     ["Слой вне выделения", "Alt Shift + ЛКМ"],
     ["Выбрать слои", "Ctrl + ЛКМ"],
     ["Диапазон слоёв", "Shift + ЛКМ"],
   ],
   "Вид и режимы": [
+    ["Главное меню", "F10"],
     ["Консоль", "F1"],
     ["Рендер", "F2"],
-    ["Модель / мир на сцене", "Tab"],
-    ["Снимок", "6"],
-    ["Снимок JPEG", "Shift 6"],
-    ["Снимок окна", "Ctrl 6"],
-    ["Записать / взять вид", "7 / 8"],
-    ["Модель в мире", "Двойной щелчок"],
-    ["Справка", "?"],
+    ["Перейти из модели в мир и обратно", "Tab"],
+    ["Изображение PNG", "6"],
+    ["Изображение JPEG", "Shift 6"],
+    ["Снимок окна PNG", "Ctrl 6"],
+    ["Сохранить / восстановить ракурс", "7 / 8"],
+    ["Открыть модель в мире", "Двойной щелчок"],
+    ["Сочетания клавиш", "?"],
   ],
   Выделение: [
     ["Манипулятор", "J"],
@@ -51,7 +52,7 @@ const shortcuts: KeyRows = {
   ],
   "Файл и история": [
     ["Новый проект", "Ctrl P"],
-    ["Копия в библиотеку", "Ctrl Shift P"],
+    ["Сохранить копию в библиотеке", "Ctrl Shift P"],
     ["Открыть", "Ctrl O"],
     ["Сохранить", "Ctrl S"],
     ["Сохранить как", "Ctrl Shift S"],
@@ -79,7 +80,7 @@ const shortcuts: KeyRows = {
     ["Отвязать", "Ctrl T"],
     ["Скрыть / показать", "Ctrl H"],
     ["Показать все", "Ctrl Shift H"],
-    ["На пол", "G"],
+    ["Поставить на пол", "G"],
     ["Рамка / повтор / штамп", "M / N / P"],
     ["Двусторонний повтор", "Shift"],
     ["Штамп в мире", "Ctrl Alt + ЛКМ"],
@@ -90,19 +91,19 @@ const shortcuts: KeyRows = {
     ["Рёбра", "Ctrl E"],
     ["Границы", "Ctrl F"],
     ["Масштаб интерфейса", "Ctrl − / ="],
-    ["Сброс панелей", "F12"],
+    ["Сбросить вид и панели", "F12"],
     ["Пол", "Ctrl U"],
     ["Каркас", "Ctrl M"],
     ["Фоновые объекты", "Ctrl B"],
   ],
   "Шкала времени": [
-    ["Пуск / пауза", "Shift + Пробел"],
+    ["Воспроизведение / пауза", "Shift + Пробел"],
     ["Добавить ключ", "K"],
     ["Кадр назад / вперёд", ", / ."],
     ["Ключ назад / вперёд", "Ctrl , / ."],
-    ["Первый / последний", "Ctrl Shift , / ."],
+    ["Первый / последний ключ", "Ctrl Shift , / ."],
     ["Копия ключа", "Ctrl Shift + тянуть"],
-    ["Записать / удалить", "F5 / F6"],
+    ["Записать / удалить ключ", "F5 / F6"],
   ],
 };
 function shortcutSheet() {
@@ -267,23 +268,23 @@ export function menus(options: PaletteActions) {
   )) {
     const popup = document.getElementById(button.getAttribute("aria-controls") ?? "");
     if (!popup?.classList.contains("popup")) continue;
+    popup.addEventListener("panelresize", position);
     button.addEventListener("click", () => {
       const wasOpen = active?.current === popup;
       close(false);
       if (wasOpen) return;
       active = { current: popup, trigger: button };
-      if (popup === $("file-menu"))
-        $("file-name-mobile").textContent =
-          $("filename").textContent + ($("dirty").textContent ? " · Изменён" : "");
       popup.hidden = false;
       button.setAttribute("aria-expanded", "true");
       popup.dispatchEvent(new Event("panelopen"));
       position();
       if (popup === $("color-menu")) editColor();
-      else
-        popup
-          .querySelector<HTMLElement>("button:enabled, input, select")
-          ?.focus({ preventScroll: true });
+      else {
+        const first =
+          popup.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+          popup.querySelector<HTMLElement>("button:enabled, input, select");
+        first?.focus({ preventScroll: true });
+      }
     });
     popup.addEventListener("click", (e) => {
       const action = eventElement(e).closest("button");
@@ -293,7 +294,6 @@ export function menus(options: PaletteActions) {
         action.hasAttribute("data-close")
       )
         close();
-      if (action.dataset.click) $(action.dataset.click).click();
     });
   }
   window.addEventListener(
@@ -310,17 +310,6 @@ export function menus(options: PaletteActions) {
         e.stopPropagation();
         current.dispatchEvent(new Event("panelcancel"));
         close();
-        return;
-      }
-      if (current === $("file-menu") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-        const column = e.target.closest(".file-column");
-        if (!column) return;
-        const at = [...column.querySelectorAll("button:enabled")].indexOf(e.target);
-        const other = e.key === "ArrowLeft" ? column.previousElementSibling : column.nextElementSibling;
-        const choices = other?.querySelectorAll<HTMLButtonElement>("button:enabled");
-        if (choices?.length) choices[Math.max(0, Math.min(at, choices.length - 1))].focus();
-        e.preventDefault();
-        e.stopPropagation();
         return;
       }
       if (

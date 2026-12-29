@@ -36,6 +36,19 @@
   flex: 1 1 150px;
   max-width: 100%;
 }
+/* Long folder paths stay in the selected value, away from the picker icon. */
+#fx-example > button {
+  all: unset;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+#fx-example selectedcontent {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 #fx-command {
   flex: 1 1 125px;
   overflow-wrap: anywhere;
@@ -47,16 +60,16 @@
   overflow-wrap: anywhere;
 }
 #fx-storage {
-  color: var(--danger);
+  color: var(--destructive);
 }
 #fx-delete:enabled:hover {
-  color: var(--danger);
+  color: var(--destructive);
 }
 #fx-dialog > .row:last-child {
   position: sticky;
   bottom: -16px;
   padding-block: 8px;
-  background: #22262d;
+  background: var(--popover);
 }
 @media (max-width: 510px) {
   #fx-dialog {
@@ -101,11 +114,11 @@
   tab-size: 2;
   user-select: text;
   -webkit-user-select: text;
-  color: var(--ink);
-  background: #15171b;
+  color: var(--foreground);
+  background: var(--field);
 }
 #fx-code:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--primary);
 }
 #fx-args {
   display: grid;

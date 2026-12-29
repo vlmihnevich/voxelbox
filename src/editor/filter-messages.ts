@@ -53,7 +53,7 @@ function settings(value: unknown): value is FilterOptions | ShaderOptions {
       (frameCount === undefined || finite(frameCount))
     );
   }
-  const { operation, scale, amount } = value;
+  const { operation, scale, amount, neighbors } = value;
   return (
     filterActions.some((name) => name === action) &&
     (operation === undefined ||
@@ -62,7 +62,8 @@ function settings(value: unknown): value is FilterOptions | ShaderOptions {
       operation === "replace" ||
       operation === "paint") &&
     (scale === undefined || (finite(scale) && scale > 0)) &&
-    (amount === undefined || finite(amount))
+    (amount === undefined || finite(amount)) &&
+    (neighbors === undefined || neighbors === 6 || neighbors === 26)
   );
 }
 

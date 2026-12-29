@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { worldEditor } from "./world.ts";
 import type { VoxelDocument } from "../model/document.ts";
@@ -282,8 +283,8 @@ export function libraryPanel({
     render();
     dialog.showModal();
   }
+  bindFileAction("patterns", open);
   for (const [target, id, text] of [
-    [$("file-menu"), "patterns", "Библиотека штампов"],
     [$("brush-panel"), "model-library", "Библиотека"],
     [required($("world-panel").firstElementChild), "world-library", "Библиотека штампов"],
   ] as const) {
@@ -291,8 +292,7 @@ export function libraryPanel({
     b.id = id;
     b.append(icon("stamp"), text);
     b.onclick = open;
-    if (target === $("file-menu")) $("recover").after(b);
-    else target.append(b);
+    target.append(b);
   }
   $("library-close").onclick = () => dialog.close();
   const change = (fn: (lib: PatternLibrary) => boolean) => {

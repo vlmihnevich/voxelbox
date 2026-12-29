@@ -2,10 +2,10 @@
   position: relative;
   min-width: 0;
   background: var(--bar);
-  border-top: 1px solid #121418;
+  border-top: 1px solid var(--edge);
   padding: 5px 10px 7px;
-  --pose: #f8bc72;
-  --shape: #78dacc;
+  --pose: light-dark(#98531a, #f8bc72);
+  --shape: light-dark(#037765, #78dacc);
 }
 #timeline .timeline-bar {
   display: flex;
@@ -18,20 +18,20 @@
   padding: 5px;
 }
 #frame-play {
-  color: var(--accent);
+  color: var(--primary);
 }
 #frame-play .icon {
   fill: currentColor;
 }
 #frame-play[aria-pressed="true"] {
-  color: var(--on-accent);
-  background: var(--accent);
+  color: var(--primary-foreground);
+  background: var(--primary);
 }
 #frame-current {
   font: 12px var(--mono);
   width: 51px;
   text-align: center;
-  background: #111318;
+  background: var(--field);
   margin: 0 3px;
 }
 #frame-current::-webkit-inner-spin-button {
@@ -71,8 +71,8 @@
 #frame-band {
   top: 20px;
   height: 23px;
-  background: #30343c;
-  border-block: 1px solid #40434d;
+  background: var(--secondary);
+  border-block: 1px solid var(--input);
   box-shadow: 0 2px 0 #727888;
   pointer-events: none;
 }
@@ -83,7 +83,7 @@
   pointer-events: none;
 }
 #frame-ticks span {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font: 10px/12px var(--mono);
   text-align: center;
   position: absolute;
@@ -95,7 +95,7 @@
   position: absolute;
   top: 15px;
   width: 1px;
-  background: #585d68;
+  background: var(--indicator);
   height: 4px;
   left: 50%;
 }
@@ -109,7 +109,7 @@
   bottom: 0;
   width: 10px;
   height: 25px;
-  border: solid #858992;
+  border: solid var(--indicator);
   border-width: 2px 0 2px 2px;
   border-radius: 3px 0 0 3px;
   transform: translateX(-100%);
@@ -119,13 +119,13 @@
 }
 #frame-start-handle:hover,
 #frame-end-handle:hover {
-  border-color: white;
+  border-color: var(--foreground);
 }
 #frame-head {
   width: 1px;
   top: 13px;
   bottom: -1px;
-  background: var(--accent);
+  background: var(--primary);
   pointer-events: none;
 }
 #frame-head::before {
@@ -136,7 +136,7 @@
   width: 9px;
   height: 9px;
   clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
-  background: var(--accent);
+  background: var(--primary);
 }
 .frame-mark {
   position: absolute;
@@ -176,7 +176,7 @@
   opacity: 0.65;
 }
 #frame-ghosts[data-invalid="true"] i:not(.empty) {
-  background: var(--danger);
+  background: var(--destructive);
 }
 #frame-inspector,
 #frame-settings {
@@ -193,12 +193,12 @@
   margin-bottom: 0;
 }
 #frame-settings > .row:first-of-type label {
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 #frame-settings input[type="number"] {
   display: block;
   width: 100%;
-  color: var(--ink);
+  color: var(--foreground);
   margin-top: 4px;
 }
 #frame-render {
@@ -216,7 +216,7 @@
   padding-inline: 4px;
 }
 #frame-inspector [data-key-op="delete"]:hover {
-  color: var(--danger);
+  color: var(--destructive);
 }
 
 @media (max-width: 1130px) {
@@ -283,7 +283,7 @@
 }
 #world-panel #object-count {
   margin-left: 5px;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font: 11px var(--mono);
 }
 .sequence-fields label:not(:has(input[type="checkbox"])) {

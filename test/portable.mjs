@@ -10,7 +10,8 @@ import { createHash } from "node:crypto";
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { launch } from "./browser/launch.js";
 import { decodeWorkspace } from "../src/io/project.ts";
-import { decodeSceneVox } from "../src/io/vox-scene.ts";
+import { decodeSceneVox, encodeSceneVox } from "../src/io/vox-scene.ts";
+import { observe } from "./reference/observed.mjs";
 import { eventsFrom } from "../parity/ledger.js";
 
 test("the actual portable archive opens two editable projects, videos, comparison and history offline", async (t) => {
@@ -39,8 +40,31 @@ test("the actual portable archive opens two editable projects, videos, compariso
     assert.equal(data.nodes.length, path === "Harbor.vbox" ? 12 : 1);
   }
   for (const file of ["Harbor-24.vox", "Harbor-24-Resaved.vox"]) {
-    const { data } = decodeSceneVox(await readFile(name(file)));
-    assert.equal(data.models.size, 11);
+    const input = await readFile(name(file));
+    const { data } = decodeSceneVox(input);
+    // The two wing tracks use the same three physical records in opposite
+    // order. After a native save their editing identities are independent.
+    for (const bytes of [input, encodeSceneVox(data)]) {
+      const raw = observe(bytes);
+      assert.equal(raw.models.length, 11);
+      assert.equal(
+        raw.models.reduce((n, model) => n + model.n, 0),
+        42459,
+      );
+      const tracks = raw.shapes.filter((s) => s.keys.length > 1);
+      assert.equal(tracks.length, 2);
+      const indices = tracks.map((track) => track.keys.map((k) => k.model));
+      assert.deepEqual(indices[1], [indices[0][2], indices[0][1], indices[0][0], indices[0][1]]);
+    }
+    assert.equal(
+      new Set([...data.models.values()].map((doc) => doc.visibleVolume.storageIdentity)).size,
+      11,
+    );
+    if (file.includes("Resaved")) {
+      const [first, second] = data.nodes.filter((n) => n.shapes.length);
+      assert.equal(data.models.size, 14);
+      assert.ok(first.shapes.every((a) => second.shapes.every((b) => a.model !== b.model)));
+    }
     assert.equal(data.timeline.fps, 24);
     assert.equal(data.notes.length, 9);
   }
@@ -87,6 +111,9 @@ test("the actual portable archive opens two editable projects, videos, compariso
   assert.match(await page.textContent("#tolerance"), /В пределах допуска 5 %/);
   await open("Actions.html");
   await page.waitForSelector('nav [aria-current][data-id="Esc"]');
+  assert.equal(await page.textContent("#shape"), "0");
+  assert.equal(await page.textContent("#count-b"), "357 вокселей");
+  await page.click("#before");
   assert.equal(await page.textContent("#shape"), "357");
   await page.click("#badge");
   await page.waitForSelector("#chart .node");

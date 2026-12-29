@@ -1,10 +1,11 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { editor } from "./launch.js";
 
 async function exportFromMenu(page, id) {
-  await page.locator("#file-button").click();
+  await openMenu(page, "export");
   let button = "#export-" + id;
   if (!["obj", "ply", "slices"].includes(id)) {
     await page.locator("#export-more").click();
@@ -86,7 +87,7 @@ test("import OBJ and MTL, export the colored solid and reopen both slice formats
     );
     assert.equal(await page.locator("#count").textContent(), "144");
   }
-  await page.locator("#file-button").click();
+  await openMenu(page, "export");
   await page.locator("#export-more").click();
   await page.locator("#export-format").selectOption("qb");
   await page.locator("#export-scope").selectOption("selected");

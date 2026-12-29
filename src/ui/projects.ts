@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { fileActions } from "./files.ts";
 import { hasKey } from "../model/values.ts";
@@ -252,11 +253,6 @@ export function projects({ files, getProject, getView, download, status }: Proje
   for (const el of dialog.querySelectorAll<HTMLElement>("[data-icon]"))
     el.replaceWith(icon(required(el.dataset.icon)));
   document.body.append(dialog);
-  const button = document.createElement("button");
-  button.id = "projects";
-  button.append(icon("world"), "Библиотека проектов");
-  button.setAttribute("aria-haspopup", "dialog");
-  $("demo").before(button);
 
   const query = input("pr-query"),
     sort = getSelect("pr-sort"),
@@ -602,7 +598,7 @@ export function projects({ files, getProject, getView, download, status }: Proje
     );
   }
 
-  button.onclick = show;
+  bindFileAction("projects", show);
   $("pr-close").onclick = () => {
     if (!busy) dialog.close();
   };

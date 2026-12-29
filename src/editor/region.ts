@@ -17,6 +17,8 @@ export interface Fragment {
   masked: boolean;
   min?: Vec3;
   max?: Vec3;
+  // Cells leaving the grid reappear on the opposite side of the same axis.
+  cyclic?: boolean;
 }
 export type Placement = { fragment: Fragment; origin: Vec3 } & (
   | { mode: "move"; source: Fragment; targets?: Layer[] }
@@ -111,11 +113,32 @@ export function capture(volume: VoxelVolume, box: Selection) {
 
 export function fits(volume: VoxelVolume, fragment: Fragment, origin: Point) {
   if (origin.length !== 3 || !origin.every(Number.isInteger)) return false;
+  if (fragment.cyclic) return true;
   const { min, max } = fragment;
   if (min && max) return origin.every((n, i) => n + min[i] >= 0 && n + max[i] < volume.size[i]);
   for (const [x, y, z] of fragment.cells)
     if (!volume.contains(x + origin[0], y + origin[1], z + origin[2])) return false;
   return true;
+}
+
+// Resolve a cyclic placement into cells inside the complete grid. A box split
+// by an edge is no longer a box, so its selection continues as a mask.
+export function wrapPlacement(
+  size: Point,
+  fragment: Fragment,
+  origin: Vec3,
+): Pick<Placement, "fragment" | "origin"> {
+  const { cyclic, ...plain } = fragment;
+  const { min, max } = plain;
+  if (!cyclic || (min && max && origin.every((n, i) => n + min[i] >= 0 && n + max[i] < size[i])))
+    return { fragment: plain, origin };
+  const [a, b, c] = mapVec3(origin, (n, i) => ((n % size[i]) + size[i]) % size[i]);
+  const wrapped = makeFragment(size, [0, 0, 0], true, (push) => {
+    visitFragment(plain, (x, y, z, index) =>
+      push((x + a) % size[0], (y + b) % size[1], (z + c) % size[2], index),
+    );
+  });
+  return { fragment: wrapped, origin: [0, 0, 0] };
 }
 
 export function cellCommand(volume: VoxelVolume, writes: Iterable<Voxel>) {

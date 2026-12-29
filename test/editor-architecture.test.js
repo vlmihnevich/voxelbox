@@ -21,9 +21,9 @@ const imports = JSON.parse(
     import { readFileSync, readdirSync } from "node:fs";
     import { transformSync } from "esbuild";
     const graph = {};
-    for (const file of readdirSync(".", { recursive: true }).filter((f) => !f.endsWith(".d.ts") && f.endsWith(".ts"))) {
+    for (const file of readdirSync(".", { recursive: true }).filter((f) => !f.endsWith(".d.ts") && (f.endsWith(".ts") || f.endsWith(".tsx")))) {
       const source=readFileSync(file,"utf8");
-      const code=transformSync(source,{loader:"ts",target:"es2022"}).code;
+      const code=transformSync(source,{loader:file.endsWith(".tsx")?"tsx":"ts",jsx:"automatic",target:"es2022"}).code;
       const mod = new SourceTextModule(code, { identifier: file });
       graph[file.replaceAll("\\\\", "/")] =
         mod.moduleRequests?.map((edge) => edge.specifier) ?? mod.dependencySpecifiers;
@@ -101,6 +101,10 @@ test("the editor entry cannot eagerly load path tracing, worker entry points or 
   for (const file of loaded) {
     assert.ok(!file.startsWith("render/") && file !== "ui/render.ts", "Early trace dependency " + file);
     assert.ok(!file.startsWith("oidn-webgpu"), "Early filter dependency " + file);
+    assert.ok(
+      !file.endsWith(".tsx") && !/^(?:react|@radix-ui)/.test(file),
+      "Early preference UI import " + file,
+    );
     assert.ok(!/-worker\.[jt]s$/.test(file), "Worker entry loaded on UI thread " + file);
     assert.doesNotMatch(
       file,

@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -64,7 +65,7 @@ test("scene references, gizmos, tree, selection layers, undo and scene exchange"
   await page.click("#add-scene-layer");
   await page.click("#move-to-layer");
   const vox = await file(page, async () => {
-    await page.click("#file-button");
+    await openMenu(page, "export");
     await page.click("#export-scene");
   });
   data = decodeSceneVox(vox).data;

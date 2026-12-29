@@ -1,5 +1,6 @@
 import { mapVec3 } from "../model/volume.ts";
 import type { EditorSession } from "../editor/session.ts";
+import { transformGrid } from "../editor/grid-transform.ts";
 import type { Execution, ParsedCommand, CommandName } from "./console-context.ts";
 import { mirror, modifySpace, primitive, pattern } from "../editor/patterns.ts";
 import { keys as keyBindings } from "./bindings.ts";
@@ -12,7 +13,7 @@ function axes(v: string) {
   requireValue(new Set(list).size === list.length, "Повтор оси.");
   return list;
 }
-function runTransform(s: EditorSession, name: CommandName, args: string[]) {
+function runTransform(s: EditorSession, name: CommandName, args: string[], magic: boolean) {
   switch (name) {
     case "move":
       return s.move(displacement(args));
@@ -20,18 +21,18 @@ function runTransform(s: EditorSession, name: CommandName, args: string[]) {
       return s.resize(vec(args, 1, 256));
     case "rot":
       arity(args, 2);
-      return s.rotateDegrees(axis(args[0]), numeric(args[1]));
+      return s.rotateDegrees(axis(args[0]), numeric(args[1]), magic);
     case "flip":
       arity(args, 1);
-      return s.flip(axis(args[0]));
+      return s.flip(axis(args[0]), magic);
     case "shear":
       arity(args, 2, 3);
-      return s.shear(axis(args[0]), numeric(args[1]), numeric(args[2] ?? "0"));
+      return s.shear(axis(args[0]), numeric(args[1]), numeric(args[2] ?? "0"), magic);
     case "repeat":
     case "scale": {
       if (name === "scale" && (args.length === 1 || args.length === 3)) {
         const scale = args.map((n) => numeric(n, 1 / 256, 256));
-        return s.scale(scale.length === 1 ? scale[0] : [scale[0], scale[1], scale[2]]);
+        return s.scale(scale.length === 1 ? scale[0] : [scale[0], scale[1], scale[2]], magic);
       }
       arity(args, 2, 4, 6);
       const factors = new Map<number, number>();
@@ -42,8 +43,10 @@ function runTransform(s: EditorSession, name: CommandName, args: string[]) {
           factors.set(a, value);
         }
       }
-      if (name === "repeat") return [...factors].every(([a, count]) => s.repeat(a, count));
-      return s.scale(mapVec3([0, 1, 2], (i) => factors.get(i) ?? 1));
+      const values = mapVec3([0, 1, 2], (i) => factors.get(i) ?? 1);
+      if (name === "scale") return s.scale(values, magic);
+      if (magic) return transformGrid(s, { kind: "repeat", factors: values });
+      return [...factors].every(([a, count]) => s.repeat(a, count));
     }
     case "loop":
       return s.loop(displacement(args));
@@ -140,6 +143,7 @@ function layers(s: EditorSession, [action = "list", ...args]: string[]) {
 export function runModel(ctx: Execution, { name, args }: ParsedCommand) {
   const s = ctx.getSession();
   const color = () => (args.length ? index(args[0]) : ctx.getColor());
+  const magic = (ctx.profile ?? keyBindings.profile) === "magic";
   switch (name) {
     case "sel_all":
     case "sel_inv":
@@ -150,31 +154,36 @@ export function runModel(ctx: Execution, { name, args }: ParsedCommand) {
     case "zero":
     case "rev":
       requireValue(!args.length || (name === "full" && args.length === 1));
-      return modifySpace(s, name, color());
+      return modifySpace(s, name, color(), magic);
     case "x2":
     case "xh":
       arity(args, 0);
-      return s.scaleModel(name === "x2");
+      return s.scaleModel(name === "x2", magic);
     case "prim":
       arity(args, 1);
       {
         const shape = commandOptions.prim.find((shape) => shape === args[0]);
         requireValue(shape);
-        return primitive(s, shape === "cyli" ? "cyl" : shape, ctx.getColor());
+        return primitive(s, shape === "cyli" ? "cyl" : shape, ctx.getColor(), magic);
       }
     case "mir":
       arity(args, 0, 1);
+      if (magic) return transformGrid(s, { kind: "mirror", axis: axis(args[0] ?? "x") });
       return mirror(s, axis(args[0] ?? "x"));
     case "rot90":
     case "dia":
       arity(args, 1);
-      if (name === "dia") return s.diagonal(axis(args[0]));
-      return s.rotate(axis(args[0]));
+      if (name === "dia") return s.diagonal(axis(args[0]), magic);
+      return s.rotate(axis(args[0]), 1, magic);
     case "mask":
     case "tex":
     case "fractal":
       arity(args, 0);
       return pattern(s, name, ctx.brush?.stamp ?? s.clipboard);
+    case "rgb":
+    case "pal_add":
+      ctx.settings.flushMaterials();
+      return ctx.palette.adjustSelected(name, args);
     case "pal":
       ctx.settings.flushMaterials();
       return ctx.palette.palette(args);
@@ -244,6 +253,6 @@ export function runModel(ctx: Execution, { name, args }: ParsedCommand) {
       return s.commitPlacement();
     }
     default:
-      return runTransform(s, name, args);
+      return runTransform(s, name, args, magic);
   }
 }

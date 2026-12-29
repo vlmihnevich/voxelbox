@@ -1,3 +1,4 @@
+import { openMenu } from "../browser/menubar.js";
 // Differential audit. An external installation runs via box.mjs, in a
 // disposable, offline desktop. Inputs are synthetic, or replayed verbatim.
 // Block data is read only after the applications have finished saving it.
@@ -8,7 +9,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { encodeSceneVox } from "../../src/io/vox-scene.ts";
-import { editor } from "../browser/launch.js";
+import { editor, launch } from "../browser/launch.js";
 import { globalCells } from "./paired-scenes.mjs";
 import { suite, info, difference } from "./paired-data.mjs";
 
@@ -76,13 +77,27 @@ async function native() {
   }
 }
 
+async function openEditor(clean) {
+  const viewport = { width: 1440, height: 900 };
+  if (process.env.VOXELBOX_REPLAY_OFFLINE !== "1")
+    return editor({ after: (fn) => clean.unshift(fn) }, viewport);
+  const browser = await launch();
+  clean.unshift(() => browser.close());
+  const page = await browser.newPage({ viewport, offline: true });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url());
+  });
+  page.setDefaultTimeout(8000);
+  await page.goto(new URL("../../out/Voxelbox.html", import.meta.url).href);
+  return { page, errors };
+}
+
 async function web() {
   const clean = [];
   try {
-    const { page, errors } = await editor(
-      { after: (fn) => clean.unshift(fn) },
-      { width: 1440, height: 900 },
-    );
+    const { page, errors } = await openEditor(clean);
     await page.waitForSelector(".layer-row.active");
     await page.click("#help");
     await page.selectOption("#key-profile", "magic");
@@ -135,7 +150,7 @@ async function web() {
       console.log("Web", id, command, result);
       await writeFile(join(output, "V" + id + ".txt"), messages.join("\n") + "\n");
       await page.screenshot({ path: join(output, "V" + id + ".png") });
-      await page.click("#file-button");
+      await openMenu(page, "export");
       const event = page.waitForEvent("download");
       await page.click("#export-scene");
       await (await event).saveAs(source("V" + id));

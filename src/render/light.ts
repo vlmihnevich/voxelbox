@@ -57,6 +57,22 @@ vec3 sunSample() {
   return basis(sunDir) * polar(mix(cos(sunRadius),1.,rand()),2.*PI*rand());
 }
 
+// In VOX glass the palette stores the transmittance at unit optical
+// depth. Beer-Lambert extinction is -log(colour), not 1-colour. Keep a
+// true black channel opaque for positive depths and avoid pow(0, 0).
+vec3 transmittance(Material m, float distanceInMedium) {
+  float depth = m.density * distanceInMedium;
+  if (depth <= 0.) return vec3(1.);
+  if (m.kind == 0) {
+    // Some mobile/software GLSL implementations lower pow to exp2(log2)
+    // and clamp zero to the smallest normal float. At low density this
+    // leaks visible light. Select the exact zero channel explicitly.
+    return mix(vec3(0.), pow(max(m.color,vec3(1.e-16)),vec3(depth)), greaterThan(m.color,vec3(0.)));
+  }
+  if (m.kind == 2 || m.kind == 4) return vec3(exp(-depth));
+  return exp(-depth * (1. - m.color));
+}
+
 // A straight visibility path still records coloured Beer attenuation and
 // transmission at boundaries. Refraction itself is sampled on the main path.
 vec3 visibility(vec3 o, vec3 d, float limit, int medium) {
@@ -65,9 +81,7 @@ vec3 visibility(vec3 o, vec3 d, float limit, int medium) {
   for (int stepIndex=0; stepIndex<12; ++stepIndex) {
     Hit h = march(o,d,medium,limit);
     if (medium != 0) {
-      Material m = material(medium);
-      vec3 extinction = m.kind==2 || m.kind==4 ? vec3(1.) : 1. - m.color;
-      weight *= exp(-m.density * h.t * extinction);
+      weight *= transmittance(material(medium),h.t);
     }
     if (h.t >= limit) return weight;
     if (h.id < 0) return vec3(0);

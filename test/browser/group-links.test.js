@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -60,7 +61,7 @@ test("Общий состав группы, перенос, добавление
   await page.click("#redo");
   await page.click("#leave-group");
   assert.equal(await linked(page).count(), 2);
-  await page.click("#file-button");
+  await openMenu(page, "export");
   const vox = await bytes(page, "#export-scene");
   assert.equal([...blocks(vox)].filter(([name]) => name === "nGRP").length, 2);
   const decoded = decodeSceneVox(vox).data;

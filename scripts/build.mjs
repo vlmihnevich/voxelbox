@@ -102,6 +102,8 @@ const notices = await Promise.all(
     "node_modules/oidn-webgpu/LICENSE",
     "node_modules/@petamoriken/float16/LICENSE",
     "scripts/licenses/oidn-weights.txt",
+    "scripts/licenses/shadcn.txt",
+    "scripts/licenses/appearance.txt",
     "src/ui/fonts/OFL.txt",
   ].map(read),
 );
@@ -110,8 +112,8 @@ const styles = await Promise.all(
   [...html.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"\s*\/?>/g)].map((m) => css(m[1])),
 );
 html = html
-  .replace(/<script type="importmap">[\s\S]*?<\/script>/, "")
-  .replace(/<link\s+rel="stylesheet"[^>]+>/g, "")
+  .replace(/^[ \t]*<script type="importmap">[\s\S]*?<\/script>\n?/m, "")
+  .replace(/^[ \t]*<link\s+rel="stylesheet"[^>]+>\n?/gm, "")
   .replace("</head>", () => "<style>" + styles.join("\n") + "</style>\n</head>")
   .replace(
     /<script type="module" src="\.\/src\/app\.ts"><\/script>/,
@@ -168,6 +170,9 @@ const report = (await read("parity/index.html"))
   );
 await save("History.html", report);
 const measurements = await readFile("parity/measurements.zip");
+const verification = await readFile("parity/verification.zip");
+const baseline = projectPairs(measurements);
+const current = projectPairs(verification, { verified: true });
 const panel = await build({ ...base, entryPoints: ["parity/actions.js"] });
 const controlsCSS = await css("parity/actions.css");
 const actions = (await read("scripts/actions.html"))
@@ -183,8 +188,9 @@ const actions = (await read("scripts/actions.html"))
         .replaceAll("--", "—") +
       " -->",
   )
-  .replace("ZIP_BYTES", () => measurements.toString("base64"))
-  .replace("AUDIT_DATA", () => safe(projectPairs(measurements)))
+  .replace("ZIP_BYTES", () => verification.toString("base64"))
+  .replace("ORIGINAL_DATA", () => measurements.toString("base64"))
+  .replace("AUDIT_DATA", () => safe({ ...baseline, current: current.rows }))
   .replace(
     "<!-- application -->",
     () =>

@@ -2,6 +2,8 @@ import { defaultSettings, type RenderSettings } from "../model/materials.ts";
 import { $, input, select, parent, button, press, axisInputs, setAxes } from "./controls.ts";
 import { cameraSteps } from "./camera-values.ts";
 import { keys } from "./bindings.ts";
+import { viewTabs } from "./view-tabs.ts";
+import { appleKeys, shortcutLabel, shortcutAria } from "./shortcut-label.ts";
 import type { EditorContext } from "./context.ts";
 type Context = Pick<
   EditorContext,
@@ -79,10 +81,26 @@ export function viewSettings({
     refresh();
   };
   $("view-menu").append(free);
+  const displayKeys = { ground: "U", frame: "F", shadow: "W", wire: "M", "bg-objects": "B" };
+  for (const [id, key] of Object.entries(displayKeys)) {
+    const label = document.createElement("kbd");
+    label.dataset.slot = "menubar-shortcut";
+    label.dataset.apple = String(appleKeys);
+    label.textContent = shortcutLabel("Mod " + key);
+    label.setAttribute("aria-hidden", "true");
+    button(id).setAttribute("aria-keyshortcuts", shortcutAria("Mod " + key));
+    button(id).append(label);
+  }
   root.innerHTML = `
-    <h2>Камера</h2>
+    <div role="tablist" data-slot="tabs-list" aria-label="Настройки вида">
+      <button role="tab" id="view-camera-tab" aria-controls="view-camera-pane">Камера</button>
+      <button role="tab" id="view-canvas-tab" aria-controls="view-canvas-pane">Холст</button>
+      <button role="tab" id="view-controls-tab" aria-controls="view-controls-pane">Управление</button>
+    </div>
+    <div role="tabpanel" id="view-camera-pane" aria-labelledby="view-camera-tab">
+    <h2>Центр камеры</h2>
     <div class="axes" id="camera-target"></div>
-    <label class="row">Поле зрения<input type="number" id="fov" min="1" max="170"></label>
+    <label class="row">Поле зрения, °<input type="number" id="fov" min="1" max="170"></label>
     <details><summary>Положение и движение</summary>
       <label class="row">Азимут<input type="number" id="azimuth" min="-360" max="360"></label>
       <label class="row">Наклон<input type="number" id="pitch" min="-90" max="90"></label>
@@ -93,16 +111,20 @@ export function viewSettings({
       <label class="row">Шаг вправо<input type="number" id="camera-dx" min="0.01" max="10" step="any" title="Сдвиг по горизонтали для cam tx"></label>
       <label class="row">Шаг вверх<input type="number" id="camera-dy" min="0.01" max="10" step="any" title="Сдвиг по вертикали для cam ty"></label>
     </details>
+    <h2 class="view-section">Ракурсы</h2>
     <div class="row segments">
       <select id="slot" aria-label="Ячейка камеры">${Array.from({ length: 10 }, (_, i) => '<option value="' + i + '">Вид ' + (i + 1) + "</option>").join("")}</select>
-      <button id="save-view" title="Запомнить ракурс (7)">Записать</button>
+      <button id="save-view" title="Запомнить ракурс (7)">Сохранить</button>
       <button id="load-view" title="Вернуть ракурс (8)">Вернуть</button>
     </div>
-    <div id="raster-options"><h2 style="margin-top:14px">Плоскость кисти</h2>
+    </div>
+    <div role="tabpanel" id="view-canvas-pane" aria-labelledby="view-canvas-tab" hidden>
+    <div id="raster-options"><h2>Плоскость кисти</h2>
     <div class="row segments"><select id="plane" aria-label="Плоскость">
       <option value="">Авто</option><option value="0">X</option><option value="1">Y</option><option value="2">Z</option>
     </select><input id="level" type="number" aria-label="Уровень" min="0" value="0"></div>
     <label class="row">Шаг сетки<input id="spacing" type="number" min="1" max="1024" value="1"></label>
+    <h2 class="view-section">Отображение</h2>
     <label class="row"><input type="checkbox" id="ambient-occlusion">Объёмное затенение</label>
     <label class="row"><input type="checkbox" id="flat">Цвет без освещения</label>
     <details><summary>Цвет и качество вида</summary>
@@ -113,7 +135,13 @@ export function viewSettings({
       <label class="row"><input type="checkbox" id="fade-objects" checked>Приглушать фоновые объекты</label>
       <label class="row">Фоновые объекты<input type="range" id="background-opacity" min="0.05" max="1" step="0.01" value="0.33"></label>
       <label class="row"><input type="checkbox" id="high-dpi" checked>Высокое разрешение</label>
-    </details></div>`;
+    </details></div></div>
+    <div role="tabpanel" id="view-controls-pane" aria-labelledby="view-controls-tab" hidden>
+      <h2>Шаг перемещения</h2>
+      <div id="view-steps"></div>
+      <div id="view-interaction"></div>
+    </div>`;
+  const syncTabs = viewTabs(root);
   const fields = axisInputs($("camera-target"), "Центр камеры", -100000, 100000);
   for (const [i, f] of fields.entries()) {
     f.step = "any";
@@ -202,6 +230,16 @@ export function viewSettings({
     sensitivity = input("sensitivity"),
     opacity = input("background-opacity"),
     dpi = input("high-dpi");
+  function sliderFill(field: HTMLInputElement) {
+    const lower = Number(field.min),
+      fraction = (field.valueAsNumber - lower) / (Number(field.max) - lower);
+    field.style.setProperty("--value", 100 * fraction + "%");
+  }
+  for (const field of [flight, sensitivity, opacity])
+    field.addEventListener("input", () => sliderFill(field));
+  root.addEventListener("panelopen", () => {
+    for (const field of [flight, sensitivity, opacity]) sliderFill(field);
+  });
   flight.oninput = () => {
     camera.speed = flight.valueAsNumber;
   };
@@ -269,7 +307,7 @@ export function viewSettings({
     input("sensitivity").value = String(camera.sensitivity);
     const rt = inTrace(),
       current = rt ? setting("projection") : "camera";
-    $("raster-options").hidden = rt;
+    syncTabs(rt);
     for (const [id, field] of Object.entries(toggles)) {
       const el = button(id),
         trace = traced[id];

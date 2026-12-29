@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { ComponentBundle, ComponentKey, PresetStore } from "../io/component-settings.ts";
 import type { NativeProfile } from "../io/native-settings.ts";
 import type { ProfileScope } from "../io/component-profile.ts";
@@ -18,7 +19,7 @@ import { componentJob } from "./component-job.ts";
 import { shaderPresets } from "./component-presets.ts";
 import { importScenePanel } from "./import-scene.ts";
 import { $ } from "./controls.ts";
-import { menuButton, modal, picker, bindPicker } from "./component-dialog.ts";
+import { modal, picker, bindPicker } from "./component-dialog.ts";
 import { filePreferences, rememberFilePreferences, resourceSettings } from "./file-preferences.ts";
 import { localArchive } from "./file-local.ts";
 
@@ -360,7 +361,11 @@ function controls(context: ComponentContext) {
   dialog.addEventListener("close", () => {
     if (!dialog.open) bundle = target = undefined;
   });
-  menuButton("save-as", "component-open", "Компоненты…", "sliders", () => open());
+  bindFileAction("component-open", () => open());
+  bindFileAction("component-save", () => {
+    open();
+    mode("export");
+  });
   return {
     store,
     openComponent: (key: ComponentKey, exporting = false) => open(false, key, exporting),
@@ -497,7 +502,7 @@ function exportProfile({ getProject, download, status }: ComponentContext) {
   // Keep a cancelled scope when returning to this form. It must not
   // affect quick exports, a new project or an explicit F1 setting.
   const openedWith = new WeakMap<Project, ReturnType<typeof filePreferences>>();
-  menuButton("export-scene", "vox-profile", "Настроить VOX…", "export", () => {
+  bindFileAction("vox-profile", () => {
     const project = getProject(),
       preferences = filePreferences(project);
     if (openedWith.get(project) !== preferences)
@@ -575,7 +580,7 @@ function recover({ getProject, files, refresh, status }: ComponentContext, store
   dialog.addEventListener("close", () => {
     if (!dialog.open) result = target = undefined;
   });
-  menuButton("recover", "recover-models", "Восстановить из файла…", "cube", () => {
+  bindFileAction("recover-models", () => {
     clear();
     target = getProject();
     reset();

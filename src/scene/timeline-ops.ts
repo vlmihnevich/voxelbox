@@ -1,12 +1,12 @@
 import type { VoxelDocument } from "../model/document.ts";
 import type { Transform } from "./transform.ts";
 import type { Track } from "./animation.ts";
-import type { ModelNode, ModelEntry } from "./graph.ts";
+import type { ModelNode, ModelEntry, SceneNode } from "./graph.ts";
 import type { TransformKey } from "./frames.ts";
 
 export type AnimationFrame = { doc: VoxelDocument; pose?: Transform };
 import { initialData } from "./graph.ts";
-import { transformAt, shapeAt, validFrame } from "./frames.ts";
+import { transformAt, shapeAt, shapeIndex, validFrame } from "./frames.ts";
 import { retainedModels, unlocked } from "./objects.ts";
 import { Project } from "./project.ts";
 
@@ -102,11 +102,12 @@ export function loopChannel(p: Project, track: Track, loop: boolean) {
   const property = track === "keys" ? "loopTransform" : "loopShape";
   const targets = channelTargets(p, track);
   if (!targets.every(unlocked)) return false;
-  const nodes = new Set(targets.map((it) => it.node).filter((n) => !!n[property] !== loop));
+  const channel = track === "shapes" ? shapeIndex<SceneNode>() : (n: SceneNode) => n;
+  const nodes = new Set(targets.map((it) => channel(it.node)).filter((n) => !!n[property] !== loop));
   return (
     nodes.size > 0 &&
     p.commit({
-      nodes: p.state.nodes.map((n) => (nodes.has(n) ? { ...n, [property]: loop } : n)),
+      nodes: p.state.nodes.map((n) => (nodes.has(channel(n)) ? { ...n, [property]: loop } : n)),
     })
   );
 }

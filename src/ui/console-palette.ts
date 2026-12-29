@@ -1,5 +1,6 @@
 import type { VoxelDocument } from "../model/document.ts";
 import {
+  adjust,
   allIndices,
   copyColors,
   gradient,
@@ -136,6 +137,27 @@ export function paletteActions(ctx: ConsoleContext) {
       );
     return true;
   }
+  function adjustSelected(name: "rgb" | "pal_add", args: string[]) {
+    const palette = doc.palette.slice();
+    if (name === "rgb") {
+      arity(args, 3);
+      const [red, green, blue] = args.map((n) => int(n, 0, 255));
+      const rgb = (red << 16) | (green << 8) | blue;
+      for (const i of indices) palette[i] = rgb;
+    } else {
+      arity(args, 2);
+      const axis = args[0].toLowerCase();
+      requireValue(/^[rgbhsv]$/.test(axis), "Выберите канал r, g, b, h, s или v.");
+      const space = "rgb".includes(axis) ? "rgb" : "hsv";
+      const limit = axis === "h" ? 360 : 255;
+      const step = int(args[1], -limit, limit);
+      // F1 uses byte units for S/V, while the editor works in percent.
+      const delta: [number, number, number] = [0, 0, 0];
+      delta[space.indexOf(axis)] = axis === "s" || axis === "v" ? (step * 100) / 255 : step;
+      for (const i of indices) palette[i] = adjust(palette[i], space, delta);
+    }
+    return apply({ palette });
+  }
   function palette([action, ...args]: string[]) {
     switch (action) {
       case undefined:
@@ -218,6 +240,7 @@ export function paletteActions(ctx: ConsoleContext) {
     );
   }
   return {
+    adjustSelected,
     palette,
     select,
     selectVoxels,

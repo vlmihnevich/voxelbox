@@ -3,8 +3,8 @@ import type { Binding } from "./bindings.ts";
 export type KeyRows = Record<string, readonly (readonly [string, string])[]>;
 import { $, press, select, input, required, query } from "./controls.ts";
 import { bindingLabels, keys, layouts } from "./bindings.ts";
+import { appleKeys, shortcutAria, shortcutLabel } from "./shortcut-label.ts";
 
-const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 const symbols: Record<string, string> = {
   Minus: "−",
   Equal: "=",
@@ -16,7 +16,20 @@ const symbols: Record<string, string> = {
   Backquote: "`",
 };
 const codeLabel = (code: string) => symbols[code] ?? code.replace(/^(Key|Digit)/, "");
-const screenKey = (key: string) => (mac && !key.includes("ЛКМ") ? key.replace("Ctrl", "⌘") : key);
+// Platform conventions for keyboard chords. Mouse gestures and alternative
+// shortcuts retain the written separator rather than becoming one chord.
+const chordPattern = /^(?:(?:Ctrl|Shift|Alt) )+[A-Z0-9]$/;
+function keycaps(value: string) {
+  if (value === "Двойной щелчок") return [value];
+  if (chordPattern.test(value)) {
+    const label = shortcutLabel(value);
+    return appleKeys ? Array.from(label) : label.split("+");
+  }
+  return value
+    .split(" ")
+    .filter((key) => key !== "+")
+    .map((key) => (key === "Ctrl" && !value.includes("ЛКМ") ? shortcutLabel(key) : key));
+}
 const aliases: Partial<Record<Binding, string>> = { add: "KeyT", erase: "KeyR", stamp: "Digit4" };
 function binding(action: Binding) {
   const code = keys.get(action);
@@ -31,13 +44,29 @@ function commands(list: Element, heading: string, rows: readonly (readonly [stri
   const section = document.createElement("section"),
     h = document.createElement("h3");
   h.textContent = heading;
+  section.dataset.category = heading;
   section.append(h);
   for (const [action, value] of rows) {
     if (!value) continue;
     const row = document.createElement("p"),
-      kbd = document.createElement("kbd");
-    kbd.textContent = screenKey(value);
-    row.append(action, kbd);
+      chord = document.createElement("span");
+    const caps = keycaps(value);
+    const display = caps.join(appleKeys ? "" : "+");
+    chord.setAttribute("aria-label", chordPattern.test(value) ? shortcutAria(value) : value);
+    for (const key of caps) {
+      if (key === "/") {
+        chord.append(" / ");
+        continue;
+      }
+      const cap = document.createElement("kbd");
+      cap.textContent = key;
+      if (key === "ЛКМ") cap.title = "Левая кнопка мыши";
+      if (key === "ПКМ") cap.title = "Правая кнопка мыши";
+      if (key === "СКМ") cap.title = "Средняя кнопка мыши";
+      chord.append(cap);
+    }
+    row.dataset.search = [action, display, value, caps.join(" ")].join(" ");
+    row.append(action, chord);
     section.append(row);
   }
   list.append(section);
@@ -68,31 +97,65 @@ function hints() {
   tool($("reset"), "fit");
   tool($("projection"), "projection");
   tool(document.querySelector('[data-select="connected"]'), "connected");
+  const clear = keys.profile === "magic" ? "Mod D" : "Escape";
+  for (const target of document.querySelectorAll<HTMLElement>(
+    '[data-quick="clear"], #selection-actions [data-action="clear"], button[data-action="clear"][aria-label="Снять выделение"]',
+  )) {
+    target.title = "Снять выделение (" + shortcutLabel(clear) + ")";
+    target.setAttribute("aria-keyshortcuts", shortcutAria(clear));
+  }
+  for (const [id, keys] of [
+    ["undo", "Mod Z"],
+    ["redo", "Mod Shift Z"],
+    ["save", "Mod S"],
+  ]) {
+    const target = $(id);
+    target.title = target.getAttribute("aria-label") + " (" + shortcutLabel(keys) + ")";
+    target.setAttribute("aria-keyshortcuts", shortcutAria(keys));
+  }
 }
 
 export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
   const list = $("key-list"),
     edit = $("binding-list"),
-    search = input("key-search");
+    search = input("key-search"),
+    categories = $("key-categories"),
+    category = select("key-category"),
+    scroll = query(dialog, ".key-scroll");
   const controls = new Map<Binding, HTMLButtonElement>();
   let listening: Binding | undefined;
-  const hint = "Нажмите на клавишу, затем введите новую. Backspace снимает назначение.";
+  const hint = "Выберите команду и нажмите новую клавишу. Backspace снимает назначение.";
   function message(text = hint, error = false) {
     $("key-status").textContent = text;
     $("key-status").classList.toggle("warning", error);
   }
   function filter() {
+    const term = search.value.toLowerCase().replaceAll("+", " ").trim().replace(/\s+/g, " ");
+    const searching = term.length > 0;
+    categories.hidden = category.hidden = searching || !edit.hidden;
     let count = 0;
-    const term = search.value.trim().toLowerCase();
     const body = edit.hidden ? list : edit;
     for (const row of body.querySelectorAll("p")) {
-      row.hidden = !row.textContent.toLowerCase().includes(term);
+      const text = (row.dataset.search ?? row.textContent).toLowerCase().replace(/\s*\+\s*/g, " ");
+      // Match a chord as whole keys. "Ctrl S" must not also match "Ctrl Shift".
+      row.hidden = /^(ctrl|⌘|alt|shift) /.test(term)
+        ? !(" " + text + " ").includes(" " + term + " ")
+        : !text.includes(term);
       if (!row.hidden) count++;
     }
     for (const section of list.querySelectorAll("section"))
-      section.hidden = !section.querySelector("p:not([hidden])");
+      section.hidden = searching
+        ? !section.querySelector("p:not([hidden])")
+        : section.dataset.category !== category.value;
+    for (const button of categories.querySelectorAll("button"))
+      press(button, button.value === category.value);
     $("key-empty").hidden = count !== 0;
   }
+  function browse() {
+    scroll.scrollTop = 0;
+    filter();
+  }
+  category.onchange = browse;
   function displayButton(action: Binding) {
     const b = required(controls.get(action), action),
       value = keys.get(action);
@@ -134,9 +197,34 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
     list.replaceChildren();
     const assigned = [...controls.keys()].filter((name) => binding(name));
     const subset = (names: Binding[]) =>
-      names.map((name) => [bindingLabels[name], binding(name)] as const);
-    commands(list, "Инструменты", subset(assigned.slice(0, 11)));
-    commands(list, "Кисть и вид", subset(assigned.slice(11)));
+      names.map(
+        (name) =>
+          [
+            name === "connected" && keys.profile === "magic"
+              ? "По цвету или связности"
+              : bindingLabels[name],
+            binding(name),
+          ] as const,
+      );
+    const tools: Binding[] = [
+      "add",
+      "erase",
+      "paint",
+      "pick",
+      "select",
+      "connected",
+      "voxel",
+      "line",
+      "box",
+      "face",
+      "sphere",
+      "ellipse",
+      "cylinder",
+      "stamp",
+      "fill",
+    ];
+    commands(list, "Инструменты", subset(assigned.filter((key) => tools.includes(key))));
+    commands(list, "Кисть и вид", subset(assigned.filter((key) => !tools.includes(key))));
     for (const [heading, rows] of Object.entries(fixed)) {
       const items = rows.map(([a, b]): [string, string] => [a, b]);
       if (heading === "Работа мышью" && keys.profile === "magic") {
@@ -148,8 +236,12 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
         for (const row of items) if (row[1] === "K") row[1] = "F5";
       if (heading === "Штамп и маски" && keys.profile === "magic")
         for (const row of items) if (row[1] === "9 / 0") row[0] = "Поворот вокруг X";
-      if (heading === "Выделение")
-        items.push([keys.profile === "magic" ? "Снять" : "Дублировать", "Ctrl D"]);
+      if (heading === "Выделение") {
+        if (keys.profile === "magic") {
+          for (const row of items) if (row[1] === "Esc") row[0] = "Отменить текущий жест";
+          items.push(["Снять выделение", "Ctrl D"]);
+        } else items.push(["Дублировать", "Ctrl D"]);
+      }
       if (heading === "Мир") {
         if (keys.profile === "magic") items.push(["Снять выбор", "Ctrl D"]);
         else items.push(["Независимая копия", "Ctrl D"], ["Экземпляр", "Ctrl Shift D"]);
@@ -157,6 +249,22 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
       if (heading === "Вид и режимы" && keys.profile === "magic")
         items.push(["Оси кисти", "Ctrl 1 / 2 / 3"]);
       commands(list, heading, items);
+    }
+    const previous = category.value;
+    categories.replaceChildren();
+    category.replaceChildren();
+    for (const section of list.querySelectorAll("section")) {
+      const name = section.dataset.category;
+      if (!name || !section.querySelector("p")) continue;
+      const button = document.createElement("button");
+      button.textContent = button.value = name;
+      button.setAttribute("aria-controls", list.id);
+      button.onclick = () => {
+        category.value = name;
+        browse();
+      };
+      categories.append(button);
+      category.add(new Option(name, name, false, previous === name));
     }
     for (const action of controls.keys()) displayButton(action);
     filter();
@@ -167,8 +275,7 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
     edit.hidden = $("key-settings-hint").hidden = !editing;
     press($("keys-help"), !editing);
     press($("keys-edit"), editing);
-    query(dialog, ".key-scroll").scrollTop = 0;
-    filter();
+    browse();
   }
   $("keys-help").onclick = () => tab(false);
   $("keys-edit").onclick = () => tab(true);
@@ -177,7 +284,7 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
     message("Назначения профиля восстановлены");
   };
   select("key-profile").onchange = () => keys.setProfile(select("key-profile").value);
-  search.oninput = filter;
+  search.oninput = browse;
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     search.value = "";

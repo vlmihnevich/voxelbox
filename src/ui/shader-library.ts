@@ -27,6 +27,7 @@ export const shaderToken = (name: string) => (name.includes(" ") ? '"' + name + 
 export const libraryTemplate = `
   <div class="row" id="fx-library">
     <select id="fx-example" aria-label="Библиотека шейдеров">
+      <button type="button"><selectedcontent></selectedcontent></button>
       <optgroup label="Встроенные">
         <option value="wave">Волна</option><option value="torus">Тор</option>
         <option value="shift">Сдвиг по Z</option><option value="highlight">Верхние грани</option>
@@ -111,6 +112,7 @@ export function libraryControls(
     else drafts.delete(current);
     if (list.value === current) mark(list.selectedOptions[0]);
     const local = !Object.hasOwn(examples, current);
+    list.title = current;
     $("command").textContent = dirty ? "Черновик · xs" : "xs " + shaderToken(current);
     $("command").title =
       "F1 · xs запускает текущий код с полями редактора. " +

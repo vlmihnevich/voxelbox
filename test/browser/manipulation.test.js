@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -58,7 +59,7 @@ test("manipulator drag stays private until Enter, Escape cancels and history rem
 test("a library stamp survives model edits, placement into the world and a save", async (t) => {
   const page = await setup(t);
   await page.click("#select-layer");
-  await page.click("#file-button");
+  await openMenu(page, "view");
   await page.click("#patterns");
   await page.click("#lib-selection");
   await page.fill("#lib-name", "Галерея");
@@ -94,7 +95,7 @@ test("model and world remember distinct views and exchange camera slots in world
 test("dragging a library thumbnail by its name adds a world model on a surface", async (t) => {
   const page = await setup(t);
   await page.click("#select-layer");
-  await page.click("#file-button");
+  await openMenu(page, "view");
   await page.click("#patterns");
   await page.click("#lib-selection");
   const label = page.locator("#lib-items button span").first();

@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -48,7 +49,7 @@ async function start(t, size) {
 }
 
 async function menu(page, id) {
-  await page.click("#file-button");
+  await openMenu(page, id === "#component-open" ? "import" : id === "#vox-profile" ? "export" : "file");
   await page.click(id);
 }
 async function download(page, selector) {

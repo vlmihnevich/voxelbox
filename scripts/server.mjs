@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
 import { stat, readFile } from "node:fs/promises";
-import { transform } from "esbuild";
+import { build, transform } from "esbuild";
 import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +9,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const types = {
   ".js": "text/javascript",
   ".ts": "text/javascript",
+  ".tsx": "text/javascript",
   ".mjs": "text/javascript",
   ".md": "text/markdown",
   ".html": "text/html",
@@ -66,6 +67,26 @@ export function server() {
       const filename = path,
         info = await stat(filename);
       if (!info.isFile()) throw Error();
+      // TSX islands need npm resolution. Only bundle them on demand, with
+      // the same JSX transform as the portable file. Keep the editor ESM.
+      if (filename.endsWith(".tsx") && filename.startsWith(resolve(root, "src", "ui") + sep)) {
+        const result = await build({
+          entryPoints: [filename],
+          bundle: true,
+          minify: true,
+          format: "esm",
+          target: "es2022",
+          platform: "browser",
+          write: false,
+          jsx: "automatic",
+        });
+        res.writeHead(200, {
+          "Content-Type": "text/javascript; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+        });
+        return res.end(req.method === "HEAD" ? undefined : result.outputFiles[0].contents);
+      }
       if (filename.endsWith(".ts")) {
         const { code } = await transform(await readFile(filename, "utf8"), {
           loader: "ts",

@@ -1,0 +1,119 @@
+/* Both the inspector trigger and a tree row open the same command menu. */
+:is(#object-menu-popup, #scene-layer-menu-popup).world-menu {
+  width: 280px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 4px;
+  overscroll-behavior: contain;
+  scroll-padding-block: 5px;
+  border-color: var(--input);
+  border-radius: var(--radius);
+  color: var(--popover-foreground);
+  font-size: 14px;
+}
+.world-menu-label,
+.world-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  min-height: 33px;
+  border: 0;
+  line-height: 18px;
+  text-align: left;
+}
+.world-menu-label {
+  min-height: 35px;
+  font-weight: 580;
+}
+.world-menu-label span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.world-menu-label small,
+.world-menu [role="menuitem"] kbd {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+.world-menu.apple-keys [role="menuitem"] kbd {
+  font:
+    400 14px/1 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.45px;
+}
+.world-menu .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted-foreground);
+}
+.world-menu [role="group"] {
+  position: relative;
+  padding-top: 5px;
+  margin-top: 4px;
+}
+.world-menu [role="group"]:not(:has(button:not([hidden]))) {
+  display: none;
+}
+.world-menu [role="group"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 3px auto;
+  border-top: 1px solid var(--border);
+}
+.world-menu [role="menuitem"] {
+  color: var(--popover-foreground);
+  border-radius: var(--radius-sm);
+}
+.world-menu [role="menuitem"]:enabled:is(:focus-visible, :hover) {
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+.world-menu [role="menuitem"]:enabled:is(:focus-visible, :hover) .icon {
+  color: inherit;
+}
+/* Sections now supply their own separators in both menus. */
+:is(#object-menu-popup, #scene-layer-menu-popup).world-menu [data-world-action] {
+  margin-top: 0;
+}
+:is(#object-menu-popup, #scene-layer-menu-popup).world-menu [data-world-action]::before {
+  content: none;
+}
+.world-rename-form .world-rename {
+  margin-block: 8px;
+  font-size: 13px;
+}
+.world-rename-form input {
+  min-height: 32px;
+}
+.world-rename-form output {
+  display: block;
+  max-height: 4.5em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  margin-top: 14px;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+  line-height: 1.5;
+}
+.world-rename-form output::before {
+  content: "Пример";
+  margin-right: 12px;
+  color: var(--muted-foreground);
+}
+@media (pointer: coarse) {
+  .world-menu [role="menuitem"] {
+    min-height: 40px;
+  }
+}

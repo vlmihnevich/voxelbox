@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { editor } from "./launch.js";
@@ -71,7 +72,6 @@ test("five menu prefixes use the matching controller and apply their actions onl
       ["pal", "pal-more"],
       ["outline", "object-menu"],
       ["layer", "scene-layer-menu"],
-      ["import", "file-button"],
     ].map(([menu, id]) => {
       const button = document.getElementById(id);
       const popup = document.getElementById(button.getAttribute("aria-controls"));
@@ -90,6 +90,19 @@ test("five menu prefixes use the matching controller and apply their actions onl
       ["true", false],
       ["false", true],
     ]);
+  // The menubar mounts a portal only during interaction.
+  await openMenu(page, "import");
+  const closeMenu = (menu) =>
+    page.evaluate(async (menu) => {
+      const { executeCommands } = await import("/src/ui/console-commands.ts");
+      executeCommands({ getSession: () => ({ journal: {} }) }, "set ui/popup_" + menu + ".hidden 1");
+    }, menu);
+  assert.equal(await page.getAttribute("#import-button", "aria-expanded"), "true");
+  await closeMenu("pal");
+  assert.ok(await page.isVisible("#import-menu"));
+  await closeMenu("import");
+  await page.waitForSelector("#import-menu", { state: "hidden" });
+  assert.equal(await page.getAttribute("#import-button", "aria-expanded"), "false");
   await run("set ui/popup_anim.hidden 1 | asel all", true);
   await run("aadd");
   await run("set ui/popup_anim.hidden 1 | asel all");

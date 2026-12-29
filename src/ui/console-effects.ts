@@ -10,6 +10,7 @@ import type { VoxelVolume } from "../model/volume.ts";
 import { builtInShaders } from "../io/shader-library.ts";
 import { shapeAt } from "../scene/frames.ts";
 import { shaderLibrary } from "./shader-library.ts";
+import { keys } from "./bindings.ts";
 import { commands } from "./console-catalog.ts";
 import { arity, index, int, numeric, requireValue } from "./console-values.ts";
 
@@ -34,6 +35,8 @@ function generator(ctx: ConsoleContext, name: FilterAction, args: string[]) {
   } else {
     arity(args, 0, ...(name === "clean" ? [] : [1]));
     options.iterations = int(args[0] ?? "1", 1, 32);
+    if (name === "dilate" || name === "erode")
+      options.neighbors = (ctx.profile ?? keys.profile) === "magic" ? 26 : 6;
   }
   if (ctx.effects?.filter) return ctx.effects.filter(options);
   const s = ctx.getSession();

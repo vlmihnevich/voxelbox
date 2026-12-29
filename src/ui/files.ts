@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { WorkspaceView } from "../io/project.ts";
 import type { DocumentFormat } from "../io/document-transfer.ts";
 import type { EncodeWorkspace } from "./document-save.ts";
@@ -100,7 +101,7 @@ export function fileActions({
     project.journal.endStroke();
     const entry = project.current;
     saving = true;
-    button("save").disabled = button("save-as").disabled = true;
+    button("save").disabled = true;
     try {
       const file = await write(capture(project), filename, as ? null : handle);
       if (project !== getProject()) return false;
@@ -330,20 +331,20 @@ export function fileActions({
     }, 1250);
   }
 
-  $("new").onclick = async () => {
+  bindFileAction("new", async () => {
     const size = await askSize();
     if (size)
       await openDocument(
         new VoxelDocument(new VoxelVolume(size), artistPalette()),
         "Без названия.vbox",
       );
-  };
-  $("demo").onclick = () => openProject(new Project(beacon(), "Маяк"), initialName, { demo: true });
-  $("recover").onclick = recover;
+  });
+  bindFileAction("demo", () => openProject(new Project(beacon(), "Маяк"), initialName, { demo: true }));
+  bindFileAction("recover", recover);
   input("input").accept =
     ".vox,.vbox,.qb,.xraw,.slab,.xyz,.obj,.ply,.mtl,.png,.jpg,.jpeg,.webp,.bmp,.gif,.zip";
   input("input").multiple = true;
-  $("open").onclick = () => input("input").click();
+  bindFileAction("open", () => input("input").click());
   input("input").onchange = () => {
     const field = input("input");
     const files = Array.from(field.files ?? []);
@@ -351,8 +352,8 @@ export function fileActions({
     openFiles(files);
   };
   button("save").onclick = () => save();
-  button("save-as").onclick = () => save(true);
-  $("export").onclick = () => {
+  bindFileAction("save-as", () => save(true));
+  bindFileAction("export", () => {
     try {
       const { doc } = getSession();
       download(
@@ -363,8 +364,8 @@ export function fileActions({
     } catch (e) {
       failure(e);
     }
-  };
-  $("export-scene").onclick = () => {
+  });
+  bindFileAction("export-scene", () => {
     try {
       const project = getProject();
       const preferences = filePreferences(project);
@@ -382,15 +383,15 @@ export function fileActions({
     } catch (e) {
       failure(e);
     }
-  };
-  $("export-png").onclick = async () => {
+  });
+  bindFileAction("export-png", async () => {
     try {
       const blob = await capturePNG();
       if (blob) download(blob, basename(filename) + ".png");
     } catch (e) {
       failure(e);
     }
-  };
+  });
   window.addEventListener("dragover", (e) => {
     if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
   });
@@ -436,7 +437,7 @@ export function fileActions({
       $("filename").textContent = filename;
       $("filename").title = filename;
       button("save").disabled = saving;
-      button("save-as").disabled = saving;
+
       scheduleBackup();
     },
   };

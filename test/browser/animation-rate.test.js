@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -29,7 +30,7 @@ async function load(page, name, notes, animated = true) {
   await page.waitForFunction((name) => document.querySelector("#filename").textContent === name, name);
 }
 async function open(page) {
-  await page.click("#file-button");
+  await openMenu(page, "export");
   await page.click("#vox-profile");
 }
 async function download(page, selector = submit) {

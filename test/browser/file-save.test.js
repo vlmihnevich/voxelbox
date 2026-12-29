@@ -1,3 +1,4 @@
+import { openMenu } from "./menubar.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -99,7 +100,9 @@ test("picker runs in the click, save uses the captured edit and cancelled Save A
   await hold(page);
   await page.click("#save");
   assert.deepEqual(await page.evaluate(() => window.picker), [true, true, "Большой.vbox"]);
+  await openMenu(page, "file");
   assert.equal(await page.isDisabled("#save-as"), true);
+  await page.keyboard.press("Escape");
   await page.click("#add-layer");
   await page.evaluate(() => window.choose());
   await held(page);

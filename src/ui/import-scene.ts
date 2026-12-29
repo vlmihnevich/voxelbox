@@ -1,3 +1,4 @@
+import { bindFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { Objects } from "../scene/objects.ts";
 import type { SceneImport, ImportScope } from "../io/import-scene.ts";
@@ -15,7 +16,7 @@ import {
 } from "../io/import-scene.ts";
 import { hex } from "../model/palette.ts";
 import { $, axisInputs } from "./controls.ts";
-import { menuButton, modal, picker, bindPicker } from "./component-dialog.ts";
+import { modal, picker, bindPicker } from "./component-dialog.ts";
 import { componentJob } from "./component-job.ts";
 import { filePreferences, rememberFilePreferences } from "./file-preferences.ts";
 
@@ -286,6 +287,6 @@ export function importScenePanel(context: ImportContext) {
       alert.textContent = errorText(error);
     }
   }
-  menuButton("open", "import-scene", "Добавить сцену…", "world", open);
+  bindFileAction("import-scene", open);
   return open;
 }

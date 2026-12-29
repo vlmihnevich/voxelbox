@@ -4,6 +4,8 @@ import { restoreFragment } from "../editor/indices.ts";
 import { $, press, input, select, query, parent } from "./controls.ts";
 import { modifySpace, mirror, primitive, pattern } from "../editor/patterns.ts";
 import { rotateFragment, flipFragment } from "../editor/transform.ts";
+import { keys as modelKeys } from "./bindings.ts";
+import { transformGrid } from "../editor/grid-transform.ts";
 
 type Context = Pick<
   EditorContext,
@@ -67,7 +69,10 @@ export function advancedBrush({ brush, refresh, getSession, getTool, getColor, s
   const scope = select("fillScope");
   scope.onchange = () => {
     const value = scope.value;
-    if (value === "region" || value === "face" || value === "all") brush.fillScope = value;
+    if (value === "region" || value === "face" || value === "all") {
+      brush.fillScope = value;
+      brush.presets.region = value !== "all";
+    }
     refresh();
   };
   for (const [i, b] of [...$("brush-axes").querySelectorAll("button")].entries())
@@ -95,6 +100,14 @@ export function advancedBrush({ brush, refresh, getSession, getTool, getColor, s
     <div class="row segments"><span>Зеркало</span>${[..."XYZ"].map((a, i) => '<button data-symmetry="' + i + '">' + a + "</button>").join("")}</div>
     <p class="hint">Изменится выделение или весь активный слой.</p>`;
   $("transforms").append(forms);
+  const describeVolume = () => {
+    query(forms, ".hint").textContent =
+      modelKeys.profile === "magic"
+        ? "Фигура заменит содержимое выделения или слоя."
+        : "Фигура дополнит выделение или слой, сохранив занятые ячейки.";
+  };
+  describeVolume();
+  window.addEventListener("voxelbox-bindings", describeVolume);
   forms.onclick = (e) => {
     if (!(e.target instanceof HTMLElement)) return;
     const s = getSession(),
@@ -102,11 +115,13 @@ export function advancedBrush({ brush, refresh, getSession, getTool, getColor, s
     if (!form && symmetry === undefined) return;
     const ok =
       symmetry !== undefined
-        ? mirror(s, +symmetry)
+        ? modelKeys.profile === "magic"
+          ? transformGrid(s, { kind: "mirror", axis: +symmetry })
+          : mirror(s, +symmetry)
         : form === "full" || form === "fill" || form === "zero" || form === "rev"
-          ? modifySpace(s, form, getColor())
+          ? modifySpace(s, form, getColor(), modelKeys.profile === "magic")
           : (form === "elli" || form === "cyl" || form === "pyra" || form === "cone") &&
-            primitive(s, form, getColor());
+            primitive(s, form, getColor(), modelKeys.profile === "magic");
     if (!ok) status("Нет изменений.");
     refresh();
   };

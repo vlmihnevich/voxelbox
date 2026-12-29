@@ -84,7 +84,7 @@ export function validSize(size: unknown): size is Point {
 export class VoxelVolume {
   declare readonly size: Point;
   #chunks = new Map<number, Chunk>();
-  #sharedIndex: { sealed: boolean } | undefined;
+  #sharedIndex: { sealed: boolean; token: object } | undefined;
   #count = 0;
 
   constructor(size: Point = [32, 32, 32]) {
@@ -103,6 +103,12 @@ export class VoxelVolume {
 
   get allocatedChunks() {
     return this.#chunks.size;
+  }
+
+  // Valid for the duration of a read-only operation. Never expose the
+  // chunk map or its mutability flag to serializers.
+  get storageIdentity(): object {
+    return this.#sharedIndex?.token ?? this;
   }
 
   // A read-only comparison with a copy-on-write checkpoint. Untouched
@@ -185,7 +191,7 @@ export class VoxelVolume {
     const result = new VoxelVolume(this.size);
     result.#chunks = this.#chunks;
     result.#count = this.#count;
-    result.#sharedIndex = this.#sharedIndex ??= { sealed: false };
+    result.#sharedIndex = this.#sharedIndex ??= { sealed: false, token: {} };
     return result;
   }
 

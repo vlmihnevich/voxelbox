@@ -1,3 +1,4 @@
+import { halve } from "./grid-transform.ts";
 import { isList } from "../model/values.ts";
 import { mapVec3, VoxelVolume, validSize, type Point } from "../model/volume.ts";
 import { layer, type Layer, type VoxelDocument } from "../model/document.ts";
@@ -66,6 +67,7 @@ export function recolorCommand(targets: readonly Layer[], index: number) {
 }
 
 export abstract class LayerSession extends History<VoxelDocument> {
+  adjustPivot?: (delta: Point) => Command | null;
   active: Layer;
   selectedLayers: Set<Layer>;
   rangeAnchor: Layer;
@@ -260,7 +262,7 @@ export abstract class LayerSession extends History<VoxelDocument> {
   crop() {
     return !!this.selection && this.resize(extent(this.selection), true, this.selection.min);
   }
-  scaleModel(double: boolean) {
+  scaleModel(double: boolean, fromContent = false) {
     const size = mapVec3(this.doc.size, (n) => (double ? n * 2 : Math.ceil(n / 2)));
     if (
       !validSize(size) ||
@@ -270,16 +272,17 @@ export abstract class LayerSession extends History<VoxelDocument> {
       return false;
     const changes: (Command | null)[] = [];
     let bytes = 0;
+    const low = !double && fromContent && occupiedBounds(this.doc.layers.map((l) => l.volume));
+    const offset: Point = low ? mapVec3(low.min, (n) => n & 1) : [0, 0, 0];
     for (const l of this.doc.layers) {
       const next = new VoxelVolume(size);
-      l.volume.forEach((x, y, z, index) => {
-        if (!double) {
-          if (!((x | y | z) & 1)) next.set(x >> 1, y >> 1, z >> 1, index);
-          return;
-        }
-        for (let i = 0; i < 8; i++)
-          next.set(x * 2 + (i & 1), y * 2 + ((i >> 1) & 1), z * 2 + (i >> 2), index);
-      });
+      if (!double)
+        halve(l.volume, offset, size, [0, 0, 0], (x, y, z, index) => next.set(x, y, z, index));
+      else
+        l.volume.forEach((x, y, z, index) => {
+          for (let i = 0; i < 8; i++)
+            next.set(x * 2 + (i & 1), y * 2 + ((i >> 1) & 1), z * 2 + (i >> 2), index);
+        });
       changes.push(propertyChange(l, "volume", next));
       bytes += Math.max(cost(l.volume), cost(next));
     }
@@ -287,15 +290,27 @@ export abstract class LayerSession extends History<VoxelDocument> {
     const command = batch(changes);
     if (!command) return false;
     command.bytes = bytes;
+    if (!this.execute(command)) return false;
     this.clearSelection();
-    return this.execute(command);
+    return true;
   }
-  resize(size: Point, trim = false, origin: Point = [0, 0, 0]) {
+  resize(size: Point, trim = false, cropOrigin?: Point) {
+    const origin: Point = cropOrigin ?? [0, 0, 0];
     if (!validSize(size) || !validDelta(origin)) return false;
     const moving = origin.some(Boolean);
     if (!moving && size.every((n, i) => n === this.doc.size[i])) return false;
     const [a, b, c] = origin,
       changes: (Command | null)[] = [];
+    // A crop names a region in the old grid. Plain dimension edits keep
+    // their existing pivot semantics, including on animated shape drafts.
+    if (cropOrigin && this.adjustPivot) {
+      const delta = mapVec3(size, (n, i) => origin[i] + (n >> 1) - (this.doc.size[i] >> 1));
+      if (delta.some(Boolean)) {
+        const pose = this.adjustPivot(delta);
+        if (!pose) return false;
+        changes.push(pose);
+      }
+    }
     let bytes = 0;
     // Build all replacements before changing the document or any layer.
     for (const l of this.doc.layers) {
@@ -311,8 +326,9 @@ export abstract class LayerSession extends History<VoxelDocument> {
     changes.push(propertyChange(this.doc, "size", Object.freeze([...size] as const)));
     const command = batch(changes);
     if (!command) return false;
-    command.bytes = bytes;
+    command.bytes = bytes + (command.bytes ?? 0);
+    if (!this.execute(command)) return false;
     this.clearSelection();
-    return this.execute(command);
+    return true;
   }
 }

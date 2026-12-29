@@ -8,11 +8,11 @@
   max-height: calc(100% - 24px);
   overflow: auto;
   padding: 8px 10px;
-  background: #1b1d22fa;
-  border: 1px solid #51555d;
+  background: var(--popover);
+  border: 1px solid var(--input);
   border-radius: 7px;
   box-shadow: 0 8px 25px #10111688;
-  color: var(--ink);
+  color: var(--foreground);
 }
 #command-console strong {
   flex: 1;
@@ -29,14 +29,14 @@
   user-select: text;
 }
 #command-console .command-in {
-  color: var(--muted);
+  color: var(--muted-foreground);
   margin-top: 6px;
 }
 #command-console .command-error {
-  color: var(--danger);
+  color: var(--destructive);
 }
 #command-console form span {
-  color: var(--accent);
+  color: var(--primary);
   font: 21px/1 var(--mono);
 }
 #command-console input {
@@ -45,7 +45,7 @@
   font: 13px/1.55 var(--mono);
 }
 #command-console .command-hints {
-  color: var(--muted);
+  color: var(--muted-foreground);
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
