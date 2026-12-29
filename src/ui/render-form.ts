@@ -1,23 +1,14 @@
 import type { RenderProgress } from "../render/progressive.ts";
 import type { EnvironmentImage } from "../render/environment.ts";
-import {
-  isMaterialType,
-  materialSchema,
-  normalizeMaterial,
-  supportsEmission,
-  type RenderSettings,
-  type SettingSpec,
-  type Material,
-  type MaterialType,
-} from "../model/materials.ts";
-import type { MaterialProperty, renderState } from "./render-state.ts";
+import type { Material, RenderSettings } from "../model/materials.ts";
+import type { renderState } from "./render-state.ts";
 import type { MaterialClipboard, Status } from "./context.ts";
-import { query, required } from "./controls.ts";
 import { hasKey, errorText } from "../model/values.ts";
-import { presetsByName } from "../render/presets.ts";
 import { hex } from "../model/palette.ts";
-import { control, element, type Control, type ControlChange } from "../render/controls.ts";
-import { button, heading, more } from "./render-fields.ts";
+import { element, type ControlChange } from "../render/controls.ts";
+import { button } from "./render-fields.ts";
+import { materialForm } from "./render-material.ts";
+import { icon } from "./icons.ts";
 import { renderSettings } from "./render-settings.ts";
 
 type FormState = {
@@ -49,6 +40,8 @@ export type RenderActions = Pick<
   toggleAll(): void;
   materialClipboard?: MaterialClipboard;
   changeSetting: ControlChange<keyof RenderSettings>;
+  changeSun(angles: Pick<RenderSettings, "sunYaw" | "sunPitch">, preview: boolean): void;
+  cancelSun(): void;
   loadHDR(file: File): void;
   resetEnvironment(reset: boolean): void;
   toggle(property: "edges" | "grid" | "ground" | "shadows" | "background"): void;
@@ -95,151 +88,17 @@ function bindShortcuts(
   );
 }
 
-function materialForm(root: HTMLElement, actions: RenderActions) {
-  const { currentMaterial, changeMaterial, changeProperty, status } = actions;
-  const clipboard = actions.materialClipboard ?? {};
-  let lastMaterial: MaterialType | undefined;
-  const materialFields = new Map<MaterialProperty, Control>();
-  const field = (key: MaterialProperty) => required(materialFields.get(key), key);
-  const materialSection = element("section", "rt-material");
-  const materialHeading = heading(materialSection, "Материал");
-  materialSection.setAttribute("aria-label", "Материал выбранного цвета");
-  const palette = document.getElementById("palette");
-  const tab = document.getElementById("material-tab");
-  const badge = element("button", "rt-index flat");
-  badge.type = "button";
-  badge.disabled = !palette;
-  badge.onclick = () => {
-    if (!palette) return;
-    palette.scrollIntoView({ block: "start" });
-    // Keep the last row of colours visible on a short touch screen.
-    palette.querySelector("#swatches")?.scrollIntoView({ block: "nearest" });
-  };
-  const swatch = element("i");
-  const number = element("span");
-  badge.append(swatch, number);
-  materialHeading.append(badge);
-  const edit = element("div", "rt-tools");
-  const allMaterials = button(edit, "Все", actions.toggleAll);
-  allMaterials.id = "rt-all-materials";
-  allMaterials.className = "flat";
-  allMaterials.title = "Применять ко всем 255 цветам";
-  allMaterials.setAttribute("aria-label", allMaterials.title);
-  const copy = button(
-    edit,
-    "Скопировать материал",
-    () => {
-      clipboard.value = currentMaterial();
-      paste.disabled = false;
-      status("Материал скопирован");
-    },
-    "copy",
-    true,
-  );
-  const paste = button(
-    edit,
-    "Вставить материал",
-    () => {
-      if (clipboard.value) changeMaterial(clipboard.value);
-    },
-    "paste",
-    true,
-  );
-  paste.disabled = !clipboard.value;
-  clipboard.onCopy = () => {
-    paste.disabled = false;
-  };
-  actions.signal?.addEventListener(
-    "abort",
-    () => {
-      delete clipboard.onCopy;
-    },
-    { once: true },
-  );
-  const resetMaterial = button(
-    edit,
-    "Вернуть матовый материал",
-    () => changeMaterial({ type: "diffuse" }),
-    "rotate",
-    true,
-  );
-  materialHeading.append(edit);
-  const type = control(materialSection, "type", (_, value) => {
-    if (isMaterialType(value)) changeMaterial({ type: value });
-  });
-  query(type.row, "label").textContent = "Тип материала";
-  type.input.title = "Тип материала";
-  materialHeading.insertBefore(type.row, edit);
-  // Do not repeat the sample and index when the actual palette editor is
-  // on screen. Keep a way back to it on short windows and touch layouts.
-  const value = palette?.querySelector("#color-code");
-  if (value) {
-    const observer = new IntersectionObserver(([entry]) => {
-      materialSection.classList.toggle("rt-color-in-view", entry.isIntersecting);
-    });
-    observer.observe(value);
-    actions.signal?.addEventListener("abort", () => observer.disconnect(), { once: true });
-  }
-  const properties = element("div");
-  materialSection.append(properties);
-  const groupInfo = element("p", "hint");
-  materialSection.append(groupInfo);
-  const presets = more(materialSection, "Готовые материалы");
-  const presetGrid = element("div", "rt-presets");
-  presets.append(presetGrid);
-  const choices = Object.entries(presetsByName).map(([label, material]) => ({
-    choice: button(presetGrid, label, () => changeMaterial(material)),
-    values: normalizeMaterial(material),
-  }));
-  bindShortcuts(actions, { copy, paste, resetMaterial });
-  root.append(materialSection);
-
-  return (index: number, selected: number, color: string, m: Material, all: boolean) => {
-    swatch.style.background = color;
-    number.textContent = selected > 1 ? "×" + selected : String(index);
-    allMaterials.setAttribute("aria-pressed", String(all));
-    tab?.classList.toggle("all-materials", all);
-    groupInfo.hidden = selected < 2;
-    if (!groupInfo.hidden)
-      groupInfo.textContent =
-        (all
-          ? "Выбор типа или пресета заменит материалы всех 255 цветов."
-          : "Выбор типа или пресета заменит все выделенные материалы.") +
-        " Свойство изменится только у совместимых материалов.";
-    badge.title = "К палитре · Индекс " + index + " · " + color;
-    badge.setAttribute("aria-label", badge.title);
-    type.update(m.type);
-    const schema: Partial<Record<MaterialProperty, SettingSpec>> = materialSchema[m.type];
-    const keys = Object.keys(schema).filter((key): key is MaterialProperty => hasKey(schema, key));
-    for (const { choice, values } of choices) {
-      const current =
-        selected === 1 && m.type === values.type && keys.every((key) => m[key] === values[key]);
-      choice.setAttribute("aria-pressed", String(current));
-    }
-    if (lastMaterial !== m.type) {
-      lastMaterial = m.type;
-      materialFields.clear();
-      properties.replaceChildren();
-      for (const key of keys) materialFields.set(key, control(properties, key, changeProperty, m.type));
-    }
-    for (const key of keys) field(key).update(m[key] ?? required(schema[key], key)[0]);
-    if ("medium" in materialSchema[m.type]) {
-      field("emission").row.hidden = !supportsEmission(m);
-      field("flux").row.hidden = field("emission").row.hidden;
-      field("phase").row.hidden = m.medium !== "scatter" && m.medium !== "sss";
-    }
-  };
-}
-
 export function renderForm(root: HTMLElement, actions: RenderActions) {
   const { status } = actions;
-  let lastState: string | undefined, lastFilterMessage: string | undefined, lastCut: number | undefined;
+  let lastMaterial: string | undefined, lastOptions: string | undefined;
+  let lastFilterMessage: string | undefined, lastCut: number | undefined;
   root.replaceChildren();
   const top = element("section", "rt-top");
   top.setAttribute("aria-label", "Трассировка путей");
   const count = element("output", "rt-count", "0");
   count.id = "rt-samples-done";
   count.setAttribute("aria-label", "Выборок на пиксель");
+  count.setAttribute("aria-live", "off");
   const track = element("progress");
   track.setAttribute("aria-label", "Готовность кадра");
   const info = element("div", "row rt-state");
@@ -247,19 +106,26 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
   const size = element("span", "rt-size");
   info.append(state, size, count);
   const actionsRow = element("div", "row rt-actions");
-  const pause = button(actionsRow, "Пауза", actions.pause);
-  const restart = button(actionsRow, "Перезапустить расчёт", actions.restart, "rotate", true);
-  const exportButton = button(actionsRow, "PNG", actions.save, "export");
+  const playback = element("div", "rt-playback");
+  actionsRow.append(playback);
+  const pause = button(playback, "Пауза", actions.pause);
+  const pauseLabel = element("span", "", "Пауза");
+  pause.replaceChildren(icon("pause"), pauseLabel);
+  const restart = button(playback, "Перезапустить расчёт", actions.restart, "rotate", true);
+  restart.classList.remove("flat");
+  restart.append(element("span", "", "Пересчитать"));
+  const exportButton = button(actionsRow, "PNG", actions.save, "download");
   exportButton.title = "Сохранить текущий кадр в PNG";
   exportButton.setAttribute("aria-label", "Скачать PNG");
-  exportButton.insertBefore(element("span", "", "Скачать"), exportButton.lastChild);
+  exportButton.className = "primary";
   exportButton.id = "rt-save";
   const error = element("p", "rt-error");
   error.id = "rt-render-error";
   error.setAttribute("role", "alert");
   top.append(info, track, actionsRow, error);
   root.append(top);
-  const syncMaterial = materialForm(root, actions);
+  const materials = materialForm(root, actions);
+  bindShortcuts(actions, materials);
   const settings = renderSettings(root, actions);
   const { photoButton, selectFocus, environmentError } = settings;
 
@@ -274,28 +140,30 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
     cut,
   }: FormState) {
     const color = hex(palette[index]);
-    const signature = JSON.stringify([
-      index,
-      selected,
-      all,
-      color,
-      material,
+    const selection = JSON.stringify([index, selected, all, color, material]);
+    if (lastMaterial !== selection) {
+      lastMaterial = selection;
+      materials.sync(index, selected, color, material, all);
+    }
+    const lighting = JSON.stringify([
       options,
       environment?.name,
       environment?.width,
       environment?.height,
     ]);
-    if (signature === lastState) return;
-    lastState = signature;
-    syncMaterial(index, selected, color, material, all);
-    settings.sync(options, environment, cut);
+    if (lastOptions !== lighting) {
+      lastOptions = lighting;
+      settings.sync(options, environment, cut);
+    }
   }
 
   function fail(reason: Error) {
     state.textContent = "Недоступно";
     count.textContent = "—";
     track.value = 0;
-    pause.disabled = exportButton.disabled = photoButton.disabled = true;
+    pause.hidden = true;
+    restart.disabled = false;
+    exportButton.disabled = photoButton.disabled = true;
     root.dataset.samples = "0";
     report(reason);
   }
@@ -315,28 +183,36 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
   }: RenderProgress) {
     const complete = samples >= goal;
     error.textContent = "";
-    count.textContent = samples + " / " + goal;
-    count.value = count.textContent;
+    count.value = samples + " / " + goal;
     track.max = goal;
     track.value = samples;
-    size.textContent = width + " × " + height;
-    state.textContent = preview ? "Предпросмотр" : complete ? "Готово" : paused ? "Пауза" : "Расчёт";
-    if (oidn === "working") state.textContent = "Фильтр OIDN";
-    if (oidn === "ready") state.textContent += " · OIDN";
+    const pixels = width + " × " + height;
+    if (size.textContent !== pixels) size.textContent = pixels;
+    let message = preview ? "Превью" : complete ? "Готово" : paused ? "Пауза" : "Расчёт";
+    if (oidn === "working") message = "Фильтр OIDN";
+    if (oidn === "ready") message += " · OIDN";
     if (root.dataset.oidn !== oidn || filterMessage !== lastFilterMessage || lastCut !== displayCut) {
       lastCut = displayCut;
       lastFilterMessage = filterMessage;
       root.dataset.oidn = oidn;
       settings.filterState(oidn, filterMessage);
     }
-    if (lowPrecision) state.textContent += " · 8 бит";
-    pause.textContent = paused ? "Продолжить" : "Пауза";
-    pause.setAttribute("aria-label", pause.textContent);
-    pause.title = pause.textContent;
-    pause.disabled = capturing || (complete && !paused);
-    restart.disabled = capturing;
-    exportButton.disabled = capturing;
-    photoButton.disabled = capturing;
+    if (lowPrecision) message += " · 8 бит";
+    if (state.textContent !== message) state.textContent = message;
+    const hint = message + " · " + pixels + " px";
+    if (info.title !== hint) info.title = hint;
+    const label = paused ? "Продолжить" : "Пауза";
+    if (pauseLabel.textContent !== label) {
+      pauseLabel.textContent = label;
+      pause.replaceChildren(icon(paused ? "play" : "pause"), pauseLabel);
+      pause.setAttribute("aria-label", label);
+      pause.title = label;
+    }
+    const finished = complete && !paused && !preview;
+    if (pause.hidden !== finished) pause.hidden = finished;
+    for (const control of [pause, restart, exportButton, photoButton]) {
+      if (control.disabled !== capturing) control.disabled = capturing;
+    }
     root.dataset.samples = String(samples);
   }
 
@@ -353,8 +229,9 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
     selectFocus,
     checkRange: settings.checkRange,
     environmentError,
+    stop: settings.stop,
     invalidate() {
-      lastState = undefined;
+      lastMaterial = lastOptions = undefined;
     },
   };
 }

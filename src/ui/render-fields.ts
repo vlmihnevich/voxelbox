@@ -1,6 +1,7 @@
 import type { RenderSettings } from "../model/materials.ts";
 import type { RenderActions } from "./render-form.ts";
 import type { RenderPreset } from "./render-presets.ts";
+import { actionMenus } from "./action-menu.ts";
 import { query, required } from "./controls.ts";
 import { control, element, type Control } from "../render/controls.ts";
 import { icon, type IconName } from "./icons.ts";
@@ -39,12 +40,14 @@ export function more(parent: HTMLElement, title: string) {
 }
 
 // Tabs and groups share the same controls across mode and dock changes.
-export function settingsFields(root: HTMLElement, { changeSetting, applyPreset }: RenderActions) {
+export function settingsFields(root: HTMLElement, actions: RenderActions) {
+  const { changeSetting, applyPreset } = actions;
   const fields = new Map<Setting, Control>();
   const field = (key: Setting) => required(fields.get(key), key);
   const settings = element("section", "rt-settings"),
     tabs = element("div", "rt-tabs");
-  const pages: { tab: HTMLButtonElement; pane: HTMLDivElement }[] = [];
+  const { addMenu, close } = actionMenus(settings, actions.signal, actions.status);
+  const pages: { tab: HTMLButtonElement; pane: HTMLDivElement; offset: number }[] = [];
   tabs.setAttribute("role", "group");
   tabs.setAttribute("aria-label", "Параметры рендера");
   query(root, ".rt-top").append(tabs);
@@ -53,50 +56,128 @@ export function settingsFields(root: HTMLElement, { changeSetting, applyPreset }
     const pane = element("div", "rt-page");
     pane.id = "rt-page-" + pages.length;
     const tab = button(tabs, label, () => {
+      const active = pages.find((entry) => !entry.pane.hidden);
+      if (active) active.offset = settings.scrollTop;
       for (const item of pages) {
         item.pane.hidden = item.tab !== tab;
         item.tab.setAttribute("aria-pressed", String(item.tab === tab));
       }
-      root.scrollTop = 0;
+      settings.scrollTop = entry.offset;
     });
     tab.setAttribute("aria-controls", pane.id);
     pane.hidden = pages.length > 0;
     tab.setAttribute("aria-pressed", String(!pane.hidden));
     settings.append(pane);
-    pages.push({ tab, pane });
+    const entry = { tab, pane, offset: 0 };
+    pages.push(entry);
     return pane;
   }
-  function group(parent: HTMLElement, name: string, keys: Setting[]) {
-    const section = element("div", "rt-group");
-    if (name) section.append(element("h3", "", name));
+  function group(parent: HTMLElement, keys: Setting[], className = "rt-group") {
+    const section = element("div", className);
     for (const key of keys) fields.set(key, control(section, key, changeSetting));
     parent.append(section);
     return section;
   }
-  function source(parent: HTMLElement, key: "ground" | "sun") {
-    const color = key === "sun" ? "sunColor" : "groundColor";
-    const header = group(parent, "", [key, color]);
-    header.classList.add("rt-source");
-    const { row, input } = field(color);
-    row.title = query(row, "label").textContent;
-    input.title = row.title;
+
+  // Actions (switches, swatches, presets) are siblings of the disclosure.
+  // They remain operable when its body is closed, including by keyboard.
+  function section(pane: HTMLElement, label: string, open = true) {
+    const region = element("section", "rt-section");
+    const header = element("div", "rt-heading");
+    const body = element("div", "rt-body");
+    body.id = pane.id + "-section-" + pane.childElementCount;
+    const toggle = button(header, label, () => {
+      body.hidden = !body.hidden;
+      toggle.setAttribute("aria-expanded", String(!body.hidden));
+      if (!body.hidden) reveal(region);
+    });
+    toggle.className = "rt-disclosure";
+    toggle.removeAttribute("title");
+    toggle.setAttribute("aria-controls", body.id);
+    toggle.setAttribute("aria-expanded", String(open));
+    body.hidden = !open;
+    const summary = element("span", "rt-summary");
+    summary.id = body.id + "-summary";
+    toggle.setAttribute("aria-describedby", summary.id);
+    toggle.replaceChildren(element("span", "", label), summary);
+    region.append(header, body);
+    pane.append(region);
+    return { toggle, header, body, summary };
   }
+
+  function reveal(region: HTMLElement) {
+    const box = region.getBoundingClientRect();
+    const viewport = settings.getBoundingClientRect();
+    if (box.bottom <= viewport.bottom && box.top >= viewport.top) return;
+    region.scrollIntoView({ block: box.height > viewport.height ? "start" : "nearest" });
+  }
+  settings.addEventListener(
+    "toggle",
+    (event) => {
+      if (event.target instanceof HTMLDetailsElement && event.target.open) reveal(event.target);
+    },
+    true,
+  );
+
+  function extra(parent: HTMLElement, label: string, keys: Setting[] = []) {
+    const detail = more(parent, label);
+    const summary = element("span", "rt-summary");
+    const title = element("span", "", label);
+    query(detail, "summary").replaceChildren(title, summary);
+    if (keys.length) group(detail, keys);
+    return { detail, title, summary };
+  }
+
+  function headerFields(parent: HTMLElement, keys: Setting[]) {
+    const container = group(parent, keys, "rt-tools-inline");
+    for (const key of keys) {
+      const { row, input } = field(key);
+      input.title = query(row, "label").textContent;
+      if (input.type === "checkbox") input.setAttribute("role", "switch");
+    }
+    return container;
+  }
+
   function presetsFor(
     parent: HTMLElement,
     title: string,
+    label: string,
     options: Readonly<Record<string, RenderPreset>>,
   ) {
-    const list = more(parent, title);
-    const grid = element("div", "rt-presets");
-    list.append(grid);
-    for (const [name, values] of Object.entries(options)) button(grid, name, () => applyPreset(values));
+    return addMenu(
+      parent,
+      title,
+      label,
+      Object.entries(options).map(([name, preset]) => {
+        const item = { label: name, run: () => applyPreset(preset) };
+        if (typeof preset === "function") return { ...item, separate: true };
+        return preset.width && preset.height
+          ? { ...item, note: preset.width + " × " + preset.height }
+          : item;
+      }),
+    );
   }
-  return { page, group, source, fields, field, presetsFor };
+
+  const animation = document.getElementById("frame-render");
+  addMenu(query(root, ".rt-actions"), "Другие действия рендера", "", [
+    ...(animation ? [{ label: "Облёт и анимация…", run: () => animation.click() }] : []),
+    {
+      label: "Сбросить настройки рендера",
+      separate: !!animation,
+      run: () => actions.resetEnvironment(true),
+    },
+  ]);
+
+  return { page, group, section, extra, headerFields, fields, field, presetsFor, close };
 }
 
 export function comparison(post: HTMLElement, onCompare: RenderActions["compare"]) {
   const compare = element("div", "rt-comparison");
   const comparisonButtons = element("div", "row segments");
+  comparisonButtons.dataset.slot = "toggle-group";
+  comparisonButtons.dataset.variant = "segmented";
+  comparisonButtons.setAttribute("role", "group");
+  comparisonButtons.setAttribute("aria-label", "Сравнение шумоподавления");
   const cut = element("input");
   cut.type = "range";
   cut.min = "1";

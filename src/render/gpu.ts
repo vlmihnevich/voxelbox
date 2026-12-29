@@ -3,7 +3,7 @@ import type { GLQueries } from "../webgl-queries.ts";
 import type { Ray } from "../model/raycast.ts";
 import type { Vec3 } from "../model/volume.ts";
 import { vertex, trace, display, probe } from "./shaders.ts";
-import { linearRGB, focusDepth, type RenderView, type PackedScene } from "./scene.ts";
+import { linearRGB, focusDepth, sunVector, type RenderView, type PackedScene } from "./scene.ts";
 import { settingsSchema, usesEnvironment, type RenderSettings } from "../model/materials.ts";
 
 type GL = WebGL2RenderingContext;
@@ -110,8 +110,6 @@ function rayParameters(
 ) {
   const color = (value: number) => linearRGB(value, s.colorProfile === "power" ? s.gamma : 0);
   const ibl = usesEnvironment(s, hasEnvironment);
-  const yaw = angle(s.sunYaw),
-    pitch = angle(s.sunPitch);
   const framing = { imageSize: tile.size ?? [width, height], tileOrigin: tile.origin ?? [0, 0] };
   return {
     ...framing,
@@ -146,7 +144,7 @@ function rayParameters(
     floorColor: color(s.groundColor),
     floorGloss: s.groundGloss,
     floorRoughness: s.groundRoughness,
-    sunDir: [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch)],
+    sunDir: sunVector(s),
     solar: color(s.sunColor).map((x) => (s.sun ? s.sunPower * x : 0)),
     sunRadius: angle(s.sunSize),
     shadows: s.shadows,

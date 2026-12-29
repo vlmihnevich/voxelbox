@@ -32,6 +32,7 @@ const paths = {
   pause: "M6 5h3v14H6Zm9 0h3v14h-3Z",
   keyframe: "M12 2 22 12 12 22 2 12ZM8 12h8m-4-4v8",
   export: "M4 15v5h16v-5M12 3v12m-5-7 5-5 5 5",
+  download: "M4 15v5h16v-5M12 2v13m-5-5 5 5 5-5",
   more: "M5 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2M19 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2",
   rename: "M4 15 16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1ZM14 5l5 5",
   sortName: "M6 4v16m-4-4 4 4 4-4M11 5h10m-10 5h7m-5 5h3",

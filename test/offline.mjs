@@ -106,6 +106,11 @@ test("standalone HTML works without network access, including workers, rendering
   await page.click("#modes [data-mode=render]");
   await page.waitForSelector("#rt-save");
   await page.waitForFunction(() => +document.querySelector("#render-panel").dataset.samples >= 1);
+  await page.getByRole("button", { name: "Световые схемы" }).click();
+  await page.getByRole("menuitem", { name: "Закат" }).click();
+  await page.waitForFunction(() => document.getElementById("rt-sunYaw").value === "-155");
+  await page.press("#rt-sun-direction", "ArrowUp");
+  assert.equal(await page.inputValue("#rt-sunPitch"), "20");
   await page.click('button[data-panel="palette"]');
   await page.waitForSelector("#rt-type");
   await page.click("#modes [data-mode=model]");

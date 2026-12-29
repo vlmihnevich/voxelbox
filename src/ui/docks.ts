@@ -3,6 +3,42 @@ import { $, press, query } from "./controls.ts";
 import { icon } from "./icons.ts";
 import { renderLayers } from "./render-layers.ts";
 
+// The same palette, ranges, keyboard focus and selection serve all modes.
+// Attach the two disclosure buttons only while editing materials.
+function materialPalette() {
+  const palette = $("palette");
+  const heading = query(palette, ":scope > .section-heading h2");
+  function disclosure(id: string, controls: string, expanded: boolean) {
+    const button = document.createElement("button");
+    button.id = id;
+    button.type = "button";
+    button.setAttribute("aria-controls", controls);
+    button.setAttribute("aria-expanded", String(expanded));
+    button.onclick = () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      if (open) $(controls).scrollIntoView({ block: "nearest" });
+    };
+    return button;
+  }
+  const colors = disclosure("rt-palette-toggle", "swatches", true);
+  const channels = disclosure("rt-channels-toggle", "color-strip", false);
+  channels.textContent = "HSV";
+  channels.title = "Оттенок, насыщенность и яркость";
+  channels.setAttribute("aria-label", "Каналы HSV");
+  return (render: boolean) => {
+    if (render === colors.isConnected) return;
+    if (render) {
+      colors.append(...heading.childNodes);
+      heading.append(colors);
+      query(palette, ".color-row label").before(channels);
+    } else {
+      colors.replaceWith(...colors.childNodes);
+      channels.remove();
+    }
+  };
+}
+
 // A tool, its bindings and its pressed state always belong to the same node.
 // Only the host changes when the strip moves below a touch viewport.
 export function workspaceDocks(
@@ -11,6 +47,20 @@ export function workspaceDocks(
 ) {
   const model = $("toolbox");
   const world = query($("world-modes"), ".row");
+  const scenePanel = $("world-panel");
+  // These commands are at the end of the inspector. Expanding with a mouse
+  // or Enter should expose the controls without losing sight of the heading.
+  scenePanel.addEventListener(
+    "toggle",
+    (event) => {
+      const section = event.target;
+      if (!(section instanceof HTMLDetailsElement) || !section.matches(".world-more > details[open]"))
+        return;
+      const tall = section.getBoundingClientRect().height > scenePanel.getBoundingClientRect().height;
+      section.scrollIntoView({ block: tall ? "start" : "nearest" });
+    },
+    true,
+  );
   const geometry = $("rail-geometry");
   const desktop = matchMedia("(min-width: 991px)");
   const sceneLayers = renderLayers({ getProject, status, refresh });
@@ -56,16 +106,19 @@ export function workspaceDocks(
       showTools();
   }).observe(world, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
 
+  const displayPalette = materialPalette();
   let objects = false,
     material: HTMLElement | null = null;
   function stack() {
     const mode = getMode();
     const render = mode === "render";
+    displayPalette(render);
     if (render && !material) {
       material = $("render-panel").querySelector(".rt-material");
       if (material) {
         material.id = "material-panel";
-        query<HTMLDetailsElement>(material, "details").open = desktop.matches;
+        query<HTMLDetailsElement>(material, ".rt-samples").open =
+          matchMedia("(min-width: 651px)").matches;
         $("palette").after(material);
       }
     }

@@ -110,6 +110,12 @@ export function renderPanel(options: RenderPanelOptions) {
     changeMaterial: state.changeMaterial,
     changeProperty: state.changeProperty,
     changeSetting,
+    changeSun: state.changeSettings,
+    cancelSun() {
+      state.cancel();
+      form.invalidate();
+      draw();
+    },
     applyPreset: state.applyPreset,
     loadHDR: environment.load,
     resetEnvironment(reset) {
@@ -187,6 +193,7 @@ export function renderPanel(options: RenderPanelOptions) {
 
   const pointAt = (x: number, y: number) => locate(engine, x, y, form.report);
   function cancel() {
+    form.stop();
     environment.cancel();
     state.cancel();
     selectFocus(false);

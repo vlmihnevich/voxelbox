@@ -61,6 +61,48 @@ async function finished(samples) {
     { timeout: 1200000 },
   );
 }
+// Keep a single, reproducible view of the four pages and the material
+// inspector. Capture each at its actual laptop size with the same document.
+async function inspector() {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await render();
+  await finished(64);
+  const top = await page.locator(".panel-switch").boundingBox();
+  const area = await page.locator("main").boundingBox();
+  const clip = { ...top, height: area.height };
+  const images = [];
+  async function capture() {
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(150);
+    images.push(await page.screenshot({ clip }));
+  }
+  for (const tab of await page.locator(".rt-tabs button").all()) {
+    await tab.click();
+    await capture();
+  }
+  await page.locator(".rt-tabs button").first().click();
+  await page.click("#material-tab");
+  await page.selectOption("#rt-type", "glass");
+  await page.waitForSelector("#rt-ior");
+  await capture();
+  await page.click("#undo");
+  await page.click('#modes [data-mode="model"]');
+  await page.setViewportSize(viewport);
+
+  const sheet = await page.context().browser().newPage();
+  const gap = 12;
+  await sheet.setViewportSize({
+    width: (clip.width + gap) * images.length + gap,
+    height: clip.height + gap * 2,
+  });
+  await sheet.setContent(
+    `<style>body{margin:${gap}px;display:flex;gap:${gap}px;background:#121418}</style>` +
+      images.map((png) => '<img src="data:image/png;base64,' + png.toString("base64") + '">').join(""),
+  );
+  await sheet.screenshot({ path: path("Inspector.png") });
+  await sheet.close();
+}
 try {
   await page.waitForSelector("#layer-list .layer-row");
   if (!options.includes("--orbit")) {
@@ -74,7 +116,10 @@ try {
       );
     });
     await screenshot("Editor.png");
-    if (options.includes("--ui")) await showMenus();
+    if (options.includes("--ui")) {
+      await showMenus();
+      await inspector();
+    }
   }
   const orbit = options.includes("--orbit");
   const quick = options.includes("--proof");

@@ -44,6 +44,7 @@ for (const name of [
   "Editor.png",
   "World.png",
   "Renderer.png",
+  "Inspector.png",
   "Materials.png",
   "gestures/index.html",
   "gestures/Poster.png",

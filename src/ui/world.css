@@ -387,6 +387,18 @@ body[data-mode="render"] #viewport {
 #world-panel .world-more details[open] {
   padding-bottom: 12px;
 }
+#world-panel .world-more details[open] + details,
+#world-panel .world-more details + details[open] {
+  border-top: 1px solid var(--border);
+}
+/* Distinguish hierarchy, clipboard and selection actions even when half
+   of the commands are disabled for an ungrouped scene. */
+#object-structure > .row:has(#world-copy, #world-invert),
+#world-tools > .row:has(#world-repeat-axis) {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
 #world-panel .world-more summary {
   min-height: 36px;
   font-size: var(--text-ui);
@@ -398,6 +410,7 @@ body[data-mode="render"] #viewport {
 }
 #world-panel .world-more details[open] > summary {
   margin-bottom: 4px;
+  font-weight: 560;
 }
 #world-tools input[type="number"] {
   width: 68px;

@@ -1,6 +1,7 @@
 import { Fragment, useState, useSyncExternalStore, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { createPortal, flushSync } from "react-dom";
+export { showActions } from "./shadcn/action-menu.tsx";
 import type { Appearance, MenuFocus } from "./appearance.ts";
 import { $, required } from "./controls.ts";
 import { menus, menuNames, type MenuName, type FileCommand, type MenuEntry } from "./file-commands.ts";

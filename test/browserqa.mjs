@@ -196,6 +196,29 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
       );
       throw e;
     }
+    phase = "render inspector";
+    const inspector = page.locator("#render-panel");
+    const presets = inspector.getByRole("button", { name: "Световые схемы" });
+    await presets.press("ArrowUp");
+    const night = page.getByRole("menuitem", { name: "Ночь" });
+    await night.waitFor();
+    await night.press("Escape");
+    await night.waitFor({ state: "detached" });
+    assert.ok(await presets.evaluate((el) => document.activeElement === el));
+    await presets.click();
+    await page.getByRole("menuitem", { name: "Закат" }).click();
+    await page.waitForFunction(() => document.getElementById("rt-sunYaw").value === "-155");
+    await page.press("#rt-sun-direction", "ArrowDown");
+    assert.equal(await page.inputValue("#rt-sunPitch"), "18");
+    await page.click("#undo");
+    await page.waitForFunction(() => document.getElementById("rt-sunPitch").value === "19");
+    for (const label of ["Свет", "Оптика", "Эффекты", "Кадр"]) {
+      await inspector.getByRole("button", { name: label, exact: true }).click();
+      assert.ok(
+        await inspector.locator(".rt-settings").evaluate((el) => el.clientWidth >= el.scrollWidth),
+        label,
+      );
+    }
     await mode("model");
     assert.ok(await page.isHidden("#render-canvas"));
     await page.mouse.click(...cell(28));

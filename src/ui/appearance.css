@@ -385,3 +385,16 @@ kbd[data-slot="menubar-shortcut"][data-apple="true"] {
     min-height: 41px;
   }
 }
+
+.action-menu[data-slot="menubar-content"] {
+  width: max-content;
+  min-width: min(172px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: var(--radix-popper-available-height, calc(100dvh - 16px));
+  font-size: 13px;
+}
+.action-menu [data-slot="menubar-item"] span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}

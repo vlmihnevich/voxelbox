@@ -56,7 +56,7 @@ const names = {
   camera: "Как в редакторе",
   vox: "Камера VOX",
   panorama: "Панорама",
-  stereo: "Стереографическая",
+  stereo: "Стереография",
   fisheye: "Рыбий глаз",
   perspective: "Перспектива",
   aces: "ACES",
@@ -87,10 +87,10 @@ const titles: Record<ControlKey, string> = {
   bloomAspect: "Растяжение",
   translucentShadows: "Тени через стекло",
   sun: "Солнце",
-  sunPower: "Сила",
-  sunYaw: "Азимут, °",
-  sunPitch: "Высота, °",
-  sunSize: "Радиус, °",
+  sunPower: "Сила света",
+  sunYaw: "Азимут",
+  sunPitch: "Высота",
+  sunSize: "Радиус",
   sunColor: "Цвет солнца",
   sunDisk: "Диск солнца",
   shadows: "Тени",
@@ -111,7 +111,7 @@ const titles: Record<ControlKey, string> = {
   scaleZ: "Масштаб Z",
   groundFade: "Горизонт",
   gridGroundOnly: "Только на полу",
-  environmentRotation: "Поворот, °",
+  environmentRotation: "Поворот",
   ground: "Пол",
   groundColor: "Цвет пола",
   groundLevel: "Уровень Z",
@@ -123,8 +123,8 @@ const titles: Record<ControlKey, string> = {
   aperture: "Диафрагма",
   focus: "Сдвиг фокуса",
   blades: "Лепестки",
-  bladeAngle: "Угол, °",
-  fov: "Угол обзора, °",
+  bladeAngle: "Угол",
+  fov: "Угол обзора",
   focusLocked: "Фиксировать глубину",
   focusDistance: "Глубина фокуса",
   tone: "Тон",
@@ -220,6 +220,14 @@ const steps: Partial<Record<ControlKey, number>> = {
   samples: 1,
   radius: 1,
 };
+const angles = new Set<ControlKey>([
+  "sunYaw",
+  "sunPitch",
+  "sunSize",
+  "bladeAngle",
+  "fov",
+  "environmentRotation",
+]);
 const limits: Partial<Record<ControlKey, [number, number] | null>> = {
   samples: [1, 256],
   emission: [0, 20],
@@ -277,9 +285,10 @@ export function control<K extends ControlKey>(
     key === "type" ? ["diffuse", Object.keys(materialSchema)] : schema[key];
   if (!spec) throw new Error("Нет параметра " + key);
   const fallback = spec[0];
-  const title = titles[key];
-  const row = element("div", "rt-field");
-  const label = element("label", "", title);
+  const degrees = angles.has(key);
+  const title = titles[key] + (degrees ? ", °" : "");
+  const row = element("div", degrees ? "rt-field rt-degrees" : "rt-field");
+  const label = element("label", "", titles[key]);
   const isColor = key.endsWith("Color") || key === "horizon";
   const input = spec.length === 2 ? options(spec[1]) : element("input");
   let range: HTMLInputElement | undefined;
@@ -321,6 +330,7 @@ export function control<K extends ControlKey>(
     }
   }
   input.id = "rt-" + key;
+  if (degrees) input.setAttribute("aria-label", title);
   label.htmlFor = input.id;
   const hint = hints[key];
   if (hint) row.title = hint;

@@ -29,6 +29,13 @@ export type PackedScene = {
 
 const linear = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
 
+// The lighting control and the path tracer use the same world-space axes.
+export function sunVector({ sunYaw, sunPitch }: Pick<RenderSettings, "sunYaw" | "sunPitch">): Vec3 {
+  const yaw = (sunYaw * Math.PI) / 180;
+  const pitch = (sunPitch * Math.PI) / 180;
+  return [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch)];
+}
+
 export function linearRGB(rgb: number, inputGamma = 0) {
   return [rgb >> 16, (rgb >> 8) & 255, rgb & 255].map((x) =>
     inputGamma ? (x / 255) ** inputGamma : linear(x / 255),

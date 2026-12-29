@@ -2,85 +2,48 @@ import type { RenderActions } from "./render-form.ts";
 import type { EnvironmentImage } from "../render/environment.ts";
 import type { RenderProgress } from "../render/progressive.ts";
 import { required, query } from "./controls.ts";
-import { lensAngles, usesEnvironment, type RenderSettings } from "../model/materials.ts";
+import { lensAngles, type RenderSettings } from "../model/materials.ts";
 import { element, type ControlValue } from "../render/controls.ts";
-import { button, more, settingsFields, comparison } from "./render-fields.ts";
-import { lighting, processing, sizes } from "./render-presets.ts";
+import { button, settingsFields, comparison } from "./render-fields.ts";
+import { renderLighting } from "./render-lighting.ts";
+import { processing, sizes } from "./render-presets.ts";
 
 export function renderSettings(root: HTMLElement, actions: RenderActions) {
-  const { page, group, source, fields, field, presetsFor } = settingsFields(root, actions);
-  const light = page("Свет");
+  const controls = settingsFields(root, actions);
+  const { page, group, section, extra, headerFields, fields, field, presetsFor } = controls;
+  const light = renderLighting(controls, actions);
   const lens = page("Оптика");
   const post = page("Эффекты");
   const image = page("Кадр");
-  presetsFor(light, "Световые схемы", lighting);
-  source(light, "sun");
-  group(light, "", ["sunPower", "sunYaw", "sunPitch", "sunSize"]);
-  group(more(light, "Диск и тени"), "", ["sunDisk", "shadows", "translucentShadows"]);
-  const sky = group(light, "Окружение", [
-    "environmentMode",
-    "sky",
-    "skyPower",
-    "skyColor",
-    "horizon",
-    "rayleigh",
-    "rayleighColor",
-    "mie",
-    "mieColor",
-    "ozone",
-    "ozoneColor",
-    "haze",
-    "environmentPower",
-    "environmentRotation",
-  ]);
-  const hdrRow = element("div", "row rt-hdr"),
-    hdrInput = element("input");
-  hdrInput.type = "file";
-  hdrInput.accept = ".hdr";
-  hdrInput.hidden = true;
-  hdrInput.id = "rt-hdr";
-  hdrInput.onchange = () => {
-    const file = hdrInput.files?.[0];
-    hdrInput.value = "";
-    if (file) actions.loadHDR(file);
-  };
-  const hdr = button(hdrRow, "Загрузить HDR", () => hdrInput.click(), "open");
-  const remove = button(hdrRow, "Убрать HDR", () => actions.resetEnvironment(false), "close", true);
-  hdrRow.append(hdrInput);
-  sky.append(hdrRow);
-  const hdrHelp = element("p", "hint");
-  const hdrProblem = element("p", "rt-error");
-  hdrProblem.id = "rt-environment-error";
-  hdrProblem.setAttribute("role", "alert");
-  sky.append(hdrHelp);
-  sky.append(hdrProblem);
-  const ground = more(light, "Поверхность");
-  source(ground, "ground");
-  group(ground, "", ["groundLevel", "groundGloss", "groundRoughness", "groundFade"]);
-  group(more(light, "Туман"), "", ["fog", "fogColor", "fogPhase"]);
-  group(lens, "", ["projection", "fov"]);
+  const camera = section(lens, "Камера");
+  group(camera.body, ["projection", "fov"]);
   const lensInfo = element("p", "hint");
-  lens.append(lensInfo);
-  group(lens, "Глубина резкости", ["aperture", "focusLocked", "focus", "focusDistance"]);
+  camera.body.append(lensInfo);
+  const depth = section(lens, "Глубина резкости");
+  group(depth.body, ["aperture", "focusLocked", "focus", "focusDistance"]);
   function selectFocus(active: boolean) {
     pickFocus.setAttribute("aria-pressed", String(active));
-    pickFocus.textContent = active ? "Отменить выбор" : "Выбрать точку фокуса";
+    required(pickFocus.lastChild).textContent = active ? "Отменить выбор" : "Выбрать точку фокуса";
     pickFocus.setAttribute("aria-label", pickFocus.textContent);
     pickFocus.title = pickFocus.textContent;
   }
-  const pickFocus = button(lens, "Выбрать точку фокуса", actions.toggleFocus);
+  const pickFocus = button(depth.body, "Выбрать точку фокуса", actions.toggleFocus, "focus");
   const focusInfo = element("p", "hint");
-  lens.append(focusInfo);
-  group(more(lens, "Лепестки диафрагмы"), "", ["blades", "bladeAngle"]);
-  const animation = document.getElementById("frame-render");
-  if (animation) button(lens, "Облёт и анимация…", () => animation.click(), "rotate");
-  presetsFor(post, "Обработка кадра", processing);
-  group(post, "", ["colorProfile", "tone", "exposure", "contrast", "saturation", "gamma", "vignette"]);
+  depth.body.append(focusInfo);
+  const blades = section(lens, "Лепестки диафрагмы", false);
+  group(blades.body, ["blades", "bladeAngle"]);
+
+  const color = section(post, "Цвет");
+  presetsFor(color.header, "Обработка кадра", "Пресеты", processing);
+  group(color.body, ["tone", "exposure", "contrast", "saturation"]);
+  const profile = extra(color.body, "Гамма и виньетка", ["colorProfile", "gamma", "vignette"]);
+  const noise = section(post, "Шумоподавление");
   const oidnRow = element("div", "rt-field");
   const oidn = element("input");
   oidn.type = "checkbox";
   oidn.id = "rt-oidn";
-  const oidnLabel = element("label", "", "Шумоподавление OIDN");
+  const oidnLabel = element("label", "", "OIDN");
+  oidn.setAttribute("aria-label", "Шумоподавление OIDN");
   oidnLabel.htmlFor = oidn.id;
   oidnRow.title = "Локальный фильтр Open Image Denoise для WebGPU";
   oidnRow.append(oidnLabel, oidn);
@@ -93,7 +56,8 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
   const auto = element("input");
   auto.type = "checkbox";
   auto.id = "rt-filter-auto";
-  const autoLabel = element("label", "", "Автофильтр шума");
+  const autoLabel = element("label", "", "Автофильтр");
+  auto.setAttribute("aria-label", "Автофильтр шума");
   autoLabel.htmlFor = auto.id;
   autoRow.title = "Применять выбранный фильтр к предпросмотру, фото и кадрам анимации";
   auto.onchange = () => {
@@ -101,13 +65,15 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     syncFilter(actions.currentCut());
   };
   autoRow.append(autoLabel, auto);
-  post.append(autoRow, oidnRow, oidnHint);
-  group(post, "", ["denoise", "guided"]);
+  const filters = element("div", "rt-filters");
+  filters.append(autoRow, oidnRow);
+  noise.body.append(filters, oidnHint);
+  group(noise.body, ["denoise", "guided"]);
   // Keep the full property name accessible on the narrowest inspector.
   const denoiseLabel = query(field("denoise").row, "label");
   field("denoise").input.setAttribute("aria-label", denoiseLabel.textContent);
-  denoiseLabel.textContent = "Фильтр шума";
-  const syncComparison = comparison(post, actions.compare);
+  denoiseLabel.textContent = "Сила";
+  const syncComparison = comparison(noise.body, actions.compare);
   let current: RenderSettings | undefined;
   function syncFilter(cut: number) {
     if (!current) return;
@@ -122,6 +88,11 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     oidnHint.hidden = oidnRow.hidden || !oidnHint.textContent;
     field("denoise").row.hidden = enabled;
     field("guided").row.hidden = enabled || current.denoise === 0;
+    noise.summary.textContent = enabled
+      ? "OIDN"
+      : current.denoise > 0
+        ? String(current.denoise)
+        : "Выкл.";
     syncComparison(current, cut, enabled);
   }
   function filterState(state: RenderProgress["oidn"], message?: string) {
@@ -130,65 +101,56 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     oidnHint.textContent = message || "";
     syncFilter(actions.currentCut());
   }
-  group(post, "Свечение", ["bloomEnabled", "bloom"]);
-  group(more(post, "Настройки свечения"), "", ["threshold", "radius", "bloomAspect"]);
-  presetsFor(image, "Размеры кадра", sizes);
-  group(image, "", [
-    "pass",
-    "sizeMode",
-    "width",
-    "height",
-    "scale",
-    "transparent",
-    "background",
-    "backgroundColor",
-  ]);
-  const photoButton = button(image, "Снять фото", actions.savePhoto, "render");
+  const bloom = section(post, "Свечение", false);
+  headerFields(bloom.header, ["bloomEnabled"]);
+  group(bloom.body, ["bloom", "threshold", "radius", "bloomAspect"]);
+  const frame = section(image, "Изображение");
+  presetsFor(frame.header, "Размеры кадра", "Форматы", sizes);
+  group(frame.body, ["pass", "sizeMode"]);
+  const dimensions = group(frame.body, ["width", "height"], "rt-dimensions");
+  for (const key of ["width", "height"] as const) {
+    const { row, input } = field(key);
+    const label = query(row, "label");
+    input.setAttribute("aria-label", label.textContent);
+    label.textContent = key === "width" ? "Ш" : "В";
+  }
+  const swap = button(
+    dimensions,
+    "Поменять оси",
+    () => actions.applyPreset(sizes["Поменять оси"]),
+    "repeat",
+    true,
+  );
+  field("height").row.before(swap);
+  group(frame.body, ["scale", "transparent", "background", "backgroundColor"]);
+  const photoButton = button(frame.body, "Снять фото", actions.savePhoto, "render");
   photoButton.id = "rt-photo";
   const photoInfo = element(
     "p",
     "hint",
-    "Фото до 12 000 px по стороне. Для предпросмотра и обычного PNG действует предел 4096 px и 8 Мп.",
+    "Фото до 12 000 px. Предпросмотр и PNG до 4096 px по стороне и 8 Мп.",
   );
-  image.append(photoInfo);
-  group(image, "Качество", ["samples", "bounces", "antiAlias"]);
+  photoInfo.id = "rt-photo-info";
+  photoButton.setAttribute("aria-describedby", photoInfo.id);
+  frame.body.append(photoInfo);
+  const quality = section(image, "Качество");
+  group(quality.body, ["samples", "bounces", "antiAlias"]);
   const qualityInfo = element("p", "hint");
-  image.append(qualityInfo);
-  group(more(image, "Трассировка лучей"), "", [
-    "diffuseDepth",
-    "specularDepth",
-    "scatterDepth",
-    "clamp",
-    "globalIllumination",
-    "misReflect",
-    "misScatter",
-    "pixelated",
-    "sparseVolume",
-  ]);
-  group(more(image, "Геометрия и линии"), "", [
-    "shape",
-    "cellSize",
-    "scaleX",
-    "scaleY",
-    "scaleZ",
-    "edges",
-    "edgeWidth",
-    "edgeColor",
-    "grid",
-    "gridWidth",
-    "gridSpacing",
-    "gridColor",
-    "gridGroundOnly",
-  ]);
-
-  const bottom = element("section", "rt-reset");
-  button(
-    bottom,
-    "Сбросить настройки рендера",
-    () => actions.resetEnvironment(true),
-    "rotate",
-  ).className = "flat";
-  root.append(bottom);
+  quality.body.append(qualityInfo);
+  const rays = section(image, "Трассировка лучей", false);
+  group(rays.body, ["diffuseDepth", "specularDepth", "scatterDepth", "clamp"]);
+  group(
+    rays.body,
+    ["globalIllumination", "misReflect", "misScatter", "pixelated", "sparseVolume"],
+    "rt-separate",
+  );
+  const geometry = section(image, "Геометрия и линии", false);
+  group(geometry.body, ["shape", "cellSize"]);
+  const scale = extra(geometry.body, "Масштаб по осям", ["scaleX", "scaleY", "scaleZ"]);
+  const edges = group(geometry.body, ["edges", "edgeColor"], "rt-separate rt-lines");
+  group(geometry.body, ["edgeWidth"]);
+  group(geometry.body, ["grid", "gridColor"], "rt-separate rt-lines");
+  group(geometry.body, ["gridWidth", "gridSpacing", "gridGroundOnly"]);
 
   function sync(s: RenderSettings, environment: EnvironmentImage | null, cut: number) {
     const { input, range } = field("fov");
@@ -199,59 +161,48 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     };
     show(s.projection !== "camera", "fov");
     lensInfo.textContent = {
-      camera: "Поле зрения и проекция связаны с камерой редактора.",
+      camera: "Кадр повторяет вид из редактора.",
       vox: "В перспективе используется угол объектива VOX. В ортографии сохраняется охват рабочей камеры.",
-      perspective: "Вертикальный угол от 1 до 179°. При 180° прямолинейная проекция невозможна.",
+      perspective: "Угол по вертикали от 1 до 179°.",
       panorama: "По горизонтали от 1 до 360°. Для полной сферы выберите 360° и кадр 2:1.",
-      stereo: "Вертикальный угол от 1 до 359°. В точке за камерой проекция не определена.",
+      stereo: "Стереографическая проекция с углом по вертикали от 1 до 359°.",
       fisheye: "Круговая проекция от 1 до 360°. Угол измеряется по диаметру круга.",
     }[s.projection];
     show(s.focusLocked, "focusDistance");
     show(!s.focusLocked, "focus");
     focusInfo.textContent =
       s.aperture === 0
-        ? "При нулевой диафрагме весь кадр резкий."
+        ? "Диафрагма равна нулю. Весь кадр резкий."
         : s.focusLocked
           ? "Глубина зафиксирована относительно камеры."
           : "Щёлкните по модели для фокусировки.";
     qualityInfo.textContent =
       s.samples > 4096 ? "Расчёт большого числа выборок может занять долгое время." : "";
-    show(s.sun, "sunPower", "sunColor", "sunPitch", "sunYaw", "sunSize", "sunDisk");
-    show(s.shadows, "translucentShadows");
+    light.sync(s, environment);
     current = s;
     syncFilter(cut);
-    show(s.ground, "groundColor", "groundLevel", "groundGloss", "groundFade");
-    show(s.ground && s.groundGloss > 0, "groundRoughness");
-    const ibl = usesEnvironment(s, !!environment);
-    show(!ibl, "sky", "skyColor", "skyPower");
-    show(!ibl && s.sky === "gradient", "horizon");
-    show(
-      !ibl && s.sky === "atmosphere",
-      "rayleigh",
-      "rayleighColor",
-      "mie",
-      "mieColor",
-      "ozone",
-      "ozoneColor",
-      "haze",
-    );
-    show(ibl, "environmentPower", "environmentRotation");
-    remove.hidden = !environment;
-    hdrHelp.hidden = !environment && !ibl;
-    required(hdr.lastChild).textContent = environment?.name || "Загрузить HDR";
-    hdr.title = environment ? "Заменить " + environment.name : "Загрузить окружение Radiance HDR";
-    hdrHelp.textContent = environment
-      ? environment.width + " × " + environment.height + " px · Панорама сохраняется в проекте .vbox."
-      : ibl
-        ? "Загрузите панораму HDR. Пока она не выбрана, окружение не даёт света."
-        : "";
+    const selected = (name: keyof RenderSettings) =>
+      field(name).row.querySelector("option:checked")?.textContent ?? "";
+    camera.summary.textContent = selected("projection");
+    depth.summary.textContent = s.aperture === 0 ? "Весь кадр" : String(s.aperture);
+    blades.summary.textContent = s.blades < 3 ? "Круг" : String(s.blades);
+    color.summary.textContent = selected("tone");
+    profile.summary.textContent = selected("colorProfile");
+    bloom.summary.textContent = s.bloomEnabled ? "Сила " + s.bloom : "";
+    frame.summary.textContent = s.sizeMode === "view" ? "По окну" : s.width + " × " + s.height;
+    quality.summary.textContent = "Выборок " + s.samples;
+    rays.summary.textContent = s.sparseVolume ? "Блоки" : "";
+    geometry.summary.textContent = selected("shape");
+    scale.summary.textContent = [s.scaleX, s.scaleY, s.scaleZ].join(" × ");
     show(s.sizeMode === "view", "scale");
-    show(s.sizeMode === "custom", "width", "height");
+    dimensions.hidden = s.sizeMode !== "custom";
     photoButton.hidden = photoInfo.hidden = s.sizeMode !== "custom";
-    required(photoButton.lastChild).textContent = "Фото " + s.width + " × " + s.height;
+    const photoLabel = "Фото " + s.width + " × " + s.height;
+    required(photoButton.lastChild).textContent = photoLabel;
+    photoButton.setAttribute("aria-label", photoLabel);
     show(!s.transparent, "background");
     show(!s.transparent && s.background === "color", "backgroundColor");
-    show(s.shape === "cube", "edges");
+    edges.hidden = s.shape !== "cube";
     show(s.shape === "cube" && s.edges, "edgeWidth", "edgeColor");
     show(s.shape !== "marching" && s.shape !== "clay", "cellSize");
     show(s.grid, "gridSpacing", "gridWidth", "gridColor", "gridGroundOnly");
@@ -275,8 +226,10 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
             ". Применена ближайшая граница.",
         );
     },
-    environmentError(message: string) {
-      hdrProblem.textContent = message;
+    environmentError: light.environmentError,
+    stop() {
+      controls.close();
+      light.stop();
     },
   };
 }
