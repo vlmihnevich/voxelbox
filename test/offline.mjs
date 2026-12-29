@@ -132,6 +132,47 @@ test("standalone HTML works without network access, including workers, rendering
   await page.click("button[data-camera=ortho]");
   await page.waitForSelector('#picture[aria-busy="false"]');
   assert.equal(await page.textContent("#mae"), initial);
+  await page.click("#samples");
+  const measured = [];
+  for (const id of ["flat", "metal", "glass", "emit", "optics", "glazing", "glazing256"]) {
+    await page.selectOption("#variant", id);
+    await page.waitForFunction(
+      (name) =>
+        location.hash === "#" + name &&
+        document.querySelector("#picture").getAttribute("aria-busy") === "false" &&
+        document.querySelector("#editor").src ===
+          document.querySelector("#variant").selectedOptions[0].dataset.second,
+      id,
+    );
+    assert.equal(await page.textContent("#size"), "960 × 800");
+    assert.equal(await page.textContent("#spp"), id === "glazing256" ? "256" : "64");
+    assert.equal(await page.textContent("#error"), "");
+    const value = Number(await page.getAttribute("#percent", "data-value"));
+    assert.ok(Number.isFinite(value) && value > 0);
+    assert.equal(
+      await page.locator("#tolerance").evaluate((el) => el.classList.contains("over")),
+      value > 5,
+    );
+    assert.match(
+      await page.textContent("#tolerance"),
+      value > 5 ? /Превышен допуск/ : /В пределах допуска/,
+    );
+    measured.push([id, value.toFixed(3)]);
+  }
+  // The viewer must report any overrun truthfully. A measured gap is not
+  // a new visual target for a future renderer.
+  t.diagnostic(JSON.stringify(measured));
+  await page.locator("details summary").click();
+  const file = page.waitForEvent("download");
+  await page.click("#source");
+  const sample = await file;
+  assert.equal(sample.suggestedFilename(), "GlazingSaved.vox");
+  assert.deepEqual(
+    await readFile(await sample.path()),
+    await readFile(new URL("../out/GlazingSaved.vox", import.meta.url)),
+  );
+  await page.click("#harbor");
+  await page.waitForFunction((value) => document.querySelector("#mae").textContent === value, initial);
   await page.click('button[data-view="diff"]');
   assert.equal(await page.isVisible("#diff"), true);
   await page.click('button[data-view="split"]');

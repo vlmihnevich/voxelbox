@@ -81,6 +81,10 @@ button:hover {
   background: #2a2b30;
   color: white;
 }
+button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
 button[aria-pressed="true"] {
   background: #3b3e43;
   color: white;
@@ -97,6 +101,23 @@ button[aria-pressed="true"] {
 .camera button {
   padding: 8px 4px;
   font-size: 12px;
+}
+.camera[hidden] {
+  display: none;
+}
+#variant,
+#cameras {
+  margin-top: -9px;
+}
+#variant {
+  width: 100%;
+  border: 1px solid #43464e;
+  border-radius: 6px;
+  background: #27292e;
+  font: inherit;
+  font-size: 12px;
+  padding: 8px;
+  margin-bottom: 16px;
 }
 #picture[aria-busy="true"] {
   opacity: 0.45;

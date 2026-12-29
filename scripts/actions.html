@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Проверка действий · Voxelbox</title>
+    <!-- styles -->
+  </head>
+  <body>
+    <header>
+      <strong>Voxelbox</strong><span>Сравнение действий</span><a href="History.html">Журнал</a
+      ><a id="archive" download="Voxelbox-measurements.zip" href="data:application/zip;base64,ZIP_BYTES"
+        >Все VOX ↓</a
+      >
+    </header>
+    <main>
+      <aside aria-label="Список проверок">
+        <div class="filters">
+          <input
+            id="search"
+            type="search"
+            placeholder="Поиск проверок"
+            aria-label="Найти проверку"
+            autocomplete="off"
+          />
+          <select id="filter" aria-label="Отбор проверок">
+            <option value="all">Все проверки</option>
+            <option value="diff">Различия</option>
+            <option value="same">Совпадения</option>
+            <option value="QA">Жесты и связи</option>
+            <option value="model">Модель</option>
+            <option value="world">Мир</option>
+          </select>
+        </div>
+        <nav id="list" aria-label="Проверки"></nav>
+      </aside>
+      <section aria-labelledby="title">
+        <div class="top">
+          <span id="collection"></span><span id="sequence"></span
+          ><button id="prev" aria-label="Предыдущая проверка">←</button
+          ><button id="next" aria-label="Следующая проверка">→</button>
+        </div>
+        <h1 id="title"></h1>
+        <div class="subtitle"><code id="command"></code><a id="badge"></a></div>
+        <div class="view">
+          <div class="tools">
+            <div class="switch">
+              <button id="colors" aria-pressed="true">Цвета</button
+              ><button id="differences" aria-pressed="false">Различия</button>
+            </div>
+            <span id="hint">Потяните для поворота</span><button id="reset">Исходный вид</button>
+          </div>
+          <div class="figures">
+            <figure>
+              <figcaption><b id="first"></b><a id="file-a" download>VOX ↓</a></figcaption>
+              <canvas id="a" aria-label="Геометрия в исходном редакторе" tabindex="0"></canvas>
+              <div class="meta"><strong id="count-a"></strong><span id="size-a"></span></div>
+            </figure>
+            <figure>
+              <figcaption><b id="second"></b><a id="file-b" download>VOX ↓</a></figcaption>
+              <canvas id="b" aria-label="Геометрия после работы в Voxelbox" tabindex="0"></canvas>
+              <div class="meta"><strong id="count-b"></strong><span id="size-b"></span></div>
+            </figure>
+          </div>
+          <div id="legend" hidden>
+            <span>Только с этой стороны</span><span>Другой индекс</span><span>Совпало</span>
+          </div>
+        </div>
+        <div class="readout" aria-live="polite">
+          <span>Ячеек только в одном файле <b id="shape"></b></span
+          ><span>С разным индексом <b id="tint"></b></span><span id="status"></span>
+        </div>
+        <p id="note"></p>
+        <details id="more">
+          <summary>Данные сохранений</summary>
+          <div id="records"></div>
+        </details>
+        <footer>
+          MagicaVoxel 0.99.7.2 Win64 · Voxelbox 34731ab · 29 декабря 2026<br />Форма восстановлена по
+          VOX. Цвета показаны без материалов. Масштаб и ракурс общие для обеих сторон.
+        </footer>
+      </section>
+    </main>
+    <script id="audit" type="application/json">
+      AUDIT_DATA
+    </script>
+    <!-- application -->
+  </body>
+</html>

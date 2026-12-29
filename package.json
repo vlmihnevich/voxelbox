@@ -27,6 +27,7 @@
     "release": "npm run build && node scripts/portable.mjs && npm run source",
     "test:release": "node --import ./scripts/ts-register.mjs --test test/portable.mjs",
     "test:offline": "node --import ./scripts/ts-register.mjs --test test/offline.mjs",
+    "test:audit": "node test/reference/paired-archive.mjs verify && node test/reference/paired-report.mjs && node --import ./scripts/ts-register.mjs --test test/action-report.mjs",
     "test:window": "node --import ./scripts/ts-register.mjs --test test/browser/window.test.js",
     "capture": "node --import ./scripts/ts-register.mjs scripts/capture.mjs",
     "capture:gesture": "node --import ./scripts/ts-register.mjs scripts/gesture.mjs",

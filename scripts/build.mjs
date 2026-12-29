@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, relative, resolve, sep } from "node:path";
 import { eventsFrom, replay } from "../parity/ledger.js";
 import { writeGallery } from "./gesture-gallery.mjs";
+import { projectPairs } from "../test/reference/paired-report.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -166,12 +167,44 @@ const report = (await read("parity/index.html"))
       "</script>",
   );
 await save("History.html", report);
+const measurements = await readFile("parity/measurements.zip");
+const panel = await build({ ...base, entryPoints: ["parity/actions.js"] });
+const controlsCSS = await css("parity/actions.css");
+const actions = (await read("scripts/actions.html"))
+  .replace(
+    "<!-- styles -->",
+    () =>
+      "<style>" +
+      controlsCSS +
+      "</style>\n<!-- " +
+      [notices[1], notices.at(-1)]
+        .join("\n")
+        .replace(/[ \t]+$/gm, "")
+        .replaceAll("--", "—") +
+      " -->",
+  )
+  .replace("ZIP_BYTES", () => measurements.toString("base64"))
+  .replace("AUDIT_DATA", () => safe(projectPairs(measurements)))
+  .replace(
+    "<!-- application -->",
+    () =>
+      '<script type="module">' +
+      panel.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") +
+      "</script>",
+  );
+await save("Actions.html", actions);
+console.log("Actions.html", Buffer.byteLength(actions), "bytes");
 const pictures = [
   "Harbor-MagicaVoxel.png",
   "Harbor-Voxelbox.png",
   "Harbor-Resaved.vox",
   "Perspective-MagicaVoxel.png",
   "Perspective-Voxelbox.png",
+  ...["Flat", "Metal", "Glass", "Emit", "Optics", "Glazing", "Glazing256"].flatMap((id) => [
+    id + "-MagicaVoxel.png",
+    id + "-Voxelbox.png",
+    ...(id === "Glazing256" ? [] : [id + "Saved.vox"]),
+  ]),
 ];
 const controls = await Promise.all(
   pictures.map(async (name) => {
@@ -193,10 +226,6 @@ if (controls.every(Boolean)) {
     .replace(
       '<script type="module" src="./compare.js"></script>',
       () => '<script type="module">' + comparison.outputFiles[0].text + "</script>",
-    )
-    .replace(
-      "download>Скачать проверенный VOX",
-      'download="Harbor-Resaved.vox">Скачать проверенный VOX',
     );
   pictures.forEach((name, i) => {
     const type = name.endsWith(".png") ? "image/png" : "application/octet-stream";

@@ -1,5 +1,7 @@
 # Сверка в MagicaVoxel 0.99.7.2 Win64
 
+[Дополнительная проверка действий и палитры](REF-06.md) · [Связи и анимация](QA-13.md) · [Статические копии](QA-14.md) · [Новые кадры со стеклом](REF-07.md) · [Что осталось](GAPS.md)
+
 [Сценарии и границы](COVERAGE.md) · [Выдавливание](EXTRUSION-QA.md) · [Обмен VOX](VOX.md) · [Сравнить кадры](../out/Comparison.html) · [Журнал](INDEX.md)
 
 Проверки 28–29 декабря 2026 года проводились с [официальным выпуском 0.99.7.2](https://github.com/ephtracy/ephtracy.github.io/releases/tag/0.99.7). В качестве ориентира использовались [журнал версий](https://ephtracy.github.io/mv_main.html), [структура VOX](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt) и [расширения для сцен](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox-extension.txt). Смотрели интерфейс, результаты команд, содержимое экспортированных файлов и PNG. Декомпиляция не применялась. Приложение, его примеры, словари и шейдеры не входят в Voxelbox.

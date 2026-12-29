@@ -19,6 +19,7 @@ const paths = [
   ".gitignore",
   "style.css",
   "render.css",
+  "parity/measurements.zip",
 ];
 
 // Only the named source directories. Never include installed dependencies,

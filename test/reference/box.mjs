@@ -7,7 +7,11 @@ import { setTimeout as delay } from "node:timers/promises";
 const digest = "58320b90be00742cac2984ac6ddcc2cdd773d0b18a4212a1560b52b082e4d873";
 const options = { maxBuffer: 64 * 1024 * 1024, timeout: 75000 };
 const [action, ...args] = process.argv.slice(2);
-const container = "voxelbox-mv-check";
+// Independent UI, model and scene probes can use their own disposable
+// desktops. Every operation still verifies the reference distribution label.
+const slot = process.env.VOXELBOX_REFERENCE_SLOT ?? "qa";
+if (!["qa", "lead", "world"].includes(slot)) throw Error("Unknown reference slot.");
+const container = "voxelbox-mv-check" + (slot === "qa" ? "" : "-" + slot);
 const folder = "MagicaVoxel-0.99.7.2-win64";
 const run = (argv, input) => execFileSync("docker", argv, { ...options, input });
 const exec = (argv, input) => run(["exec", ...(input ? ["-i"] : []), container, ...argv], input);

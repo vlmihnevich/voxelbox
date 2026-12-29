@@ -29,6 +29,7 @@ async function add(name, source = "out/" + name) {
 for (const name of [
   "Voxelbox.html",
   "Comparison.html",
+  "Actions.html",
   "History.html",
   "Beacon.vbox",
   "Beacon.vox",

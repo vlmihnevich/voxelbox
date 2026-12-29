@@ -1,6 +1,25 @@
 import { eventsFrom, replay, eventLabels, statusLabels } from "./ledger.js";
 
 const $ = (id) => document.getElementById(id);
+// Keep historic event text immutable. Direct links are a view of the
+// current task and work both from the live ledger and the portable folder.
+const auditSamples = new Map([
+  ["QA-13", "Esc"],
+  ["QA-14", "Copies"],
+  ["REF-06", "QGroupGroundKey"],
+  ["GAP-01", "Esc"],
+  ["GAP-02", "Copies"],
+  ["GAP-03", "Keys"],
+  ["GAP-04", "Drag"],
+  ["GAP-05", "QOddRotZ"],
+  ["GAP-06", "QOddScale"],
+  ["GAP-07", "QOddKeyU"],
+  ["GAP-08", "QEvenDilate"],
+  ["GAP-09", "QGroupGroundKey"],
+  ["GAP-10", "QOverlapCutMarked"],
+  ["GAP-11", "Record"],
+  ["GAP-12", "QOddColorSet"],
+]);
 const element = (tag, text, cls) => {
   const el = document.createElement(tag);
   if (text != null) el.textContent = text;
@@ -298,6 +317,15 @@ function render() {
       return item;
     }),
   );
+  const rendering = active === "GAP-13" || active === "REF-07";
+  if (rendering || auditSamples.has(active)) {
+    const destination = rendering
+      ? "Comparison.html#glazing256"
+      : "Actions.html#" + auditSamples.get(active);
+    const link = element("a", rendering ? "Сравнить стекло →" : "Сравнить VOX →");
+    link.href = (globalThis.voxelboxHistory ? "" : "../out/") + destination;
+    $("figures").append(link);
+  }
   chart(path);
   list(path);
 }

@@ -98,9 +98,31 @@ async function measure(ticket) {
 const cameras = [...document.querySelectorAll("[data-camera]")];
 const images = [el("original"), el("editor")];
 const first = images.map((image) => image.getAttribute("src"));
+const harborSource = el("source").getAttribute("href");
+const variants = new Map([...el("variant").options].map((option) => [option.value, option]));
+let harborCamera = "ortho";
 async function selectCamera(mode) {
+  if (!variants.has(mode) && !cameras.some((button) => button.dataset.camera === mode)) mode = "ortho";
   const ticket = ++revision;
   const isZoom = mode === "perspective";
+  const variant = variants.get(mode);
+  if (variant) el("variant").value = mode;
+  else harborCamera = mode;
+  el("variant").hidden = !variant;
+  el("cameras").hidden = !!variant;
+  el("harbor").setAttribute("aria-pressed", String(!variant));
+  el("samples").setAttribute("aria-pressed", String(!!variant));
+  const scene = variant ? "Образцы материалов" : "Бухта";
+  el("scene-name").textContent = scene;
+  el("spp").textContent = mode === "glazing256" ? "256" : "64";
+  el("setup").textContent = variant
+    ? "Во всех вариантах одни и те же блоки, пол и полосатая стена. Меняются только материалы. Для трёх стёкол можно сопоставить результаты на 64 и 256 выборках."
+    : "Первый ракурс ортографический, второй снят в перспективе с углом объектива 26°. Свет, рассеяние и выбор случайных путей могут различаться.";
+  const model = mode === "glazing256" ? variants.get("glazing") : variant;
+  el("source").href = model ? model.dataset.src : harborSource;
+  el("source").download = model
+    ? model.value[0].toUpperCase() + model.value.slice(1) + "Saved.vox"
+    : "Harbor-Resaved.vox";
   for (const b of cameras) b.setAttribute("aria-pressed", String(b.dataset.camera === mode));
   picture.setAttribute("aria-busy", "true");
   el("error").textContent = "";
@@ -109,7 +131,12 @@ async function selectCamera(mode) {
   delete el("percent").dataset.value;
   picture.onpointermove = null;
   images.forEach((image, i) => {
-    const src = isZoom ? image.dataset.perspective : first[i];
+    const src = variant
+      ? variant.dataset[i ? "second" : "first"]
+      : isZoom
+        ? image.dataset.perspective
+        : first[i];
+    image.alt = scene + " в " + (i ? "Voxelbox" : "MagicaVoxel");
     if (image.getAttribute("src") !== src) image.src = src;
   });
   try {
@@ -121,5 +148,17 @@ async function selectCamera(mode) {
     if (ticket === revision) picture.setAttribute("aria-busy", "false");
   }
 }
-for (const b of cameras) b.onclick = () => selectCamera(b.dataset.camera);
-selectCamera("ortho");
+function show(id) {
+  if (location.hash === "#" + id) return;
+  picture.setAttribute("aria-busy", "true");
+  location.hash = id;
+}
+for (const b of cameras) b.onclick = () => show(b.dataset.camera);
+el("harbor").onclick = () => show(harborCamera);
+el("samples").onclick = () => show(el("variant").value);
+el("variant").onchange = () => show(el("variant").value);
+window.addEventListener("hashchange", () => selectCamera(location.hash.slice(1)));
+// The standalone file embeds all PNGs. Its controls can be painted before
+// the browser finishes parsing the page and attaches the handlers.
+for (const control of document.querySelectorAll("button[disabled],#wipe")) control.disabled = false;
+selectCamera(location.hash.slice(1));

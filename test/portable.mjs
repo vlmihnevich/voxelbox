@@ -85,6 +85,15 @@ test("the actual portable archive opens two editable projects, videos, compariso
   await page.waitForFunction(() => document.getElementById("slot").textContent.includes("26°"));
   assert.ok(Number(await page.getAttribute("#percent", "data-value")) <= 5);
   assert.match(await page.textContent("#tolerance"), /В пределах допуска 5 %/);
+  await open("Actions.html");
+  await page.waitForSelector('nav [aria-current][data-id="Esc"]');
+  assert.equal(await page.textContent("#shape"), "357");
+  await page.click("#badge");
+  await page.waitForSelector("#chart .node");
+  assert.equal(await page.textContent("#task"), "GAP-01");
+  await page.click("#figures a");
+  await page.waitForSelector('nav [aria-current][data-id="Esc"]');
+  assert.equal(await page.textContent("#count-a"), "357 вокселей");
   await open("History.html");
   await page.waitForSelector("#chart .node");
   const download = page.waitForEvent("download");
