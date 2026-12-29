@@ -1,0 +1,96 @@
+// Open an extracted release in an empty temporary directory. The test has
+// neither a running app server nor a project tree in the portable folder.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
+import { launch } from "./browser/launch.js";
+import { decodeWorkspace } from "../src/io/project.ts";
+import { decodeSceneVox } from "../src/io/vox-scene.ts";
+import { eventsFrom } from "../parity/ledger.js";
+
+test("the actual portable archive opens two editable projects, videos, comparison and history offline", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "voxelbox-portable-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const files = unzipSync(await readFile(new URL("../out/Voxelbox.zip", import.meta.url)));
+  for (const [key, bytes] of Object.entries(files)) {
+    assert.match(key, /^Voxelbox\/(?:licenses\/|gestures\/)?[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/);
+    const path = join(root, key);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, bytes);
+  }
+  const dir = join(root, "Voxelbox");
+  const name = (p) => join(dir, p);
+  const manifest = JSON.parse(await readFile(name("manifest.json"), "utf8"));
+  assert.equal(Object.keys(manifest.files).length, Object.keys(files).length - 1);
+  for (const [key, file] of Object.entries(manifest.files)) {
+    const data = await readFile(name(key));
+    assert.equal(data.length, file.bytes);
+    assert.equal(createHash("sha256").update(data).digest("hex"), file.sha256);
+  }
+  const history = eventsFrom(await readFile(new URL("../parity/INDEX.md", import.meta.url), "utf8"));
+  assert.equal(manifest.events, history.length);
+  for (const path of ["Harbor.vbox", "Beacon.vbox"]) {
+    const { data } = decodeWorkspace(await readFile(name(path)));
+    assert.equal(data.nodes.length, path === "Harbor.vbox" ? 12 : 1);
+  }
+  for (const file of ["Harbor-24.vox", "Harbor-24-Resaved.vox"]) {
+    const { data } = decodeSceneVox(await readFile(name(file)));
+    assert.equal(data.models.size, 11);
+    assert.equal(data.timeline.fps, 24);
+    assert.equal(data.notes.length, 9);
+  }
+  const browser = await launch(true);
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, viewport: { width: 1280, height: 720 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url());
+  });
+  const open = async (path) => page.goto(pathToFileURL(name(path)).href);
+  await open("Voxelbox.html");
+  await page.waitForSelector(".layer-row.active");
+  assert.equal(await page.locator(".layer-row").count(), 7);
+  await page.setInputFiles("#input", name("Harbor.vbox"));
+  await page.waitForSelector("body[data-mode=world]");
+  await page.waitForFunction(() => document.querySelector("#filename").textContent === "Harbor.vbox");
+  await page.focus("#viewport");
+  await page.keyboard.press("8");
+  await page.keyboard.press("F2");
+  await page.waitForFunction(
+    () => Number(document.querySelector("#render-panel").dataset.samples) >= 1,
+  );
+  await page.keyboard.press("F2");
+  await page.waitForSelector("body[data-mode=world]");
+  await page.setInputFiles("#input", name("Beacon.vbox"));
+  await page.waitForSelector("body[data-mode=model]");
+  await page.keyboard.press("g");
+  await page.waitForSelector("#depth");
+  assert.equal(await page.textContent("#dirty"), "");
+  await open("gestures/index.html");
+  for (const video of await page.locator("video").all()) {
+    await video.evaluate(async (el) => {
+      await el.play();
+      await new Promise((r) => el.requestVideoFrameCallback(r));
+      el.pause();
+    });
+  }
+  await page.click("footer a[href*=Comparison]");
+  await page.click("button[data-camera=perspective]");
+  await page.waitForFunction(() => document.getElementById("slot").textContent.includes("26°"));
+  assert.ok(Number(await page.getAttribute("#percent", "data-value")) <= 5);
+  assert.match(await page.textContent("#tolerance"), /В пределах допуска 5 %/);
+  await open("History.html");
+  await page.waitForSelector("#chart .node");
+  const download = page.waitForEvent("download");
+  await page.click("#export");
+  const data = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  assert.deepEqual(data, history);
+  assert.deepEqual(errors, []);
+  t.diagnostic(Object.keys(files).length + " files, " + history.length + " events");
+});

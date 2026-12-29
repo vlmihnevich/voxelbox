@@ -1,0 +1,1337 @@
+/* Shell. All modes share one inspector. The canvas keeps the same width
+   when the user changes the operation, the selected layer or the camera. */
+.topbar,
+.project,
+h1,
+.file,
+#modes,
+.actions,
+footer,
+.navigation {
+  display: flex;
+  align-items: center;
+}
+.topbar,
+footer {
+  background: var(--bar);
+  justify-content: space-between;
+}
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  height: 48px;
+  padding-right: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.project,
+.actions {
+  gap: 4px;
+}
+h1 {
+  width: 52px;
+  justify-content: center;
+  flex: none;
+}
+h1 .logo {
+  width: 24px;
+  height: 24px;
+}
+h1 span,
+.file .icon,
+#file-button .icon:first-child,
+#modes .icon,
+#save .icon,
+.navigation {
+  display: none;
+}
+#file-button {
+  font-size: 13px;
+  font-weight: 500;
+  gap: 6px;
+  padding-inline: 8px;
+  color: var(--ink);
+}
+#file-button .icon:last-child {
+  width: 12px;
+  color: var(--muted);
+}
+.file {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+  margin-left: 4px;
+  min-width: 0;
+  gap: 8px;
+}
+#filename {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#dirty {
+  color: var(--accent);
+  font-size: 8px;
+}
+#modes {
+  gap: 2px;
+}
+#modes button {
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 28px;
+  padding: 0 15px;
+  color: var(--muted);
+  background: none;
+}
+#modes button:hover {
+  color: var(--ink);
+  background: var(--field);
+}
+#modes button[aria-pressed="true"] {
+  color: #f5f6f8;
+  background: #393b40;
+}
+.actions {
+  justify-content: flex-end;
+}
+.actions .flat {
+  width: 28px;
+  padding: 0;
+  min-height: 28px;
+}
+#redo {
+  margin-right: 12px;
+}
+#timeline-toggle {
+  position: relative;
+}
+#timeline-toggle::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -9px;
+  height: 14px;
+  border-left: 1px solid var(--line);
+}
+#save {
+  height: 28px;
+  margin-left: 8px;
+  padding: 0 12px;
+}
+#message {
+  color: var(--muted);
+}
+@media (min-width: 1251px) and (pointer: fine) {
+  body:has(#viewport:focus-visible) .navigation {
+    display: flex;
+  }
+}
+main {
+  --rail: calc(52px * var(--vb-scale, 1));
+  --right: 304px;
+  display: grid;
+  grid-template-areas: "rail stage switch" "rail stage controls" "rail stage stack" "rail timeline stack";
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--right);
+  grid-template-rows: calc(44px * var(--vb-scale, 1)) minmax(0, auto) minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+}
+#tool-rail {
+  container: rail / size;
+  display: flex;
+  grid-area: rail;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bar);
+  border-right: 1px solid var(--edge);
+}
+#tool-rail,
+.panel-switch {
+  zoom: var(--vb-scale, 1);
+}
+body[data-mode="render"] main {
+  --rail: 0px;
+}
+body[data-mode="render"] #tool-rail,
+body:not([data-mode="model"]) :is(#toolbox, #rail-geometry, #panel-edit),
+body:not([data-mode="world"]) #world-actions,
+main[data-panel="palette"] > .left,
+main[data-panel="layers"] > .left,
+main[data-panel="layers"] :is(#palette, #material-panel),
+body:not([data-mode="model"]) main[data-panel="tools"] #inspector-right,
+body:not([data-mode="model"])
+  main[data-panel="palette"]
+  #inspector-right
+  > :not(#palette, #material-panel),
+main[data-panel="edit"] #inspector > section:not(#transforms, #dimensions, #edit-actions),
+main[data-panel="tools"] :is(#dimensions, #edit-actions),
+main[data-panel="tools"]:has(#placement[hidden]) #transforms {
+  display: none;
+}
+main > .left {
+  grid-area: controls;
+}
+#inspector-right {
+  grid-area: stack;
+  display: flex;
+  flex-direction: column;
+}
+#inspector {
+  scroll-padding-block: 8px;
+}
+/* The top of the stack stays fixed when switching tools, including selection.
+   Size in local (unzoomed) CSS pixels. The rest of the column belongs to layers. */
+@media (min-width: 991px) {
+  body[data-mode="model"] main {
+    --screen: calc(100dvh / var(--vb-scale, 1));
+    --properties: clamp(152px, min(var(--screen) - 405px, var(--screen) * 0.2 + 75px), 244px);
+  }
+  #inspector {
+    height: var(--properties);
+    max-height: max(100px, calc(var(--screen) - 330px));
+  }
+  #inspector-right #stack-tabs {
+    height: 36px;
+  }
+  body[data-mode="model"] #quick-color {
+    display: none;
+  }
+  body[data-mode="model"] :is(footer, #position) {
+    font-size: 12px;
+  }
+}
+body[data-mode="model"] :is(#inspector, #inspector-right) h2 {
+  font-weight: 600;
+}
+body[data-mode="model"] .layer-select .name {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+body[data-mode="model"] #layer-list .active .name {
+  font-weight: 600;
+}
+body:not([data-mode="model"]) main > aside,
+main[data-panel="palette"] #inspector-right {
+  grid-row: 2/-1;
+}
+@media (min-width: 991px) {
+  body[data-mode="model"] #panel-layers {
+    display: none;
+  }
+}
+.panel-switch,
+#stack-tabs {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  padding: 0 8px;
+  background: var(--panel);
+}
+.panel-switch {
+  grid-area: switch;
+  border-bottom: 1px solid var(--line);
+}
+.panel-switch button,
+#stack-tabs button {
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 10px;
+  gap: 5px;
+  border: none;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.panel-switch button {
+  flex: 1;
+}
+:is(.panel-switch, #stack-tabs) button .icon {
+  display: none;
+}
+:is(.panel-switch, #stack-tabs) button:enabled:hover {
+  background: var(--field);
+  color: var(--ink);
+}
+.panel-switch button[aria-pressed="true"],
+#stack-tabs button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.panel-switch button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--accent);
+}
+#stack-tabs {
+  height: 44px;
+}
+#stack-tabs span {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+  font-weight: 400;
+}
+#quick-color {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+#material-scope-badge,
+body[data-mode="render"] #material-tab.all-materials #quick-color {
+  display: none;
+}
+body[data-mode="render"] #material-tab.all-materials {
+  padding-inline: 3px;
+  gap: 3px;
+}
+body[data-mode="render"] #material-tab.all-materials #material-scope-badge {
+  display: inline;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+#rail-color {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  box-shadow:
+    0 0 0 2px var(--bar),
+    0 0 0 3px #85888f;
+  margin-top: auto;
+  margin-bottom: 8px;
+}
+#rail-color:hover {
+  box-shadow:
+    0 0 0 2px var(--bar),
+    0 0 0 3px var(--ink);
+}
+#rail-geometry {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+#tools,
+#rail-geometry,
+#world-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#tools :is(span, kbd) {
+  display: none;
+}
+:is(#tool-rail, #toolbox, #world-actions) button:where(:not(#rail-color)) {
+  min-height: 36px;
+  padding: 0;
+  flex: none;
+  border-radius: 6px;
+  gap: 0;
+}
+#tool-rail button:not(#rail-color) {
+  width: 36px;
+}
+@container rail (max-height:350px) {
+  #tools,
+  #rail-geometry {
+    gap: 2px;
+  }
+  #rail-geometry {
+    padding-top: 6px;
+  }
+  #tool-rail button:not(#rail-color) {
+    min-height: 30px;
+  }
+}
+:is(#tools, #world-actions) button {
+  font-size: 0;
+}
+:is(#tools, #world-actions) button:not([aria-pressed="true"], :hover) {
+  background: none;
+  color: #c6c9ce;
+}
+#world-actions button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+:is(#tool-rail, #toolbox, #world-actions) .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+body.manipulating #tools [aria-pressed="true"] {
+  background: none;
+  color: #c6c9ce;
+}
+body.manipulating #rail-geometry [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+main:has(#placement:not([hidden])) :is(#toolbox, #rail-geometry) {
+  pointer-events: none;
+  opacity: 0.38;
+}
+@media (min-width: 991px) {
+  body:not(.focus)[data-mode="model"]
+    main[data-panel="tools"]:has(#placement:not([hidden]))
+    #selection-strip {
+    display: none;
+  }
+}
+
+/* Tool properties. Keep a fixed origin for all numeric fields. */
+#inspector #brush-panel {
+  padding: 16px var(--gutter) 8px;
+  border: 0;
+}
+#brush-panel .section-heading {
+  margin-bottom: 8px;
+}
+#brush-action {
+  color: var(--muted);
+}
+#brush-action kbd:not(:empty) {
+  font-size: 11px;
+}
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.tool-grid button {
+  background: none;
+  color: #c8cbd2;
+  padding: 0;
+  min-height: 32px;
+  gap: 6px;
+  font-weight: 400;
+}
+.tool-grid button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--selected);
+}
+.tool-grid .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+#select-tools {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#select-tools button {
+  font-size: 0;
+  gap: 0;
+}
+#select-tools .icon {
+  width: 19px;
+  height: 19px;
+}
+#select-method {
+  color: var(--muted);
+}
+#inspector #select-panel {
+  padding-block: 10px 8px;
+}
+#select-panel .section-heading {
+  margin-bottom: 6px;
+}
+#select-modes {
+  margin-top: 4px;
+}
+#inspector #region-panel {
+  padding-block: 8px;
+}
+#region-info {
+  margin-block: 0;
+}
+#selection-more {
+  flex: 0 0 28px;
+  padding: 0;
+}
+#selection-actions {
+  margin-top: 4px;
+}
+#selection-actions button {
+  min-height: 28px;
+  font-size: 12px;
+}
+#selection-options {
+  margin-top: 4px;
+}
+#selection-options button {
+  flex: 1;
+  white-space: nowrap;
+  padding-inline: 2px;
+}
+#region-panel #z-range {
+  margin-block: 3px;
+}
+#region-panel:has(#placement[hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#region-panel:has(#placement[hidden]) .section-heading {
+  display: contents;
+}
+#region-panel:has(#placement[hidden]) h2 {
+  display: none;
+}
+#region-panel:has(#placement[hidden]) .section-heading button {
+  grid-row: 1;
+  grid-column: 2;
+}
+#region-panel:has(#placement[hidden]) #region-info {
+  grid-row: 1;
+  grid-column: 1;
+  color: var(--ink);
+}
+#region-panel:has(#placement[hidden]) :is(#z-range, #selection-actions) {
+  grid-column: 1/-1;
+}
+#region-panel:has(#placement:not([hidden])) .section-heading,
+#inspector:has(#placement:not([hidden])) #volume-tools,
+main[data-panel="tools"] #inspector #transforms:has(#transform-axes:not([hidden])) .section-heading {
+  display: none;
+}
+#inspector #region-panel:has(#placement:not([hidden])) {
+  padding-block: 12px;
+}
+#region-panel:has(#placement:not([hidden])) #region-info:not([data-invalid="true"]) {
+  float: right;
+  line-height: 20px;
+}
+#placement .hint {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--ink);
+}
+#placement .axes {
+  clear: both;
+}
+main[data-panel="tools"] #transforms #transform-axes {
+  margin-top: 0;
+}
+main[data-panel="tools"] #transform-axes .row:first-child {
+  margin-top: 0;
+}
+#placement .axes input {
+  background: var(--field);
+}
+#placement [data-action="commit"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#brushes {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0;
+  margin-inline: -4px;
+}
+#brushes button {
+  min-height: 32px;
+  font-size: 0;
+  gap: 0;
+  border-radius: 5px;
+}
+#brushes button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #75e3c64a;
+}
+#inspector #brush-settings {
+  padding-block: 8px 12px;
+  border-bottom: none;
+}
+#brush-settings .row {
+  color: var(--muted);
+  min-height: 28px;
+}
+#brush-settings .row > :is(input, button, select) {
+  color: var(--ink);
+}
+#radius-settings,
+#mirror,
+.connected-options {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 70px minmax(0, 1fr) 44px 58px;
+  gap: 6px;
+}
+.connected-options {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  column-gap: 4px;
+}
+.connected-options .row + .row {
+  margin-top: 0;
+}
+@container model (max-width: 281px) {
+  #radius-settings {
+    grid-template-columns: 52px minmax(0, 1fr) 44px 58px;
+  }
+  .connected-options .row {
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+#radius-range {
+  width: 100%;
+  margin: 0;
+}
+#radius {
+  width: 44px;
+}
+#depth {
+  width: 56px;
+}
+#brush-settings #brush-tips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+#brush-settings #mirror {
+  grid-template-columns: 74px repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+@container model (max-width: 281px) {
+  #brush-settings #mirror {
+    grid-template-columns: 56px repeat(3, minmax(0, 1fr));
+  }
+}
+#brush-settings :is(#brush-tips, #mirror) button {
+  width: 100%;
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 2px;
+}
+#brush-settings :is(#brush-tips, #mirror) button:not([aria-pressed="true"], :hover) {
+  background: var(--field);
+}
+#brush-settings #brush-tips button[aria-pressed="true"] {
+  background: #46494e;
+  color: #fff;
+}
+#brush-settings #mirror button[aria-pressed="true"] {
+  color: var(--edge);
+  background: var(--axis);
+}
+#brush-settings #mirror button:hover {
+  color: var(--axis);
+}
+#brush-settings #mirror button[aria-pressed="true"]:hover {
+  color: var(--edge);
+  background: var(--axis);
+}
+#brush-tips .icon {
+  width: 15px;
+  height: 15px;
+}
+#brush-more > summary {
+  font-size: 12px;
+  font-weight: 400;
+  min-height: 28px;
+}
+#brush-more > summary span:last-child {
+  display: none;
+}
+#brush-settings #face-hint {
+  margin: 0;
+}
+#brush-settings:has(#face-hint:not([hidden])) > label:has(#depth) {
+  margin-top: 0;
+}
+#brush-settings #brush-axes button {
+  font-family: inherit;
+}
+#inspector #edit-actions {
+  padding-block: 16px;
+}
+#inspector #edit-actions > details > summary {
+  min-height: 36px;
+}
+#inspector #toolbox {
+  padding: 8px 12px 0;
+  background: var(--panel);
+  border: 0;
+}
+
+/* The short list is a set of links into the full, indexed colour grid. */
+#quick-label,
+#quick-swatches {
+  display: none;
+}
+#inspector-right #palette {
+  padding-block: 14px 16px;
+}
+#swatches {
+  max-height: 320px;
+}
+.color-row label {
+  font-size: 12px;
+}
+#color-strip input {
+  height: 24px;
+}
+#color-strip label {
+  font-family: inherit;
+}
+#rgb {
+  display: none;
+}
+@media (min-width: 991px) {
+  #inspector-right {
+    container-type: size;
+  }
+  body[data-mode="model"] main:not([data-panel="palette"]) #palette {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 clamp(112px, calc(var(--screen) * 0.13333 + 32px), 144px);
+    min-height: 52px;
+    padding-block: 10px;
+    border-top: 1px solid var(--line);
+  }
+  body[data-mode="model"] main:not([data-panel="palette"]) #palette:has(#pal-group:not([hidden])) {
+    min-height: 90px;
+  }
+  body[data-mode="model"]
+    main:not([data-panel="palette"])
+    #palette
+    > :is(.section-heading, #swatches, #color-strip) {
+    display: none;
+  }
+  body[data-mode="model"] main:not([data-panel="palette"]) #quick-label {
+    display: flex;
+  }
+  body[data-mode="model"] main:not([data-panel="palette"]) #quick-swatches {
+    display: grid;
+  }
+  #quick-label {
+    color: var(--ink);
+    padding: 0;
+    margin-right: auto;
+    font-size: 13px;
+    font-weight: 600;
+    gap: 4px;
+    background: none;
+  }
+  #quick-label:hover {
+    color: var(--accent);
+  }
+  #quick-label .icon {
+    width: 13px;
+    height: 13px;
+    color: var(--muted);
+  }
+  main:not([data-panel="palette"]) .color-row label {
+    margin: 0;
+    gap: 4px;
+  }
+  main:not([data-panel="palette"]) #index {
+    background: transparent;
+    font-weight: 500;
+    width: 38px;
+    padding-inline: 3px;
+    text-align: center;
+  }
+  main:not([data-panel="palette"]) #index:is(:hover, :focus) {
+    background: var(--field);
+  }
+  main:not([data-panel="palette"]) #index::-webkit-inner-spin-button {
+    display: none;
+  }
+  main:not([data-panel="palette"]) #color {
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+  }
+  main:not([data-panel="palette"]) #color-code {
+    padding-inline: 2px;
+    gap: 4px;
+  }
+  #quick-swatches {
+    order: 1;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(14px, 18px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 3px;
+    margin: 6px -3px -3px;
+    padding: 3px;
+  }
+  #quick-swatches button {
+    border-radius: 3px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+  #quick-swatches button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    outline: 1.5px solid #fff;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px #101113;
+  }
+  #quick-swatches button[aria-pressed="true"]::after {
+    content: "";
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px #121419;
+  }
+  main:not([data-panel="palette"]) :is(#pal-annotation, #pal-group) {
+    order: 2;
+  }
+}
+#inspector-right :is(#layers, #model-objects) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 110px;
+  padding: 0 var(--gutter);
+  border: 0;
+}
+#inspector-right #model-objects {
+  min-height: 156px;
+}
+#layers > :not(#layer-list) {
+  flex-shrink: 0;
+}
+#inspector-right :is(#layers, #model-objects) > .section-heading {
+  order: 3;
+  padding: 8px 0;
+  margin: 0;
+  gap: 0;
+}
+#layers .section-heading .row {
+  margin: 0;
+  gap: 4px;
+}
+#layers .section-heading .flat {
+  width: 28px;
+  min-height: 28px;
+}
+#layers .section-heading button:hover {
+  background: var(--hover);
+}
+#layer-list {
+  --row-size: 32px;
+  padding: 0;
+  scrollbar-color: #858a93 transparent;
+  min-height: 34px;
+  scroll-snap-type: y proximity;
+}
+#layers {
+  position: relative;
+}
+#layers::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  right: 3px;
+  width: 3px;
+  height: var(--scroll-size, 0);
+  top: var(--scroll-position, 0);
+  border-radius: 2px;
+  background: #777a82;
+}
+@supports selector(::-webkit-scrollbar) {
+  #layer-list {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  #layer-list::-webkit-scrollbar {
+    width: 7px;
+  }
+  #layer-list::-webkit-scrollbar-thumb {
+    border: 2px solid var(--panel);
+    border-radius: 4px;
+    background: #858a93;
+  }
+}
+#layer-list .layer-row {
+  min-height: var(--row-size);
+  height: var(--row-height, 36px);
+  scroll-snap-align: start;
+}
+.layer-row.active {
+  box-shadow: none;
+  background: #30433f;
+}
+.layer-row.active .layer-select .name {
+  font-weight: 500;
+  color: #c5f6e8;
+}
+.layer-row .eye .icon,
+.layer-row .lock .icon {
+  width: 15px;
+  height: 15px;
+}
+.layer-row:not(:hover, :focus-within) .layer-size {
+  opacity: 0;
+}
+.layer-row:not(:hover, :focus-within) .eye[aria-pressed="true"] {
+  opacity: 0.8;
+}
+@media (pointer: fine) {
+  .layer-row:not(:hover, :focus-within) .lock[aria-pressed="false"] {
+    opacity: 0;
+  }
+}
+#layer-menu {
+  padding: 12px;
+  width: 228px;
+}
+#layer-menu label {
+  display: block;
+  color: var(--muted);
+  padding: 0 0 6px;
+}
+#layer-menu #layer-name {
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+#layer-menu button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 6px;
+  gap: 8px;
+  font-weight: 400;
+}
+#layer-warning {
+  margin: 8px 0 0;
+}
+#paint-layer:enabled:hover .icon {
+  color: var(--paint);
+}
+#guide-info {
+  top: 14px;
+  gap: 10px;
+  background: #202226ea;
+}
+.stage[style*="background"] :is(.view-group, #focus-stage, .model-info),
+body[data-mode="render"] :is(.view-group, #focus-stage) {
+  background: #191b20c7;
+}
+.stage[style*="background"] .model-info {
+  padding: 5px 8px;
+  border-radius: 4px;
+  bottom: 16px;
+}
+#guide-info [data-axis] {
+  font-family: inherit;
+  font-size: 12px;
+}
+#guide-info b {
+  font-weight: 500;
+}
+@container view (max-width:760px) {
+  #guide-info {
+    top: 54px;
+  }
+  #guide-info[data-extrusion] {
+    top: 10px;
+  }
+}
+@container view (max-width:715px) {
+  #guide-info[data-extrusion] #guide-label {
+    display: none;
+  }
+  #guide-info {
+    gap: 8px;
+  }
+}
+/* At phone widths only a held face drag borrows the camera bar's row.
+   The buttons return at release without moving the canvas or the cursor. */
+@container view (max-width:595px) {
+  .stage-top:has(~ #guide-info[data-extrusion]:not([hidden])) {
+    visibility: hidden;
+  }
+}
+@media (min-width: 991px) {
+  #inspector {
+    container-type: size;
+  }
+}
+@container model (max-height: 247px) {
+  #inspector #brush-panel {
+    padding-block: 12px 6px;
+  }
+  #inspector #brush-settings {
+    padding-block: 6px;
+  }
+  #brush-settings:has(#face-hint:not([hidden])) > :is(.connected-options, #mirror, #brush-more) {
+    margin-top: 4px;
+  }
+}
+@container model (max-height: 226px) {
+  #region-panel:has(#z-range:not([hidden])) #region-info {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #region-panel:has(#placement[hidden]) #z-range {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0 6px 0 0;
+  }
+  #inspector #select-panel {
+    padding-block: 8px 4px;
+  }
+  #select-panel .section-heading {
+    margin-bottom: 4px;
+  }
+  #select-panel button {
+    min-height: 28px;
+    padding-block: 3px;
+  }
+  #inspector #region-panel {
+    padding-block: 4px;
+    border-bottom: 0;
+  }
+  #selection-actions {
+    margin-top: 2px;
+  }
+  #inspector #region-panel:has(#placement:not([hidden])) {
+    padding-block: 6px;
+  }
+  #placement .axes {
+    margin-block: 4px;
+  }
+  #placement .row {
+    margin-top: 4px;
+  }
+  #inspector:has(#placement:not([hidden])) #transforms {
+    padding-block: 5px;
+  }
+  #brush-settings:has(#face-hint:not([hidden])) #mirror {
+    margin-right: 60px;
+  }
+  #brush-settings:has(#face-hint:not([hidden])) #brush-more {
+    margin-top: -28px;
+  }
+  #brush-settings:has(#face-hint:not([hidden])) #brush-more summary {
+    margin-left: auto;
+    width: 54px;
+    justify-content: flex-end;
+  }
+  #brush-settings:has(#face-hint:not([hidden])) #brush-more summary span:first-child {
+    display: none;
+  }
+  #brush-settings:has(#face-hint:not([hidden])) #brush-more summary span:last-child {
+    display: inline;
+  }
+}
+@media (max-height: 760px) and (min-width: 991px) {
+  #inspector #brush-panel {
+    padding-block: 10px 6px;
+  }
+  #inspector #brush-settings {
+    padding-bottom: 5px;
+  }
+  #brush-panel .section-heading {
+    margin-bottom: 6px;
+  }
+  #inspector-right #palette {
+    padding-block: 10px 12px;
+  }
+  #stack-tabs {
+    height: 36px;
+  }
+  .layer-row {
+    min-height: 32px;
+  }
+  .layer-row .layer-select {
+    padding-block: 2px;
+  }
+  #swatches {
+    max-height: 208px;
+    width: 100%;
+  }
+  #color-strip input {
+    height: 20px;
+  }
+}
+@container stack (max-height: 340px) {
+  body[data-mode="model"] main:not([data-panel="palette"]) #inspector-right #palette {
+    padding-block: 6px;
+  }
+  #quick-swatches {
+    gap: 3px;
+    margin-top: 3px;
+  }
+  #stack-tabs {
+    height: 36px;
+  }
+  #inspector-right #palette:has(#pal-group:not([hidden])) #quick-swatches,
+  #inspector-right:has(#model-objects:not([hidden])) #quick-swatches {
+    display: none;
+  }
+}
+@container stack (max-height: 260px) {
+  #inspector-right #palette #quick-swatches {
+    display: none;
+  }
+}
+@container stack (max-height: 284px) {
+  body[data-mode="model"] main:not([data-panel="palette"]) #palette:has(#pal-group:not([hidden])) {
+    min-height: 74px;
+  }
+}
+/* Compact devices retain the same stage while panel tabs change. */
+@media (max-width: 990px) {
+  :root {
+    --gutter: 12px;
+  }
+  main {
+    --right: 280px;
+    grid-template-areas: "stage switch" "stage side" "timeline side";
+    grid-template-columns: minmax(0, 1fr) var(--right);
+    grid-template-rows: 44px minmax(0, 1fr) auto;
+  }
+  #tool-rail,
+  main[data-panel="tools"] #inspector-right,
+  main[data-panel="edit"] #inspector-right,
+  main[data-panel="palette"] #inspector-right > :is(#stack-tabs, #layers, #model-objects) {
+    display: none;
+  }
+  main > .left,
+  #inspector-right {
+    grid-area: side;
+  }
+  #inspector {
+    max-height: none;
+  }
+  #tools,
+  #world-actions {
+    flex-direction: row;
+    gap: 4px;
+  }
+  #inspector #toolbox button,
+  #world-actions button {
+    flex: 1;
+  }
+  #inspector #toolbox button,
+  #world-actions button {
+    min-height: 38px;
+  }
+  #modes button {
+    padding-inline: 10px;
+  }
+  .project,
+  .actions {
+    gap: 2px;
+  }
+  #file-button .icon:first-child,
+  #save .icon {
+    display: block;
+  }
+  #file-button span,
+  #file-button .icon:last-child,
+  #save span {
+    display: none;
+  }
+  #file-button,
+  #save {
+    padding: 4px 6px;
+    margin: 0;
+  }
+  .file {
+    padding-left: 8px;
+  }
+  .panel-switch {
+    padding-inline: 4px;
+  }
+  .panel-switch button {
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .stage-top {
+    inset: 7px 6px auto;
+  }
+  #orientation {
+    width: 72px;
+    height: 72px;
+    inset: auto auto 5px 5px;
+  }
+  .model-info {
+    right: 45px;
+    bottom: 15px;
+    gap: 8px;
+  }
+  #focus-stage {
+    inset: auto 7px 7px auto;
+  }
+  .view-group > button {
+    padding-inline: 5px;
+  }
+  .view-group {
+    gap: 1px;
+  }
+  #view-label {
+    font-size: 11px;
+  }
+}
+@media (max-width: 780px) {
+  .file {
+    display: none;
+  }
+  .topbar {
+    gap: 4px;
+    padding-right: 8px;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait), (max-width: 575px) {
+  main {
+    grid-template-areas: "stage" "timeline" "switch" "side";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto 44px minmax(0, 38dvh);
+  }
+  body:not([data-mode="model"]) main > aside,
+  main[data-panel="palette"] #inspector-right {
+    grid-row: side;
+  }
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+    gap: 0;
+    height: 46px;
+    padding: 4px 7px;
+  }
+  h1 {
+    width: 30px;
+  }
+  h1 .logo {
+    width: 22px;
+    height: 22px;
+  }
+  .actions {
+    gap: 0;
+  }
+  .actions .flat {
+    width: 29px;
+  }
+  #redo {
+    margin: 0;
+  }
+  #timeline-toggle::before,
+  #help {
+    display: none;
+  }
+  #modes {
+    justify-self: center;
+    gap: 0;
+  }
+  #modes button {
+    font-size: 12px;
+    padding-inline: 8px;
+    min-height: 32px;
+  }
+  #save,
+  #file-button {
+    width: 30px;
+  }
+  #inspector #brush-panel {
+    padding: 10px 14px 6px;
+  }
+  #inspector #brush-settings {
+    padding-inline: 14px;
+  }
+  #inspector-right #palette {
+    padding-block: 8px;
+  }
+  #brush-panel .section-heading {
+    margin-bottom: 4px;
+  }
+  #brushes button {
+    min-height: 38px;
+  }
+  #brushes .icon {
+    width: 22px;
+    height: 22px;
+  }
+  #inspector #brush-settings .row {
+    margin-top: 4px;
+  }
+  .panel-switch {
+    padding-inline: 8px;
+  }
+  .panel-switch button {
+    font-size: 12px;
+    padding: 0 3px;
+  }
+}
+@media (max-width: 380px) {
+  h1 {
+    display: none;
+  }
+  .topbar {
+    padding-inline: 4px;
+  }
+  #modes button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 575px) and (max-height: 680px) {
+  body[data-mode="model"] #inspector #brush-panel {
+    padding-block: 6px 4px;
+  }
+  body[data-mode="model"] #inspector #brush-settings {
+    padding-block: 4px;
+  }
+  body[data-mode="model"] #swatches {
+    max-height: max(156px, calc(38dvh - 54px));
+  }
+}
+@media (min-width: 320px) and (max-width: 350px) {
+  .actions #timeline-toggle {
+    display: inline-flex;
+  }
+}
+@media (pointer: coarse) {
+  #radius-settings {
+    grid-template-columns: 56px minmax(0, 1fr) 44px 74px;
+  }
+  #selection-more {
+    flex-basis: 36px;
+  }
+  #layer-list {
+    --row-size: 38px;
+  }
+  .panel-switch button,
+  .layer-row button,
+  #layer-menu .flat,
+  #layers .section-heading .flat,
+  #inspector :is(button, input:not([type="checkbox"])),
+  .popup button {
+    min-height: 36px;
+  }
+  .layer-row .eye,
+  .layer-row .lock,
+  #layers .section-heading .flat {
+    min-width: 36px;
+  }
+  .stage-top button,
+  .actions button,
+  #file-button {
+    min-height: 34px;
+  }
+  #layers .section-heading .row {
+    gap: 0;
+  }
+  #layers .section-heading .flat {
+    min-width: 32px;
+  }
+  #inspector #brush-settings :is(#brush-tips, #mirror) button {
+    min-height: 34px;
+  }
+  #brush-settings label:has(input[type="checkbox"]) {
+    min-height: 32px;
+  }
+}

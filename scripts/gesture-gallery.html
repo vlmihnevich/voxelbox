@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Как вытянуть грань · Voxelbox</title>
+    <!--font-license-->
+    <style>
+      @font-face {
+        font-family: Golos;
+        src: url(data:font/woff2;base64,FONT-CYRILLIC);
+        font-weight: 400 900;
+        unicode-range: U+0400-052F;
+      }
+      @font-face {
+        font-family: Golos;
+        src: url(data:font/woff2;base64,FONT-LATIN);
+        font-weight: 400 900;
+        unicode-range: U+0000-03FF, U+2000-206F;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        color-scheme: dark;
+        background: #191b1e;
+        color: #f0f3f4;
+        font:
+          15px/1.55 Golos,
+          system-ui,
+          sans-serif;
+      }
+      body {
+        max-width: 1232px;
+        margin: auto;
+        padding: 0 40px;
+      }
+      header,
+      header a,
+      footer,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      header {
+        min-height: 70px;
+        justify-content: space-between;
+        border-bottom: 1px solid #393c40;
+        font-weight: 550;
+      }
+      header a {
+        gap: 10px;
+      }
+      main {
+        padding: 40px 0 36px;
+      }
+      h1 {
+        font-size: clamp(26px, 3.2vw, 44px);
+        line-height: 1.12;
+        letter-spacing: -0.045em;
+        margin: 0 0 12px;
+        font-weight: 580;
+      }
+      h2 {
+        font-size: 26px;
+        letter-spacing: -0.03em;
+        font-weight: 550;
+        margin: 0;
+      }
+      p {
+        margin: 0 0 14px;
+        color: #c5c9d0;
+      }
+      strong {
+        font-weight: 560;
+        color: #f0f3f4;
+      }
+      a {
+        color: #83e5d0;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      a:focus-visible,
+      video:focus-visible {
+        outline: 2px solid #73d9c0;
+        outline-offset: 5px;
+      }
+      figure {
+        margin: 26px 0 36px;
+      }
+      video {
+        display: block;
+        background: #222326;
+        max-width: 100%;
+        width: 100%;
+        height: auto;
+        border-radius: 5px;
+      }
+      #gesture {
+        max-height: 70dvh;
+        aspect-ratio: 8/5;
+        background: #141619;
+      }
+      figcaption,
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        gap: 10px;
+        color: #adb2bc;
+        font-size: 14px;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 8px 18px;
+      }
+      section {
+        border-top: 1px solid #393c40;
+        padding: 30px 0 20px;
+      }
+      ol {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+        margin: 0;
+      }
+      li {
+        counter-increment: step;
+        line-height: 1.55;
+        color: #c5c9d0;
+      }
+      li::before {
+        content: counter(step, decimal-leading-zero);
+        display: block;
+        color: #83e5d0;
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 10px;
+        font-size: 13px;
+      }
+      li strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 16px;
+      }
+      aside {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: center;
+        margin-top: 26px;
+        padding-top: 34px;
+        border-top: 1px solid #393c40;
+      }
+      aside video {
+        aspect-ratio: 1;
+      }
+      aside h2 {
+        margin-bottom: 14px;
+      }
+      footer {
+        margin: 0;
+        padding: 24px 0 32px;
+        border-top: 1px solid #393c40;
+      }
+      kbd {
+        font: inherit;
+        color: #eef2f3;
+        font-size: 0.94em;
+        background: #34363a;
+        border-radius: 4px;
+        padding: 0.08em 0.4em;
+      }
+      @media (max-width: 740px) {
+        body {
+          padding: 0 18px;
+        }
+        main {
+          padding: 24px 0;
+        }
+        ol,
+        aside {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        header {
+          min-height: 58px;
+          font-size: 14px;
+        }
+        aside h2 {
+          font-size: 23px;
+        }
+        li::before {
+          float: left;
+          margin: 0.2em 14px 14px 0;
+        }
+        li {
+          padding-left: 32px;
+        }
+        li::before {
+          margin-left: -32px;
+        }
+        nav {
+          gap: 6px 15px;
+        }
+        figure {
+          margin: 18px 0 22px;
+        }
+        section {
+          padding-block: 20px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="../Voxelbox.html"
+        ><svg
+          width="26"
+          height="26"
+          viewBox="0 0 26 26"
+          fill="#78ddc4"
+          stroke="#191b1e"
+          stroke-width="1.4"
+          aria-hidden="true"
+        >
+          <path d="M13 1 25 7 13 13 1 7Z" />
+          <path d="M1 7 13 13V25L1 19Z" fill="#44bb9c" />
+          <path d="M25 7 13 13V25L25 19Z" fill="#31a082" />
+          <path d="M7 4 19 10V16L7 22M19 4 7 10V16L19 22M1 13 13 19 25 13" fill="none" />
+        </svg>
+        Voxelbox</a
+      >
+      <a href="../Voxelbox.html">Открыть редактор ↗</a>
+    </header>
+    <main>
+      <h1>Как вытянуть грань</h1>
+      <p>
+        Тяните вдоль стрелки. После поворота камеры направление на экране изменится вместе с гранью.
+      </p>
+      <figure>
+        <video
+          id="gesture"
+          controls
+          muted
+          playsinline
+          preload="none"
+          poster="Poster.png"
+          aria-label="Флаг вытягивается по X. После отмены и поворота камеры тот же жест направлен влево. Курсор возвращается в начало."
+        >
+          <source src="Extrusion.mp4" type="video/mp4" />
+          <source src="Extrusion.webm" type="video/webm" />
+        </video>
+        <figcaption>
+          <span>CLIP_INFO · без звука</span>
+          <nav aria-label="Скачать запись">
+            <a download href="Extrusion.mp4">MP4</a><a download href="Extrusion.webm">WebM</a
+            ><a download href="Extrusion.gif">GIF</a><a href="Extrusion.png">Кадр с размерами</a>
+          </nav>
+        </figcaption>
+      </figure>
+      <section aria-label="Как повторить">
+        <ol>
+          <li>
+            <strong>Выберите грань</strong>На слое «Огонь и галерея» нажмите <kbd>G</kbd> и наведите
+            курсор на торец красного флажка.
+          </li>
+          <li>
+            <strong>Потяните на четыре ячейки</strong>Сверху появятся X +4, Y 0 и Z 0. Высота флага —
+            два вокселя, поэтому к модели прибавится восемь.
+          </li>
+          <li>
+            <strong>Вернитесь в начало</strong>Отпустите при нулевом смещении или нажмите
+            <kbd>Esc</kbd>. В истории не останется лишнего шага.
+          </li>
+        </ol>
+      </section>
+      <aside>
+        <video
+          id="orbit"
+          controls
+          muted
+          playsinline
+          preload="none"
+          poster="../Harbor.png"
+          aria-label="Облёт маяка с движущейся лодкой и птицами"
+        >
+          <source src="../Harbor.mp4" type="video/mp4" />
+          <source src="../Harbor.webm" type="video/webm" />
+        </video>
+        <div>
+          <h2>Бухта в движении</h2>
+          <p>
+            В редакторе маяк отображается сразу. Для этого облёта использован рендер с трассировкой
+            путей и 64 выборками на пиксель.
+          </p>
+          <p>192 кадра · 24 кадра/с · 8 секунд</p>
+          <nav aria-label="Файлы Бухты">
+            <a href="../Harbor.mp4" download>Облёт MP4</a><a href="../Harbor.webm" download>WebM</a
+            ><a href="../Harbor.vbox" download>Проект</a
+            ><a href="../Harbor-24.vox" download>Сцена VOX</a>
+          </nav>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <a download href="../Beacon.vbox">Маяк с семью слоями</a
+      ><a href="../Comparison.html">Сравнить рендер с MagicaVoxel →</a>
+    </footer>
+  </body>
+</html>

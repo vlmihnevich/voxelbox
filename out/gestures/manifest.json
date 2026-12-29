@@ -1,0 +1,28 @@
+{
+  "frames": "Выдавливание флажка по +X, отмена, поворот камеры и возврат в ноль.",
+  "videos": {
+    "Extrusion.mp4": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1440,
+      "height": 900,
+      "nb_frames": "313",
+      "seconds": 12.52
+    },
+    "Extrusion.webm": {
+      "codec_name": "vp9",
+      "codec_type": "video",
+      "width": 1440,
+      "height": 900,
+      "seconds": 12.56
+    },
+    "Extrusion.gif": {
+      "codec_name": "gif",
+      "codec_type": "video",
+      "width": 864,
+      "height": 540,
+      "nb_frames": "125",
+      "seconds": 12.5
+    }
+  }
+}

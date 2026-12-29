@@ -1,0 +1,385 @@
+#projects-dialog {
+  --pad: 16px;
+  width: min(850px, 96vw);
+  height: min(614px, 94dvh);
+  max-width: calc(100vw - 12px);
+  max-height: calc(100dvh - 12px);
+  padding: 0;
+  grid-template-rows: auto auto minmax(148px, 1fr) auto auto;
+  overscroll-behavior: contain;
+}
+#projects-dialog[open] {
+  display: grid;
+}
+#projects-dialog[aria-busy] {
+  cursor: progress;
+}
+#projects-dialog
+  :is(.pr-head, .pr-filters, .pr-tools, .pr-tabs, .pr-actions, .pr-export, .pr-meta, .pr-status) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#projects-dialog :is(.pr-head, .pr-filters, .pr-status, #pr-selection) {
+  padding-inline: var(--pad);
+}
+#projects-dialog .pr-head {
+  gap: 12px;
+  padding-block: 14px 11px;
+}
+#projects-dialog h2 {
+  font-size: 16px;
+}
+#projects-dialog .pr-head > span {
+  color: var(--muted);
+}
+#projects-dialog .pr-tools,
+#pr-query,
+#projects-dialog .pr-export,
+#projects-dialog .pr-pages {
+  margin-left: auto;
+}
+#projects-dialog .pr-pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#projects-dialog .pr-filters {
+  padding-bottom: 12px;
+}
+#projects-dialog .pr-tabs {
+  gap: 2px;
+  border-radius: 5px;
+  background: var(--field);
+  padding: 3px;
+}
+#projects-dialog .pr-tabs button {
+  color: var(--muted);
+  padding-inline: 10px;
+}
+#projects-dialog .pr-tabs button:not(:hover, [aria-pressed="true"]) {
+  background: transparent;
+}
+#projects-dialog .pr-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--selected);
+}
+#projects-dialog .pr-tabs button:hover {
+  color: var(--ink);
+}
+#pr-query {
+  width: min(24vw, 196px);
+}
+#pr-sort {
+  width: 115px;
+}
+#pr-content {
+  overflow: auto;
+  background: var(--field);
+  overscroll-behavior: contain;
+  min-width: 0;
+  padding: var(--pad);
+  border-block: 1px solid var(--line);
+}
+#projects-dialog.drag #pr-content {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+#pr-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 1fr));
+  gap: 10px;
+}
+#pr-items button {
+  overflow: hidden;
+  display: block;
+  padding: 0 0 10px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+#pr-items button:hover {
+  background: var(--control);
+  border-color: var(--muted);
+}
+#pr-items button[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--selected);
+}
+#pr-items button > span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 11 / 7;
+  color: var(--muted);
+  background: var(--stage);
+}
+#pr-items img {
+  width: 100%;
+  display: block;
+}
+#pr-items .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1;
+}
+#pr-items strong,
+#pr-items small,
+#pr-name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pr-items strong {
+  font-size: 12px;
+  margin: 10px 9px 3px;
+  font-weight: 600;
+}
+#pr-items small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-inline: 9px;
+  font-weight: 400;
+}
+#pr-empty {
+  height: 100%;
+  min-height: min-content;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+}
+#pr-empty img {
+  width: 194px;
+}
+#pr-empty .icon {
+  width: 38px;
+  height: 38px;
+  color: var(--muted);
+  stroke-width: 1;
+  margin-bottom: 8px;
+}
+#pr-empty strong {
+  font-size: 14px;
+}
+#pr-empty p {
+  max-width: 320px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+#pr-selection {
+  padding-block: 10px 13px;
+  min-width: 0;
+}
+#pr-name {
+  font-size: 13px;
+}
+#pr-info {
+  color: var(--muted);
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+#projects-dialog .pr-meta {
+  min-height: 28px;
+  padding-bottom: 7px;
+}
+#projects-dialog .pr-actions {
+  flex-wrap: wrap;
+}
+#pr-open {
+  padding-inline: 20px;
+}
+#pr-trash:hover,
+#pr-purge,
+#pr-message.error {
+  color: var(--danger);
+}
+#projects-dialog .pr-status {
+  grid-row: 5;
+  padding-block: 9px;
+  background: var(--bar);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  border-top: 1px solid var(--line);
+}
+#pr-count {
+  font: 11px var(--mono);
+  white-space: nowrap;
+}
+#pr-message {
+  overflow-wrap: anywhere;
+  max-height: 4.5em;
+  overflow: auto;
+}
+
+@media (max-width: 740px) {
+  #projects-dialog {
+    --pad: 11px;
+  }
+  #projects-dialog .pr-head {
+    gap: 6px;
+  }
+  #projects-dialog .pr-head > span {
+    display: none;
+  }
+  #projects-dialog .pr-tabs button {
+    padding-inline: 6px;
+  }
+  #projects-dialog .pr-filters {
+    flex-wrap: wrap;
+  }
+  #pr-query {
+    flex: 1;
+  }
+  #pr-items {
+    gap: 7px;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  }
+  #projects-dialog .pr-actions button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 570px) {
+  #projects-dialog {
+    --pad: 10px;
+    width: 100%;
+    height: 100%;
+  }
+  #projects-dialog .pr-head {
+    padding-block: 8px;
+    flex-wrap: wrap;
+  }
+  #projects-dialog .pr-head > span {
+    display: inline;
+    font-size: 11px;
+    margin-left: 4px;
+  }
+  #projects-dialog .pr-tools {
+    order: 1;
+    width: 100%;
+  }
+  #projects-dialog .pr-tools button {
+    flex: 1 0 auto;
+    padding-inline: 4px;
+  }
+  #projects-dialog .pr-tools .icon {
+    display: none;
+  }
+  #pr-close {
+    margin-left: auto;
+  }
+  #projects-dialog .pr-tabs {
+    width: 100%;
+  }
+  #projects-dialog .pr-tabs button {
+    padding-inline: 3px;
+    flex: 1 0 auto;
+  }
+  #pr-query {
+    margin: 0;
+  }
+  #pr-selection {
+    padding-block: 6px 9px;
+  }
+  #projects-dialog .pr-meta {
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  #pr-name {
+    max-width: calc(100% - 42px);
+  }
+  #pr-info {
+    width: 100%;
+  }
+  #projects-dialog .pr-actions {
+    gap: 5px;
+  }
+  #projects-dialog .pr-actions button {
+    padding-inline: 7px;
+  }
+  #projects-dialog .pr-export {
+    margin-left: 0;
+  }
+  #pr-trash {
+    margin-left: auto;
+  }
+  #pr-copy .icon {
+    display: none;
+  }
+  #pr-items strong {
+    margin: 7px 6px 3px;
+  }
+  #pr-items small {
+    margin-inline: 6px;
+    font-size: 10px;
+  }
+  #pr-empty img {
+    width: 128px;
+  }
+  #projects-dialog .pr-status {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 360px) {
+  #projects-dialog .pr-actions button {
+    padding-inline: 5px;
+  }
+  #pr-previous .icon,
+  #pr-vbox .icon {
+    display: none;
+  }
+}
+@media (max-height: 480px) and (min-width: 571px) {
+  #projects-dialog {
+    --pad: 7px;
+    height: 100%;
+    grid-template-rows: auto auto minmax(105px, 1fr) auto auto;
+  }
+  #projects-dialog .pr-head,
+  #projects-dialog .pr-status,
+  #pr-selection {
+    padding-block: 4px;
+  }
+  #projects-dialog .pr-filters,
+  #projects-dialog .pr-meta {
+    padding-bottom: 3px;
+  }
+  #projects-dialog .pr-actions {
+    gap: 3px;
+  }
+  #projects-dialog .pr-actions button {
+    padding-inline: 5px;
+  }
+  #projects-dialog .pr-actions :is(#pr-copy, #pr-previous, #pr-vbox) .icon {
+    display: none;
+  }
+  #pr-items {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  #pr-items button {
+    padding-bottom: 6px;
+  }
+  #pr-items strong {
+    margin: 6px 6px 0;
+  }
+  #pr-items small {
+    display: none;
+  }
+  #pr-empty img {
+    width: 80px;
+  }
+}
+@media (pointer: coarse) {
+  #projects-dialog :is(button, input, select) {
+    min-height: 36px;
+  }
+  #projects-dialog .flat {
+    min-width: 36px;
+  }
+}

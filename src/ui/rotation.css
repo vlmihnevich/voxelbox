@@ -1,0 +1,78 @@
+#model-gizmo:not(.rotating) #rotation-guide,
+#model-gizmo.rotating [data-handle] line,
+#rotation-guide:not(.active) :is(.rotation-trace, .rotation-end) {
+  display: none;
+}
+#model-gizmo.rotating [data-handle] circle {
+  pointer-events: none;
+}
+#model-gizmo.rotating [data-handle] path {
+  opacity: 0.76;
+}
+#model-gizmo.rotating [data-handle]:is(.aimed, .active) path {
+  opacity: 1;
+  stroke-width: 3.5px;
+}
+#model-gizmo.rotating [data-handle].aimed circle {
+  stroke: white;
+  stroke-width: 2px;
+}
+#rotation-guide {
+  color: var(--accent);
+}
+#model-gizmo.invalid #rotation-guide {
+  color: var(--danger);
+}
+#model-gizmo #rotation-guide :is(circle, path) {
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+  stroke: currentColor;
+  stroke-width: 1.4px;
+  fill: none;
+}
+#model-gizmo #rotation-guide .rotation-ring {
+  opacity: 0.85;
+}
+#model-gizmo[data-aim="screen"] #rotation-guide .rotation-ring {
+  opacity: 1;
+  stroke-width: 3px;
+}
+#model-gizmo[data-aim="trackball"] #rotation-guide .rotation-ring {
+  fill: currentColor;
+  fill-opacity: 0.05;
+}
+#model-gizmo #rotation-guide .rotation-end {
+  fill: currentColor;
+  stroke: var(--field);
+}
+#model-gizmo #rotation-guide .rotation-trace {
+  stroke-width: 3px;
+}
+#model-gizmo #rotation-guide .rotation-pivot {
+  stroke-width: 2px;
+}
+.stage:has(#model-gizmo.rotating .active) #viewport {
+  cursor: grabbing;
+}
+@container view (max-width:420px) {
+  .stage-top:has(~ #model-gizmo.rotating) .view-group:has(#reset) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@container view (max-width:520px) {
+  #manipulator:has(+ .rotating) .row {
+    flex-wrap: wrap;
+  }
+  #manipulator:has(+ .rotating) #transform-values {
+    order: 1;
+    flex-basis: 100%;
+  }
+  #manipulator:has(+ .rotating) #transform-kind {
+    flex: 1;
+  }
+  #manipulator:has(+ .rotating) #transform-message {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}

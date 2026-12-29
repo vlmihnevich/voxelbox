@@ -1,0 +1,123 @@
+#hotkeys {
+  width: min(880px, 96vw);
+  padding: 16px 18px;
+}
+#hotkeys[open] {
+  display: flex;
+  flex-direction: column;
+}
+#hotkeys .section-heading {
+  margin-bottom: 14px;
+}
+#key-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 28px;
+  align-content: start;
+}
+.shortcut-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.shortcut-bar nav {
+  display: flex;
+  gap: 3px;
+}
+.shortcut-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+#key-profile {
+  color: var(--ink);
+}
+#key-search {
+  margin-left: auto;
+  width: 220px;
+  padding-inline: 10px;
+}
+#key-settings-hint {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+#key-status.warning {
+  color: var(--danger);
+}
+#keys-reset {
+  min-width: 134px;
+}
+.key-scroll {
+  min-height: 0;
+  padding: 14px 8px 0 0;
+  margin-right: -8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#binding-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 24px;
+}
+#binding-list p {
+  min-width: 0;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#binding-list button {
+  min-width: 50px;
+  font: 12px var(--mono);
+}
+#binding-list button.custom {
+  color: var(--accent);
+}
+#binding-list button.listening {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+@media (max-width: 780px) {
+  #key-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  #hotkeys {
+    padding: 10px 12px;
+  }
+  .shortcut-bar {
+    gap: 8px;
+    justify-content: space-between;
+  }
+  #key-list,
+  #binding-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #key-search {
+    width: 100%;
+  }
+  #key-settings-hint {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+  }
+}
+@media (max-width: 390px) {
+  .shortcut-bar label {
+    font-size: 0;
+    gap: 0;
+  }
+  #key-profile {
+    font-size: 12px;
+  }
+}

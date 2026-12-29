@@ -1,0 +1,205 @@
+// Standalone cross-engine check. See parity/BROWSERS.md for setup.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, mkdtemp, mkdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { firefox, webkit } from "playwright";
+import { launch } from "./browser/launch.js";
+
+async function restore(page, selector) {
+  const restored = await page.locator(selector).evaluate((canvas) => {
+    const gl = canvas.getContext("webgl2");
+    const ext = gl.getExtension("WEBGL_lose_context");
+    if (!ext) return false;
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("WebGL restore timed out")), 10000);
+      canvas.addEventListener(
+        "webglcontextlost",
+        () => {
+          setTimeout(() => ext.restoreContext(), 100);
+        },
+        { once: true },
+      );
+      canvas.addEventListener(
+        "webglcontextrestored",
+        () => {
+          clearTimeout(timeout);
+          resolve(!gl.isContextLost());
+        },
+        { once: true },
+      );
+      ext.loseContext();
+    });
+  });
+  assert.ok(restored, selector + " missing WEBGL_lose_context or still lost");
+}
+
+async function frame(page) {
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#render-canvas");
+    return (
+      !canvas.classList.contains("rt-unavailable") &&
+      canvas.width === 192 &&
+      canvas.height === 128 &&
+      document.querySelector("#render-panel").dataset.samples === "2"
+    );
+  });
+  const download = page.waitForEvent("download");
+  await page.click("#rt-save");
+  const bytes = await readFile(await (await download).path());
+  assert.equal(bytes.toString("ascii", 1, 4), "PNG");
+  const { result, pixels } = await page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + b64;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, img.width, img.height).data;
+    let clear = 0,
+      visible = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (!data[i]) clear++;
+      else if (data[i] === 255) visible++;
+    }
+    let pixels = "";
+    for (let i = 0; i < data.length; i += 8192) {
+      pixels += String.fromCharCode(...data.subarray(i, i + 8192));
+    }
+    return { result: [img.width, img.height, clear, visible], pixels: btoa(pixels) };
+  }, bytes.toString("base64"));
+  assert.deepEqual(result.slice(0, 2), [192, 128]);
+  assert.ok(result[2] > 10000 && result[3] > 50, JSON.stringify(result));
+  return { result, pixels };
+}
+
+for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")) {
+  test(name + " drawing, layers, render PNG and independent WebGL restores", async (t) => {
+    const executablePath = process.env["PLAYWRIGHT_" + name.toUpperCase() + "_EXECUTABLE_PATH"];
+    const home = await mkdtemp(join(tmpdir(), "voxelbox-browserqa-"));
+    // Pre-create the temporary home folders before macOS adds a delete-deny ACL.
+    await mkdir(join(home, "Downloads"));
+    await mkdir(join(home, "Library", "Application Support", "Firefox"), { recursive: true });
+    const env = { ...process.env, HOME: home, CFFIXED_USER_HOME: home, MOZ_LEGACY_PROFILES: "1" };
+    const browser =
+      name === "chromium"
+        ? await launch()
+        : await { webkit, firefox }[name].launch({ executablePath, env });
+    t.after(async () => {
+      await browser.close();
+      await rm(home, { recursive: true, force: true });
+    });
+    t.diagnostic(name + " " + browser.version());
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    let phase = "start";
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(phase + " " + m.text());
+    });
+    page.setDefaultTimeout(15000);
+    t.after(() => {
+      if (errors.length) t.diagnostic(JSON.stringify(errors));
+    });
+    await page.goto("http://127.0.0.1:4187/");
+    const gl = await page.locator("#viewport").evaluate((c) => {
+      const gl = c.getContext("webgl2");
+      return gl && [gl.getParameter(gl.VERSION), gl.getParameter(gl.RENDERER)];
+    });
+    assert.ok(gl, "WebGL2 unavailable");
+    t.diagnostic(gl.join(" / "));
+    const mode = async (value) => {
+      await page.click('#modes [data-mode="' + value + '"]');
+      await page.waitForSelector('body[data-mode="' + value + '"]');
+    };
+    await page.click("#file-button");
+    await page.click("#new");
+    await page.click('.vb-dialog button[value="create"]');
+    await page.click("#views");
+    await page.click('#view-menu [data-view="top"]');
+    await page.click("#add-layer");
+    assert.equal(await page.locator("#layer-list .layer-row").count(), 2);
+    const box = await page.locator("#viewport").boundingBox();
+    const k = Math.min(box.width * 0.68, box.height * 0.76) / 32;
+    const cell = (x) => [box.x + box.width / 2 + (x + 0.5 - 16) * k, box.y + box.height / 2 + 1.5 * k];
+    const count = async (n) => assert.equal(await page.textContent("#count"), String(n));
+    await page.mouse.move(...cell(5));
+    await page.mouse.down();
+    await page.mouse.move(...cell(23), { steps: 4 });
+    await page.mouse.up();
+    await count(19);
+    await page.click("#undo");
+    await count(0);
+    await page.click("#redo");
+    await count(19);
+    await page.hover(".layer-row.active");
+    await page.click(".layer-row.active .lock");
+    await page.mouse.click(...cell(26));
+    await count(19);
+    await page.hover(".layer-row.active");
+    await page.click(".layer-row.active .lock");
+    phase = "restore raster";
+    await restore(page, "#viewport");
+    phase = "edit after restore";
+    await page.mouse.click(...cell(26));
+    await count(20);
+    phase = "world";
+    await mode("world");
+    phase = "model";
+    await mode("model");
+    assert.equal(
+      await page.evaluate(() =>
+        performance.getEntriesByType("resource").some((r) => r.name.includes("/src/render/")),
+      ),
+      false,
+    );
+    assert.equal(await page.locator("#viewport").evaluate((c) => c.getContext("webgl2").getError()), 0);
+    phase = "render";
+    await mode("render");
+    await page.waitForSelector("#rt-save");
+    await page.evaluate(() => {
+      for (const [key, value] of Object.entries({
+        sizeMode: "custom",
+        width: 192,
+        height: 128,
+        samples: 2,
+        transparent: true,
+        ground: false,
+      })) {
+        const el = document.getElementById("rt-" + key);
+        if (el.type === "checkbox") el.checked = value;
+        else el.value = value;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    try {
+      const before = await frame(page);
+      t.diagnostic("PNG [width,height,transparent,opaque] " + JSON.stringify(before.result));
+      phase = "restore render";
+      await restore(page, "#render-canvas");
+      const after = await frame(page);
+      assert.deepEqual(after.result, before.result);
+      assert.ok(after.pixels === before.pixels, "RGBA values changed after context restoration");
+      assert.equal(
+        await page.locator("#render-canvas").evaluate((c) => c.getContext("webgl2").getError()),
+        0,
+      );
+    } catch (e) {
+      t.diagnostic(
+        "render: " +
+          (await page.textContent(".rt-error")) +
+          " / " +
+          (await page.textContent(".rt-state")),
+      );
+      throw e;
+    }
+    await mode("model");
+    assert.ok(await page.isHidden("#render-canvas"));
+    await page.mouse.click(...cell(28));
+    await count(21);
+    assert.deepEqual(errors, []);
+  });
+}

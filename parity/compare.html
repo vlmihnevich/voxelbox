@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Бухта · Сравнение рендера</title>
+    <link rel="stylesheet" href="./compare.css">
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../">Voxelbox</a>
+      <span>Бухта</span>
+      <nav aria-label="Сравнение кадров">
+        <button data-view="split" aria-pressed="true">Шторка</button>
+        <button data-view="original" aria-pressed="false">MagicaVoxel</button>
+        <button data-view="editor" aria-pressed="false">Voxelbox</button>
+        <button data-view="diff" aria-pressed="false">Разница ×4</button>
+      </nav>
+    </header>
+    <main>
+      <section aria-label="Сопоставление двух кадров">
+        <div id="picture" data-view="split">
+          <img id="editor" draggable="false" src="../out/Harbor-Voxelbox.png" data-perspective="../out/Perspective-Voxelbox.png" alt="Бухта в Voxelbox">
+          <img id="original" draggable="false" src="../out/Harbor-MagicaVoxel.png" data-perspective="../out/Perspective-MagicaVoxel.png" alt="Бухта в MagicaVoxel">
+          <canvas id="diff" aria-label="Абсолютная разница каналов RGB с усилением в четыре раза"></canvas>
+          <span class="tag left">MagicaVoxel</span><span class="tag right">Voxelbox</span>
+          <span id="seam"></span>
+          <input type="range" id="wipe" min="0" max="100" value="47" step="0.1" aria-label="Граница сравнения">
+        </div>
+      </section>
+      <aside>
+        <h1>Сравнение рендера</h1>
+        <div class="camera" role="group" aria-label="Камера">
+          <button data-camera="ortho" aria-pressed="true">Ортография</button>
+          <button data-camera="perspective" aria-pressed="false">Перспектива</button>
+        </div>
+        <p id="instruction">Потяните границу на изображении или сдвиньте её стрелками.</p>
+        <dl>
+          <div><dt>Кадр</dt><dd>0</dd></div>
+          <div><dt>Изображение</dt><dd id="size">—</dd></div>
+          <div><dt>Выборок на пиксель</dt><dd>64</dd></div>
+          <div><dt>Камера</dt><dd id="slot">Слот 1</dd></div>
+        </dl>
+        <h2>Пиксель <output id="position"></output></h2>
+        <dl class="probe">
+          <div><dt><i id="a-color"></i>MagicaVoxel</dt><dd id="a">—</dd></div>
+          <div><dt><i id="b-color"></i>Voxelbox</dt><dd id="b">—</dd></div>
+        </dl>
+        <h2>Различие цветов <output id="percent">—</output></h2>
+        <p id="tolerance" aria-live="polite"></p>
+        <dl>
+          <div><dt>Среднее по RGB</dt><dd id="mae">—</dd></div>
+          <div><dt>Медиана</dt><dd id="median">—</dd></div>
+          <div><dt>95-й процентиль</dt><dd id="p95">—</dd></div>
+        </dl>
+        <p>Среднее абсолютное отклонение по всем каналам RGB делится на 255. Допуск относится к кадру целиком. Отдельные пиксели могут отличаться сильнее.</p>
+        <details>
+          <summary>Как сняты кадры</summary>
+          <p>Сцену создали в Voxelbox, открыли в MagicaVoxel 0.99.7.2 Win64 под Wine и сохранили в отдельный VOX. В обоих редакторах сняли два сохранённых ракурса.</p>
+          <p>В первом виде ортография. Во втором — перспектива с углом объектива 26°. Без внешней обработки и шумоподавления. Свет, рассеяние и выбор случайных путей могут различаться.</p>
+          <a href="../out/Harbor-Resaved.vox" download>Скачать проверенный VOX</a>
+        </details>
+        <p role="alert" id="error"></p>
+      </aside>
+    </main>
+    <script type="module" src="./compare.js"></script>
+  </body>
+</html>

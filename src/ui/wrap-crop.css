@@ -1,0 +1,278 @@
+#model-gizmo:not(.framing) .frame-grip,
+#transform-size-label {
+  display: none;
+}
+#model-gizmo.framing [data-handle] circle {
+  pointer-events: none;
+}
+#model-gizmo.framing [data-handle] path {
+  stroke-linejoin: round;
+  fill: currentColor;
+}
+#model-gizmo.framing .frame-grip {
+  stroke: currentColor;
+  stroke-width: 7px;
+  stroke-linecap: round;
+}
+#model-gizmo.framing [data-aim="shaft"] .frame-grip,
+#model-gizmo.framing [data-action="shaft"] .frame-grip {
+  stroke-width: 9px;
+  stroke: white;
+}
+#model-gizmo.framing [data-aim="head"] circle,
+#model-gizmo.framing [data-action="head"] circle {
+  stroke: white;
+  stroke-width: 2;
+}
+#model-gizmo.framing [data-action="shaft"] circle {
+  stroke: none;
+}
+.stage:has(#model-gizmo.framing .active) #viewport {
+  cursor: grabbing;
+}
+@container view (max-width:420px) {
+  .stage-top:has(~ #model-gizmo.framing) .view-group:has(#reset) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+#manipulator[data-frame] {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 110px 27px;
+  grid-template-areas:
+    "kind values done cancel"
+    "start origins both both"
+    "status status status status";
+  align-items: center;
+  gap: 6px 10px;
+  width: min(545px, calc(100% - 18px));
+}
+#manipulator[data-frame="wrap"] {
+  grid-template-areas:
+    "kind values done cancel"
+    "start origins both both"
+    "gap intervals mirrors mirrors"
+    "status status status status";
+}
+#manipulator[data-frame] > .row {
+  display: contents;
+}
+#manipulator[data-frame] .axes {
+  min-width: 0;
+}
+#manipulator[data-frame] #transform-kind {
+  grid-area: kind;
+  width: 100%;
+}
+#manipulator[data-frame] #transform-values {
+  grid-area: values;
+}
+#manipulator[data-frame] #transform-commit {
+  grid-area: done;
+  justify-self: end;
+}
+#manipulator[data-frame] #transform-cancel {
+  grid-area: cancel;
+}
+#transform-size-label {
+  grid-area: size;
+}
+#transform-origin span {
+  grid-area: start;
+}
+#transform-origin .axes {
+  grid-area: origins;
+}
+#manipulator[data-frame] #transform-symmetric {
+  grid-area: both;
+  justify-self: end;
+  white-space: nowrap;
+}
+#manipulator[data-frame] #transform-spacings > span {
+  grid-area: gap;
+}
+#manipulator[data-frame] #transform-spacings .axes {
+  grid-area: intervals;
+}
+#manipulator[data-frame] #transform-message {
+  grid-area: status;
+  justify-self: center;
+  margin: 0;
+  text-align: center;
+}
+#transform-mirrors {
+  grid-area: mirrors;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font-size: 12px;
+}
+#transform-mirrors span {
+  margin-right: 3px;
+}
+#transform-mirrors button {
+  width: 24px;
+  min-height: 24px;
+  padding: 3px;
+  font-weight: 600;
+}
+#transform-mirrors button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+#transform-mirrors [data-tile-axis="X"] {
+  color: var(--x);
+}
+#transform-mirrors [data-tile-axis="Y"] {
+  color: var(--y);
+}
+#transform-mirrors [data-tile-axis="Z"] {
+  color: var(--z);
+}
+@container view (max-width:490px) {
+  #manipulator[data-frame] {
+    grid-template-columns: 82px minmax(0, 1fr) 52px 24px;
+    grid-template-areas:
+      "kind both done cancel"
+      "size values values values"
+      "start origins origins origins"
+      "status status status status";
+    padding: 6px;
+    gap: 4px;
+    font-size: 11px;
+    bottom: 5px;
+  }
+  #manipulator[data-frame="wrap"] {
+    grid-template-areas:
+      "kind both done cancel"
+      "size values values values"
+      "start origins origins origins"
+      "gap intervals intervals intervals"
+      "mirrors mirrors mirrors mirrors"
+      "status status status status";
+  }
+  #manipulator[data-frame] :is(input[type="number"], select, button) {
+    min-height: 23px;
+    padding-block: 2px;
+  }
+  #manipulator[data-frame] #transform-symmetric {
+    justify-self: center;
+  }
+  #manipulator[data-frame] #transform-size-label {
+    display: block;
+  }
+  #transform-mirrors {
+    justify-content: flex-start;
+  }
+  #transform-mirrors span {
+    width: 80px;
+  }
+  #transform-mirrors button {
+    flex: 1;
+  }
+}
+
+#box-option {
+  cursor: pointer;
+  color: var(--muted);
+}
+#select-panel #box-option {
+  margin: 0 0 0 auto;
+  gap: 5px;
+  white-space: nowrap;
+}
+#select-panel .section-heading:has(#box-option:not([hidden])) {
+  justify-content: flex-start;
+  gap: 8px;
+}
+@container model (max-width: 244px) {
+  #select-method:has(+ #box-option:not([hidden])) {
+    display: none;
+  }
+}
+#manipulator[data-frame="box"] #box-direction {
+  grid-area: kind;
+  width: 100%;
+}
+body.manipulating.box-draft #tools [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#model-gizmo:not(.boxing) #box-gizmo,
+#model-gizmo.boxing > [data-handle] {
+  display: none;
+}
+#model-gizmo #box-gizmo line {
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+#model-gizmo #box-gizmo path {
+  fill: currentColor;
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+#model-gizmo #box-gizmo rect {
+  fill: currentColor;
+  stroke: #131a22;
+  stroke-width: 1.5px;
+}
+#model-gizmo #box-gizmo text {
+  fill: currentColor;
+  font: 600 11px var(--mono);
+  stroke: #141c25;
+  stroke-width: 2.5px;
+  paint-order: stroke;
+}
+#model-gizmo #box-gizmo :is([data-aim="move"], [data-action="move"]) :is(line, path),
+#model-gizmo #box-gizmo :is([data-aim="resize"], [data-action="resize"]) rect {
+  stroke: white;
+  stroke-width: 2px;
+}
+#model-gizmo #box-gizmo :is([data-aim="move"], [data-action="move"]) path {
+  fill: white;
+}
+.stage:has(#model-gizmo.boxing .active) #viewport {
+  cursor: grabbing;
+}
+#manipulator.box-above {
+  top: 48px;
+  bottom: auto;
+}
+@container view (min-width:952px) {
+  #manipulator.box-above {
+    top: 10px;
+  }
+}
+#model-gizmo #box-gizmo .box-leader {
+  stroke: var(--accent);
+  stroke-width: 1.25px;
+  stroke-dasharray: 4 4;
+}
+#brush-settings:has(> #box-option:not([hidden])) > :is(label:has(#hollow), #box-option) {
+  display: inline-flex;
+  margin-top: 0;
+  vertical-align: middle;
+}
+#brush-settings > #box-option {
+  margin-left: 12px;
+}
+@container view (min-width:491px) {
+  #manipulator[data-frame="box"] {
+    grid-template-areas:
+      "size values done cancel"
+      "start origins kind kind"
+      "status status both both";
+  }
+  #manipulator[data-frame="box"] #transform-size-label {
+    display: block;
+  }
+  #manipulator[data-frame="box"] #box-direction {
+    width: 108px;
+    justify-self: end;
+  }
+  #manipulator[data-frame="box"] #transform-message {
+    justify-self: start;
+    text-align: left;
+  }
+}
