@@ -1418,8 +1418,18 @@ body:not([data-mode="model"]) #touch-draw,
   color: var(--destructive);
 }
 #guide-info[data-refusal] {
-  max-width: min(360px, calc(100% - 24px));
+  top: 58px;
+  z-index: 4;
+  max-width: min(520px, calc(100% - 24px));
   width: max-content;
+  padding: 10px 14px;
+  border: 1px solid #ffce68;
+  background: #302613;
+  box-shadow: 0 4px 16px #0006;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: center;
@@ -1428,11 +1438,37 @@ body:not([data-mode="model"]) #touch-draw,
   display: none;
 }
 #guide-info[data-refusal] #guide-label {
-  color: var(--warning);
+  color: #ffe3a3;
 }
-@container view (max-width: 800px) {
+#pick-target-layer {
+  pointer-events: auto;
+  flex: none;
+  height: auto;
+  padding: 8px 12px;
+  background: #ffce68;
+  color: #211a0c;
+  font-size: 14px;
+  font-weight: 600;
+}
+#pick-target-layer:hover {
+  background: #ffe4a6;
+}
+@container view (max-width: 760px) and (min-height: 261px) {
   #guide-info[data-refusal] {
-    top: 54px;
+    top: auto;
+    bottom: 44px;
+  }
+}
+@container view (max-width: 520px) {
+  #guide-info[data-refusal] {
+    flex-direction: column;
+    padding: 5px 8px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  #pick-target-layer {
+    max-width: 100%;
+    white-space: normal;
   }
 }
 body:not([data-mode="model"]) #guide-info {

@@ -257,3 +257,42 @@ test("a long perspective grip drag measures cells at the moving face and reverse
   assert.deepEqual(await values(page), [5, 5, 7]);
   assert.equal(await page.textContent("#dirty"), "");
 });
+
+test("Box picks both corners across the back walls, floor and existing faces", async (t) => {
+  const { page, drag, save } = await blank(t);
+  await page.keyboard.press("b");
+  await page.click("#views");
+  await page.click('#view-menu [data-view="iso"]');
+  const { x, y, width, height } = await page.locator("#viewport").boundingBox();
+  const camera = new OrbitCamera([32, 32, 32]);
+  camera.target = [16, 16, 16];
+  camera.setView("iso");
+  const point = (...position) => {
+    const [u, v] = camera.screen(position, width, height);
+    return [x + u, y + v];
+  };
+  const wall = point(0, 16.5, 10.5);
+  const floor = point(7.5, 11.5, 0);
+  await drag(wall, floor, { hold: true });
+  assert.deepEqual(await page.locator("#guide-info b").allTextContents(), ["8", "6", "11"]);
+  await page.mouse.up();
+  await idle(page);
+  assert.equal(await page.textContent("#count"), "528");
+  const volume = await save();
+  assert.equal(volume.count, 528);
+  assert.ok(volume.get(0, 16, 10));
+  assert.ok(volume.get(7, 11, 0));
+  await page.click("#undo");
+  await page.check("#gizmo");
+  await drag(floor, wall);
+  assert.deepEqual(await values(page), [8, 6, 11]);
+  assert.deepEqual(await values(page, "origin"), [0, 11, 0]);
+  await page.keyboard.press("Enter");
+  await idle(page);
+  await drag(point(8, 13.5, 6.5), point(12.5, 9.5, 0));
+  assert.deepEqual(await values(page), [5, 5, 7]);
+  assert.deepEqual(await values(page, "origin"), [8, 9, 0]);
+  await page.keyboard.press("Escape");
+  await drag(point(15.5, 32, 12.5), point(20.5, 32, 18.5));
+  assert.deepEqual(await values(page), [6, 1, 7]);
+});

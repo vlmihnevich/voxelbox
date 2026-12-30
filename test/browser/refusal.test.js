@@ -26,7 +26,7 @@ test("a rejected face drag retains its reason over empty space and an explicit l
   await page.mouse.move(548, 315, { steps: 3 });
   await page.mouse.up();
   await page.waitForSelector(reason);
-  assert.match(await page.innerText(reason), /Башня маяка.*Shift.*Alt/);
+  assert.match(await page.innerText(reason), /Башня маяка.*Shift.*(?:Alt|Option ⌥)/);
   assert.ok(await page.isHidden("#tool-hint"));
   assert.ok(await page.isHidden("#guide-info [data-axis]"));
   assert.equal(await page.textContent(".layer-row.active .name"), "Огонь и галерея");
@@ -120,5 +120,24 @@ test("a touch refusal names the layer list and fits under the camera controls", 
   const controls = await page.locator("#views").boundingBox();
   assert.ok(notice.y >= controls.y + controls.height);
   assert.ok(notice.x >= x && notice.x + notice.width <= x + width);
+  assert.ok(await page.isDisabled("#undo"));
+});
+
+test("Mac shows Option and offers a direct layer switch without editing the model", async (t) => {
+  const page = await lighthouse(t);
+  await page.addInitScript(() => Object.defineProperty(navigator, "platform", { value: "MacIntel" }));
+  await page.reload();
+  await page.waitForSelector(".layer-row.active");
+  await page.keyboard.press("g");
+  await page.mouse.move(...stripe);
+  await page.waitForSelector("#blocked-face");
+  assert.match(await page.textContent("#pointer-context"), /Shift \+ Option ⌥/);
+  await page.mouse.click(...stripe);
+  await page.waitForSelector(reason);
+  assert.match(await page.innerText(reason), /Башня маяка.*Shift \+ Option ⌥/);
+  await page.click("#pick-target-layer");
+  await page.waitForSelector(".layer-row.active .name:text('Башня маяка')");
+  await page.waitForSelector(reason, { state: "detached" });
+  assert.equal(await count(page), 40129);
   assert.ok(await page.isDisabled("#undo"));
 });

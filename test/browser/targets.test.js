@@ -74,7 +74,7 @@ test("the pointer identifies a foreign or locked layer without writing and repea
   const point = [x + w / 2 + (54.5 - 36) * scale, y + h / 2 - (12.5 - 36) * scale];
   await page.mouse.move(...point);
   await page.waitForSelector("#blocked-face");
-  assert.match(await page.textContent("#pointer-context"), /Вода.*Shift.*Alt/);
+  assert.match(await page.textContent("#pointer-context"), /Вода.*Shift.*(?:Alt|Option ⌥)/);
   assert.match(await page.textContent("#position"), /X 54.*Y 12.*Z 4/);
   await page.mouse.click(...point);
   assert.ok(await page.isDisabled("#undo"));

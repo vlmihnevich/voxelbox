@@ -3883,8 +3883,11 @@ const messages: Catalog = {
   "Протяните между двумя точками. Включите":
     "Ziehen Sie eine Linie zwischen den beiden Punkten. Aktivieren Sie",
   ", чтобы следовать рельефу": ", um dem Gelände zu folgen",
-  "Задайте прямоугольное основание и глубину. Для точных размеров включите":
-    "Bitte geben Sie eine rechteckige Basis und eine Tiefe an. Für genaue Maße, fügen Sie hinzu",
+  "Выбрать слой": "Ebene auswählen",
+  "· Shift + Option ⌥ + щелчок, чтобы выбрать слой":
+    "· Umschalt + Option ⌥ + Klick zum Auswählen der Ebene",
+  "Задайте два противоположных угла. На одной плоскости действует заданная глубина. Протяните со стенки на пол, чтобы задать все три размера. Для точной настройки включите":
+    "Ziehen Sie zwischen zwei gegenüberliegenden Ecken. Auf einer Ebene gilt die eingestellte Tiefe. Ziehen Sie von der Wand zum Boden, um alle drei Maße festzulegen. Für genaue Anpassungen aktivieren Sie",
   "Нарисуйте основание.": "Zeichnen Sie die Grundlage.",
   "подбирает третий размер, её можно выключить для вытянутой формы":
     "Es wird die dritte Größe gewählt, und sie kann für eine längere Form ausgeschaltet werden",

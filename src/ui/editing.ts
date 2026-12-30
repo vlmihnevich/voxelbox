@@ -18,7 +18,8 @@ import { normalDrag, type NormalDrag } from "../view/normal-drag.ts";
 import type { Guide, ViewSession } from "../view/guides.ts";
 import type { Ray } from "../model/raycast.ts";
 import { mapVec3, type Vec3, type Point, type Voxel } from "../model/volume.ts";
-import { parent } from "./controls.ts";
+import { $, parent } from "./controls.ts";
+import { appleKeys } from "./shortcut-label.ts";
 import { keys } from "./bindings.ts";
 import { fits, bounds, wrapPlacement } from "../editor/region.ts";
 import { cost } from "../editor/sweep.ts";
@@ -75,7 +76,7 @@ function outline(canvas: HTMLCanvasElement) {
   return (points: Vec2[] | null) => path.setAttribute("d", points ? "M" + points.join("L") + "Z" : "");
 }
 
-// A surface stroke is locked to the initiating face. This avoids drilling into
+// A planar stroke is locked to the initiating face. This avoids drilling into
 // the volume or stacking new cells onto the previous event of the same stroke.
 function onPlane(ray: Ray, g: Plane) {
   const a = g.axis;
@@ -152,23 +153,49 @@ export function modeling({
   // A rejected drag often ends over empty space. Keep the reason from
   // pointerdown without freezing the normal hover feedback or starting an edit.
   let refusal: Refusal | null = null;
+  const pickLayer = $("pick-target-layer", "button");
+  function activateLayer(s: EditorSession, owner: EditorSession["active"]) {
+    if (s.selectLayer(owner)) status("Активный слой · " + owner.name);
+  }
   function clearRefusal() {
     if (!refusal) return;
     clearTimeout(refusal.timer);
     refusal.events.abort();
+    pickLayer.hidden = true;
     refusal = null;
     redraw();
   }
-  function refuse(message: string, s: EditorSession, tool: BrushTool) {
+  function refuse(message: string, s: EditorSession, tool: BrushTool, owner?: EditorSession["active"]) {
     const events = new AbortController();
     const options = { capture: true, signal: events.signal };
-    window.addEventListener("pointerdown", clearRefusal, options);
-    window.addEventListener("keydown", clearRefusal, options);
+    const dismiss = (e: Event) => {
+      if (e.target !== pickLayer || (e instanceof KeyboardEvent && e.key === "Escape")) clearRefusal();
+    };
+    window.addEventListener("pointerdown", dismiss, options);
+    window.addEventListener("keydown", dismiss, options);
     window.addEventListener("wheel", clearRefusal, { ...options, passive: true });
+    if (owner) {
+      pickLayer.hidden = false;
+      pickLayer.addEventListener(
+        "click",
+        () => {
+          const valid =
+            getSession() === s &&
+            s.active === refusal?.layer &&
+            s.doc.revision === refusal.revision &&
+            !s.placement;
+          clearRefusal();
+          if (valid) activateLayer(s, owner);
+          canvas.focus({ preventScroll: true });
+          refresh();
+        },
+        options,
+      );
+    }
     refusal = {
       message,
       events,
-      timer: window.setTimeout(clearRefusal, 1800),
+      timer: window.setTimeout(clearRefusal, owner ? 7000 : 3600),
       layer: s.active,
       revision: s.doc.revision,
       shape: brush.shape,
@@ -193,12 +220,25 @@ export function modeling({
     return hit;
   }
   function stroke(hit: BrushHit, start: Point, end: Point, tool: Tool, style = brush) {
+    let normal = hit.normal;
+    // Box has two independently picked corners. Convert the third span to
+    // signed depth once for the brush visitor, preview and editable draft.
+    if (style.shape === "box" && (tool !== "select" || style.select === "brush")) {
+      const axis = normal.findIndex(Boolean);
+      const delta = end[axis] - start[axis];
+      if (axis >= 0 && delta !== 0) {
+        style = { ...style, depth: Math.abs(delta) + 1 };
+        normal = [...normal];
+        normal[axis] = Math.sign(delta) * (tool === "add" ? 1 : -1);
+        end = mapVec3(end, (n, i) => (i === axis ? start[i] : n));
+      }
+    }
     return {
       session: getSession(),
       brush: style,
       start,
       end,
-      normal: hit.normal,
+      normal,
       hit: hit.hit,
       tool,
       color: getColor(),
@@ -332,6 +372,16 @@ export function modeling({
       return;
     }
     if (g.kind !== "stroke" && g.kind !== "shape" && g.kind !== "maskShape") return;
+    if (g.brush.shape === "box") {
+      const volume = s.doc.visibleVolume;
+      const r = ray(p);
+      // Attach uses the free cell next to the surface. Other operations
+      // include the occupied endpoint and only edit the active layer.
+      const corner =
+        (g.tool !== "add" && brushHit(volume, r, "pick")) || brushHit(volume, r, "add", g.brush.plane);
+      if (corner) g.end = corner.cell;
+      return;
+    }
     const point = onPlane(ray(p), g);
     if (!point) return;
     const cell = mapVec3(point, (n, i) => clamp(n, s.doc.size[i] - 1));
@@ -362,10 +412,7 @@ export function modeling({
     if (!ctrl && e.shiftKey && e.altKey && tool !== "select" && !s.placement) {
       const hit = locate(p, "pick");
       const owner = hit && s.doc.owner(hit.cell);
-      if (owner) {
-        s.selectLayer(owner);
-        status("Активный слой · " + owner.name);
-      }
+      if (owner) activateLayer(s, owner);
       return;
     }
     if (ctrl && e.altKey && !e.shiftKey && tool !== "select") {
@@ -467,7 +514,7 @@ export function modeling({
     }
     if (!hit) {
       const blocked = blockedTarget(p, s, tool, hit, e.pointerType === "touch");
-      if (blocked) refuse(blocked.message, s, tool);
+      if (blocked) refuse(blocked.message, s, tool, blocked.layer);
       return;
     }
     if (brush.shape === "stamp" && !brush.stamp && !s.clipboard) {
@@ -586,7 +633,11 @@ export function modeling({
       message =
         owner.name +
         (owner.locked ? " · заблокирован" : "") +
-        (touch ? " · выберите в списке слоёв" : " · Shift + Alt + щелчок, чтобы выбрать слой");
+        (touch
+          ? " · выберите в списке слоёв"
+          : appleKeys
+            ? " · Shift + Option ⌥ + щелчок, чтобы выбрать слой"
+            : " · Shift + Alt + щелчок, чтобы выбрать слой");
     else if (!s.editable)
       message = s.active.name + (s.active.locked ? " · слой заблокирован" : " · слой скрыт");
     else if (!hit && tool === "add") message = "Достигнута граница модели";
@@ -604,7 +655,9 @@ export function modeling({
         brush.mask === "inside"
           ? "За пределами выделения · " + clearHint()
           : "Внутри исключённой области · " + clearHint();
-    return message ? { message, cell: pick.hit, normal: pick.normal } : null;
+    return message
+      ? { message, cell: pick.hit, normal: pick.normal, layer: other ? owner : undefined }
+      : null;
   }
   function feedback(p: Vec2 | null) {
     const result = previewAt(p);
@@ -709,7 +762,7 @@ export function modeling({
       const min: Vec3 = [Infinity, Infinity, Infinity],
         max: Vec3 = [-Infinity, -Infinity, -Infinity];
       const [from, to] = geometryEnds(b, editing.start, editing.end, editing.normal);
-      const depth = brushDepth(b, from, to);
+      const depth = brushDepth(editing.brush, from, to);
       const volume = from.reduce((n, v, i) => n * (Math.abs(v - to[i]) + 1), depth);
       if ((b.shape === "line" || b.shape === "voxel") && cost(b, editing.start, editing.end) > 12000) {
         const box = bounds(editing.start, editing.end);
@@ -737,7 +790,10 @@ export function modeling({
           max: mapVec3(box.max, (n, i) => (b.axes[i] ? s.doc.size[i] - 1 : n)),
         };
       } else if (volume > 128000 && ["box", "sphere", "cylinder", "ellipse"].includes(b.shape)) {
-        const last = mapVec3(to, (n, i) => n + hit.normal[i] * (depth - 1) * (tool === "add" ? 1 : -1));
+        const last = mapVec3(
+          to,
+          (n, i) => n + editing.normal[i] * (depth - 1) * (tool === "add" ? 1 : -1),
+        );
         const inside = (point: Point) => mapVec3(point, (n, i) => clamp(n, s.doc.size[i] - 1));
         guide.range = bounds(inside(from), inside(last));
       } else if (b.shape !== "fill" || g) {

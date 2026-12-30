@@ -3760,8 +3760,10 @@ const messages: Catalog = {
     "Draw a freehand stroke. With a radius of 0, it occupies one cell",
   "Протяните между двумя точками. Включите": "Please extend between the two points. Turn it on",
   ", чтобы следовать рельефу": ", in order to follow the terrain",
-  "Задайте прямоугольное основание и глубину. Для точных размеров включите":
-    "Specify the dimensions for a rectangular base and its depth. For precise measurements, include",
+  "Выбрать слой": "Select layer",
+  "· Shift + Option ⌥ + щелчок, чтобы выбрать слой": "· Shift + Option ⌥ + click to select this layer",
+  "Задайте два противоположных угла. На одной плоскости действует заданная глубина. Протяните со стенки на пол, чтобы задать все три размера. Для точной настройки включите":
+    "Drag between opposite corners. On one plane, the depth setting applies. Drag from a wall to the floor to set all three dimensions. For precise adjustments, enable",
   "Нарисуйте основание.": "Draw the base.",
   "подбирает третий размер, её можно выключить для вытянутой формы":
     "it selects the third size; it can be turned off for an elongated shape",

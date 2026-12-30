@@ -3811,8 +3811,11 @@ const messages: Catalog = {
     "Dibuje una línea suelta. Con un radio de 0, un punto ocupa una celda",
   "Протяните между двумя точками. Включите": "Extiende entre los dos puntos. Activa",
   ", чтобы следовать рельефу": ", Para seguir el relieve",
-  "Задайте прямоугольное основание и глубину. Для точных размеров включите":
-    "Por favor, especifique las dimensiones de la base y la profundidad. Para medidas precisas, incluya",
+  "Выбрать слой": "Seleccionar capa",
+  "· Shift + Option ⌥ + щелчок, чтобы выбрать слой":
+    "· Mayús + Option ⌥ + clic para seleccionar esta capa",
+  "Задайте два противоположных угла. На одной плоскости действует заданная глубина. Протяните со стенки на пол, чтобы задать все три размера. Для точной настройки включите":
+    "Arrastra entre dos esquinas opuestas. En un mismo plano se aplica la profundidad indicada. Arrastra de la pared al suelo para definir las tres dimensiones. Para un ajuste preciso, activa",
   "Нарисуйте основание.": "Dibuja la base.",
   "подбирает третий размер, её можно выключить для вытянутой формы":
     "selecciona el tercer tamaño, y se puede apagar para una forma más alargada",

@@ -103,6 +103,7 @@ export class Viewport {
       this.model,
       this.guides,
       this.grid,
+      this.grid.walls,
       this.floor,
       this.world,
     );
