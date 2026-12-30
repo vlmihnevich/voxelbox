@@ -47,7 +47,7 @@
     "worlds": "node --import ./scripts/ts-register.mjs scripts/worlds.mjs",
     "capture:lessons": "node --import ./scripts/ts-register.mjs scripts/movies.mjs",
     "capture:stills": "node --import ./scripts/ts-register.mjs scripts/lesson-stills.mjs",
-    "capture:guide": "node --import ./scripts/ts-register.mjs scripts/context-demo.mjs && node scripts/context-media.mjs",
+    "capture:guide": "node --import ./scripts/ts-register.mjs scripts/context-demo.mjs",
     "capture:manual": "node --import ./scripts/ts-register.mjs scripts/capture-manual.mjs",
     "test:guides": "node --import ./scripts/ts-register.mjs --test test/guide-tour.mjs",
     "capture:movies": "node --import ./scripts/ts-register.mjs scripts/movies.mjs",

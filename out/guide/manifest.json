@@ -1,41 +1,42 @@
 {
-  "summary": "Выбор справки для кисти «Грань», переназначение клавиши и возврат к инструменту",
+  "language": "en",
+  "summary": "Find help for the Face brush, reassign its shortcut and return to the tool.",
   "clips": {
     "Dark.mp4": {
       "codec_name": "h264",
       "width": 1440,
       "height": 900,
-      "seconds": 16.56
+      "seconds": 16.4
     },
     "Dark.webm": {
       "codec_name": "vp9",
       "width": 1440,
       "height": 900,
-      "seconds": 16.56
+      "seconds": 16.4
     },
     "Dark.gif": {
       "codec_name": "gif",
       "width": 832,
       "height": 520,
-      "seconds": 16.6
+      "seconds": 16.4
     },
     "Light.mp4": {
       "codec_name": "h264",
       "width": 1440,
       "height": 900,
-      "seconds": 16.48
+      "seconds": 16.4
     },
     "Light.webm": {
       "codec_name": "vp9",
       "width": 1440,
       "height": 900,
-      "seconds": 16.52
+      "seconds": 16.44
     },
     "Light.gif": {
       "codec_name": "gif",
       "width": 832,
       "height": 520,
-      "seconds": 16.5
+      "seconds": 16.4
     }
   }
 }

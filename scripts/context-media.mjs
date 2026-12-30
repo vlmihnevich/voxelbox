@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { copyFile } from "node:fs/promises";
+import { copyFile, readFile } from "node:fs/promises";
+const { language } = JSON.parse(await readFile("out/guide/manifest.json", "utf8"));
 for (const theme of ["Dark", "Light"]) {
   const prefix = "out/guide/" + theme;
-  const target = "docs/media/keys-" + theme.toLowerCase();
+  const target = "docs/media/keys-" + theme.toLowerCase() + (language === "en" ? "-en" : "");
   await copyFile(prefix + ".webp", target + ".webp");
   execFileSync("ffmpeg", [
     "-v",

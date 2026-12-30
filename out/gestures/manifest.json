@@ -1,5 +1,6 @@
 {
-  "frames": "Выдавливание флажка по +X, отмена, поворот камеры и возврат в ноль.",
+  "language": "en",
+  "frames": "Extrude the flag along +X, undo, orbit and drag back to zero.",
   "videos": {
     "Extrusion.mp4": {
       "codec_name": "h264",
@@ -19,10 +20,10 @@
     "Extrusion.gif": {
       "codec_name": "gif",
       "codec_type": "video",
-      "width": 864,
-      "height": 540,
-      "nb_frames": "125",
-      "seconds": 12.5
+      "width": 768,
+      "height": 480,
+      "nb_frames": "126",
+      "seconds": 12.6
     }
   }
 }

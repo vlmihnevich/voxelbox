@@ -149,6 +149,26 @@ test("the handbook displays editor screenshots in the selected language without 
   }
 });
 
+test("gesture and keymap recordings follow the guide language without autoplay", async (t) => {
+  const page = await open(t);
+  for (const [slug, clip] of [
+    ["extrude", "extrude"],
+    ["shortcuts", "keys-dark"],
+  ]) {
+    await page.goto(new URL("/docs/" + slug, page.url()).href);
+    await page.waitForSelector("#manual h1");
+    for (const code of ["en", "ru"]) {
+      await page.selectOption("#manual .language-icon select", code);
+      await ready(page, code);
+      const stem = clip + (code === "en" ? "-en" : "");
+      const video = page.locator('#manual video[src$="/' + stem + '.mp4"]');
+      await video.waitFor();
+      assert.ok((await video.getAttribute("poster")).endsWith("/" + stem + ".webp"));
+      assert.ok(await video.evaluate((v) => v.paused));
+    }
+  }
+});
+
 test("orbit export and all nine frame sizes are localized without changing option values", async (t) => {
   const page = await open(t);
   await choose(page, "en");

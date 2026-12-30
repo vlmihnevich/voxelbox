@@ -246,8 +246,9 @@ function Illustration({ slug }: { slug: string }) {
   const lang = useSyncExternalStore(subscribeLocale, locale);
   if (slug === "panorama") return <Panorama />;
   if (slug === "shortcuts") return <KeyDemo />;
-  const img = cover(slug, lang),
-    video = media[slug + ".mp4"];
+  const name = slug === "extrude" && lang !== "ru" ? "extrude-en" : slug;
+  const img = cover(name, lang),
+    video = media[name + ".mp4"];
   if (slug === "first-model")
     return (
       <figure className="manual-pair">
@@ -282,10 +283,11 @@ function themeChanged(update: () => void) {
   return () => observer.disconnect();
 }
 function KeyDemo() {
+  const lang = useSyncExternalStore(subscribeLocale, locale);
   const dark = useSyncExternalStore(themeChanged, () =>
     document.documentElement.classList.contains("dark"),
   );
-  const id = dark ? "keys-dark" : "keys-light";
+  const id = (dark ? "keys-dark" : "keys-light") + (lang === "ru" ? "" : "-en");
   const src = media[id + ".mp4"];
   return src ? (
     <figure className="manual-figure figure-keys">

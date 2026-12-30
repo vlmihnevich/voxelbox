@@ -9,13 +9,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const size = { width: 1440, height: 900 };
+const russian = process.argv.includes("--ru");
 const temp = await mkdtemp(join(tmpdir(), "voxelbox-help-"));
 const out = "out/guide";
 await mkdir(out, { recursive: true });
 const host = server();
 const browser = await launch(true);
 const manifest = {
-  summary: "Выбор справки для кисти «Грань», переназначение клавиши и возврат к инструменту",
+  language: russian ? "ru" : "en",
+  summary: "Find help for the Face brush, reassign its shortcut and return to the tool.",
   clips: {},
 };
 const probe = (file) =>
@@ -45,7 +47,7 @@ async function record(theme) {
     if (/^https?:/.test(r.url()) && !r.url().startsWith(root)) errors.push(r.url());
   });
   p.setDefaultTimeout(10000);
-  await preferRussian(p);
+  if (russian) await preferRussian(p);
   await p.goto(root);
   await p.waitForSelector(".layer-row.active");
   if (theme === "light") {
@@ -240,6 +242,7 @@ try {
   for (const theme of ["dark", "light"]) await record(theme);
   await writeFile(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   await writeFile(join(out, "index.html"), await readFile("scripts/context-demo.html"));
+  await import("./context-media.mjs");
 } finally {
   await browser.close();
   host.close();

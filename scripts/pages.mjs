@@ -52,11 +52,17 @@ for (const path of publish) {
   await mkdir(dirname(dest), { recursive: true });
   await copyFile(path, dest);
 }
+// Share the editor mark with the browser tab. A project site must not
+// request a favicon from the account's root.
+const logo = html.match(/<svg class="logo"[\s\S]*?<\/svg>/)?.[0];
+if (!logo) throw Error("Missing editor logo");
+const icon = logo.replace('class="logo"', 'xmlns="http://www.w3.org/2000/svg"');
 const template = html
   .replace("<html ", "<html data-hash-router ")
   .replace(
     "</head>",
-    () => `    <link rel="stylesheet" href="./assets/${basename(css)}" />
+    () => `    <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icon)}" />
+    <link rel="stylesheet" href="./assets/${basename(css)}" />
     <link rel="modulepreload" href="${urls["src/start.ts"]}" />
     <meta name="description" content="Build and animate voxel scenes, render with path tracing, and export images and video in your browser." />
   </head>`,

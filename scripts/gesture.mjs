@@ -1,6 +1,8 @@
 // A real recording of the editor. The only added element is the pointer,
 // because native Playwright video does not include an operating system cursor.
 import { launch, preferRussian } from "../test/browser/launch.js";
+import english from "../src/ui/i18n/en.ts";
+import { translator } from "../src/ui/i18n/messages.ts";
 import { server } from "./server.mjs";
 import { decodeWorkspace, encodeWorkspace } from "../src/io/project.ts";
 import { OrbitCamera } from "../src/view/camera.ts";
@@ -13,6 +15,7 @@ import assert from "node:assert/strict";
 import { writeGallery } from "./gesture-gallery.mjs";
 
 const viewport = { width: 1440, height: 900 };
+const russian = process.argv.includes("--ru");
 const out = "out/gestures";
 const temp = await mkdtemp(join(tmpdir(), "voxelbox-gesture-"));
 const host = server();
@@ -33,22 +36,38 @@ try {
   page.on("request", (r) => {
     if (/^https?:/.test(r.url()) && !r.url().startsWith(url)) errors.push(r.url());
   });
-  await preferRussian(page);
+  if (russian) await preferRussian(page);
   await page.goto(url);
   await page.waitForSelector("#layer-list .layer-row");
   const { data, view } = decodeWorkspace(await readFile("out/Beacon.vbox"));
+  // This recording loads a temporary project, so translate only the names
+  // in this copy of the example. User-file labels remain literal on import.
+  if (!russian) {
+    const t = translator(english);
+    for (const model of data.models.values())
+      for (const layer of model.layers) layer.name = t(layer.name);
+    for (const item of [...data.nodes, ...data.layers]) item.name = t(item.name);
+  }
   const camera = new OrbitCamera([72, 72, 66]);
   camera.target = [32, 40, 58.5];
   camera.zoom = 3.15;
   const buffer = Buffer.from(
     encodeWorkspace(data, { ...view, layer: 6, color: 25, camera: camera.snapshot() }),
   );
+  const name = russian ? "Флажок.vbox" : "Flag.vbox";
   await page.setInputFiles("#input", {
-    name: "Флажок.vbox",
+    name,
     mimeType: "application/octet-stream",
     buffer,
   });
-  await page.waitForFunction(() => document.querySelector("#filename").textContent === "Флажок.vbox");
+  await page.waitForFunction(
+    (filename) => document.querySelector("#filename").textContent === filename,
+    name,
+  );
+  // The measurement and the edge of the flag should remain legible while
+  // the camera orbits. Hide the model grid for this recording only.
+  if ((await page.getAttribute("#grid", "aria-pressed")) === "true") await page.click("#grid");
+  await page.focus("#viewport");
   await page.keyboard.press("g");
   await page.waitForSelector("#depth");
   await page.evaluate(async () => {
@@ -198,7 +217,7 @@ encode(
   "-movflags",
   "+faststart",
   "-crf",
-  "15",
+  "18",
   "-preset",
   "fast",
 );
@@ -209,7 +228,7 @@ encode(
   "-b:v",
   "0",
   "-crf",
-  "26",
+  "28",
   "-row-mt",
   "1",
   "-cpu-used",
@@ -218,12 +237,13 @@ encode(
 encode(
   "Extrusion.gif",
   "-filter_complex",
-  "fps=10,scale=864:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+  "fps=10,scale=768:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
   "-loop",
   "0",
 );
 const manifest = {
-  frames: "Выдавливание флажка по +X, отмена, поворот камеры и возврат в ноль.",
+  language: russian ? "ru" : "en",
+  frames: "Extrude the flag along +X, undo, orbit and drag back to zero.",
   videos: {},
 };
 for (const name of ["Extrusion.mp4", "Extrusion.webm", "Extrusion.gif"]) {
@@ -234,6 +254,32 @@ for (const name of ["Extrusion.mp4", "Extrusion.webm", "Extrusion.gif"]) {
   manifest.videos[name] = { ...data.streams[0], seconds: Number(data.format.duration) };
 }
 await mkdir(out, { recursive: true });
+const clip = "docs/media/" + (russian ? "extrude" : "extrude-en");
+encode(
+  "preview.mp4",
+  "-vf",
+  "fps=20,scale=960:600:flags=lanczos",
+  "-c:v",
+  "libx264",
+  "-crf",
+  "20",
+  "-pix_fmt",
+  "yuv420p",
+  "-movflags",
+  "+faststart",
+);
+await copyFile(join(temp, "preview.mp4"), clip + ".mp4");
+execFileSync("cwebp", [
+  "-quiet",
+  "-q",
+  "91",
+  "-resize",
+  "960",
+  "600",
+  join(temp, "Extrusion.png"),
+  "-o",
+  clip + ".webp",
+]);
 for (const name of ["Extrusion.png", "Poster.png", ...Object.keys(manifest.videos)])
   await copyFile(join(temp, name), join(out, name));
 await writeFile(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
