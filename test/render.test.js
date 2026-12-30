@@ -28,14 +28,15 @@ test("render project data is sparse, bounded and independent per index", () => {
   assert.deepEqual(
     normalizeSettings({
       samples: -4,
-      bounces: 200,
+      bounces: 300,
+      specularDepth: 300,
       antiAlias: 1,
       width: 18.9,
       tone: "bogus",
       unknown: true,
       floorGloss: NaN,
     }),
-    { samples: 1, bounces: 32, width: 19 },
+    { samples: 1, bounces: 256, specularDepth: 256, width: 19 },
   );
   assert.deepEqual(normalizeMaterial({ type: "constructor" }), { type: "diffuse" });
   const glass = { type: "glass", ior: 6, transmission: 0.8, density: 0, roughness: 0 };
@@ -100,6 +101,8 @@ test("rOBJ render fields preserve angles, colors, optics, film and flags", () =>
   assert.deepEqual(settingsFromVox(settingsToVox({})), {});
   assert.deepEqual(settingsFromVox(settingsToVox({ horizon: 0x7890af })), { horizon: 0x7890af });
   const source = {
+    bounces: 160,
+    specularDepth: 128,
     sunYaw: -50,
     sunPitch: 35,
     sunColor: 0xff2233,

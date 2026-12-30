@@ -65,6 +65,23 @@ test("the four initial render pages fit a laptop dock and preserve every setting
   assert.equal(await page.textContent("#dirty"), "");
 });
 
+test("the sample counter opens quality controls for noisy and deeply reflected paths", async (t) => {
+  const page = await open(t);
+  await click(page, "Кадр");
+  await click(page, "Качество");
+  await click(page, "Свет");
+  await page.click("#rt-samples-done");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "rt-samples");
+  await page.keyboard.type("512");
+  await page.keyboard.press("Enter");
+  await value(page, "samples", 512);
+  await page.waitForFunction(() => document.querySelector("#render-panel progress").max === 512);
+  await checkNumber(page, "bounces", "160");
+  await checkNumber(page, "specularDepth", "128");
+  assert.equal(await page.inputValue("#rt-bounces"), "160");
+  assert.equal(await page.inputValue("#rt-samples"), "512");
+});
+
 test("two-axis lighting previews, cancels and commits as one edit", async (t) => {
   const page = await open(t);
   const ball = page.locator("#rt-sun-direction");

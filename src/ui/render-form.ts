@@ -96,10 +96,11 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
   root.replaceChildren();
   const top = element("section", "rt-top");
   top.setAttribute("aria-label", "Трассировка путей");
-  const count = element("output", "rt-count", "0");
+  const count = element("button", "rt-count", "0");
+  count.type = "button";
   count.id = "rt-samples-done";
-  count.setAttribute("aria-label", "Выборок на пиксель");
-  count.setAttribute("aria-live", "off");
+  count.title = "Изменить число выборок на пиксель";
+  count.setAttribute("aria-controls", "rt-samples");
   const track = element("progress");
   track.setAttribute("aria-label", "Готовность кадра");
   const info = element("div", "row rt-state");
@@ -133,6 +134,7 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
   const materials = materialForm(root, actions);
   bindShortcuts(actions, materials);
   const settings = renderSettings(root, actions);
+  count.onclick = settings.editSamples;
   const { photoButton, selectFocus, environmentError } = settings;
 
   function sync({
@@ -189,7 +191,7 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
   }: RenderProgress) {
     const complete = samples >= goal;
     error.textContent = "";
-    count.value = samples + " / " + goal;
+    count.textContent = samples + " / " + goal;
     track.max = goal;
     track.value = samples;
     const pixels = width + " × " + height;
@@ -216,7 +218,7 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
     }
     const finished = complete && !paused && !preview;
     if (pause.hidden !== finished) pause.hidden = finished;
-    for (const control of [pause, restart, exportButton, photoButton]) {
+    for (const control of [pause, restart, exportButton, photoButton, count]) {
       if (control.disabled !== capturing) control.disabled = capturing;
     }
     root.dataset.samples = String(samples);

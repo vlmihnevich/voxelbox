@@ -218,6 +218,56 @@ test("RGBA8 fallback, scene replacement, cancellation and PNG capture", async (t
   assert.deepEqual(errors, []);
 });
 
+test("a mirror behind 17 glass panes can return light after 69 specular events", async (t) => {
+  const { page, errors } = await editor(t);
+  const pixels = await page.evaluate(async () => {
+    const { OrbitCamera } = await import("/src/view/camera.ts");
+    const { VoxelDocument } = await import("/src/model/document.ts");
+    const { VoxelVolume } = await import("/src/model/volume.ts");
+    const { defaultSettings, normalizeSettings } = await import("/src/model/materials.ts");
+    const { PathGPU } = await import("/src/render/gpu.ts");
+    const { viewParameters, packVolume, materialTable } = await import("/src/render/scene.ts");
+    const volume = new VoxelVolume([1, 1, 35]);
+    const doc = new VoxelDocument(volume);
+    doc.palette[1] = doc.palette[2] = 0xffffff;
+    doc.materials[1] = { type: "metal", roughness: 0 };
+    // Almost index-matched glass counts both interfaces without appreciable Fresnel losses.
+    doc.materials[2] = { type: "glass", ior: 1.0001, density: 0 };
+    volume.set(0, 0, 0, 1);
+    for (let z = 2; z <= 34; z += 2) volume.set(0, 0, z, 2);
+    const camera = new OrbitCamera(volume.size);
+    camera.setView("top");
+    const view = viewParameters(camera, 1, 1, volume.size, "camera");
+    const gpu = new PathGPU(document.createElement("canvas"));
+    const table = materialTable(doc);
+    gpu.upload(packVolume(volume, table), table);
+    function sample(bounces, specularDepth) {
+      const settings = {
+        ...defaultSettings,
+        ...normalizeSettings({ bounces, specularDepth }),
+        antiAlias: false,
+        sun: false,
+        ground: false,
+        sky: "uniform",
+        skyColor: 0xffffff,
+      };
+      gpu.reset(settings, view, 1, 1, false);
+      for (let i = 0; i < 8; i++) gpu.tile();
+      gpu.show(settings);
+      const pixel = new Uint8Array(4);
+      const gl = gpu.gl;
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      return pixel[0];
+    }
+    const result = [sample(64, 128), sample(128, 64), sample(128, 128)];
+    gpu.dispose();
+    return result;
+  });
+  assert.deepEqual(pixels.slice(0, 2), [0, 0]);
+  assert.ok(pixels[2] > 100, JSON.stringify(pixels));
+  assert.deepEqual(errors, []);
+});
+
 test("radiance responds to shadow, emission, mirror, glass and a local HDR panorama", async (t) => {
   const { page, errors } = await editor(t);
   const values = await page.evaluate(async () => {

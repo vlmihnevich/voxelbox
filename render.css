@@ -149,6 +149,9 @@
 .rt-count {
   color: var(--foreground);
   margin-left: auto;
+  padding: 2px 5px;
+  min-height: 22px;
+  flex: none;
   font-size: 12px;
   font-weight: 500;
 }
@@ -312,6 +315,11 @@
   .rt-count {
     font-size: 12px;
     line-height: 15px;
+  }
+  .rt-count {
+    justify-self: start;
+    min-height: 15px;
+    padding: 0 3px;
   }
   .rt-top .rt-actions {
     gap: 2px;

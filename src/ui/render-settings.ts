@@ -160,11 +160,12 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
   photoButton.setAttribute("aria-describedby", photoInfo.id);
   frame.body.append(photoInfo);
   const quality = section(image, "Качество");
-  group(quality.body, ["samples", "bounces", "antiAlias"]);
+  group(quality.header, ["antiAlias"]);
+  group(quality.body, ["samples", "bounces", "specularDepth"]);
   const qualityInfo = element("p", "hint");
   quality.body.append(qualityInfo);
   const rays = section(image, "Трассировка лучей", false);
-  group(rays.body, ["diffuseDepth", "specularDepth", "scatterDepth", "clamp"]);
+  group(rays.body, ["diffuseDepth", "scatterDepth", "clamp"]);
   group(
     rays.body,
     ["globalIllumination", "misReflect", "misScatter", "pixelated", "sparseVolume"],
@@ -216,7 +217,6 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     profile.summary.textContent = selected("colorProfile");
     bloom.summary.textContent = s.bloomEnabled ? "Сила " + s.bloom : "";
     frame.summary.textContent = s.sizeMode === "view" ? "По окну" : s.width + " × " + s.height;
-    quality.summary.textContent = "Выборок " + s.samples;
     rays.summary.textContent = s.sparseVolume ? "Блоки" : "";
     geometry.summary.textContent = selected("shape");
     scale.summary.textContent = [s.scaleX, s.scaleY, s.scaleZ].join(" × ");
@@ -240,6 +240,13 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
 
   return {
     sync,
+    editSamples() {
+      if (image.hidden) query(root, `.rt-tabs [aria-controls="${image.id}"]`).click();
+      if (quality.body.hidden) quality.toggle.click();
+      const { input } = field("samples");
+      input.focus();
+      if (input instanceof HTMLInputElement) input.select();
+    },
     filterState,
     selectFocus,
     photoButton,

@@ -88,8 +88,8 @@ export type EnvironmentSource = { name: string; bytes: Uint8Array };
 
 export const settingsSchema = {
   samples: [64, 1, 100000, true],
-  bounces: [8, 1, 32, true],
-  specularDepth: [15, 0, 32, true],
+  bounces: [8, 1, 256, true],
+  specularDepth: [15, 0, 256, true],
   diffuseDepth: [4, 0, 15, true],
   scatterDepth: [6, 0, 15, true],
   clamp: [20, 0, 5000],
