@@ -102,3 +102,27 @@ test("unknown locale ids and unknown text stay safe, longer messages take preced
   assert.equal(t("Именование"), "Именование");
   assert.equal(t("file.vbox"), "file.vbox");
 });
+
+test("the same Russian caption resolves by control, including hints and units", async () => {
+  const { default: en } = await import("../src/ui/i18n/en.ts");
+  const t = translator(en);
+  for (const [source, context, ordinary, contextual] of [
+    ["В", "frame-height", "In", "H"],
+    ["Повторить", "repeat-geometry", "Redo", "Repeat"],
+    ["Отменить", "photo-cancel", "Undo", "Cancel"],
+    ["Тон", "palette-hue", "Tone mapping", "Hue"],
+    ["Свечение", "rt-bloomEnabled", "Emission", "Bloom"],
+    ["Рамка", "select-marquee", "Framing", "Marquee"],
+    ["Высота", "rt-sunPitch", "Height", "Elevation"],
+    ["Начало", "transform-origin", "Start", "Origin"],
+    ["Канал", "rt-pass", "Channel", "Render pass"],
+    ["Масштаб", "zoom-value", "Scale", "Zoom"],
+  ]) {
+    assert.equal(t(source), ordinary);
+    assert.equal(t(source, context), contextual);
+  }
+  assert.equal(t("Показать в редакторе · Свечение", "rt-bloomEnabled"), "Show in editor · Bloom");
+  assert.equal(t("Высота, ° · ползунок", "rt-sunPitch"), "Elevation, ° · slider");
+  assert.equal(t("Красный", "palette-hue"), t("Красный"));
+  assert.equal(t(" В ", "unrelated"), " In ");
+});

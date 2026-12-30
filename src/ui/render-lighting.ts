@@ -18,6 +18,7 @@ export function renderLighting(
   headerFields(sun.header, ["sunColor", "sun"]);
   const direction = sunDirection(sun.body, actions);
   group(direction.axes, ["sunYaw", "sunPitch"]);
+  field("sunPitch").row.dataset.i18n = "rt-sunPitch";
   group(sun.body, ["sunPower"]);
   const shadows = extra(sun.body, "Диск и тени", [
     "sunSize",

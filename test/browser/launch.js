@@ -30,13 +30,26 @@ export async function launch(hardware = false) {
     : ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
   return chromium.launch({ executablePath: shell(), args });
 }
-export async function editor(t, { width = 1440, height = 900, hardware = false } = {}) {
+// Existing interaction fixtures and Russian-language instructional captures
+// address commands by their displayed labels. An unseeded tab tests first use.
+export async function preferRussian(page) {
+  await page.addInitScript(() => {
+    if (window.top !== window) return;
+    const key = "voxelbox.locale.v1";
+    if (!localStorage.getItem(key)) localStorage.setItem(key, "ru");
+  });
+}
+export async function editor(
+  t,
+  { width = 1440, height = 900, hardware = false, firstRun = false } = {},
+) {
   const server = localServer();
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());
   const browser = await launch(hardware);
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width, height } });
+  if (!firstRun) await preferRussian(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {

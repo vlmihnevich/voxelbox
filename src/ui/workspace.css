@@ -1227,7 +1227,6 @@ main[data-panel="tools"] #transform-axes .row:first-child {
   #orientation {
     width: 72px;
     height: 72px;
-    inset: auto auto 5px 5px;
   }
   .model-info {
     right: 45px;
@@ -1420,7 +1419,7 @@ main[data-panel="tools"] #transform-axes .row:first-child {
   #layers .section-heading .flat {
     min-width: 36px;
   }
-  .stage-top button,
+  .stage-top button:not(.cube-arrow),
   .actions button,
   #file-button {
     min-height: 34px;

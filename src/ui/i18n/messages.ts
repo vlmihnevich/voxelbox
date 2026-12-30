@@ -1,25 +1,36 @@
 import type { Locale } from "./locale.ts";
 
-export type Catalog = Readonly<Record<string, string>>;
+// A control and its handbook link share a command id. Only ambiguous
+// captions need an explicit key. Keep their Russian text as the fallback.
+const contextualLabels = {
+  "frame-width": "Ш",
+  "frame-height": "В",
+  "repeat-geometry": "Повторить",
+  "photo-cancel": "Отменить",
+  "palette-hue": "Тон",
+  "select-marquee": "Рамка",
+  "transform-origin": "Начало",
+  "zoom-value": "Масштаб",
+  "rt-bloomEnabled": "Свечение",
+  "rt-sunPitch": "Высота",
+  "rt-pass": "Канал",
+} as const;
+
+type Context = keyof typeof contextualLabels;
+export type Catalog = Readonly<Record<string, string> & Record<`@${Context}`, string>>;
+export type Translate = (source: string, context?: string) => string;
+
 const russian = /[а-яё]/i;
 const word = /[а-яё]/iu;
 const normalize = (value: string) => value.trim().replace(/\s+/g, " ");
 
-// The frame inspector abbreviates height as «В». In the manual the same
-// letter is usually a preposition immediately before a linked command.
-const heightLabel: Record<Locale, string> = {
-  ru: "В",
-  en: "H",
-  es: "Al",
-  fr: "H",
-  de: "H",
-  "zh-CN": "高",
-  ko: "높이",
-};
+function isContext(value: string | undefined): value is Context {
+  return !!value && Object.hasOwn(contextualLabels, value);
+}
 
 // Prefer a complete message. Status lines, key hints and axis labels also
 // combine translated fragments with values, filenames and live key bindings.
-export function translator(catalog: Catalog) {
+export function translator(catalog: Catalog): Translate {
   const phrases = new Map<string, string[]>();
   for (const key of Object.keys(catalog)) {
     const first = key.match(/[а-яё]+/iu)?.[0];
@@ -29,9 +40,18 @@ export function translator(catalog: Catalog) {
     phrases.set(first, entries);
   }
   for (const list of phrases.values()) list.sort((a, b) => b.length - a.length);
-  return (source: string) => {
+  return function translate(source: string, context?: string): string {
     if (!russian.test(source)) return source;
     const key = normalize(source);
+    if (isContext(context)) {
+      const label = contextualLabels[context];
+      // The handbook wraps command names in a tooltip. Sliders append
+      // units and an accessible role to the same short label.
+      if (key === label) return source.replace(label, () => catalog[`@${context}`]);
+      if (key.endsWith(" · " + label) || key.startsWith(label + ", °")) {
+        return translate(source.replace(label, () => catalog[`@${context}`]));
+      }
+    }
     if (Object.hasOwn(catalog, key)) return source.replace(source.trim(), () => catalog[key]);
     let result = "",
       offset = 0;
@@ -97,8 +117,7 @@ export function bindTranslations() {
     const entry = originals.get(node)?.get(name);
     return entry?.shown === value ? entry.source : value;
   };
-  let t = (value: string) => value;
-  let lang: Locale = "ru";
+  let t: Translate = (value) => value;
   function update(node: Text | Element, name = "") {
     const value = node instanceof Text ? node.data : node.getAttribute(name);
     const record = originals.get(node);
@@ -112,10 +131,10 @@ export function bindTranslations() {
       record?.delete(name);
       return;
     }
-    const shown =
-      source === "В" && node instanceof Text && node.parentElement?.closest(".rt-dimensions")
-        ? heightLabel[lang]
-        : t(source);
+    const owner = node instanceof Text ? node.parentElement : node;
+    const scope = owner?.closest("[data-i18n],[data-doc-command]");
+    const context = scope?.getAttribute("data-i18n") ?? scope?.getAttribute("data-doc-command");
+    const shown = t(source, context ?? undefined);
     if (value === shown) {
       if (previous && previous.shown !== value) record?.delete(name);
       return;
@@ -152,7 +171,6 @@ export function bindTranslations() {
     if (!active && code === "ru") return;
     observer.disconnect();
     active = code !== "ru";
-    lang = code;
     t = translate;
     visit(document.documentElement);
     if (active)

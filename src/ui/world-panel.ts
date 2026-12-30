@@ -149,7 +149,7 @@ const template = `
       </div>
       <label class="row">Интервал<input type="number" id="world-spacing" min="-1024" max="1024" value="0"></label>
       <label class="row"><input type="checkbox" id="world-linked" checked>Связанные экземпляры</label>
-      <div class="row segments"><button id="world-repeat">Повторить</button><button id="copy-current" title="Копия текущего кадра без анимации">Копия кадра</button></div>
+      <div class="row segments"><button id="world-repeat" data-i18n="repeat-geometry">Повторить</button><button id="copy-current" title="Копия текущего кадра без анимации">Копия кадра</button></div>
       <p class="hint" id="world-help"></p>
     </details>
     <details id="world-boolean"><summary>Булевы операции<small></small></summary>

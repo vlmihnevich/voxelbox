@@ -1,6 +1,17 @@
 import type { Catalog } from "./messages.ts";
 
 const messages: Catalog = {
+  "@frame-width": "L",
+  "@frame-height": "H",
+  "@repeat-geometry": "Répéter",
+  "@photo-cancel": "Annuler",
+  "@palette-hue": "Teinte",
+  "@select-marquee": "Rectangle",
+  "@transform-origin": "Origine",
+  "@zoom-value": "Zoom",
+  "@rt-bloomEnabled": "Halo",
+  "@rt-sunPitch": "Élévation",
+  "@rt-pass": "Passe",
   Файл: "Fichier",
   "Режим работы": "Mode de travail",
   Модель: "Modèle",
@@ -51,7 +62,7 @@ const messages: Catalog = {
   "Рисовать скопированным фрагментом": "Dessiner à partir d'un extrait copié",
   "Способ выделения": "Méthode d'extraction",
   "По двум противоположным углам": "Au deux angles opposés",
-  "Рамка на экране": "Cadre d'écran",
+  "Рамка на экране": "Sélection rectangulaire",
   "Контур на экране": "L’image affichée",
   "Вдоль траектории кисти": "Le long du trajet de la brosse",
   "Связанные воксели": "Voisins de voxels",
@@ -245,7 +256,7 @@ const messages: Catalog = {
   "Во время рисования удерживайте Alt для быстрого выбора цвета.":
     "Pendant le dessin, maintenez la touche Alt pour choisir rapidement les couleurs.",
   Объём: "Volume",
-  Рамка: "Cadre",
+  Рамка: "Cadrage",
   Лассо: "Lasso",
   Связные: "Contigus",
   "По цвету": "Par couleur",
@@ -916,7 +927,7 @@ const messages: Catalog = {
   Матовый: "Mat",
   Металл: "Métal",
   Стекло: "Verre",
-  Свечение: "Halo",
+  Свечение: "Émission",
   Смесь: "Mélange",
   Среда: "Milieu",
   Поглощение: "Absorption",
@@ -2295,7 +2306,7 @@ const messages: Catalog = {
   "Ctrl Alt + тянуть": "Ctrl Alt + glisser",
   "Скрыть / показать": "Masquer / révéler",
   "Показать все": "Afficher tout",
-  "Рамка / повтор / штамп": "Cadre / répétition / estampille",
+  "Рамка / повтор / штамп": "Rectangle / Répéter / Tampon",
   "Двусторонний повтор": "Répétition bilatérale",
   "Отвязать группу": "Déposer le groupe",
   "Масштаб интерфейса": "Échelle de l’interface",
@@ -2618,7 +2629,6 @@ const messages: Catalog = {
   "Размеры кадра": "Tailles d’image",
   Форматы: "Formats",
   "Свой размер": "Taille personnalisée",
-  Ш: "L",
   В: "Dans",
   "Снять фото": "Prendre une photo",
   "Фото до 12 000 px. Предпросмотр и PNG до 4096 px по стороне и 8 Мп.":
@@ -3108,7 +3118,7 @@ const messages: Catalog = {
   "Тяните за ось или за сам объект. Shift создаёт связанный экземпляр.":
     "Faites glisser le curseur le long de l'axe ou directement sur l'objet. \"Shift\" crée une instance liée.",
   "Переместить объект · Shift создаёт ссылку": 'Déplacer l\'objet · "Shift" crée un lien',
-  "Рамка (M) · Shift добавляет, Shift+Alt исключает": "Cadre (M) · Shift ajoute, Shift+Alt supprime",
+  "Рамка (M) · Shift добавляет, Shift+Alt исключает": "Rectangle (M) · Maj ajoute, Maj+Alt retire",
   "Повтор по трём осям (N)": "Révision des trois axes (N)",
   "Разместить образец (P или Ctrl+Alt и перетаскивание)":
     "Placer l'échantillon (en utilisant la touche P ou Ctrl+Alt et le glissement)",
@@ -3672,8 +3682,6 @@ const messages: Catalog = {
   ", затем": ", puis",
   ". Если открытый проект содержит нужные правки, сохраните их.":
     ". Si le projet ouvert contient les modifications nécessaires, veuillez les enregistrer.",
-  "В левом верхнем углу холста откройте стрелку рядом с названием проекции. В списке":
-    "Dans le coin supérieur gauche du tableau, cliquez sur la flèche à côté du nom de la projection. Dans la liste",
   "и выберите кисть": "choisissez votre pinceau",
   ". Отметьте": ". Signalez",
   ", оставьте": ", Laisser",
@@ -3772,7 +3780,6 @@ const messages: Catalog = {
   ". Закончив рисовать, выключите эту кнопку, чтобы снова вращать вид одним пальцем.":
     ". Après avoir terminé de dessiner, éteignez ce bouton pour faire tourner la vue à nouveau avec une seule main.",
   Кнопка: "Bouton",
-  "слева над сценой переключает": "sur la gauche, il/elle commande le changement",
   Ортографию: "Projection orthographique",
   Перспективу: "Perspectives",
   ". В ортографии одинаковые детали выглядят одинакового размера на любой глубине. Она удобна, когда нужно совместить грани или отмерить проём. В перспективе ближние здания кажутся крупнее дальних.":
@@ -3793,8 +3800,6 @@ const messages: Catalog = {
     "pour un déplacement lent. Afin que ces lettres puissent à nouveau être sélectionnées par les outils, revenez à l'orthographe.",
   Откройте: "Ouvrez",
   "Общий план → Город за стеной": "Vue d’ensemble → Cité fortifiée",
-  "В правом верхнем углу холста нажмите значок фотоаппарата":
-    "Dans le coin supérieur droit du tableau, cliquez sur l'icône de la caméra",
   ". На вкладке": ". Dans l’onglet",
   "найдите список": "trouvez une liste",
   "Вид 2": "Vue 2",
@@ -4288,7 +4293,7 @@ const messages: Catalog = {
     "Tirez l'axe. Les coordonnées précises peuvent être définies dans les champs",
   ". Кнопка": ". Bouton",
   "ставит основание на Z = 0": "se fonde sur Z = 0",
-  "Рамка (": "Cadre",
+  "Рамка (": "Rectangle (",
   "Обведите центры нужных объектов на текущем уровне.":
     "Délimitez les centres des objets concernés sur le niveau actuel.",
   "добавляет,": "ajoute",
@@ -5116,7 +5121,7 @@ const messages: Catalog = {
     ". Éteignez et rallumez l'éclairage, en conservant les paramètres.",
   "Ореол размывает яркие участки на изображении. Чтобы на самом деле осветить соседние поверхности, нужен":
     "L'halo floute les zones lumineuses de l'image. Pour réellement éclairer les surfaces adjacentes, il est nécessaire de",
-  "материал «Свечение»": "matériau «Luminescence»",
+  "материал «Свечение»": "le matériau « Émission »",
   ". Его удобно искать через": ". Il est facile de le trouver via",
   "и щелчок по нужной детали.": "un clic sur l'élément concerné.",
   "оставьте исходное значение поля": "laissez la valeur actuelle du champ",
@@ -5149,7 +5154,7 @@ const messages: Catalog = {
   ", затем внесите изменения. Если после ручной настройки снова выбрать схему, она вернёт свои углы и плотность тумана.":
     ", Après avoir ajusté les paramètres manuellement, si l'on réactive ensuite le schéma, celui-ci reprendra ses angles et sa densité de brume.",
   "Солнце → Азимут": "Soleil → Azimut",
-  "Солнце → Высота": "Soleil → Hauteur",
+  "Солнце → Высота": "Soleil → Élévation",
   "Солнце → Диск и тени → Радиус": "Soleil → Disque et ombres → Rayon",
   "Туман → Плотность": "Brume → Densité",
   "Проверьте, что": "Vérifiez que",
@@ -5164,7 +5169,7 @@ const messages: Catalog = {
     "Pour le plan avec un profil clair des ailes, veuillez rétablir le rayon",
   ". Если орнамент затенён слишком сильно, увеличьте значение поля":
     ". Si l'ornement est trop ombragé, augmentez la valeur du fond",
-  с: "s",
+  с: "de",
   ". Дождитесь завершения расчёта и нажмите": ". Attendez la fin du calcul et cliquez",
   ". На": ". Sur",
   "студийной фотографии": "photo de studio",
@@ -5273,7 +5278,7 @@ const messages: Catalog = {
   "монохромную обработку": "traitement monochrome",
   ". Затем измените параметры.": ". Ensuite, modifiez les paramètres.",
   "Азимут солнца": "Azimut du soleil",
-  "Высота солнца": "Hauteur du soleil",
+  "Высота солнца": "Élévation du soleil",
   отключите: "éteignez",
   ". Проверьте кромки белых террас. Между соседними уступами должна оставаться тонкая полоса тени. Если верх сливается с фасадом, попробуйте чуть опустить солнце.":
     ". Vérifiez les bords des terrasses blanches. Il doit exister une fine bande d'ombre entre les avant-toits adjacents. Si le toit se fond avec le façonnage, essayez de baisser légèrement l'angle du soleil.",
@@ -5281,7 +5286,7 @@ const messages: Catalog = {
   "96 выборок": "96 échantillons",
   ", дождитесь готовности и сохраните": ", Attendez que cela soit prêt et conservez",
   ". Затем верните": ". Ensuite, revenez",
-  "Канал → Полный рендер": "Canal → Rendu complet",
+  "Канал → Полный рендер": "Passe → Rendu complet",
   ". Материалы вернутся при том же освещении. Для второй фотографии оставьте прежнюю точку съёмки.":
     ". Les matériaux seront retournés dans la même lumière. Pour la deuxième photo, utilisez le même endroit de prise de vue.",
   "На иллюстрации к уроку слева показан исходный цветной пример, справа — готовый макет со студийным светом. Двигайте разделитель вдоль арок моста. Если на устройстве не помещается вся геометрия, попробуйте тот же приём с небольшой моделью":
@@ -5694,7 +5699,7 @@ const messages: Catalog = {
   "Сдвинуть сразу на 8 ячеек": "Avancer immédiatement de 8 cellules",
   "при сдвиге клавишами": "lors d'une pression sur les touches",
   "Подтвердить или отменить вставку": "Confirmer ou annuler l'insertion",
-  повторить: "répéter",
+  повторить: "rétablir",
   "Перейти между режимами": "Passer d'un mode à un autre",
   "на холсте": "sur la toile",
   "Сдвинуть вид": "Déplacer la vue",
@@ -5929,5 +5934,13 @@ const messages: Catalog = {
     "saisissez 16 pour un essai et 64 à 128 pour l’image finale. Les scènes sombres ou floues peuvent demander davantage d’échantillons.",
   "ограничивает число взаимодействий со сценой. Если через несколько стенок стекла пропадает свет, попробуйте увеличить глубину. Большая глубина увеличит время расчёта.":
     "limite le nombre d’interactions avec la scène. Si la lumière disparaît après plusieurs vitres, augmentez la profondeur. Le rendu prendra plus de temps.",
+  "В правом верхнем углу холста нажмите стрелку под кубом навигации. В списке":
+    "Cliquez sur la flèche sous le cube de navigation, en haut à droite de la zone de dessin. Dans",
+  "под кубом в правом верхнем углу холста переключает":
+    "sous le cube en haut à droite permet d’alterner entre",
+  "Нажмите значок фотоаппарата под кубом в правом верхнем углу холста":
+    "Cliquez sur l’icône d’appareil photo sous le cube en haut à droite pour ouvrir",
+  "Перетащите куб для свободного вращения. Нажмите на грань для прямого вида, на ребро для диагонального или на угол для изометрического. Стрелки вокруг куба поворачивают камеру на четверть оборота.":
+    "Faites glisser le cube pour tourner librement. Cliquez sur une face pour une vue de face, sur une arête pour une diagonale ou sur un sommet pour une vue isométrique. Les flèches autour du cube font pivoter la caméra d’un quart de tour.",
 };
 export default messages;

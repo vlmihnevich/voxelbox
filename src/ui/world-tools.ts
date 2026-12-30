@@ -58,7 +58,10 @@ export function worldTools({ choose, editRepeat, apply, turn, choosePattern }: C
   const both = input("array-both"),
     source = select("stamp-source"),
     link = input("stamp-linked");
-  for (const [i, b] of buttons.entries()) b.onclick = () => choose(modes[i][0]);
+  for (const [i, b] of buttons.entries()) {
+    if (modes[i][0] === "marquee") b.dataset.i18n = "select-marquee";
+    b.onclick = () => choose(modes[i][0]);
+  }
   $("array-apply").onclick = apply;
   $("array-cancel").onclick = () => choose("move");
   const gap = (i: number) => (gaps[i].validity.valid ? gaps[i].valueAsNumber : NaN);

@@ -1,6 +1,6 @@
 // A real recording of the editor. The only added element is the pointer,
 // because native Playwright video does not include an operating system cursor.
-import { launch } from "../test/browser/launch.js";
+import { launch, preferRussian } from "../test/browser/launch.js";
 import { server } from "./server.mjs";
 import { decodeWorkspace, encodeWorkspace } from "../src/io/project.ts";
 import { OrbitCamera } from "../src/view/camera.ts";
@@ -33,6 +33,7 @@ try {
   page.on("request", (r) => {
     if (/^https?:/.test(r.url()) && !r.url().startsWith(url)) errors.push(r.url());
   });
+  await preferRussian(page);
   await page.goto(url);
   await page.waitForSelector("#layer-list .layer-row");
   const { data, view } = decodeWorkspace(await readFile("out/Beacon.vbox"));

@@ -106,6 +106,7 @@ function commands(
       if (key === "СКМ") cap.title = "Средняя кнопка мыши";
       chord.append(cap);
     }
+    if (action === "Масштаб" && heading === "Работа мышью") row.dataset.i18n = "zoom-value";
     row.dataset.search = [action, display, value, caps.join(" ")].join(" ");
     row.append(
       subject(

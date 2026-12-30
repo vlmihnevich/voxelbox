@@ -105,7 +105,14 @@ export async function readChapters(strict = true) {
   }
   return articles;
 }
-export function manualPlugin(portable = false) {
+export function manualPlugin({ portable = false, publish } = {}) {
+  // Development serves files from the origin. On a static host, keep
+  // links relative to the project directory and copy only linked assets.
+  function link(file) {
+    if (!publish) return "/" + file;
+    publish.add(file);
+    return "./" + file;
+  }
   return {
     name: "manual",
     setup(build) {
@@ -114,7 +121,7 @@ export function manualPlugin(portable = false) {
         namespace: "handbook",
       }));
       build.onLoad({ filter: /.*/, namespace: "handbook" }, async () => {
-        const chapters = await readChapters(portable);
+        const chapters = await readChapters(portable || Boolean(publish));
         const media = {};
         // Full-resolution files are optional for a source checkout. The
         // single-file editor uses only the smaller embedded recordings.
@@ -130,8 +137,11 @@ export function manualPlugin(portable = false) {
           for (const { slug, recipe } of chapters) {
             if (!recipe) continue;
             const types = ["mp4", "webm", "vbox"];
-            if (types.every((ext) => names.has(slug + "." + ext)))
-              originals[slug] = "/out/tutorials/" + slug;
+            if (types.every((ext) => names.has(slug + "." + ext))) {
+              const stem = "out/tutorials/" + slug;
+              for (const ext of types) publish?.add(stem + "." + ext);
+              originals[slug] = (publish ? "./" : "/") + stem;
+            }
           }
         }
         for (const file of await readdir(new URL("media/", root))) {
@@ -146,7 +156,7 @@ export function manualPlugin(portable = false) {
               mime +
               ";base64," +
               (await readFile(new URL("media/" + file, root))).toString("base64")
-            : "/docs/media/" + file;
+            : link("docs/media/" + file);
         }
         const layout = await readFile(new URL("../src/ui/manual/manual.css", import.meta.url), "utf8");
         return {

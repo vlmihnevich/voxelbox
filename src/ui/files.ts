@@ -19,7 +19,7 @@ type FileContext = Pick<EditorContext, "getProject" | "getSession" | "refresh" |
 };
 type ReadStored = () => Uint8Array | Promise<Uint8Array>;
 type BeforeReplace = () => unknown;
-type OpenOptions = { guard?: () => void; beforeReplace?: BeforeReplace };
+type OpenOptions = { guard?: () => void; beforeReplace?: BeforeReplace; builtIn?: boolean };
 function aborted(error: unknown) {
   return isRecord(error) && error.name === "AbortError";
 }
@@ -41,7 +41,6 @@ import { readDocument } from "./document-open.ts";
 
 const extension = (name: string) => name.toLowerCase().split(".").pop();
 const basename = (name: string) => name.replace(/\.[^.]+$/u, "");
-const initialName = "Маяк.vbox";
 const newId = () => Date.now() + "-" + Math.random().toString(36).slice(2);
 
 async function write(encode: EncodeWorkspace, filename: string, handle: FileSystemFileHandle | null) {
@@ -91,7 +90,10 @@ export function fileActions({
   importSprites,
 }: FileContext) {
   markExample(getProject());
-  let filename = initialName,
+  // Only a new project or a bundled example has a localizable suggestion.
+  // Once opened from disk, named or saved, a filename is user data.
+  let nameSource = "Маяк.vbox",
+    localized = true,
     handle: FileSystemFileHandle | null = null,
     saving = false,
     loading = false;
@@ -99,6 +101,7 @@ export function fileActions({
     queued: { entry: HistoryEntry } | undefined,
     sessionId = newId();
   const capture = (project: Project) => captureWorkspace(project.doc.snapshot(), getView());
+  const filename = () => (localized ? translate(basename(nameSource)) + ".vbox" : nameSource);
 
   function failure(error: unknown) {
     if (!aborted(error)) status(errorText(error) || "Не удалось обработать файл.");
@@ -112,9 +115,10 @@ export function fileActions({
     saving = true;
     button("save").disabled = true;
     try {
-      const file = await write(capture(project), filename, as ? null : handle);
+      const file = await write(capture(project), filename(), as ? null : handle);
       if (project !== getProject()) return false;
-      filename = file.name;
+      nameSource = file.name;
+      localized = false;
       handle = file.handle;
       project.saved = entry;
       status(handle ? "Проект сохранён" : "Проект передан браузеру для скачивания");
@@ -134,7 +138,7 @@ export function fileActions({
     if (!getProject().dirty) return true;
     const decision = await promptDialog(
       "Сохранить проект?",
-      filename + " содержит несохранённые изменения.",
+      filename() + " содержит несохранённые изменения.",
       [
         ["save", "Сохранить", "primary"],
         ["discard", "Не сохранять"],
@@ -150,7 +154,7 @@ export function fileActions({
     view: WorkspaceView = {},
     warnings: readonly string[] = [],
     recovered = false,
-    { guard, beforeReplace }: OpenOptions = {},
+    { guard, beforeReplace, builtIn = false }: OpenOptions = {},
   ) {
     if (warnings.length) {
       const ok = await promptDialog(
@@ -174,16 +178,24 @@ export function fileActions({
     sessionId = newId();
     queued = undefined;
     handle = null;
-    filename = name;
+    nameSource = name;
+    localized = builtIn;
     replace(project, view);
     if (recovered) project.saved = Symbol();
     refresh();
-    status(recovered ? "Восстановлена копия. Сохраните её в файл." : "Открыт " + filename);
+    status(recovered ? "Восстановлена копия. Сохраните её в файл." : "Открыт " + filename());
     return true;
   }
-  async function openDocument(doc: VoxelDocument, name = "Модель.vbox") {
+  async function openDocument(doc: VoxelDocument, name = "Модель.vbox", builtIn = false) {
     try {
-      return await openProject(new Project(doc, basename(name)), basename(name) + ".vbox");
+      return await openProject(
+        new Project(doc, basename(name)),
+        basename(name) + ".vbox",
+        {},
+        [],
+        false,
+        { builtIn },
+      );
     } catch (e) {
       return failure(e);
     }
@@ -333,7 +345,7 @@ export function fileActions({
       }
       try {
         const encode = capture(p);
-        const backup = { id, name: filename, date: Date.now(), bytes: await encode() };
+        const backup = { id, name: filename(), date: Date.now(), bytes: await encode() };
         // An edit, including Undo back to the same entry, can start a new
         // request while an older worker is still encoding this session.
         if (request === queued && id === sessionId) await saveBackup(backup);
@@ -351,6 +363,7 @@ export function fileActions({
       await openDocument(
         new VoxelDocument(new VoxelVolume(size), artistPalette()),
         "Без названия.vbox",
+        true,
       );
   });
   async function openExample(lesson?: Lesson) {
@@ -375,6 +388,7 @@ export function fileActions({
         false,
         {
           guard,
+          builtIn: true,
         },
       );
     } catch (error) {
@@ -400,7 +414,7 @@ export function fileActions({
       const { doc } = getSession();
       download(
         encodeVox({ volume: doc.visibleVolume, palette: doc.palette }),
-        basename(filename) + ".vox",
+        basename(filename()) + ".vox",
       );
       status("Видимые слои текущей модели экспортированы в VOX 150");
     } catch (e) {
@@ -415,7 +429,7 @@ export function fileActions({
       const scene = profileScene(project, "scene", keys);
       download(
         encodeProfile(scene.data, { palette: preferences.save_pal }),
-        basename(filename) + "-scene.vox",
+        basename(filename()) + "-scene.vox",
       );
       status(
         keys.length === Object.keys(resourceSettings).length
@@ -429,7 +443,7 @@ export function fileActions({
   bindFileAction("export-png", async () => {
     try {
       const blob = await capturePNG();
-      if (blob) download(blob, basename(filename) + ".png");
+      if (blob) download(blob, basename(filename()) + ".png");
     } catch (e) {
       failure(e);
     }
@@ -468,17 +482,19 @@ export function fileActions({
           .trim();
         if (!name || name.length > 96 || /^[.]+$/.test(name) || /[\\/:*?"<>|\u0000-\u001f]/.test(name))
           throw Error("Укажите имя файла без пути, до 96 знаков.");
-        if (filename !== name + ".vbox") {
-          filename = name + ".vbox";
+        if (localized || nameSource !== name + ".vbox") {
+          nameSource = name + ".vbox";
+          localized = false;
           handle = null;
           refresh();
         }
       }
-      return filename;
+      return filename();
     },
     render() {
-      $("filename").textContent = filename;
-      $("filename").title = filename;
+      const name = filename();
+      $("filename").textContent = name;
+      $("filename").title = name;
       button("save").disabled = saving;
 
       scheduleBackup();

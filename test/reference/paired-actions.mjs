@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { encodeSceneVox } from "../../src/io/vox-scene.ts";
-import { editor, launch } from "../browser/launch.js";
+import { editor, launch, preferRussian } from "../browser/launch.js";
 import { globalCells } from "./paired-scenes.mjs";
 import { suite, info, difference } from "./paired-data.mjs";
 
@@ -90,6 +90,7 @@ async function openEditor(clean) {
     if (/^https?:/.test(r.url())) errors.push(r.url());
   });
   page.setDefaultTimeout(8000);
+  await preferRussian(page);
   await page.goto(new URL("../../out/Voxelbox.html", import.meta.url).href);
   return { page, errors };
 }

@@ -1,4 +1,4 @@
-import { parent, eventElement } from "./controls.ts";
+import { $, eventElement } from "./controls.ts";
 import { cameraTransition, orbitOnScreen } from "../view/camera-transition.ts";
 import type { OrbitCamera } from "../view/camera.ts";
 
@@ -30,7 +30,7 @@ function face(axis: number, side: number, u: number, v: number): [number, number
 
 // Every face is divided into a centre, four narrow edges and four corners.
 // The signed coordinates of the hit region give the exact view direction.
-export function cubeWidget({ camera, redraw, refresh, canvas }: CubeContext) {
+export function cubeWidget({ camera, redraw, refresh }: CubeContext) {
   const transition = cameraTransition(camera, redraw, refresh);
   // Any new interaction takes control away from an in-progress transition.
   document.addEventListener("pointerdown", transition.cancel, true);
@@ -40,7 +40,7 @@ export function cubeWidget({ camera, redraw, refresh, canvas }: CubeContext) {
   widget.id = "camera-cube";
   const root = svg("svg", { id: "view-cube", viewBox: "-56 -56 112 112", "aria-label": "Куб видов" });
   widget.append(root);
-  parent(canvas).append(widget);
+  $("camera-navigation").prepend(widget);
   const directions = [
     ["left", "Повернуть камеру влево", "rotate(180 12 12)"],
     ["right", "Повернуть камеру вправо", ""],

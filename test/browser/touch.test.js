@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { editor } from "./launch.js";
+import { editor, preferRussian } from "./launch.js";
 
 test("touch taps, orbit, stroke, pointer cancellation and pinch on a narrow screen", async (t) => {
   // Reuse the standard test origin, then create a context with actual touch input.
@@ -20,6 +20,7 @@ test("touch taps, orbit, stroke, pointer cancellation and pinch on a narrow scre
     if (m.type() === "error") errors.push(m.text());
   });
   page.setDefaultTimeout(8000);
+  await preferRussian(page);
   await page.goto(url);
   await page.locator("#touch-draw").waitFor();
   const tap = (selector) => page.locator(selector).tap();

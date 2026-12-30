@@ -29,6 +29,7 @@ export function adjustments({
   const inputs = Array.from({ length: 3 }, (_, i) => {
     const label = document.createElement("label");
     label.className = "row";
+    if (i === 0) label.dataset.i18n = "palette-hue";
     const text = document.createElement("span");
     const range = document.createElement("input");
     const input = document.createElement("input");

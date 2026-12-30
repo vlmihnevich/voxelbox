@@ -103,6 +103,7 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     syncFilter(actions.currentCut());
   }
   const bloom = section(post, "Свечение", false);
+  bloom.toggle.dataset.i18n = "rt-bloomEnabled";
   headerFields(bloom.header, ["bloomEnabled"]);
   group(bloom.body, ["bloom", "threshold", "radius", "bloomAspect"]);
   const frame = section(image, "Изображение");
@@ -116,6 +117,7 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
   sizeLabel.textContent = "Форматы";
   presetsFor(frame.header, "Размеры кадра", "Форматы", sizes).classList.add("rt-small-format");
   group(frame.body, ["pass", "sizeMode"]);
+  field("pass").row.dataset.i18n = "rt-pass";
   // Selecting a format sets both dimensions in a single history entry.
   const sizeMenu = query<HTMLSelectElement>(field("sizeMode").row, "select");
   sizeMenu.replaceChildren(new Option("По окну", "view"));
@@ -138,6 +140,7 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     const { row, input } = field(key);
     const label = query(row, "label");
     input.setAttribute("aria-label", label.textContent);
+    label.dataset.i18n = "frame-" + key;
     label.textContent = key === "width" ? "Ш" : "В";
   }
   const swap = button(

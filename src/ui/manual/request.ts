@@ -13,7 +13,11 @@ export type Lesson = ExampleRequest & {
 export type EditorAction = "editor" | "examples" | "new" | "keys" | Lesson | GuideAction;
 
 export function isPortable() {
-  return location.protocol === "file:" || location.pathname.endsWith(".html");
+  return (
+    location.protocol === "file:" ||
+    location.pathname.endsWith(".html") ||
+    document.documentElement.hasAttribute("data-hash-router")
+  );
 }
 export function manualHref(slug = "") {
   return (isPortable() ? "#" : "") + "/docs" + (slug ? "/" + slug : "");

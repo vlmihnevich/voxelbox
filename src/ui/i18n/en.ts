@@ -1,6 +1,17 @@
 import type { Catalog } from "./messages.ts";
 
 const messages: Catalog = {
+  "@frame-width": "W",
+  "@frame-height": "H",
+  "@repeat-geometry": "Repeat",
+  "@photo-cancel": "Cancel",
+  "@palette-hue": "Hue",
+  "@select-marquee": "Marquee",
+  "@transform-origin": "Origin",
+  "@zoom-value": "Zoom",
+  "@rt-bloomEnabled": "Bloom",
+  "@rt-sunPitch": "Elevation",
+  "@rt-pass": "Render pass",
   Файл: "File",
   "Режим работы": "Workspace mode",
   Модель: "Model",
@@ -51,7 +62,7 @@ const messages: Catalog = {
   "Рисовать скопированным фрагментом": "Draw using a copied fragment",
   "Способ выделения": "Selection method",
   "По двум противоположным углам": "At two opposite corners",
-  "Рамка на экране": "Frame on the screen",
+  "Рамка на экране": "Rectangular selection",
   "Контур на экране": "Outline on the screen",
   "Вдоль траектории кисти": "Along the brush’s trajectory",
   "Связанные воксели": "Connected voxels",
@@ -102,8 +113,8 @@ const messages: Catalog = {
   "Воксельная сетка. Левая кнопка применяет инструмент. Правая вращает модель. Средняя кнопка или Shift с правой сдвигает вид. Стрелки вращают камеру, плюс и минус меняют масштаб.":
     "Voxel grid. Left-click to use the tool. Drag with the right button to rotate. Pan with the middle button or Shift and the right button. Use the arrow keys to orbit and + or − to zoom.",
   "Рисовать пальцем": "Draw with your finger",
-  "Переключить проекцию (O)": "Switch the projection (O)",
-  Ракурсы: "Angles",
+  "Переключить проекцию (O)": "Switch projection (O)",
+  Ракурсы: "Views",
   "Вписать модель (F)": "Insert model (F)",
   "Вписать модель": "Insert model",
   Сетка: "Grid",
@@ -242,7 +253,7 @@ const messages: Catalog = {
   "Во время рисования удерживайте Alt для быстрого выбора цвета.":
     "During drawing, hold Alt to quickly select colors.",
   Объём: "Volume",
-  Рамка: "Box",
+  Рамка: "Framing",
   Лассо: "Lasso",
   Связные: "Connected",
   "По цвету": "By color",
@@ -304,7 +315,7 @@ const messages: Catalog = {
   Положение: "Position",
   "Автоключ положения": "Auto-key position",
   "Оба канала": "Both channels",
-  Снять: "To rent",
+  Снять: "Deselect",
   Сдвинуть: "Move",
   Развернуть: "Expand",
   "Shift выбирает диапазон. Ctrl или ⌘ добавляет ключ к выбору, а при перетаскивании создаёт копию.":
@@ -1248,7 +1259,7 @@ const messages: Catalog = {
   "Предыдущий цвет": "Previous color",
   "Следующий цвет": "Next color",
   "Вписать в окно": "Fit to window",
-  "Сменить проекцию": "Change projection",
+  "Сменить проекцию": "Switch projection",
   "Уменьшить кисть": "Reduce brush",
   "Увеличить кисть": "Increase brush size",
   "Сдвиг по": "Move along",
@@ -2228,7 +2239,7 @@ const messages: Catalog = {
   "Ctrl Alt + тянуть": "Ctrl Alt + drag",
   "Скрыть / показать": "Show/Hide",
   "Показать все": "Show all",
-  "Рамка / повтор / штамп": "Frame / Repeat / Stamp",
+  "Рамка / повтор / штамп": "Marquee / Repeat / Stamp",
   "Двусторонний повтор": "Two-way repeat",
   "Отвязать группу": "Detach group",
   "Масштаб интерфейса": "UI scale",
@@ -2547,7 +2558,6 @@ const messages: Catalog = {
   "Размеры кадра": "Frame sizes",
   Форматы: "Formats",
   "Свой размер": "Custom size",
-  Ш: "W",
   В: "In",
   "Снять фото": "Take a photo",
   "Фото до 12 000 px. Предпросмотр и PNG до 4096 px по стороне и 8 Мп.":
@@ -2814,7 +2824,7 @@ const messages: Catalog = {
   "Проверьте границы и скорость воспроизведения": "Check the limits and playback speed",
   Свободная: "Free",
   Стереографическая: "Stereographic",
-  "Свободная камера": "Free space",
+  "Свободная камера": "Free camera",
   "Полететь по сцене · WASD и Q/E": "Fly across the stage · WASD and Q/E",
   "Свободная камера · WASD движение, Q и E высота, ПКМ обзор":
     "Free camera · WASD movement, Q and E for aiming, mouse for overview",
@@ -3025,7 +3035,7 @@ const messages: Catalog = {
   "Тяните за ось или за сам объект. Shift создаёт связанный экземпляр.":
     "Drag along the axis or along the object itself. Shift creates a linked instance.",
   "Переместить объект · Shift создаёт ссылку": "Move object · Shift creates a link",
-  "Рамка (M) · Shift добавляет, Shift+Alt исключает": "Frame (M) · Shift adds, Shift+Alt removes",
+  "Рамка (M) · Shift добавляет, Shift+Alt исключает": "Marquee (M) · Shift adds, Shift+Alt subtracts",
   "Повтор по трём осям (N)": "Repeat along three axes (N)",
   "Разместить образец (P или Ctrl+Alt и перетаскивание)": "Place object (P or Ctrl+Alt and drag)",
   "Повтор по осям": "Repeat along axes",
@@ -3581,8 +3591,6 @@ const messages: Catalog = {
   ", затем": ", then",
   ". Если открытый проект содержит нужные правки, сохраните их.":
     ". If the open project contains the necessary edits, save them.",
-  "В левом верхнем углу холста откройте стрелку рядом с названием проекции. В списке":
-    "In the left-hand upper corner of the canvas, open the arrow next to the projection’s name. In the list",
   "и выберите кисть": "and choose a brush",
   ". Отметьте": ". Please mark",
   ", оставьте": ", Please, leave it",
@@ -3607,7 +3615,7 @@ const messages: Catalog = {
   ". Внизу должно появиться число": ". Below should appear a number",
   ". Одна ножка занимает 2 × 2 × 6 = 24 ячейки, а отражения дают четыре одинаковых ножки. Выберите":
     ". One leg occupies 2 x 2 x 6 = 24 cells, and the reflections create four identical legs. Select",
-  "Ракурсы → Изометрия": "Angles → Isometric",
+  "Ракурсы → Изометрия": "Views → Isometric",
   ", чтобы увидеть их высоту.": ", in order to see their height.",
   "Если получилась только одна ножка, отмените блок и проверьте строку «Зеркало». У кнопок X, Y, Z внутри «Параметров кисти» другая задача. Они протягивают след вдоль оси.":
     "If only one leg appears, cancel the block and check the “Mirror” line. The X, Y, and Z buttons within “Brush Parameters” have a different function: they draw a line along an axis.",
@@ -3623,7 +3631,7 @@ const messages: Catalog = {
   ". Ножки занимают уровни Z от 0 до 5. Столешница лежит на уровнях 6 и 7 и выступает за ножки на одну ячейку с каждой стороны. Счётчик покажет":
     ". The legs occupy levels Z from 0 to 5. The tabletop rests on levels 6 and 7, extending beyond the legs by one cell on each side. The counter will indicate:",
   "Перейдите в": "Switch to",
-  Изометрию: "Isometry",
+  Изометрию: "Isometric",
   ". Поверните камеру правой кнопкой и убедитесь, что между ножками и столешницей нет зазора.":
     ". Please turn the camera with the right mouse button and make sure there’s no gap between the legs and the countertop.",
   ". Исчезнет только столешница, останется 96 вокселей. Нажмите":
@@ -3679,14 +3687,13 @@ const messages: Catalog = {
   ". Закончив рисовать, выключите эту кнопку, чтобы снова вращать вид одним пальцем.":
     ". Having finished drawing, turn off this button to rotate the view with one finger.",
   Кнопка: "The",
-  "слева над сценой переключает": "switching the view by pressing on the left, above the scene",
-  Ортографию: "Orthography",
+  Ортографию: "Orthographic",
   Перспективу: "Perspective",
   ". В ортографии одинаковые детали выглядят одинакового размера на любой глубине. Она удобна, когда нужно совместить грани или отмерить проём. В перспективе ближние здания кажутся крупнее дальних.":
-    ". The orthography ensures that identical details appear the same size at any depth. It’s useful when aligning edges or measuring recesses. In perspective, closer buildings appear larger than distant ones.",
-  "Откройте меню": "Open the menu",
-  "стрелкой рядом с проекцией, чтобы выбрать": "use the arrow next to the projection to select",
-  ", один из боковых видов или": ", One of the side views",
+    ". Orthographic projection keeps identical details the same size at any depth. Use it to align faces or measure an opening. Perspective makes nearby buildings look larger than distant ones.",
+  "Откройте меню": "Open",
+  "стрелкой рядом с проекцией, чтобы выбрать": "with the arrow beside the projection name. Choose",
+  ", один из боковых видов или": ", a side view or",
   ". Любой из этих ракурсов включает ортографию. Для ближайшего вида вдоль оси нажмите":
     ". These views use orthographic projection. For the nearest axis-aligned view, press",
   есть: "there is",
@@ -3699,8 +3706,6 @@ const messages: Catalog = {
     "for slow movement. To make these letters selectable again, return to the orthography.",
   Откройте: "Open",
   "Общий план → Город за стеной": "Overview → Walled City",
-  "В правом верхнем углу холста нажмите значок фотоаппарата":
-    "In the upper-right corner of the canvas, click the camera icon",
   ". На вкладке": ". Under",
   "найдите список": "find a list",
   "Вид 2": "View 2",
@@ -4183,7 +4188,7 @@ const messages: Catalog = {
     "Pull the axis. You can specify the exact coordinates in the fields",
   ". Кнопка": ". Button",
   "ставит основание на Z = 0": "establishes a foundation on Z = 0",
-  "Рамка (": "Frame",
+  "Рамка (": "Marquee (",
   "Обведите центры нужных объектов на текущем уровне.":
     "Please outline the centers of the relevant objects on the current level.",
   "добавляет,": "adds",
@@ -4242,7 +4247,7 @@ const messages: Catalog = {
   "меняет обложки и начальную камеру.": "changes the covers and the initial camera.",
   откройте: "open",
   "над холстом. В разделе": "over the canvas. In the section",
-  "Камера → Ракурсы": "Camera → Angles",
+  "Камера → Ракурсы": "Camera → Views",
   ячейку: "cell",
   "Мост у воды": "Bridge over the water",
   "Вверх от канала": "Up from the channel",
@@ -4993,7 +4998,7 @@ const messages: Catalog = {
     ". Turn off and then turn the glow back on, while preserving the settings.",
   "Ореол размывает яркие участки на изображении. Чтобы на самом деле осветить соседние поверхности, нужен":
     "The halo is blurring the bright areas in the image. To truly illuminate the adjacent surfaces, it needs",
-  "материал «Свечение»": "“Material ‘Glow’ ”",
+  "материал «Свечение»": "the Emission material",
   ". Его удобно искать через": ". It’s easily found through",
   "и щелчок по нужной детали.": "and a click on the relevant detail.",
   "оставьте исходное значение поля": "leave the original value of the field",
@@ -5041,7 +5046,7 @@ const messages: Catalog = {
     "To achieve a clear silhouette of the wing in the frame, please return the radius",
   ". Если орнамент затенён слишком сильно, увеличьте значение поля":
     ". If the pattern is too heavily shaded, increase the field value",
-  с: "s",
+  с: "from",
   ". Дождитесь завершения расчёта и нажмите": ". Wait for the calculation to complete and then click",
   ". На": ". On",
   "студийной фотографии": "studio photograph",
@@ -5149,7 +5154,7 @@ const messages: Catalog = {
   "монохромную обработку": "monochrome processing",
   ". Затем измените параметры.": ". Then, modify the settings.",
   "Азимут солнца": "Azimuth of the sun",
-  "Высота солнца": "The height of the sun",
+  "Высота солнца": "Sun elevation",
   отключите: "turn off",
   ". Проверьте кромки белых террас. Между соседними уступами должна оставаться тонкая полоса тени. Если верх сливается с фасадом, попробуйте чуть опустить солнце.":
     ". Please check the edges of the white terraces. There should be a thin strip of shadow between the adjacent ledges. If the top blends with the facade, try lowering the sun slightly.",
@@ -5157,7 +5162,7 @@ const messages: Catalog = {
   "96 выборок": "96 samples",
   ", дождитесь готовности и сохраните": ", Wait for it to be ready, and then save it",
   ". Затем верните": ". Then, return",
-  "Канал → Полный рендер": "Channel → Full render",
+  "Канал → Полный рендер": "Render pass → Full render",
   ". Материалы вернутся при том же освещении. Для второй фотографии оставьте прежнюю точку съёмки.":
     ". This restores the materials under the same lighting. Keep the camera in place for the second shot.",
   "На иллюстрации к уроку слева показан исходный цветной пример, справа — готовый макет со студийным светом. Двигайте разделитель вдоль арок моста. Если на устройстве не помещается вся геометрия, попробуйте тот же приём с небольшой моделью":
@@ -5564,7 +5569,7 @@ const messages: Catalog = {
   "Сдвинуть сразу на 8 ячеек": "Move immediately by 8 cells",
   "при сдвиге клавишами": "while using the keys",
   "Подтвердить или отменить вставку": "Confirm or cancel insertion",
-  повторить: "repeat",
+  повторить: "redo",
   "Перейти между режимами": "Switch between modes",
   "на холсте": "on the canvas",
   "Сдвинуть вид": "Pan view",
@@ -5792,5 +5797,13 @@ const messages: Catalog = {
     "enter 16 for a test render or 64–128 for the final image. Dark scenes and blur may need more samples.",
   "ограничивает число взаимодействий со сценой. Если через несколько стенок стекла пропадает свет, попробуйте увеличить глубину. Большая глубина увеличит время расчёта.":
     "limits the number of interactions with the scene. If light disappears behind several panes of glass, try increasing the depth. Higher values take longer to render.",
+  "В правом верхнем углу холста нажмите стрелку под кубом навигации. В списке":
+    "Click the arrow below the navigation cube at the top right of the canvas. Under",
+  "под кубом в правом верхнем углу холста переключает":
+    "button below the cube in the top right switches between",
+  "Нажмите значок фотоаппарата под кубом в правом верхнем углу холста":
+    "Click the camera icon below the cube in the upper right to open",
+  "Перетащите куб для свободного вращения. Нажмите на грань для прямого вида, на ребро для диагонального или на угол для изометрического. Стрелки вокруг куба поворачивают камеру на четверть оборота.":
+    "Drag the cube to orbit freely. Click a face for a straight-on view, an edge for a diagonal view, or a corner for an isometric view. The arrows around the cube rotate the camera by a quarter turn.",
 };
 export default messages;

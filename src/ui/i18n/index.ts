@@ -1,10 +1,10 @@
 import { $ } from "../controls.ts";
-import { chooseLocale, isLocale, languages, type Locale } from "./locale.ts";
+import { chooseLocale, defaultLocale, isLocale, languages, type Locale } from "./locale.ts";
+import english from "./en.ts";
 import { bindTranslations, translator } from "./messages.ts";
 
 const key = "voxelbox.locale.v1";
 const catalogs = {
-  en: () => import("./en.ts"),
   es: () => import("./es.ts"),
   fr: () => import("./fr.ts"),
   de: () => import("./de.ts"),
@@ -18,16 +18,21 @@ function savedLocale() {
   } catch {
     // Private browsing can disallow storage, including on file: URLs.
   }
-  return "ru";
+  return defaultLocale;
 }
 
 export function installLanguages() {
+  const flag = document.createElement("i");
+  flag.className = "language-flag";
+  flag.setAttribute("aria-hidden", "true");
+  $("language-toggle").replaceChildren(flag);
   const menu = $("language-menu");
   const choices = Object.entries(languages).map(([code, name]) => {
     const item = document.createElement("button");
     item.type = "button";
     item.lang = code;
-    item.textContent = name;
+    const icon = flag.cloneNode();
+    item.append(icon, name);
     item.setAttribute("role", "menuitemradio");
     item.onclick = () => chooseLocale(code);
     menu.append(item);
@@ -40,10 +45,12 @@ export function installLanguages() {
     const messages =
       code === "ru"
         ? null
-        : await catalogs[code]().then(
-            (module) => module.default,
-            () => null,
-          );
+        : code === "en"
+          ? english
+          : await catalogs[code]().then(
+              (module) => module.default,
+              () => null,
+            );
     if (code !== "ru" && !messages) {
       if (current === request) $("message").textContent = "Не удалось загрузить язык.";
       return;
@@ -58,6 +65,7 @@ export function installLanguages() {
     }
     const t = messages ? translator(messages) : (text: string) => text;
     document.documentElement.lang = code;
+    flag.lang = code;
     document.voxelboxTranslate = t;
     document.documentElement.style.setProperty("--example-label", JSON.stringify(t("Пример")));
     for (const choice of choices) choice.setAttribute("aria-checked", String(choice.lang === code));

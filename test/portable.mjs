@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
-import { launch } from "./browser/launch.js";
+import { launch, preferRussian } from "./browser/launch.js";
 import { decodeWorkspace, encodeWorkspace } from "../src/io/project.ts";
 import { decodeSceneVox, encodeSceneVox } from "../src/io/vox-scene.ts";
 import { observe } from "./reference/observed.mjs";
@@ -92,6 +92,7 @@ test("the portable archive opens the sample projects and handbook, videos, compa
     if (/^https?:/.test(r.url())) errors.push(r.url());
   });
   const open = async (path) => page.goto(pathToFileURL(name(path)).href);
+  await preferRussian(page);
   await page.goto(pathToFileURL(name("Voxelbox.html")).href + "#examples");
   await page.waitForSelector("#example-gallery [data-example=Guardian]");
   const covers = await page.locator("#example-gallery .example-cover").evaluateAll((tiles) =>

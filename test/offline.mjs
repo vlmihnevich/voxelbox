@@ -6,7 +6,7 @@ import { encodeWorkspace } from "../src/io/project.ts";
 import { initialData } from "../src/scene/graph.ts";
 import { VoxelDocument } from "../src/model/document.ts";
 import { VoxelVolume } from "../src/model/volume.ts";
-import { launch } from "./browser/launch.js";
+import { launch, preferRussian } from "./browser/launch.js";
 import { languages } from "../src/ui/i18n/locale.ts";
 import { movies, ratio } from "../src/model/movie-recipes.ts";
 import { decodeSceneVox } from "../src/io/vox-scene.ts";
@@ -28,6 +28,7 @@ test("standalone HTML works without network access, including workers, rendering
     if (/^https?:/i.test(req.url())) network.push(req.url());
   });
   page.setDefaultTimeout(12000);
+  await preferRussian(page);
   await page.goto(new URL("../out/Voxelbox.html", import.meta.url).href);
   await page.waitForSelector("#layer-list .layer-row");
   assert.equal((await page.textContent("#count")).replace(/\D/g, ""), "40129");
@@ -214,6 +215,7 @@ test("local handbook deep links, examples and a short movie run offline in the s
     if (/^https?:/.test(r.url())) errors.push(r.url());
   });
   const path = new URL("../out/Voxelbox.html", import.meta.url).href;
+  await preferRussian(p);
   await p.goto(path + "#/docs/recipes/shorts-mono");
   await p.waitForSelector(".manual-article h1");
   assert.match(await p.title(), /Верфь в монохроме/);

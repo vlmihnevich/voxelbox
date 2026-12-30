@@ -359,3 +359,53 @@ test("quick colours and the full palette keep one selection across tabs and view
   }
   assert.deepEqual(errors, []);
 });
+
+test("the view cube stays over the camera controls at the top right, even on a short canvas", async (t) => {
+  const { page, errors } = await editor(t, { firstRun: true });
+  await page.waitForSelector("#view-cube polygon");
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 720],
+    [760, 510],
+    [390, 844],
+    [320, 568],
+    [550, 365],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const geometry = await page.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect().toJSON();
+      return {
+        stage: box(".stage"),
+        cube: box("#camera-cube"),
+        controls: box(".camera-projection"),
+        bar: box(".stage-top > .view-group"),
+        label: box("#view-label"),
+      };
+    });
+    const { stage, cube, controls, bar, label } = geometry;
+    const msg = width + " " + JSON.stringify(geometry);
+    assert.ok(cube.width > 0 && cube.top >= stage.top && cube.top - stage.top < 19, msg);
+    assert.ok(cube.right <= stage.right && stage.right - controls.right < 18, msg);
+    assert.ok(
+      bar.right <= controls.left && cube.bottom <= controls.top && controls.bottom <= stage.bottom + 1,
+      msg,
+    );
+    assert.ok(Math.abs(cube.left + cube.right - (controls.left + controls.right)) < 2, msg);
+    assert.ok(label.width > 0 && label.height > 0, msg);
+    for (const id of ["view-settings", "projection", "views"])
+      assert.ok(await page.locator(".camera-projection #" + id).isVisible(), id);
+    await page.click("#views");
+    const menu = await page.locator("#view-menu").boundingBox();
+    assert.ok(
+      menu.x >= 0 &&
+        menu.x + menu.width <= width + 1 &&
+        menu.y >= 0 &&
+        menu.y + menu.height <= height + 1,
+      msg,
+    );
+    await page.click('[data-view="bottom"]');
+    await page.click("#views");
+    await page.click('[data-view="iso"]');
+  }
+  assert.deepEqual(errors, []);
+});

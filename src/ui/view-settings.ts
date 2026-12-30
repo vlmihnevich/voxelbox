@@ -105,7 +105,7 @@ export function viewSettings({
       <label class="row">Азимут<input type="number" id="azimuth" min="-360" max="360"></label>
       <label class="row">Наклон<input type="number" id="pitch" min="-90" max="90"></label>
       <label class="row">Крен<input type="number" id="roll" min="-180" max="180"></label>
-      <label class="row">Масштаб<input type="number" id="zoom-value" min=".01" max="256" step="any"></label>
+      <label class="row" data-i18n="zoom-value">Масштаб<input type="number" id="zoom-value" min=".01" max="256" step="any"></label>
       <label class="row">Скорость<input type="range" id="flight-speed" min="0.05" max="4" step="0.05"></label>
       <label class="row">Вращение<input type="range" id="sensitivity" min="0.1" max="3" step="0.1"></label>
       <label class="row">Шаг вправо<input type="number" id="camera-dx" min="0.01" max="10" step="any" title="Сдвиг по горизонтали для cam tx"></label>

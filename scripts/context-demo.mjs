@@ -1,6 +1,6 @@
 // Record a round trip between the editor, the manual and the real keymap.
 // Only the cursor is drawn separately, following the actual pointer events.
-import { launch } from "../test/browser/launch.js";
+import { launch, preferRussian } from "../test/browser/launch.js";
 import { server } from "./server.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -45,6 +45,7 @@ async function record(theme) {
     if (/^https?:/.test(r.url()) && !r.url().startsWith(root)) errors.push(r.url());
   });
   p.setDefaultTimeout(10000);
+  await preferRussian(p);
   await p.goto(root);
   await p.waitForSelector(".layer-row.active");
   if (theme === "light") {

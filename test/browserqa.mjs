@@ -5,7 +5,7 @@ import { readFile, mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { firefox, webkit } from "playwright";
-import { launch } from "./browser/launch.js";
+import { launch, preferRussian } from "./browser/launch.js";
 
 async function restore(page, selector) {
   const restored = await page.locator(selector).evaluate((canvas) => {
@@ -104,6 +104,7 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     t.after(() => {
       if (errors.length) t.diagnostic(JSON.stringify(errors));
     });
+    await preferRussian(page);
     await page.goto("http://127.0.0.1:4187/");
     const gl = await page.locator("#viewport").evaluate((c) => {
       const gl = c.getContext("webgl2");

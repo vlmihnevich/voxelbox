@@ -69,6 +69,7 @@ for (const [name, path] of Object.entries({
   "video.txt": "scripts/licenses/video.txt",
   "mediabunny.txt": "node_modules/mediabunny/LICENSE",
   "appearance.txt": "scripts/licenses/appearance.txt",
+  "flag-icons.txt": "scripts/licenses/flag-icons.txt",
   "Golos-Text.txt": "src/ui/fonts/OFL.txt",
   "oidn-webgpu.txt": "node_modules/oidn-webgpu/LICENSE",
   "oidn-weights.txt": "scripts/licenses/oidn-weights.txt",

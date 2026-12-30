@@ -482,12 +482,46 @@ body.shader-active
 #ui-scale {
   white-space: nowrap;
 }
+#camera-navigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 7px;
+  margin-left: auto;
+  flex: none;
+}
+.camera-projection {
+  width: 166px;
+  gap: 1px;
+}
+.camera-projection :is(#view-settings, #views) {
+  position: relative;
+  padding-inline: 6px;
+}
+.camera-projection :is(#view-settings, #views)::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  height: 16px;
+  border-left: 1px solid var(--border);
+}
+.camera-projection #view-settings::before {
+  left: auto;
+  right: -1px;
+}
+.camera-projection #projection {
+  padding-inline: 9px;
+}
+#view-label {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
 #camera-cube {
   width: 144px;
   height: 144px;
-  position: absolute;
-  bottom: 3px;
-  left: 3px;
+  position: relative;
+  pointer-events: none;
 }
 #view-cube {
   position: absolute;
@@ -495,12 +529,14 @@ body.shader-active
   height: 105px;
   left: 20px;
   top: 20px;
+  pointer-events: auto;
   touch-action: none;
   cursor: grab;
   filter: drop-shadow(0 2px 4px #13161a55);
 }
 .cube-arrow {
   position: absolute;
+  pointer-events: auto;
   display: grid;
   place-items: center;
   width: 24px;
@@ -572,8 +608,8 @@ body.shader-active
 }
 #camera-ruler {
   position: absolute;
-  bottom: 25px;
-  left: 151px;
+  bottom: 18px;
+  left: 16px;
   font: 11px var(--mono);
   cursor: ew-resize;
   touch-action: none;
@@ -610,19 +646,93 @@ body:is(.manipulating, .shader-active, [data-mode="render"]) :is(#camera-ruler, 
 .stage:has(#selection-strip:not([hidden])) #camera-ruler {
   display: none !important;
 }
-@media (max-width: 900px) {
+@container view (max-width: 720px) {
   #camera-cube {
-    transform: scale(0.8);
-    transform-origin: bottom left;
-    left: 1px;
-    bottom: 2px;
+    zoom: 0.82;
+  }
+  .camera-projection {
+    width: 154px;
+  }
+}
+@container view (max-width: 465px) {
+  #camera-navigation {
+    gap: 4px;
+  }
+  #camera-cube {
+    zoom: 0.72;
+  }
+  #view-label {
+    font-size: 12px;
+  }
+  .camera-projection :is(#view-settings, #views, #projection) {
+    padding-inline: 5px;
+  }
+  .stage-top > .view-group > button {
+    padding-inline: 4px;
+  }
+}
+@container view (max-width: 360px) {
+  .stage-top > .view-group {
+    max-width: calc(100% - 150px);
+    flex-wrap: wrap;
+  }
+  .stage-top > .view-group > button {
+    padding-inline: 3px;
+  }
+  #camera-navigation {
+    max-width: 146px;
+  }
+  .camera-projection {
+    max-width: 100%;
+  }
+}
+/* Preserve the projection and view menu in short landscape windows and
+   when the timeline is expanded. Keep the full cube on taller canvases. */
+@container view (max-height: 226px) {
+  #camera-navigation {
+    gap: 4px;
+  }
+  #camera-cube {
+    zoom: 0.7;
+  }
+  .stage #focus-stage {
+    left: 7px;
+    right: auto;
+    bottom: 7px;
+  }
+  .stage .model-info {
+    left: 49px;
+    right: auto;
+    bottom: 14px;
   }
   #camera-ruler {
-    left: 119px;
-    bottom: 12px;
+    left: 50px;
+    bottom: 11px;
   }
-  .stage:has(#selection-strip:not([hidden])) #camera-cube {
-    display: none !important;
+  .stage:has(#camera-ruler:not([hidden])) .model-info {
+    display: none;
+  }
+}
+@container view (max-height: 166px) {
+  #camera-cube,
+  #orientation {
+    zoom: 1;
+    width: clamp(38px, 100cqh - 61px, 86px);
+    height: clamp(38px, 100cqh - 61px, 86px);
+  }
+  #view-cube {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #camera-cube .cube-arrow {
+    display: none;
+  }
+}
+@container view (max-height: 99px) {
+  #camera-cube,
+  #orientation {
+    display: none;
   }
 }
 .lib-match {

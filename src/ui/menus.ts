@@ -245,9 +245,9 @@ export function menus(options: PaletteActions) {
     // keeps them out from under the palette on compact desktop layouts.
     const views = trigger.closest(".view-group");
     const left = views
-      ? views.matches(":first-child")
-        ? views.getBoundingClientRect().left
-        : views.getBoundingClientRect().right - w
+      ? views.classList.contains("camera-projection")
+        ? views.getBoundingClientRect().right - w
+        : views.getBoundingClientRect().left
       : box.left + w + 8 < innerWidth
         ? box.left
         : box.right - w;

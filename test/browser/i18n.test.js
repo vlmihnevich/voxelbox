@@ -36,7 +36,8 @@ test("the toolbar changes the live workspace, preserves edits and remembers the 
   await page.keyboard.press("Enter");
   await ready(page, "en");
   assert.equal(await page.textContent("#save span"), "Save");
-  assert.equal(await page.textContent("#filename"), original);
+  assert.equal(original, "Маяк.vbox");
+  assert.equal(await page.textContent("#filename"), "Lighthouse.vbox");
   assert.equal(await page.textContent(".layer-row.active .name"), "Сохранить");
   assert.equal(await page.textContent("#dirty"), "●");
   assert.equal(await canvas.evaluate((n) => n === document.getElementById("viewport")), true);
@@ -171,4 +172,101 @@ test("orbit export and all nine frame sizes are localized without changing optio
   for (const label of ["Orbit frames", "Samples per pixel", "Play animation during orbit"]) {
     assert.ok((await page.textContent("#sequence-dialog")).includes(label), label);
   }
+});
+
+test("frame dimensions and the handbook preposition stay distinct after live locale changes", async (t) => {
+  const page = await open(t);
+  await choose(page, "en");
+  assert.equal(await page.getAttribute("#redo", "aria-label"), "Redo");
+  assert.equal(await page.getAttribute('[data-transform="repeat"]', "title"), "Repeat");
+  assert.equal(await page.textContent("#world-repeat"), "Repeat");
+  await page.click("#material-tab");
+  await page.click("#pal-tune");
+  assert.equal(await page.getAttribute("#pal-channel-0", "aria-label"), "Hue");
+  await page.click('[data-space="rgb"]');
+  assert.equal(await page.getAttribute("#pal-channel-0", "aria-label"), "Red");
+  await page.keyboard.press("Escape");
+  await page.click('#modes [data-mode="render"]');
+  await page.waitForSelector("#rt-width", { state: "attached" });
+  await page.click('[aria-controls="rt-page-3"]');
+  assert.equal(await page.textContent('label[for="rt-pass"]'), "Render pass");
+  assert.equal(await page.textContent('label[for="rt-sunPitch"]'), "Elevation");
+  assert.equal(await page.textContent('label[for="rt-tone"]'), "Tone mapping");
+  assert.equal(await page.textContent('#rt-type option[value="emit"]'), "Emission");
+  assert.equal(
+    await page.getAttribute('.rt-disclosure[data-i18n="rt-bloomEnabled"]', "aria-label"),
+    "Bloom",
+  );
+  for (const [code, w, h, word] of [
+    ["en", "W", "H", "In"],
+    ["fr", "L", "H", "Dans"],
+    ["es", "An", "Al", "En"],
+    ["de", "B", "H", "In"],
+    ["zh-CN", "宽", "高", "在"],
+    ["ko", "너비", "높이", "항목"],
+    ["ru", "Ш", "В", "В"],
+  ]) {
+    if (code !== "en") await choose(page, code);
+    assert.equal(await page.textContent('label[for="rt-width"]'), w, code);
+    assert.equal(await page.textContent('label[for="rt-height"]'), h, code);
+    const fullHeight = await page.getAttribute("#rt-height", "aria-label");
+    assert.ok(fullHeight && fullHeight !== h, code);
+    await page.click("#read-guide");
+    await page.waitForSelector("#manual h1");
+    if (new URL(page.url()).pathname !== "/docs/recipes/viaduct")
+      await page.click('.manual-chapters a[href="/docs/recipes/viaduct"]');
+    await page.waitForSelector("#manual .figure-viaduct");
+    const link = page.locator('.manual-article [data-doc-command="view-settings"]').first();
+    await link.waitFor();
+    assert.equal(await link.evaluate((b) => b.previousSibling.textContent.trim()), word, code);
+    if (code === "en") {
+      await page.click(".manual-search");
+      await page.fill(".manual-query input", "Bloom");
+      const hit = page.locator('.manual-results a[href*="control=rt-bloomEnabled"]');
+      await hit.click();
+      const command = page.locator('.manual-current[data-doc-command="rt-bloomEnabled"]');
+      await command.waitFor();
+      assert.equal(await command.textContent(), "Bloom");
+      assert.equal(await command.getAttribute("title"), "Show in editor · Bloom");
+    }
+    await page.click("#manual .manual-exit");
+  }
+});
+
+test("only built-in filenames follow language changes, never local project names", async (t) => {
+  const { page, errors } = await editor(t, { firstRun: true, width: 1320, height: 820 });
+  await page.waitForSelector(".layer-row.active");
+  const filename = page.locator("#filename");
+  assert.equal(await filename.textContent(), "Lighthouse.vbox");
+  assert.equal(await filename.getAttribute("title"), "Lighthouse.vbox");
+  const visibleFlag = async () =>
+    page
+      .locator("#language-toggle .language-flag")
+      .evaluate((el) => [el.lang, getComputedStyle(el).backgroundImage !== "none"]);
+  assert.deepEqual(await visibleFlag(), ["en", true]);
+  await choose(page, "fr");
+  assert.deepEqual(await visibleFlag(), ["fr", true]);
+  assert.equal(await filename.textContent(), "Phare.vbox");
+  await page.reload();
+  await ready(page, "fr");
+  await page.waitForSelector(".layer-row.active");
+  assert.equal(await filename.textContent(), "Phare.vbox");
+
+  const { gallery } = await import("../../src/scene/examples.ts");
+  const { encodeWorkspace } = await import("../../src/io/project.ts");
+  const { data, view } = gallery.find((item) => item.id === "Beacon").create();
+  await page.setInputFiles("#input", {
+    name: "Маяк.vbox",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(encodeWorkspace(data, view)),
+  });
+  await page.waitForFunction(() => document.getElementById("filename").textContent === "Маяк.vbox");
+  await choose(page, "en");
+  assert.equal(await filename.textContent(), "Маяк.vbox");
+  assert.deepEqual(await visibleFlag(), ["en", true]);
+  await openMenu(page, "file");
+  await page.click("#new");
+  await page.click('dialog.vb-dialog button[value="create"]');
+  await page.waitForFunction(() => document.getElementById("filename").textContent === "Untitled.vbox");
+  assert.deepEqual(errors, []);
 });

@@ -2,7 +2,7 @@
 // Keep their links relative so moving the folder preserves every download.
 import { readFile, writeFile, stat, rename } from "node:fs/promises";
 import { movies, ratio, runtime, dimensions } from "../src/model/movie-recipes.ts";
-import { languages } from "../src/ui/i18n/locale.ts";
+import { flags, languages } from "../src/ui/i18n/locale.ts";
 import { readChapters } from "./manual.mjs";
 
 const root = new URL("../out/tutorials/", import.meta.url);
@@ -13,7 +13,7 @@ for (const [lang, name] of Object.entries(languages)) {
   const catalog = lang === "ru" ? {} : (await import("../src/ui/i18n/" + lang + ".ts")).default;
   const local = (value) => catalog[value] ?? value;
   i18n[lang] = {
-    name,
+    name: flags[lang] + " " + name,
     title: local("Видеопримеры"),
     guide: local("Рендер и видео"),
     names: Object.fromEntries(labels.map((page) => [page.slug, local(page.title)])),

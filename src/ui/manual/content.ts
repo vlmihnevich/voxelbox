@@ -81,8 +81,12 @@ export function lesson(slug: string): { label: string; action: EditorAction } | 
 // are also searchable, including quoted identifiers in console snippets.
 const plain = (html: string) =>
   html
-    .split(/<[^>]+>/g)
-    .map(translate)
+    .split(/(<[^>]+>)/g)
+    .map((part, i, parts) => {
+      if (i % 2) return "";
+      const id = parts[i - 1]?.match(/data-doc-command="([\w-]+)"/)?.[1];
+      return translate(part, id);
+    })
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();

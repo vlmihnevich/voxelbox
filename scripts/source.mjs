@@ -34,7 +34,7 @@ async function visit(folder, allowed) {
   }
 }
 await visit("docs", /\.(md|webp|mp4|webm)$/);
-await visit("src", /\.(tsx?|css|tza|woff2|png|webp|txt)$/);
+await visit("src", /\.(tsx?|css|tza|woff2|png|webp|svg|txt)$/);
 await visit("test", /\.(js|mjs|cpp)$|^Dockerfile$/);
 await visit("scripts", /\.(mjs|html|md|txt)$/);
 await visit("parity", /\.(md|js|html|css)$/);

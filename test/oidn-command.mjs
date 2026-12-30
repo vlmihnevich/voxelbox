@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { editor, launch } from "./browser/launch.js";
+import { editor, launch, preferRussian } from "./browser/launch.js";
 
 async function instance(t, offline) {
   if (!offline) return editor(t, { hardware: true });
@@ -17,6 +17,7 @@ async function instance(t, offline) {
   page.on("request", (r) => {
     if (/^https?:/.test(r.url())) errors.push(r.url());
   });
+  await preferRussian(page);
   await page.goto(new URL("../out/Voxelbox.html", import.meta.url).href);
   return { page, errors };
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { launch } from "./launch.js";
+import { launch, preferRussian } from "./launch.js";
 import { VoxelDocument } from "../../src/model/document.ts";
 import { VoxelVolume } from "../../src/model/volume.ts";
 import { initialData } from "../../src/scene/graph.ts";
@@ -17,6 +17,7 @@ test("offline HTML encodes large VBOX via a local blob worker without contacting
     if (/^https?:/i.test(req.url())) errors.push(req.url());
   });
   page.setDefaultTimeout(10000);
+  await preferRussian(page);
   await page.goto(new URL("../../out/Voxelbox.html", import.meta.url).href);
   await page.waitForSelector("#layer-list .active");
   const volume = new VoxelVolume([80, 80, 80]);

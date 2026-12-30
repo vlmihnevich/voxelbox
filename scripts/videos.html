@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -282,11 +282,11 @@
             item.setAttribute("aria-label", names[card.id]);
         }
       }
-      let code = "ru";
+      let code = "en";
       try {
         code = localStorage.getItem("voxelbox.locale.v1") || code;
       } catch {}
-      language(Object.hasOwn(translations, code) ? code : "ru");
+      language(Object.hasOwn(translations, code) ? code : "en");
       menu.onchange = () => {
         language(menu.value);
         try {

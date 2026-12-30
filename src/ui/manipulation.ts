@@ -85,7 +85,7 @@ function buildUI(canvas: HTMLCanvasElement) {
       <button id="transform-commit" class="primary" title="Применить (Enter)">Готово</button>
       <button id="transform-cancel" class="flat" aria-label="Отменить преобразование" title="Отмена (Esc)"></button>
     </div>
-    <div class="row" id="transform-origin" hidden><span>Начало</span><div class="axes"></div></div>
+    <div class="row" id="transform-origin" data-i18n="transform-origin" hidden><span>Начало</span><div class="axes"></div></div>
     <div class="row" id="transform-spacings" hidden><span>Интервал</span><div class="axes"></div></div>
     <div id="transform-mirrors" role="group" aria-label="Зеркальное чередование" hidden><span>Зеркало</span></div>
     <div class="row">

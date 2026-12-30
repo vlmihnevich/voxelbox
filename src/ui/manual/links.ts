@@ -123,10 +123,17 @@ export function matchingCommands(term: string, hints: KeyHints) {
     const item = target(id);
     if (!item) continue;
     const keys = shortcut(id, hints),
-      text = normalize(translate(item.label));
+      label = translate(item.label, id),
+      text = normalize(label);
     const combo = keys.split(" / ").some((value) => normalize(value) === q);
     if (!combo && !(q.length >= 2 && text.includes(q))) continue;
-    hits.push({ ...item, combo, keys, rank: combo ? 0 : text === q ? 1 : text.startsWith(q) ? 2 : 3 });
+    hits.push({
+      ...item,
+      label,
+      combo,
+      keys,
+      rank: combo ? 0 : text === q ? 1 : text.startsWith(q) ? 2 : 3,
+    });
   }
   return hits.sort((a, b) => a.rank - b.rank).slice(0, 5);
 }
@@ -143,6 +150,7 @@ export function decorate(html: string, hints: KeyHints, tableOfDefaults: boolean
     action.type = "button";
     action.className = "manual-key";
     action.dataset.shortcut = id;
+    if (id) action.dataset.i18n = id;
     action.dataset.label = title;
     action.title =
       (id && hasKey(bindingLabels, id) ? "Проверить назначение" : "Найти в сочетаниях клавиш") +

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" class="dark">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -53,7 +53,7 @@
         </div>
         <input type="file" id="frame-files" hidden multiple accept=".png,.jpg,.jpeg,.webp,.vox,.vbox" />
         <input hidden type="file" id="input" accept=".vox,.vbox" />
-        <span class="file"><i data-icon="document"></i><strong id="filename">untitled.vbox</strong><span id="dirty"></span></span>
+        <span class="file"><i data-icon="document"></i><strong id="filename">Lighthouse.vbox</strong><span id="dirty"></span></span>
       </div>
       <nav id="modes" data-slot="toggle-group" data-variant="segmented" aria-label="Режим работы">
         <button data-mode="model" title="Модель" aria-pressed="true"><i data-icon="cube"></i>Модель</button>
@@ -66,7 +66,7 @@
         <button id="timeline-toggle" class="flat" aria-label="Шкала времени" title="Шкала времени" aria-controls="timeline" aria-pressed="false"><i data-icon="film"></i></button>
         <button id="read-guide" class="flat" aria-label="Руководство" title="Руководство · Shift+F1 над инструментом открывает его описание"><i data-icon="book"></i></button>
         <button id="help" class="flat" aria-label="Сочетания клавиш" title="Сочетания клавиш (?)"><i data-icon="help"></i></button>
-        <button id="language-toggle" type="button" class="flat" title="Язык" aria-label="Язык" aria-haspopup="menu" aria-controls="language-menu" aria-expanded="false"><i data-icon="globe"></i></button>
+        <button id="language-toggle" type="button" class="flat" title="Язык" aria-label="Язык" aria-haspopup="menu" aria-controls="language-menu" aria-expanded="false"><i class="language-flag" lang="en" aria-hidden="true"></i></button>
         <span id="appearance-control"><button id="theme-toggle" type="button" class="flat" aria-label="Оформление" title="Оформление"><i data-icon="sun"></i></button></span>
         <button id="save" data-slot="button" data-variant="default" data-size="sm" aria-label="Сохранить проект" title="Сохранить проект (Ctrl/⌘ S)"><i data-icon="save"></i><span>Сохранить</span></button>
       </div>
@@ -118,10 +118,10 @@
           <p class="hint">Во время рисования удерживайте Alt для быстрого выбора цвета.</p>
         </section>
         <section id="select-panel" hidden>
-          <div class="section-heading"><h2>Выделить</h2><span id="select-method"></span></div>
+          <div class="section-heading"><h2>Выделить</h2><span id="select-method" data-i18n="select-marquee"></span></div>
           <div id="select-tools" data-slot="toggle-group" class="tool-grid" role="group" aria-label="Способ выделения">
             <button data-select="box" title="По двум противоположным углам"><i data-icon="box"></i>Объём</button>
-            <button data-select="marquee" title="Рамка на экране"><i data-icon="marquee"></i>Рамка</button>
+            <button data-select="marquee" data-i18n="select-marquee" title="Рамка на экране"><i data-icon="marquee"></i>Рамка</button>
             <button data-select="lasso" title="Контур на экране"><i data-icon="lasso"></i>Лассо</button>
             <button data-select="brush" title="Вдоль траектории кисти"><i data-icon="brush"></i>Кисть</button>
             <button data-select="connected" title="Связанные воксели"><i data-icon="connected"></i>Связные</button>
@@ -213,7 +213,7 @@
           <details id="extra-transform">
             <summary>Масштаб и повтор</summary>
             <div class="row"><label for="scale">Масштаб</label><select id="scale"><option value=".5">× 0,5</option><option value="2" selected>× 2</option><option value="3">× 3</option><option value="4">× 4</option></select><button data-transform="scale">Применить</button></div>
-            <div class="row"><label for="repeat">Повтор</label><input type="number" id="repeat" min="2" max="256" value="2"><select id="repeat-axis" aria-label="Ось повтора"><option>X</option><option>Y</option><option>Z</option></select><button data-transform="repeat" aria-label="Повторить" title="Повторить"><i data-icon="repeat"></i></button></div>
+            <div class="row"><label for="repeat">Повтор</label><input type="number" id="repeat" min="2" max="256" value="2"><select id="repeat-axis" aria-label="Ось повтора"><option>X</option><option>Y</option><option>Z</option></select><button data-transform="repeat" data-i18n="repeat-geometry" aria-label="Повторить" title="Повторить"><i data-icon="repeat"></i></button></div>
           </details>
         </section>
         <section id="dimensions">
@@ -240,25 +240,10 @@
         <div class="stage-top">
           <div class="view-group" data-slot="button-group">
             <button id="touch-draw" aria-label="Рисовать пальцем" title="Рисовать пальцем" aria-pressed="false"><i data-icon="brush"></i></button>
-            <button id="projection" title="Переключить проекцию (O)"><i data-icon="cube"></i><span id="view-label">Ортография</span></button>
-            <button id="views" aria-label="Ракурсы" title="Ракурсы" aria-controls="view-menu" aria-expanded="false"><i data-icon="chevron"></i></button>
-            <div class="popup menu" id="view-menu" hidden>
-              <button data-view="iso">Изометрия</button>
-              <button data-view="front">Спереди<span class="view-axis">−Y</span></button>
-              <button data-view="back">Сзади<span class="view-axis">+Y</span></button>
-              <button data-view="left">Слева<span class="view-axis">−X</span></button>
-              <button data-view="right">Справа<span class="view-axis">+X</span></button>
-              <button data-view="top">Сверху<span class="view-axis">+Z</span></button>
-              <button data-view="bottom">Снизу<span class="view-axis">−Z</span></button>
-            </div>
-          </div>
-          <div class="view-group" data-slot="button-group">
             <button id="reset" title="Вписать модель (F)" aria-label="Вписать модель"><i data-icon="focus"></i></button>
             <button id="grid" title="Сетка" aria-label="Сетка"><i data-icon="grid"></i></button>
             <button id="edges" title="Рёбра" aria-label="Рёбра"><i data-icon="edges"></i></button>
             <button id="display" aria-label="Отображение" title="Отображение" aria-controls="display-menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-            <button id="view-settings" aria-label="Настройки камеры" title="Настройки камеры и плоскости" aria-controls="view-options" aria-expanded="false"><i data-icon="render"></i></button>
-            <div id="view-options" class="popup" hidden></div>
             <div class="popup menu" id="display-menu" hidden>
               <button id="ground"><i data-icon="ground"></i>Пол</button>
               <button id="frame"><i data-icon="box"></i>Границы</button>
@@ -267,8 +252,25 @@
               <button id="bg-objects"><i data-icon="world"></i>Фоновые объекты</button>
             </div>
           </div>
+          <div id="camera-navigation">
+            <svg id="orientation" viewBox="-50 -50 100 100" aria-label="Оси камеры"></svg>
+            <div class="view-group camera-projection" data-slot="button-group">
+              <button id="view-settings" aria-label="Настройки камеры" title="Настройки камеры и плоскости" aria-controls="view-options" aria-expanded="false"><i data-icon="render"></i></button>
+              <div id="view-options" class="popup" hidden></div>
+              <button id="projection" title="Переключить проекцию (O)"><span id="view-label">Ортография</span></button>
+              <button id="views" aria-label="Ракурсы" title="Ракурсы" aria-controls="view-menu" aria-expanded="false"><i data-icon="chevron"></i></button>
+              <div class="popup menu" id="view-menu" hidden>
+                <button data-view="iso">Изометрия</button>
+                <button data-view="front">Спереди<span class="view-axis">−Y</span></button>
+                <button data-view="back">Сзади<span class="view-axis">+Y</span></button>
+                <button data-view="left">Слева<span class="view-axis">−X</span></button>
+                <button data-view="right">Справа<span class="view-axis">+X</span></button>
+                <button data-view="top">Сверху<span class="view-axis">+Z</span></button>
+                <button data-view="bottom">Снизу<span class="view-axis">−Z</span></button>
+              </div>
+            </div>
+          </div>
         </div>
-        <svg id="orientation" viewBox="-50 -50 100 100" aria-label="Оси камеры"></svg>
         <div id="guide-info" hidden>
           <span id="guide-label"></span>
           <span data-axis="0">X <b></b></span>
@@ -542,7 +544,7 @@
         <span id="world-hint"><b>Двойной щелчок</b> редактировать модель</span>
         <span><i data-icon="mouse-right"></i><b>ПКМ</b> вращение</span>
         <span><i data-icon="mouse-middle"></i><b>СКМ</b> сдвиг</span>
-        <span><i data-icon="mouse-scroll"></i>Масштаб</span>
+        <span data-i18n="zoom-value"><i data-icon="mouse-scroll"></i>Масштаб</span>
       </div>
       <span id="position">X —　Y —　Z —</span>
     </footer>

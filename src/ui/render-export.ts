@@ -51,7 +51,7 @@ export function renderExport({ engine, camera, draw, status, report }: ExportOpt
       s.width + " × " + s.height + " px · Выборок на пиксель " + s.samples,
     );
     dialog.append(title, detail, bar);
-    button(dialog, "Отменить", () => controller.abort());
+    button(dialog, "Отменить", () => controller.abort()).dataset.i18n = "photo-cancel";
     dialog.oncancel = () => controller.abort();
     document.body.append(dialog);
     dialog.showModal();

@@ -23,6 +23,8 @@
     "bench:selection": "node --import ./scripts/ts-register.mjs test/selection.bench.mjs",
     "test:ledger": "node --import ./scripts/ts-register.mjs --test test/browser/ledger.test.js",
     "build": "node scripts/build.mjs",
+    "build:pages": "node scripts/pages.mjs",
+    "test:pages": "node --import ./scripts/ts-register.mjs --test test/pages.mjs",
     "source": "node scripts/source.mjs",
     "release": "npm run build && npm run worlds && node --import ./scripts/ts-register.mjs scripts/portable.mjs && npm run source",
     "test:release": "node --import ./scripts/ts-register.mjs --test test/portable.mjs",

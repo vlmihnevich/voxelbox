@@ -1,6 +1,17 @@
 import type { Catalog } from "./messages.ts";
 
 const messages: Catalog = {
+  "@frame-width": "B",
+  "@frame-height": "H",
+  "@repeat-geometry": "Vervielfachen",
+  "@photo-cancel": "Abbrechen",
+  "@palette-hue": "Farbton",
+  "@select-marquee": "Rechteck",
+  "@transform-origin": "Ursprung",
+  "@zoom-value": "Zoom",
+  "@rt-bloomEnabled": "Bloom",
+  "@rt-sunPitch": "Höhenwinkel",
+  "@rt-pass": "Renderpass",
   Файл: "Datei",
   "Режим работы": "Arbeitsmodus",
   Модель: "Modell",
@@ -51,7 +62,7 @@ const messages: Catalog = {
   "Рисовать скопированным фрагментом": "Das Zeichnen mithilfe eines kopierten Abschnitts",
   "Способ выделения": "Art der Freisetzung",
   "По двум противоположным углам": "An zwei gegenüberliegenden Ecken",
-  "Рамка на экране": "Bildschirmrand",
+  "Рамка на экране": "Rechteckauswahl",
   "Контур на экране": "Der Rahmen auf dem Bildschirm",
   "Вдоль траектории кисти": "Entlang der Bahn der Pinselstrich",
   "Связанные воксели": "Verknüpfte Voxel",
@@ -246,7 +257,7 @@ const messages: Catalog = {
   "Во время рисования удерживайте Alt для быстрого выбора цвета.":
     "Während des Zeichnens, halten Sie die Alt-Taste gedrückt, um schnell Farben auszuwählen.",
   Объём: "Volumen",
-  Рамка: "Rahmen",
+  Рамка: "Bildformat",
   Лассо: "Lasso",
   Связные: "Verbunden",
   "По цвету": "Nach Farbe",
@@ -927,7 +938,7 @@ const messages: Catalog = {
   Матовый: "Matt",
   Металл: "Metall",
   Стекло: "Glas",
-  Свечение: "Bloom",
+  Свечение: "Emission",
   Смесь: "Mischung",
   Среда: "Medium",
   Поглощение: "Absorption",
@@ -2310,7 +2321,7 @@ const messages: Catalog = {
   "Ctrl Alt + тянуть": "Strg Alt + ziehen",
   "Скрыть / показать": "Verbergen / Anzeigen",
   "Показать все": "Alle anzeigen",
-  "Рамка / повтор / штамп": "Rahmen / Wiederholung / Stempel",
+  "Рамка / повтор / штамп": "Rechteck / Wiederholen / Stempel",
   "Двусторонний повтор": "Zweidimensionale Wiederholung",
   "Отвязать группу": "Die Gruppe auflösen",
   "Масштаб интерфейса": "UI-Skalierung",
@@ -2635,7 +2646,6 @@ const messages: Catalog = {
   "Размеры кадра": "Bildgrößen",
   Форматы: "Formate",
   "Свой размер": "Eigene Größe",
-  Ш: "B",
   В: "In",
   "Снять фото": "Ein Foto machen",
   "Фото до 12 000 px. Предпросмотр и PNG до 4096 px по стороне и 8 Мп.":
@@ -3133,7 +3143,7 @@ const messages: Catalog = {
     'Ziehen Sie entweder an der Achse oder am Objekt selbst. "Shift" erzeugt eine verknüpfte Instanz.',
   "Переместить объект · Shift создаёт ссылку": 'Objekt verschieben · "Shift" erstellt einen Link',
   "Рамка (M) · Shift добавляет, Shift+Alt исключает":
-    "Rahmen (M) · Shift hinzufügt, Shift+Alt entfernt",
+    "Rechteck (M) · Umschalt fügt hinzu, Umschalt+Alt entfernt",
   "Повтор по трём осям (N)": "Wiederholung für drei Achsen (N)",
   "Разместить образец (P или Ctrl+Alt и перетаскивание)":
     "Das Beispiel platzieren (entweder mit P oder durch Drücken von Strg+Alt und Ziehen)",
@@ -3701,8 +3711,6 @@ const messages: Catalog = {
   ", затем": ", dann",
   ". Если открытый проект содержит нужные правки, сохраните их.":
     ". Wenn ein offener Projekt mit den erforderlichen Änderungen versehen ist, speichern Sie diese.",
-  "В левом верхнем углу холста откройте стрелку рядом с названием проекции. В списке":
-    "Im linken oberen Bereich des Kanvases, klicken Sie auf den Pfeil neben dem Titel der Projektion",
   "и выберите кисть": "Und wählen Sie einen Pinsel",
   ". Отметьте": ". Bitte markieren",
   ", оставьте": ", Bitte lassen Sie es",
@@ -3799,7 +3807,6 @@ const messages: Catalog = {
   ". Закончив рисовать, выключите эту кнопку, чтобы снова вращать вид одним пальцем.":
     ". Nachdem Sie mit dem Zeichnen fertig sind, schalten Sie diesen Knopf aus, um die Ansicht wieder mit einer Hand zu drehen.",
   Кнопка: "Knopf",
-  "слева над сценой переключает": "Von der Seite, über der Bühne, schaltet um",
   Ортографию: "Orthografische Projektion",
   Перспективу: "Perspektive",
   ". В ортографии одинаковые детали выглядят одинакового размера на любой глубине. Она удобна, когда нужно совместить грани или отмерить проём. В перспективе ближние здания кажутся крупнее дальних.":
@@ -3820,8 +3827,6 @@ const messages: Catalog = {
     "Für langsame Bewegungen. Um zu gewährleisten, dass diese Buchstaben wieder von Werkzeugen ausgewählt werden, kehren Sie zur Orthografie zurück.",
   Откройте: "Öffnen Sie",
   "Общий план → Город за стеной": "Übersicht → Stadt hinter der Mauer",
-  "В правом верхнем углу холста нажмите значок фотоаппарата":
-    "Im oberen rechten Bereich des Kanvases, klicken Sie auf das Kamera-Symbol",
   ". На вкладке": ". Auf der Registerkarte",
   "найдите список": "Bitte suchen Sie nach einer Liste",
   "Вид 2": "Ansicht 2",
@@ -4328,7 +4333,7 @@ const messages: Catalog = {
     "Ziehen Sie die Achse. Die genauen Koordinaten können Sie im Feld eingeben",
   ". Кнопка": ". Knopf",
   "ставит основание на Z = 0": "basiert auf Z = 0",
-  "Рамка (": "Rahmen",
+  "Рамка (": "Rechteck (",
   "Обведите центры нужных объектов на текущем уровне.":
     "Markieren Sie die Zentren der relevanten Objekte auf dem aktuellen Level.",
   "добавляет,": "fügt hinzu",
@@ -5160,7 +5165,7 @@ const messages: Catalog = {
     ". Schalten Sie das Leuchten aus und wieder ein, wobei die Einstellungen beibehalten werden.",
   "Ореол размывает яркие участки на изображении. Чтобы на самом деле осветить соседние поверхности, нужен":
     "Der Schein verschwimmt und verdeckt die hellen Bereiche im Bild. Um die benachbarten Oberflächen tatsächlich zu beleuchten, ist",
-  "материал «Свечение»": 'Material "Leuchten"',
+  "материал «Свечение»": "das Material „Emission“",
   ". Его удобно искать через": ". Es ist einfach, ihn über… zu finden",
   "и щелчок по нужной детали.": "Ein Klick auf das gewünschte Detail.",
   "оставьте исходное значение поля": "Lassen Sie den ursprünglichen Wert des Feldes unverändert",
@@ -5193,7 +5198,7 @@ const messages: Catalog = {
   ", затем внесите изменения. Если после ручной настройки снова выбрать схему, она вернёт свои углы и плотность тумана.":
     ", Zuerst werden die Änderungen vorgenommen. Wenn die Einstellung anschließend manuell wieder auf das Muster zurückgesetzt wird, werden die ursprünglichen Winkel und die Dunstdichte wiederhergestellt.",
   "Солнце → Азимут": "Sonne → Azimut",
-  "Солнце → Высота": "Sonne → Höhe",
+  "Солнце → Высота": "Sonne → Höhenwinkel",
   "Солнце → Диск и тени → Радиус": "Sonne → Scheibe und Schatten → Radius",
   "Туман → Плотность": "Nebel → Dichte",
   "Проверьте, что": "Überprüfen Sie, ob",
@@ -5208,7 +5213,7 @@ const messages: Catalog = {
     "Für den Bild mit deutlichem Flügelumriss, bitte Radius zurücksetzen",
   ". Если орнамент затенён слишком сильно, увеличьте значение поля":
     ". Wenn der Muster-Vertiefung zu stark ist, erhöhen Sie den Wert des Hintergrunds",
-  с: "s",
+  с: "von",
   ". Дождитесь завершения расчёта и нажмите":
     ". Warten Sie, bis die Berechnung abgeschlossen ist, und klicken Sie",
   ". На": ". Auf",
@@ -5318,7 +5323,7 @@ const messages: Catalog = {
   "монохромную обработку": "monochromatische Bearbeitung",
   ". Затем измените параметры.": ". Dann passen Sie die Parameter an.",
   "Азимут солнца": "Azimut der Sonne",
-  "Высота солнца": "Die Höhe der Sonne",
+  "Высота солнца": "Höhenwinkel der Sonne",
   отключите: "Schalten Sie aus",
   ". Проверьте кромки белых террас. Между соседними уступами должна оставаться тонкая полоса тени. Если верх сливается с фасадом, попробуйте чуть опустить солнце.":
     ". Überprüfen Sie die Kanten der weißen Terrassen. Zwischen den angrenzenden Vorsprungen sollte ein dünner Streifen Schatten vorhanden sein. Wenn die Oberseite mit dem Fass verblendet, versuchen Sie, die Sonneneinstrahlung leicht zu reduzieren.",
@@ -5326,7 +5331,7 @@ const messages: Catalog = {
   "96 выборок": "96 Stichproben",
   ", дождитесь готовности и сохраните": ", Warten Sie, bis es fertig ist, und speichern Sie es",
   ". Затем верните": ". Dann kehren Sie zurück",
-  "Канал → Полный рендер": "Kanal → Vollbildrendering",
+  "Канал → Полный рендер": "Renderpass → Vollständiges Rendering",
   ". Материалы вернутся при том же освещении. Для второй фотографии оставьте прежнюю точку съёмки.":
     ". Die Materialien werden bei dem gleichen Licht zurückgegeben. Für das zweite Foto, bitte die ursprüngliche Aufnahmelage beibehalten.",
   "На иллюстрации к уроку слева показан исходный цветной пример, справа — готовый макет со студийным светом. Двигайте разделитель вдоль арок моста. Если на устройстве не помещается вся геометрия, попробуйте тот же приём с небольшой моделью":
@@ -5975,5 +5980,13 @@ const messages: Catalog = {
     "für einen Test 16 und für das fertige Bild 64–128 eintragen. Dunkle Szenen und Unschärfe können mehr Samples erfordern.",
   "ограничивает число взаимодействий со сценой. Если через несколько стенок стекла пропадает свет, попробуйте увеличить глубину. Большая глубина увеличит время расчёта.":
     "begrenzt die Anzahl der Wechselwirkungen mit der Szene. Verschwindet das Licht hinter mehreren Glasscheiben, erhöhe die Tiefe. Dadurch dauert das Rendern länger.",
+  "В правом верхнем углу холста нажмите стрелку под кубом навигации. В списке":
+    "Klicke oben rechts auf der Arbeitsfläche auf den Pfeil unter dem Navigationswürfel. Wähle unter",
+  "под кубом в правом верхнем углу холста переключает":
+    "unter dem Würfel oben rechts wechselt zwischen",
+  "Нажмите значок фотоаппарата под кубом в правом верхнем углу холста":
+    "Klicke oben rechts unter dem Würfel auf das Kamerasymbol für",
+  "Перетащите куб для свободного вращения. Нажмите на грань для прямого вида, на ребро для диагонального или на угол для изометрического. Стрелки вокруг куба поворачивают камеру на четверть оборота.":
+    "Ziehe den Würfel, um die Kamera frei zu drehen. Klicke auf eine Fläche für die direkte Ansicht, auf eine Kante für eine diagonale Ansicht oder auf eine Ecke für eine isometrische Ansicht. Mit den Pfeilen drehst du die Kamera um eine Vierteldrehung.",
 };
 export default messages;

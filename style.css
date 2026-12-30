@@ -573,15 +573,16 @@ main > aside > section {
 }
 #projection {
   gap: 7px;
+  flex: 1;
+  min-width: 0;
 }
 #views {
-  padding-inline: 4px;
+  padding-inline: 5px;
+  flex-shrink: 0;
 }
 #orientation {
-  position: absolute;
   width: 84px;
   height: 84px;
-  inset: auto auto 10px 10px;
   pointer-events: none;
 }
 #orientation .axis-dot {
@@ -1113,9 +1114,6 @@ footer {
   }
 }
 @media (max-width: 380px) {
-  #view-label {
-    display: none;
-  }
   #modes button {
     padding-inline: 6px;
   }
@@ -1151,12 +1149,6 @@ body.focus main > :not(.stage) {
 #mask {
   margin-left: auto;
 }
-@media (max-width: 390px) {
-  #view-label {
-    display: none;
-  }
-}
-
 /* Context tools stay within thumb reach even when the inspector is scrolled. */
 #selection-strip {
   position: absolute;
@@ -1227,8 +1219,6 @@ body:not([data-mode="model"]) #touch-draw,
   #orientation {
     width: 75px;
     height: 75px;
-    left: 2px;
-    bottom: 3px;
   }
 }
 @media (pointer: coarse) {
@@ -1245,11 +1235,6 @@ body:not([data-mode="model"]) #touch-draw,
   }
   #selection-strip {
     gap: 0;
-  }
-  @media (max-width: 460px) {
-    #view-label {
-      display: none;
-    }
   }
   @media (max-width: 355px) {
     #strip-info {
@@ -1510,14 +1495,11 @@ body:not([data-mode="model"]) #guide-info {
   align-items: flex-start;
 }
 .stage {
-  container: view / inline-size;
+  container: view / size;
 }
 @container view (max-width: 425px) {
   .stage-top {
     inset: 8px 8px auto;
-  }
-  #view-label {
-    display: none;
   }
   .view-group > button {
     padding-inline: 5px;

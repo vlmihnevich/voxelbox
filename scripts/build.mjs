@@ -1,8 +1,8 @@
 import { manualPlugin } from "./manual.mjs";
-import { build, transform } from "esbuild";
+import { build } from "esbuild";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { dirname, relative, resolve, sep } from "node:path";
+import { base, css, editorAssets, safe } from "./editor-assets.mjs";
 import { eventsFrom, replay } from "../parity/ledger.js";
 import { writeGallery } from "./gesture-gallery.mjs";
 import { projectPairs } from "../test/reference/paired-report.mjs";
@@ -11,122 +11,20 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
 const read = (path) => readFile(path, "utf8");
 const save = (name, data) => writeFile("out/" + name, data);
-const safe = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
-const base = {
-  bundle: true,
-  format: "esm",
-  target: "es2022",
-  write: false,
-  platform: "browser",
-  minify: true,
-  legalComments: "inline",
-  charset: "utf8",
-};
 await mkdir("out", { recursive: true });
 
-// An offline build has no server or external requests. Keep heavy modules and
-// workers separate so they are parsed and executed only on first use.
-const assets = new Map();
-const sources = new Set(["src/start.ts"]);
-const plugin = {
-  name: "voxelbox-offline",
-  setup(builder) {
-    builder.onLoad({ filter: /\.ts$/ }, async ({ path }) => {
-      if (!path.startsWith(resolve("src") + sep)) return;
-      const key = (part) => {
-        const name = relative(root, resolve(dirname(path), part))
-          .split(sep)
-          .join("/");
-        if (name.startsWith("..")) throw Error("Asset outside the project");
-        sources.add(name);
-        return "globalThis.voxelboxResource(" + JSON.stringify(name) + ")";
-      };
-      // Type queries such as typeof import("./panel.ts") are not runtime
-      // assets. Erase them before discovering worker URLs and lazy imports.
-      const { code } = await transform(await read(path), {
-        sourcefile: path,
-        loader: "ts",
-        target: base.target,
-        format: "esm",
-      });
-      const contents = code
-        // Unlike module workers, self-contained classic workers can bootstrap
-        // from local blob URLs in browsers with opaque file origins.
-        .replace(
-          /new Worker\(\s*(new URL\([^)]+\))\s*,\s*\{\s*type:\s*["']module["']\s*,?\s*\}\s*,?\s*\)/g,
-          "new Worker($1)",
-        )
-        .replace(
-          /new URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*,?\s*\)/g,
-          (_, s) => "new URL(" + key(s) + ")",
-        )
-        .replace(/\bimport\(\s*["'](\.[^"']+)["']\s*,?\s*\)/g, (_, s) => "import(" + key(s) + ")");
-      return { contents, loader: "js", resolveDir: dirname(path) };
-    });
-  },
-};
-async function css(path) {
-  let source = await read(path);
-  // WOFF2 resources are included in the standalone edition as well.
-  const resources = new Set();
-  source.replace(/url\(\s*["']?([^"'()]+?\.(?:woff2|png|webp))["']?\s*\)/g, (match, url) => {
-    resources.add(url);
-    return match;
-  });
-  for (const url of resources) {
-    const file = resolve(dirname(path), url);
-    if (!file.startsWith(resolve("src/ui") + sep)) throw Error("Unexpected asset path " + url);
-    const bytes = await readFile(file);
-    const mime = url.endsWith(".woff2")
-      ? "font/woff2"
-      : url.endsWith(".webp")
-        ? "image/webp"
-        : "image/png";
-    source = source.replaceAll(url, "data:" + mime + ";base64," + bytes.toString("base64"));
-  }
-  return (await transform(source, { loader: "css", minify: true })).code;
-}
-for (const name of sources) {
-  if (name.endsWith(".css")) assets.set(name, await css(name));
-  else if (name.endsWith(".tza")) assets.set(name, (await readFile(name)).toString("base64"));
-  else {
-    const result = await build({
-      ...base,
-      format: name.endsWith("-worker.ts") ? "iife" : "esm",
-      entryPoints: [name],
-      plugins: [plugin, manualPlugin(true)],
-    });
-    assets.set(name, result.outputFiles[0].text);
-  }
-}
-const notices = await Promise.all(
-  [
-    "node_modules/three/LICENSE",
-    "scripts/licenses/fflate.txt",
-    "scripts/licenses/earcut.txt",
-    "node_modules/oidn-webgpu/LICENSE",
-    "node_modules/@petamoriken/float16/LICENSE",
-    "scripts/licenses/oidn-weights.txt",
-    "scripts/licenses/shadcn.txt",
-    "scripts/licenses/appearance.txt",
-    "node_modules/react-router/LICENSE.md",
-    "node_modules/@remix-run/route-pattern/LICENSE",
-    "node_modules/cookie-es/LICENSE",
-    "scripts/licenses/video.txt",
-    "node_modules/mediabunny/LICENSE",
-    "src/ui/fonts/OFL.txt",
-  ].map(read),
-);
-let html = await read("index.html");
-const styles = await Promise.all(
-  [...html.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"\s*\/?>/g)].map((m) => css(m[1])),
-);
-html = html
-  .replace(/^[ \t]*<script type="importmap">[\s\S]*?<\/script>\n?/m, "")
-  .replace(/^[ \t]*<link\s+rel="stylesheet"[^>]+>\n?/gm, "")
+const {
+  html: template,
+  styles: paths,
+  assets,
+  notices,
+  entry,
+} = await editorAssets(manualPlugin({ portable: true }));
+const styles = await Promise.all(paths.map(css));
+const html = template
   .replace("</head>", () => "<style>" + styles.join("\n") + "</style>\n</head>")
   .replace(
-    /<script type="module" src="\.\/src\/editor-entry\.ts"><\/script>/,
+    entry,
     () => `
     <!-- Third-party notices
 ${notices.join("\n").replaceAll("--", "—")}
@@ -147,8 +45,6 @@ ${notices.join("\n").replaceAll("--", "—")}
       await import(voxelboxResource("src/start.ts"));
     </script>`,
   );
-if (!html.includes("await import(voxelboxResource(") || !assets.has("src/ui/render.ts"))
-  throw Error("Unable to locate the editor or the isolated renderer");
 await save("Voxelbox.html", html);
 
 // The portable timeline is a snapshot. The live version reads INDEX.md.
