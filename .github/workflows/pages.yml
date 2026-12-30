@@ -1,0 +1,35 @@
+name: Deploy Voxelbox to GitHub Pages
+run-name: Publish verified Voxelbox build 55947fb (one-time)
+on:
+  workflow_dispatch:
+    inputs:
+      publish_snapshot:
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  publish:
+    if: github.repository_id == '1518378773' && github.actor_id == '7288213' && github.ref == 'refs/heads/gh-pages' && inputs.publish_snapshot
+    runs-on: vb-pages-624ef0d1-397e-453d-b677-7ed590af9671
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Fetch only the verified static site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: de40d67827d0f342147b51d0a3de2c006ab33d97
+          persist-credentials: false
+          path: site
+      - name: Upload the static files
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: publish
