@@ -3,8 +3,18 @@ import * as THREE from "three";
 import { changedChunksBetween, type VoxelDocument } from "../model/document.ts";
 import { chunkOrigin, type Point } from "../model/volume.ts";
 
-// The grid is a single rasterized plane. Derivatives keep the lines a stable
-// width in screen space and suppress sub-pixel levels at grazing angles.
+// Draw the inside of the model bounds. Back-face rendering automatically
+// picks the exit walls of each camera ray, including the ceiling from below.
+// The bottom is already drawn by the ground plane with its contact shadow.
+const wallsVertex = `
+  uniform vec3 size;
+  varying vec2 ground;
+  void main() {
+    vec3 cell = (position + 0.5) * size;
+    ground = abs(normal.x) > 0.5 ? cell.yz : abs(normal.y) > 0.5 ? cell.xz : cell.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  }
+`;
 const vertex = `
   uniform vec2 extent;
   uniform float pad;
@@ -14,13 +24,10 @@ const vertex = `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
   }
 `;
-const fragment = `
-  uniform vec2 extent;
-  uniform float pad;
+// Derivatives keep lines a stable width and suppress sub-pixel levels.
+const gridLines = `
   uniform float spacing;
-  uniform float hasGrid, hasFloor, hasContact, isWorld;
-  uniform vec3 gridColor, floorColor, edgeColor;
-  uniform sampler2D contact;
+  uniform vec3 gridColor;
   varying vec2 ground;
 
   float lines(vec2 width,float stepSize,float px) {
@@ -30,6 +37,20 @@ const fragment = `
     return max(cover.x,cover.y);
   }
 
+  float strength(vec2 pixel) {
+    float fine=lines(pixel,spacing,.38);
+    float bold=lines(pixel,spacing*8.,.50);
+    float large=lines(pixel,spacing*64.,.64);
+    return max(fine*.20,max(bold*.30,large*.40));
+  }
+`;
+const fragment = `
+  ${gridLines}
+  uniform vec2 extent;
+  uniform float pad;
+  uniform float hasGrid, hasFloor, hasContact, isWorld;
+  uniform vec3 floorColor, edgeColor;
+  uniform sampler2D contact;
   void main() {
     vec2 pixel=max(fwidth(ground),vec2(.00001));
     vec2 nearest=min(ground,extent-ground);
@@ -39,13 +60,9 @@ const fragment = `
     float within=smoothstep(-.55,.55,edge);
     vec2 uv=(ground+6.)/(extent+12.);
     float shade=hasContact>.5?texture2D(contact,uv).r:0.;
-    float fine=lines(pixel,spacing,.38);
-    float bold=lines(pixel,spacing*8.,.50);
-    float large=lines(pixel,spacing*64.,.64);
-    float strength=max(fine*.15,max(bold*.28,large*.40));
     float boundary=(1.-smoothstep(.1,1.,abs(edge)))*(1.-isWorld);
     float corners=1.-smoothstep(6.,9.,max(nearest.x/pixel.x,nearest.y/pixel.y));
-    float grid=max(strength*mix(.2,1.,within),boundary*.48);
+    float grid=max(strength(pixel)*mix(.2*isWorld,1.,within),boundary*.48);
     grid=grid*hasGrid*fade;
     float outline=boundary*corners*hasGrid;
     float floorTint=hasFloor*.12*fade;
@@ -132,6 +149,7 @@ export class Footprint {
 
 export class Workplane extends THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> {
   readonly uniforms;
+  readonly walls;
   private gridColor = "#9baac1";
   foot?: Footprint;
   constructor() {
@@ -160,6 +178,32 @@ export class Workplane extends THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMater
     });
     super(new THREE.PlaneGeometry(1, 1), material);
     this.uniforms = uniforms;
+    const geometry = new THREE.BoxGeometry();
+    const size = { value: new THREE.Vector3() };
+    // BoxGeometry orders its faces +X, -X, +Y, -Y, +Z, -Z.
+    geometry.setDrawRange(0, 5 * 6);
+    this.walls = new THREE.Mesh(
+      geometry,
+      new THREE.ShaderMaterial({
+        uniforms: {
+          size,
+          spacing: uniforms.spacing,
+          gridColor: uniforms.gridColor,
+        },
+        vertexShader: wallsVertex,
+        fragmentShader: `
+          ${gridLines}
+          void main() {
+            gl_FragColor=vec4(gridColor,strength(max(fwidth(ground),vec2(.00001))));
+            #include <colorspace_fragment>
+          }
+        `,
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    size.value = this.walls.scale;
     this.frustumCulled = false;
     this.renderOrder = 0;
   }
@@ -173,6 +217,8 @@ export class Workplane extends THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMater
     const [x, y] = size,
       pad = Math.max(6, Math.max(x, y) * 0.16);
     this.position.set(origin[0] + x / 2, origin[1] + y / 2, -0.014);
+    this.walls.position.set(origin[0] + x / 2, origin[1] + y / 2, origin[2] + size[2] / 2);
+    this.walls.scale.set(...size);
     this.scale.set(x + 2 * pad, y + 2 * pad, 1);
     u.extent.value.set(x, y);
     u.pad.value = pad;
@@ -197,6 +243,7 @@ export class Workplane extends THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMater
     u.spacing.value = options.spacing;
     u.gridColor.value.set(options.gridTint ?? this.gridColor);
     this.visible = !!(u.hasFloor.value || u.hasGrid.value);
+    this.walls.visible = !!doc && !!u.hasGrid.value;
     if (shadow && !clean && this.foot?.update(doc)) u.contact.value.needsUpdate = true;
   }
 }

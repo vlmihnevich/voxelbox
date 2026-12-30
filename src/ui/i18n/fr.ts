@@ -3854,8 +3854,11 @@ const messages: Catalog = {
     "Dessinez une ligne libre. Pour un rayon de 0, un point occupe une cellule",
   "Протяните между двумя точками. Включите": "Étendez entre les deux points. Activez",
   ", чтобы следовать рельефу": ", Pour suivre le relief",
-  "Задайте прямоугольное основание и глубину. Для точных размеров включите":
-    "Demandez les dimensions d'une base rectangulaire et de sa profondeur. Pour des mesures précises, incluez-les",
+  "Выбрать слой": "Sélectionner le calque",
+  "· Shift + Option ⌥ + щелчок, чтобы выбрать слой":
+    "· Maj + Option ⌥ + clic pour sélectionner ce calque",
+  "Задайте два противоположных угла. На одной плоскости действует заданная глубина. Протяните со стенки на пол, чтобы задать все три размера. Для точной настройки включите":
+    "Faites glisser entre deux coins opposés. Sur un même plan, la profondeur choisie s’applique. Faites glisser du mur au sol pour définir les trois dimensions. Pour affiner le résultat, activez",
   "Нарисуйте основание.": "Dessinez la base.",
   "подбирает третий размер, её можно выключить для вытянутой формы":
     "elle ajuste la troisième taille, et elle peut être désactivée pour une forme allongée",

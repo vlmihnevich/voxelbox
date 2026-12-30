@@ -26,7 +26,7 @@ test("a rejected face drag retains its reason over empty space and an explicit l
   await page.mouse.move(548, 315, { steps: 3 });
   await page.mouse.up();
   await page.waitForSelector(reason);
-  assert.match(await page.innerText(reason), /Башня маяка.*Shift.*Alt/);
+  assert.match(await page.innerText(reason), /Башня маяка.*Shift.*(?:Alt|Option ⌥)/);
   assert.ok(await page.isHidden("#tool-hint"));
   assert.ok(await page.isHidden("#guide-info [data-axis]"));
   assert.equal(await page.textContent(".layer-row.active .name"), "Огонь и галерея");
@@ -115,10 +115,32 @@ test("a touch refusal names the layer list and fits under the camera controls", 
   const scale = (Math.min(width * 0.68, height * 0.76) * 0.9) / 72;
   await page.touchscreen.tap(x + width / 2 + 18.5 * scale, y + height / 2 + 23.5 * scale);
   await page.waitForSelector(reason);
-  assert.match(await page.innerText(reason), /Вода.*списке слоёв/);
+  assert.match(await page.innerText(reason), /Water.*layer list/);
   const notice = await page.locator(reason).boundingBox();
   const controls = await page.locator("#views").boundingBox();
   assert.ok(notice.y >= controls.y + controls.height);
   assert.ok(notice.x >= x && notice.x + notice.width <= x + width);
+  await page.locator(reason).getByRole("button", { name: "Select layer" }).tap();
+  await page.waitForSelector(reason, { state: "detached" });
+  assert.equal(await page.textContent(".layer-row.active .name"), "Water");
+  assert.ok(await page.isDisabled("#undo"));
+});
+
+test("Mac shows Option and offers a direct layer switch without editing the model", async (t) => {
+  const page = await lighthouse(t);
+  await page.addInitScript(() => Object.defineProperty(navigator, "platform", { value: "MacIntel" }));
+  await page.reload();
+  await page.waitForSelector(".layer-row.active");
+  await page.keyboard.press("g");
+  await page.mouse.move(...stripe);
+  await page.waitForSelector("#blocked-face");
+  assert.match(await page.textContent("#pointer-context"), /Shift \+ Option ⌥/);
+  await page.mouse.click(...stripe);
+  await page.waitForSelector(reason);
+  assert.match(await page.innerText(reason), /Башня маяка.*Shift \+ Option ⌥/);
+  await page.click("#pick-target-layer");
+  await page.waitForSelector(".layer-row.active .name:text('Башня маяка')");
+  await page.waitForSelector(reason, { state: "detached" });
+  assert.equal(await count(page), 40129);
   assert.ok(await page.isDisabled("#undo"));
 });
