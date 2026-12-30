@@ -152,7 +152,11 @@ export function settingsFields(root: HTMLElement, actions: RenderActions) {
         const item = { label: name, run: () => applyPreset(preset) };
         if (typeof preset === "function") return { ...item, separate: true };
         return preset.width && preset.height
-          ? { ...item, note: preset.width + " × " + preset.height }
+          ? {
+              ...item,
+              note: preset.width + " × " + preset.height,
+              aspect: preset.width / preset.height,
+            }
           : item;
       }),
     );
@@ -161,6 +165,7 @@ export function settingsFields(root: HTMLElement, actions: RenderActions) {
   const animation = document.getElementById("frame-render");
   addMenu(query(root, ".rt-actions"), "Другие действия рендера", "", [
     ...(animation ? [{ label: "Облёт и анимация…", run: () => animation.click() }] : []),
+    { label: "Уроки рендера", run: () => window.dispatchEvent(new Event("voxelbox-recipes")) },
     {
       label: "Сбросить настройки рендера",
       separate: !!animation,

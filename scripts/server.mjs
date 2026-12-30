@@ -1,3 +1,4 @@
+import { manualPlugin } from "./manual.mjs";
 import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
 import { stat, readFile } from "node:fs/promises";
@@ -48,6 +49,15 @@ export function server() {
         return res.end();
       }
       let name = decodeURIComponent(new URL(req.url, "http://localhost").pathname).slice(1);
+      // Support direct links and refresh on every /docs route. Assets and
+      // Markdown files keep their normal MIME types.
+      if (/^docs(?:\/[a-z0-9-]*)*$/i.test(name)) {
+        const html = (await readFile(resolve(root, "index.html"), "utf8"))
+          .replace("./src/editor-entry.ts", "./src/start.ts")
+          .replace("<head>", '<head><base href="/">');
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+        return res.end(req.method === "HEAD" ? undefined : html);
+      }
       if (name === "favicon.ico") {
         res.writeHead(204);
         return res.end();
@@ -73,6 +83,7 @@ export function server() {
       if (filename.endsWith(".tsx") && filename.startsWith(resolve(root, "src", "ui") + sep)) {
         const result = await build({
           entryPoints: [filename],
+          plugins: [manualPlugin()],
           bundle: true,
           minify: true,
           format: "esm",

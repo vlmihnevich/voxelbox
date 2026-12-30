@@ -149,6 +149,11 @@ h1 span,
 #timeline-toggle {
   position: relative;
 }
+@media (max-width: 1100px) {
+  #read-guide {
+    display: none;
+  }
+}
 #timeline-toggle::before {
   content: "";
   position: absolute;
@@ -1432,4 +1437,34 @@ main[data-panel="tools"] #transform-axes .row:first-child {
   #brush-settings label:has(input[type="checkbox"]) {
     min-height: 32px;
   }
+}
+body.asking-help,
+body.asking-help :is(button, input, select, textarea, canvas, [role="menuitem"], summary) {
+  cursor: help;
+}
+body.asking-help [data-asking] {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+#inspect-hint {
+  position: fixed;
+  z-index: 99;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  border: 1px solid var(--input);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 7px 9px 7px 16px;
+  color: var(--foreground);
+  background: var(--popover);
+  border-radius: var(--radius);
+  box-shadow: var(--floating-shadow);
+}
+#inspect-hint button {
+  font-size: 12px;
+  min-height: 26px;
 }

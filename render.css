@@ -302,7 +302,7 @@
     display: none;
   }
 }
-@container render (max-height: 594px) and (max-width: 300px) {
+@container render (max-height: 594px) and (max-width: 375px) {
   .rt-top .rt-state {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -721,4 +721,100 @@
     width: 38px;
     height: 26px;
   }
+}
+
+/* Pause, restart and the two output types remain adjacent on a laptop. */
+.rt-top .rt-actions:has(#rt-video) {
+  gap: 5px;
+}
+#rt-video {
+  flex: 1 1 76px;
+  padding-inline: 4px;
+}
+@container render (max-width:370px) {
+  .rt-top .rt-playback button:first-child .icon,
+  #rt-video .icon,
+  #rt-save .icon {
+    display: none;
+  }
+  .rt-top .rt-playback {
+    flex: 1 0 124px;
+  }
+  #rt-save,
+  #rt-video {
+    flex: 1 1 51px;
+    font-size: 12px;
+  }
+}
+@container render (max-width:286px) {
+  .rt-top .rt-playback button span {
+    display: none;
+  }
+  .rt-top .rt-playback button:first-child .icon {
+    display: block;
+  }
+  .rt-top .rt-playback {
+    flex: 1 0 60px;
+  }
+}
+@container render (max-height:594px) {
+  .rt-top .rt-playback {
+    flex: 0 0 57px;
+  }
+  .rt-top .rt-playback button:first-child .icon {
+    display: block;
+  }
+  #rt-save .icon,
+  #rt-video .icon {
+    display: none;
+  }
+  #rt-save,
+  #rt-video {
+    font-size: 12px;
+    flex: none;
+  }
+  .rt-top .rt-actions:has(#rt-video) {
+    gap: 3px;
+  }
+}
+
+/* The live frame dimensions double as the format selector. */
+.rt-top .rt-state .rt-quick-format {
+  padding: 2px 5px;
+  min-height: 22px;
+  gap: 3px;
+  background: var(--secondary);
+  font-size: 12px;
+  font-weight: 480;
+}
+.rt-state .rt-quick-format .icon {
+  width: 12px;
+  height: 12px;
+}
+.rt-quick-format:hover .rt-size,
+.rt-quick-format[aria-expanded="true"] .rt-size {
+  color: var(--foreground);
+}
+.rt-heading .rt-small-format {
+  display: none;
+}
+@container render (max-height:594px) and (max-width:375px) {
+  .rt-state .rt-quick-format {
+    display: none;
+  }
+  .rt-heading .rt-small-format {
+    display: inline-flex;
+  }
+}
+.action-menu [data-slot="menubar-item"]:has(svg) {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) auto;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.action-menu [data-slot="menubar-item"] svg {
+  color: var(--muted-foreground);
+}
+.action-menu [data-slot="menubar-item"][data-highlighted] svg {
+  color: var(--primary);
 }

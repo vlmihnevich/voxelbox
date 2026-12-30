@@ -172,7 +172,7 @@ test("presets work from a closed section and return keyboard focus without extra
   await value(page, "saturation", 0);
   await click(page, "Кадр");
   await click(page, "Размеры кадра");
-  await page.getByRole("menuitem", { name: /Вертикальный/ }).click();
+  await page.getByRole("menuitem", { name: /Shorts/ }).click();
   await value(page, "height", 1920);
   assert.equal(await page.inputValue("#rt-width"), "1080");
   await click(page, "Поменять оси");

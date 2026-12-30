@@ -1,6 +1,14 @@
+import type { EditorAction } from "./ui/manual/request.ts";
+import type { Tour } from "./ui/coach/commands.ts";
+export { currentKeys } from "./ui/coach/commands.ts";
+import { inspectControl } from "./ui/coach/context.ts";
+import { shorts, shotTiming } from "./model/shorts.ts";
+import { captureSession, movieSetup } from "./ui/capture-settings.ts";
+import { hasKey } from "./model/values.ts";
 import type { EditorContext, EditMode, Mode, RenderPanel } from "./ui/context.ts";
 import type { BrushTool } from "./editor/brushes.ts";
 import type { WorkspaceView } from "./io/project.ts";
+import type { FrameSize } from "./model/frame-size.ts";
 import type { ModelOperation } from "./ui/model-objects.ts";
 import type { RenderCamera } from "./render/scene.ts";
 import type { Guide, ViewSession } from "./view/guides.ts";
@@ -294,17 +302,19 @@ async function capturePNG(): Promise<Blob | undefined> {
   }
   return captureRaster();
 }
-function captureRaster() {
-  if (mode === "world") viewport.drawWorld(camera, project, { clean: true });
-  else viewport.draw(camera, session, null, tool, active, { clean: true }, project);
-  const blob = new Promise<Blob>((resolve, reject: (reason: unknown) => void) =>
-    canvas.toBlob(
-      (data) => (data ? resolve(data) : reject(new Error("Снимок недоступен."))),
-      "image/png",
-    ),
-  );
-  redraw();
-  return blob;
+function captureRaster(size?: FrameSize) {
+  return viewport.withOutputSize(size, () => {
+    if (mode === "world") viewport.drawWorld(camera, project, { clean: true });
+    else viewport.draw(camera, session, null, tool, active, { clean: true }, project);
+    const blob = new Promise<Blob>((resolve, reject: (reason: unknown) => void) =>
+      canvas.toBlob(
+        (data) => (data ? resolve(data) : reject(new Error("Снимок недоступен."))),
+        "image/png",
+      ),
+    );
+    redraw();
+    return blob;
+  });
 }
 async function captureImage() {
   if (mode !== "render") return captureRaster();
@@ -343,6 +353,7 @@ async function setMode(next: Mode | "return"): Promise<void> {
       render ??= renderPanel({
         getProject,
         materialClipboard: context.materialClipboard,
+        exportVideo: () => runFileAction("export-video"),
         canvas: $("render-canvas", "canvas"),
         root: $("render-panel"),
         getSession: () => (originMode === "world" ? project : getSession()),
@@ -429,15 +440,18 @@ function playbackFrame(frame: number) {
   }
   redraw();
 }
-function exportAnimation(): Promise<void> {
+function exportAnimation(video = false): Promise<void> {
   time.stop();
-  return sequence({
-    ...context,
-    getView,
-    playbackFrame,
-    captureRaster,
-    getRender: () => render,
-  });
+  return sequence(
+    {
+      ...context,
+      getView,
+      playbackFrame,
+      captureRaster,
+      getRender: () => render,
+    },
+    video,
+  );
 }
 const time: ReturnType<typeof timeline> = timeline({
   ...context,
@@ -453,6 +467,9 @@ const files: ReturnType<typeof fileActions> = fileActions({
   importSprites: (list) => time.importSprites(list),
   importFiles: (list) => interchange.importFiles(list),
 });
+bindFileAction("export-video", () =>
+  exportAnimation(true).catch((error: unknown) => status(errorText(error))),
+);
 const components = componentPanel({
   ...context,
   files,
@@ -646,3 +663,47 @@ function openLinkedGallery() {
 }
 window.addEventListener("hashchange", openLinkedGallery);
 openLinkedGallery();
+
+bindFileAction("file-manual", () => window.dispatchEvent(new Event("voxelbox-manual")));
+bindFileAction("inspect-control", inspectControl);
+async function guided(tour: Tour) {
+  if (!tour.steps.length) return;
+  const { guide } = await import("./ui/coach/session.ts");
+  if (document.querySelector("#manual[open]")) return;
+  await guide(tour, { getMode, setMode, status, command: runFileAction });
+}
+export async function lessonAction(action: EditorAction) {
+  if (action === "editor") return;
+  if (typeof action === "string") {
+    runFileAction(action === "keys" ? "file-keys" : action === "new" ? "new" : "demo");
+    return;
+  }
+  if ("spotlight" in action) return guided(action.spotlight);
+  if ("shortcut" in action) {
+    const { showKeys } = await import("./ui/coach/session.ts");
+    showKeys(action.shortcut, action.label);
+    return;
+  }
+  time.stop();
+  if (document.querySelector("dialog[open]") || !(await files.openExample(action))) return;
+  if (!action.recipe) return action.tour ? guided(action.tour) : undefined;
+  if (action.recipe === "orbit" || hasKey(shorts, action.recipe)) {
+    const loop = action.recipe === "orbit";
+    const arc = action.recipe === "orbit" ? 360 : shorts[action.recipe].arc;
+    const timeline = project.state.timeline;
+    Object.assign(captureSession(project), {
+      pt_spin_frames:
+        action.movie?.frames ?? (loop ? timeline.end - timeline.start + 1 : shotTiming.frames),
+      pt_spin_angle: Math.abs(arc),
+      pt_spin_blur: shotTiming.shutter / 360,
+    });
+    movieSetup(project, {
+      source: "orbit",
+      animate: loop,
+      reverse: arc < 0,
+      fps: action.movie?.fps ?? shotTiming.fps,
+    });
+  }
+  if (action.recipe !== "trains") await setMode("render");
+  if (action.tour) await guided(action.tour);
+}

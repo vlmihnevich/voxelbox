@@ -13,7 +13,7 @@ type Selection = Workspace & { name: string };
 function navigate(event: KeyboardEvent, tiles: HTMLButtonElement[]) {
   const current = tiles.findIndex((tile) => tile === event.target);
   if (current < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-  const columns = tiles.filter((tile) => tile.offsetTop === tiles[0].offsetTop).length;
+
   let next = current;
   switch (event.key) {
     case "ArrowRight":
@@ -23,11 +23,22 @@ function navigate(event: KeyboardEvent, tiles: HTMLButtonElement[]) {
       next--;
       break;
     case "ArrowUp":
-      next -= columns;
+    case "ArrowDown": {
+      // The large worlds span two columns. Find the nearest tile in the
+      // adjacent row, allowing for the narrow, single-column covers.
+      const down = event.key === "ArrowDown";
+      const tile = tiles[current];
+      const candidates = tiles.filter((t) =>
+        down ? t.offsetTop > tile.offsetTop : t.offsetTop < tile.offsetTop,
+      );
+      const row = (down ? candidates[0] : candidates.at(-1))?.offsetTop;
+      const distance = (t: HTMLButtonElement) => Math.abs(t.offsetLeft - tile.offsetLeft);
+      const closest = candidates
+        .filter((t) => t.offsetTop === row)
+        .sort((a, b) => distance(a) - distance(b))[0];
+      if (closest) next = tiles.indexOf(closest);
       break;
-    case "ArrowDown":
-      next += columns;
-      break;
+    }
     case "Home":
       next = 0;
       break;
@@ -41,7 +52,7 @@ function navigate(event: KeyboardEvent, tiles: HTMLButtonElement[]) {
   tiles[next]?.focus();
 }
 
-export function chooseExample() {
+export function chooseExample(request?: ExampleRequest) {
   return new Promise<Selection | undefined>((resolve) => {
     const worker = new Worker(new URL("../io/example-worker.ts", import.meta.url), { type: "module" });
     const dialog = document.createElement("dialog");
@@ -92,7 +103,7 @@ export function chooseExample() {
     }
     function populate(items: ExampleItem[]) {
       message.textContent = "";
-      const tiles = items.map(({ id, name }) => {
+      const tiles = items.map(({ id, name, scale }) => {
         const tile = document.createElement("button");
         tile.type = "button";
         tile.dataset.example = id;
@@ -100,9 +111,29 @@ export function chooseExample() {
         cover.className = "example-cover";
         const caption = document.createElement("span");
         caption.className = "example-caption";
-        const animated = id === "Harbor";
-        if (animated) tile.title = "Анимация парусника и чаек";
-        caption.append(name, icon(animated ? "film" : "chevronRight"));
+        if (scale) {
+          tile.className = "example-world";
+          tile.setAttribute("aria-label", name);
+          const title = document.createElement("strong");
+          title.textContent = name;
+          const volume = document.createElement("span");
+          volume.textContent = scale.edge + "³";
+          const details = document.createElement("small");
+          details.id = "scale-" + id;
+          const cells = document.createElement("span");
+          cells.textContent =
+            (scale.occupied / 1e6).toLocaleString("ru", { maximumFractionDigits: 1 }) + " млн вокселей";
+          cells.title = scale.occupied.toLocaleString("ru") + " занятых ячеек";
+          const objects = document.createElement("span");
+          objects.textContent = scale.objects + " объектов";
+          details.append(cells, objects);
+          tile.setAttribute("aria-describedby", details.id);
+          caption.append(volume, title, details);
+        } else {
+          const animated = id === "Harbor";
+          if (animated) tile.title = "Анимация парусника и чаек";
+          caption.append(name, icon(animated ? "film" : "chevronRight"));
+        }
         tile.append(cover, caption);
         tile.onfocus = () => {
           for (const other of tiles) other.tabIndex = other === tile ? 0 : -1;
@@ -124,7 +155,15 @@ export function chooseExample() {
     worker.onmessage = async ({ data }: MessageEvent<ExampleReply>) => {
       if (signal.aborted || !dialog.open) return;
       if ("error" in data) return fail(data.error);
-      if ("items" in data) return populate(data.items);
+      if ("items" in data) {
+        if (!request) return populate(data.items);
+        const item = data.items.find((entry) => entry.id === request.id);
+        if (!item) return fail("Такого примера нет.");
+        message.textContent = "Открываем «" + item.name + "»…";
+        dialog.setAttribute("aria-busy", "true");
+        worker.postMessage(request);
+        return;
+      }
       try {
         const result = await restoreDocument(data.result, restoreCheckpoint(signal));
         if (dialog.open) finish({ ...result, name: data.name });
@@ -136,6 +175,7 @@ export function chooseExample() {
       event.preventDefault();
       fail("Не удалось загрузить примеры. Закройте окно и повторите попытку.");
     };
+    if (request) query(dialog, ".example-views").hidden = true;
     close.onclick = () => finish();
     dialog.oncancel = (event) => {
       event.preventDefault();

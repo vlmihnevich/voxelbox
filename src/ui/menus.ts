@@ -27,12 +27,17 @@ const shortcuts: KeyRows = {
   "Вид и режимы": [
     ["Главное меню", "F10"],
     ["Консоль", "F1"],
+    ["Что это?", "Shift F1"],
+    ["Поиск в руководстве", "Ctrl K"],
+    ["Следующая подсказка", "Ctrl Enter"],
+    ["Предыдущая подсказка", "Ctrl Shift Enter"],
     ["Рендер", "F2"],
     ["Перейти из модели в мир и обратно", "Tab"],
     ["Изображение PNG", "6"],
     ["Изображение JPEG", "Shift 6"],
     ["Снимок окна PNG", "Ctrl 6"],
     ["Сохранить / восстановить ракурс", "7 / 8"],
+    ["Ближайший вид по оси", "Ctrl 5"],
     ["Открыть модель в мире", "Двойной щелчок"],
     ["Сочетания клавиш", "?"],
   ],
@@ -109,6 +114,17 @@ const shortcuts: KeyRows = {
 function shortcutSheet() {
   const dialog = $("hotkeys", "dialog");
   keymap(dialog, shortcuts);
+  $("keys-guide").onclick = () => {
+    const resume = dialog.dataset.fromGuide === "true";
+    dialog.close();
+    if (resume) window.dispatchEvent(new Event("voxelbox-coach-return"));
+    else window.dispatchEvent(new CustomEvent("voxelbox-help", { detail: "file-keys" }));
+  };
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    delete dialog.dataset.fromGuide;
+    query($("keys-guide"), "span").textContent = "Руководство";
+  });
   $("help").onclick = () => dialog.showModal();
   query(dialog, "[data-close]").onclick = () => dialog.close();
   dialog.addEventListener("click", (event) => {
@@ -299,6 +315,7 @@ export function menus(options: PaletteActions) {
   window.addEventListener(
     "keydown",
     (e) => {
+      if (document.getElementById("manual")?.matches("[open]")) return;
       const current = active?.current;
       if (!(e.target instanceof Element)) return;
       if (dialog.open) {

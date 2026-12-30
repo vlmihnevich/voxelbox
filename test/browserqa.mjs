@@ -227,7 +227,7 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     await page.click("#file-button");
     await page.click("#demo");
     await page.waitForSelector("#example-gallery .example-cover");
-    assert.equal(await page.locator("#example-gallery [data-example]").count(), 8);
+    assert.equal(await page.locator("#example-gallery [data-example]").count(), 10);
     await page.getByRole("button", { name: "Крупный план" }).click();
     await page.click('[data-example="Obelisk"]');
     await page.click('dialog.vb-dialog button[value="discard"]');
@@ -240,6 +240,46 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     assert.notEqual(await page.textContent("#count"), lit);
     await page.click("#undo");
     assert.equal(await page.textContent("#count"), lit);
+    phase = "handbook";
+    await page.click("#read-guide");
+    await page.click('.manual-card[href="/docs/recipes/shorts-color"]');
+    await page.waitForSelector(".manual-article video, .manual-outline video");
+    const canPlay = await page.locator("#manual video").evaluate((el) => el.canPlayType("video/mp4"));
+    t.diagnostic("MP4 player: " + (canPlay || "unavailable"));
+    if (canPlay)
+      await page.waitForFunction(() => document.querySelector("#manual video")?.duration === 5);
+    phase = "linked handbook";
+    await page.locator('[data-doc-command="export-video"]').first().click();
+    await page.waitForSelector('#export-video[data-guide-target="export-video"]');
+    await page.click('#coach-indicator [data-action="return"]');
+    await page.waitForSelector(".figure-shorts-color");
+    await page.locator('[data-doc-command="rt-saturation"]').first().click();
+    await page.waitForSelector('#rt-saturation[data-guide-target="rt-saturation"]');
+    await page.click('#coach-indicator [data-action="return"]');
+    await page.waitForSelector(".figure-shorts-color");
+    await page.keyboard.press("Control+k");
+    await page.locator(".manual-query input").fill("Видео и форматы");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".manual-controls");
+    await page.locator(".manual-controls select").first().selectOption("square");
+    await page.waitForFunction(() =>
+      document.querySelector(".manual-controls output").textContent.includes("1080 × 1080"),
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#manual", { state: "hidden" });
+    assert.equal(await page.textContent("#filename"), "Сердце топи.vbox");
+    assert.equal(await page.textContent("#count"), lit);
+    await mode("model");
+    await page.click("#export-button");
+    await page.click("#export-video");
+    await page.waitForSelector("#sequence-dialog [value=start]:enabled,#seq-warning:not(:empty)");
+    await page.selectOption("#seq-type", "zip");
+    assert.ok(await page.isEnabled("#sequence-dialog [value=start]"));
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#sequence-dialog", { state: "detached" });
+    await page.goto("http://127.0.0.1:4187/docs/recipes/panorama");
+    await page.waitForSelector(".manual-panorama canvas");
+    assert.equal(await page.locator(".layer-row").count(), 0);
     assert.deepEqual(errors, []);
   });
 }

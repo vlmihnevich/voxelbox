@@ -107,12 +107,7 @@ export function packVolume(
   const { coarse, cells, blocks } = grid;
   const faces: number[] = [];
   let overflow = false;
-  const add: VoxelWriter = (x, y, z, index) => {
-    if (atlas) cells[atlas.offset(x, y, z)] = index;
-    else {
-      cells[x + nx * (y + ny * z)] = index;
-      blocks[(x >> 3) + coarse[0] * ((y >> 3) + coarse[1] * (z >> 3))] = 1;
-    }
+  const light: VoxelWriter = (x, y, z, index) => {
     if (overflow || !materials[index * 4 + 3] || materials[(512 + index) * 4 + 3]) return;
     const cell: Vec3 = [x, y, z];
     for (let dir = 0; dir < 6; dir++) {
@@ -130,7 +125,19 @@ export function packVolume(
       faces.push(x, y, z, index * 8 + dir);
     }
   };
-  visitVolume(volume, add);
+  if (atlas && volume.copyBlocksTo) {
+    volume.copyBlocksTo(cells, atlas.offset);
+    if (emitterKey(materials)) visitVolume(volume, light);
+  } else {
+    visitVolume(volume, (x, y, z, index) => {
+      if (atlas) cells[atlas.offset(x, y, z)] = index;
+      else {
+        cells[x + nx * (y + ny * z)] = index;
+        blocks[(x >> 3) + coarse[0] * ((y >> 3) + coarse[1] * (z >> 3))] = 1;
+      }
+      light(x, y, z, index);
+    });
+  }
   const lightCount = faces.length / 4;
   const lights = new Float32Array(Math.max(1, Math.ceil(lightCount / 256)) * 256 * 4);
   lights.set(faces);
@@ -198,13 +205,7 @@ export function focusDepth(settings: RenderSettings, view: RenderView) {
   return settings.focusLocked ? settings.focusDistance : Math.max(0.01, view.distance + settings.focus);
 }
 
-export function resolution(settings: RenderSettings, w: number, h: number) {
-  let width = settings.sizeMode === "custom" ? settings.width : w * settings.scale;
-  let height = settings.sizeMode === "custom" ? settings.height : h * settings.scale;
-  // Two 32-bit float RGBA images can consume considerable GPU memory.
-  const scale = Math.min(1, 4096 / Math.max(width, height), Math.sqrt(8388608 / (width * height)));
-  return [width, height].map((value) => Math.max(1, Math.round(value * scale)));
-}
+export { resolution } from "../model/frame-size.ts";
 
 export const displayKeys = new Set([
   "sparseVolume", // Texture layout has no effect on accumulated radiance.

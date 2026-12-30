@@ -5,6 +5,8 @@ import type { Point } from "../model/volume.ts";
 import { initialData, type SceneData } from "./graph.ts";
 import { modelTransform, point } from "./transform.ts";
 import { harbor } from "./harbor.ts";
+import { highlands } from "./highlands.ts";
+import { metropolis } from "./metropolis.ts";
 
 // Both the gallery worker and the downloadable files build the same scene.
 // Keep camera data independent of the browser renderer and its Three.js scene.
@@ -19,8 +21,10 @@ type ExampleView = {
 type ProjectExample = {
   id: string;
   name: string;
+  scale?: WorldScale;
   create(plan?: ExamplePlan): { data: SceneData; view: ExampleView };
 };
+export type WorldScale = { edge: number; occupied: number; objects: number };
 
 export type ExamplePlan = "overview" | "detail";
 
@@ -94,4 +98,10 @@ export const port: ProjectExample = {
 };
 
 export const dioramas = examples.map(drawing);
-export const gallery = [...dioramas, lighthouse, port];
+// A lightweight first-frame summary. The regression test rebuilds the
+// occupied bounds and removes overlaps independently of these labels.
+export const largeWorlds = [
+  { ...highlands, scale: { edge: 1024, occupied: 35700502, objects: 348 } },
+  { ...metropolis, scale: { edge: 1024, occupied: 44866117, objects: 587 } },
+] satisfies ProjectExample[];
+export const gallery: ProjectExample[] = [...largeWorlds, ...dioramas, lighthouse, port];

@@ -1,3 +1,4 @@
+import { manualPlugin } from "./manual.mjs";
 import { build, transform } from "esbuild";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -26,7 +27,7 @@ await mkdir("out", { recursive: true });
 // An offline build has no server or external requests. Keep heavy modules and
 // workers separate so they are parsed and executed only on first use.
 const assets = new Map();
-const sources = new Set(["src/app.ts"]);
+const sources = new Set(["src/start.ts"]);
 const plugin = {
   name: "voxelbox-offline",
   setup(builder) {
@@ -93,7 +94,7 @@ for (const name of sources) {
       ...base,
       format: name.endsWith("-worker.ts") ? "iife" : "esm",
       entryPoints: [name],
-      plugins: [plugin],
+      plugins: [plugin, manualPlugin(true)],
     });
     assets.set(name, result.outputFiles[0].text);
   }
@@ -108,6 +109,11 @@ const notices = await Promise.all(
     "scripts/licenses/oidn-weights.txt",
     "scripts/licenses/shadcn.txt",
     "scripts/licenses/appearance.txt",
+    "node_modules/react-router/LICENSE.md",
+    "node_modules/@remix-run/route-pattern/LICENSE",
+    "node_modules/cookie-es/LICENSE",
+    "scripts/licenses/video.txt",
+    "node_modules/mediabunny/LICENSE",
     "src/ui/fonts/OFL.txt",
   ].map(read),
 );
@@ -120,7 +126,7 @@ html = html
   .replace(/^[ \t]*<link\s+rel="stylesheet"[^>]+>\n?/gm, "")
   .replace("</head>", () => "<style>" + styles.join("\n") + "</style>\n</head>")
   .replace(
-    /<script type="module" src="\.\/src\/app\.ts"><\/script>/,
+    /<script type="module" src="\.\/src\/editor-entry\.ts"><\/script>/,
     () => `
     <!-- Third-party notices
 ${notices.join("\n").replaceAll("--", "—")}
@@ -138,7 +144,7 @@ ${notices.join("\n").replaceAll("--", "—")}
         }
         return urls.get(name);
       };
-      await import(voxelboxResource("src/app.ts"));
+      await import(voxelboxResource("src/start.ts"));
     </script>`,
   );
 if (!html.includes("await import(voxelboxResource(") || !assets.has("src/ui/render.ts"))

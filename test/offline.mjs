@@ -200,3 +200,116 @@ test("standalone HTML works without network access, including workers, rendering
   assert.deepEqual(errors, []);
   assert.deepEqual(network, []);
 });
+
+test("local handbook deep links, examples and a short movie run offline in the single HTML file", async (t) => {
+  const browser = await launch(process.env.VOXELBOX_TEST_HARDWARE === "1");
+  t.after(() => browser.close());
+  const errors = [];
+  const p = await browser.newPage({ offline: true, viewport: { width: 1360, height: 792 } });
+  p.setDefaultTimeout(30000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url());
+  });
+  const path = new URL("../out/Voxelbox.html", import.meta.url).href;
+  await p.goto(path + "#/docs/recipes/shorts-mono");
+  await p.waitForSelector(".manual-article h1");
+  assert.match(await p.title(), /Чёрно-белый/);
+  assert.equal(await p.locator(".layer-row").count(), 0);
+  await p.locator("#manual video").evaluate(async (v) => {
+    await v.play();
+    await new Promise((done) => v.requestVideoFrameCallback(done));
+    v.pause();
+  });
+  await p.locator('.manual-markdown a[href="#/docs/recipes/shorts-color"]').click();
+  await p.waitForSelector(".figure-shorts-color");
+  assert.ok(p.url().endsWith("#/docs/recipes/shorts-color"));
+  await p.goBack();
+  await p.waitForSelector(".figure-shorts-mono");
+  await p.goForward();
+  await p.waitForSelector(".figure-shorts-color");
+  await p.click("#manual .manual-primary");
+  await p.waitForSelector("#rt-video");
+  assert.equal(await p.textContent("#filename"), "Башня водопада.vbox");
+  assert.equal(p.url(), path);
+  await p.click("#rt-video");
+  assert.equal(await p.inputValue("#seq-angle"), "28");
+  assert.ok(await p.isChecked("#seq-reverse"));
+  assert.equal(await p.getAttribute("#sequence-dialog h2 a", "href"), "#/docs/video");
+  await p.selectOption("#seq-engine", "raster");
+  await p.selectOption("#seq-size", "portrait-hd");
+  await p.fill("#seq-count", "3");
+  await p.waitForSelector("#sequence-dialog [value=start]:enabled, #seq-warning:not(:empty)");
+  if (await p.isEnabled("#sequence-dialog [value=start]")) {
+    const dl = p.waitForEvent("download");
+    await p.click("#sequence-dialog [value=start]");
+    const file = await dl;
+    assert.ok(file.suggestedFilename().endsWith(".mp4"));
+    const data = await readFile(await file.path());
+    assert.equal(data.toString("ascii", 4, 8), "ftyp");
+    assert.ok(data.length > 2000);
+  } else {
+    assert.match(await p.textContent("#seq-warning"), /ZIP/);
+    await p.keyboard.press("Escape");
+  }
+  await p.waitForSelector("body[data-mode=render]");
+  await p.click("#read-guide");
+  await p.waitForSelector(".figure-shorts-color");
+  await p.locator('[data-doc-command="rt-saturation"]').first().click();
+  await p.waitForSelector('#rt-saturation[data-guide-target="rt-saturation"]');
+  await p.click("#coach-indicator [data-action=return]");
+  await p.waitForSelector(".figure-shorts-color");
+  await p.click(".manual-brand");
+  await p.click('.manual-card[href="#/docs/worlds"]');
+  await p.locator(".manual-shot").evaluate((img) => img.decode());
+  await p.locator(".manual-angles button").last().click();
+  assert.match(await p.getAttribute(".manual-shot", "src"), /^data:image\/webp/);
+  await p.click(".manual-world .manual-primary");
+  await p.waitForFunction(
+    () => document.getElementById("filename").textContent === "Цитадель облаков.vbox",
+  );
+  assert.equal(await p.textContent("#size"), "1024 × 1024 × 1024");
+  await p.click("#modes [data-mode=model]");
+  await p.hover('[data-brush="face"]');
+  await p.keyboard.press("Shift+F1");
+  await p.waitForSelector(".manual-current[data-doc-command=face]");
+  assert.ok(p.url().includes("#/docs/extrude?"));
+  await p.locator("[data-shortcut=face]").first().click();
+  await p.click("[data-binding=face]");
+  await p.keyboard.press("y");
+  await p.click("#keys-guide");
+  await p.waitForSelector(".manual-article");
+  assert.equal(await p.locator("[data-shortcut=face]").first().textContent(), "Y");
+  assert.deepEqual(errors, []);
+});
+
+test("context help recordings are local, change theme without autoplay and fit a phone", async (t) => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, viewport: { width: 920, height: 720 } });
+  const issues = [];
+  page.on("pageerror", (e) => issues.push(e.message));
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) issues.push(r.url());
+  });
+  await page.goto(new URL("../out/guide/index.html", import.meta.url).href);
+  const player = page.locator("video");
+  for (const theme of ["Dark", "Light"]) {
+    if (theme === "Light") {
+      await page.setViewportSize({ width: 320, height: 586 });
+      await page.click("button[value=Light]");
+    }
+    assert.ok(await player.evaluate((v) => v.paused));
+    assert.equal(await page.getAttribute("video source:first-child", "src"), theme + ".mp4");
+    assert.equal(await page.getAttribute("a[download]:first-of-type", "href"), theme + ".mp4");
+    await player.evaluate(async (v) => {
+      await v.play();
+      await new Promise((done) => v.requestVideoFrameCallback(done));
+    });
+    assert.ok(
+      await player.evaluate((v) => v.duration > 14 && v.duration < 25 && v.videoWidth === 1440),
+    );
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  assert.deepEqual(issues, []);
+});

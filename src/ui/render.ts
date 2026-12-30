@@ -11,7 +11,8 @@ import {
   lensAngles,
   type RenderSettings,
 } from "../model/materials.ts";
-import { Progressive } from "../render/progressive.ts";
+import { Progressive, type CaptureOptions } from "../render/progressive.ts";
+import { fixedSize, type FrameSize } from "../model/frame-size.ts";
 import { focusDepth, type RenderCamera } from "../render/scene.ts";
 import { renderEnvironment } from "./render-environment.ts";
 import { renderExport } from "./render-export.ts";
@@ -29,12 +30,14 @@ export type RenderPanelOptions = Pick<EditorContext, "canvas" | "refresh" | "sta
   getIndex(): number;
   getIndices?(): readonly number[];
   getProject?(): Project;
+  exportVideo?(): void;
   materialClipboard?: MaterialClipboard;
 };
 
 export function renderPanel(options: RenderPanelOptions) {
   const { canvas, root, getSession, getIndex, getOrigin, camera, refresh, status } = options;
   const getIndices = () => materialIndices(options);
+  let outputSize: FrameSize | undefined;
   const engine = new Progressive(
     canvas,
     (progress) => form.progress(progress),
@@ -90,6 +93,7 @@ export function renderPanel(options: RenderPanelOptions) {
       draw();
     },
     save: output.save,
+    ...(options.exportVideo && { exportVideo: options.exportVideo }),
     savePhoto: output.savePhoto,
     compare: (cut, manual) => engine.compare(cut, manual),
     filterAuto: () => engine.filterAuto,
@@ -188,7 +192,10 @@ export function renderPanel(options: RenderPanelOptions) {
       environment: engine.environment,
       cut: engine.displayCut,
     });
-    engine.draw(doc, camera, settings, materials, getOrigin?.()?.[2] ?? 0, palette);
+    const frameSettings = outputSize
+      ? { ...settings, ...fixedSize(outputSize), transparent: false }
+      : settings;
+    engine.draw(doc, camera, frameSettings, materials, getOrigin?.()?.[2] ?? 0, palette);
   }
 
   const pointAt = (x: number, y: number) => locate(engine, x, y, form.report);
@@ -211,7 +218,14 @@ export function renderPanel(options: RenderPanelOptions) {
       pause(true);
     },
     snapshot: output.snapshot,
-    capture: output.capture,
+    async capture(params?: CaptureOptions, size?: FrameSize) {
+      outputSize = size;
+      try {
+        return await output.capture(params);
+      } finally {
+        outputSize = undefined;
+      }
+    },
     get oidn() {
       return engine.oidn;
     },

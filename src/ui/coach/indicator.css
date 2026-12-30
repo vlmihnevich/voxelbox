@@ -1,0 +1,219 @@
+#coach-indicator {
+  position: fixed;
+  z-index: 500;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  overflow: visible;
+  font:
+    400 13px/1.45 "Golos Text",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: normal;
+}
+#coach-indicator::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.coach-outline {
+  position: absolute;
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 0 0 5px color-mix(in srgb, var(--ring) 15%, transparent);
+}
+.coach-tip {
+  position: absolute;
+  container: lesson-tip / inline-size;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--floating-shadow);
+  padding: 10px 14px 11px;
+  gap: 5px;
+  cursor: default;
+  overflow-wrap: anywhere;
+}
+.coach-tip::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--popover);
+  border: solid var(--input);
+  border-width: 1px 0 0 1px;
+}
+.coach-tip[data-side="left"]::before {
+  right: -7px;
+  top: var(--pin);
+  transform: translateY(-50%) rotate(135deg);
+}
+.coach-tip[data-side="right"]::before {
+  left: -7px;
+  top: var(--pin);
+  transform: translateY(-50%) rotate(-45deg);
+}
+.coach-tip[data-side="above"]::before {
+  bottom: -7px;
+  left: var(--pin);
+  transform: translateX(-50%) rotate(225deg);
+}
+.coach-tip[data-side="below"]::before {
+  top: -7px;
+  left: var(--pin);
+  transform: translateX(-50%) rotate(45deg);
+}
+.coach-heading,
+.coach-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coach-title {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 570;
+}
+#coach-indicator .coach-tip kbd {
+  flex: none;
+  margin: 0;
+  padding: 2px 6px;
+  font:
+    500 12px/1.3 "Golos Text",
+    system-ui,
+    sans-serif;
+  color: var(--muted-foreground);
+  background: var(--secondary);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-sm);
+  max-width: 44%;
+  white-space: normal;
+}
+.coach-description {
+  color: var(--muted-foreground);
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-wrap: pretty;
+  max-height: 8.7em;
+}
+.coach-actions {
+  margin-top: 6px;
+  gap: 4px;
+}
+#coach-indicator .coach-tip button {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  width: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  color: var(--foreground);
+  font:
+    500 12px/1.35 "Golos Text",
+    system-ui,
+    sans-serif;
+}
+#coach-indicator .coach-tip button .icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+#coach-indicator .coach-tip button[data-action="close"] {
+  margin: 0 -6px 0 auto;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+#coach-indicator .coach-tip button[data-action="return"] {
+  color: var(--selected-foreground);
+  background: var(--selected);
+  padding-inline: 9px;
+  width: auto;
+  margin-right: auto;
+}
+#coach-indicator .coach-tip button:enabled:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+#coach-indicator .coach-tip button[data-action="next"]:enabled {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+#coach-indicator .coach-tip button[data-action="next"]:enabled:hover {
+  background: var(--primary-hover);
+}
+#coach-indicator .coach-tip button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.coach-count {
+  color: var(--muted-foreground);
+  padding-inline: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  #coach-indicator .coach-tip button {
+    min-height: 34px;
+    width: 34px;
+  }
+}
+@container lesson-tip (max-width: 210px) {
+  .coach-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 6px;
+  }
+  #coach-indicator .coach-tip button[data-action="close"] {
+    grid-area: 1 / 2;
+    align-self: start;
+  }
+  #coach-indicator .coach-tip kbd {
+    grid-area: 2 / 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+  #coach-indicator .coach-tip button[data-action="return"] .icon {
+    display: none;
+  }
+  #coach-indicator .coach-tip button[data-action="return"] {
+    padding-inline: 5px;
+  }
+  .coach-actions {
+    gap: 2px;
+  }
+  .coach-count {
+    padding-inline: 2px;
+  }
+}
+@container lesson-tip (max-width: 165px) {
+  .coach-actions {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    text-align: center;
+    row-gap: 5px;
+  }
+  #coach-indicator .coach-tip button[data-action="return"] {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+}

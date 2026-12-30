@@ -2,7 +2,7 @@
 #example-gallery {
   --pad: 20px;
   padding: 0;
-  width: min(1060px, calc(100vw - 40px));
+  width: min(clamp(856px, 127dvh, 1060px), calc(100vw - 40px));
   max-width: calc(100vw - 16px);
   max-height: min(94dvh, calc(100dvh - 16px));
   overflow: hidden;
@@ -147,11 +147,6 @@
   }
 }
 @media (max-width: 759px) {
-  .examples-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 650px) {
   #example-gallery {
     --pad: 12px;
     width: calc(100vw - 20px);
@@ -210,4 +205,89 @@
 }
 [data-example="Harbor"] .example-cover {
   background-image: url("./examples/Harbor.webp");
+}
+
+/* Two scene-scale studies lead the catalogue. Preserve the entire frame. */
+[data-example="Highlands"] .example-cover {
+  background-image: url("./examples/Highlands.webp");
+}
+[data-example="Metropolis"] .example-cover {
+  background-image: url("./examples/Metropolis.webp");
+}
+.examples-grid button.example-world {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  background: var(--field);
+  border: 1px solid var(--border);
+  align-items: center;
+}
+#example-gallery .example-world .example-caption {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  justify-content: start;
+  padding: 14px 16px;
+}
+.example-world .example-caption > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.example-world .example-caption strong {
+  font-size: 18px;
+  font-weight: 590;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+}
+.example-world .example-caption small {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 410;
+  color: var(--muted-foreground);
+}
+.example-world .example-cover {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+@media (max-width: 950px) {
+  .example-world .example-caption strong {
+    font-size: 16px;
+  }
+  #example-gallery .example-world .example-caption {
+    gap: 5px;
+    padding: 10px 12px;
+  }
+  .example-world .example-caption small {
+    font-size: 12px;
+  }
+}
+@media (max-height: 795px) and (min-width: 760px) {
+  .examples-grid {
+    row-gap: 8px;
+    padding-bottom: 12px;
+  }
+  #example-gallery header {
+    padding-block: 11px;
+  }
+  .example-caption {
+    padding-block: 7px;
+  }
+}
+@media (max-width: 480px) {
+  .examples-grid button.example-world {
+    grid-template-columns: 1fr 1fr;
+  }
+  #example-gallery .example-world .example-caption {
+    padding: 8px 9px;
+    gap: 4px;
+  }
+  .example-world .example-caption strong {
+    font-size: 15px;
+  }
+  .example-world .example-caption small {
+    font-size: 12px;
+  }
 }

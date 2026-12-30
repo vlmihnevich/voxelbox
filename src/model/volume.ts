@@ -506,6 +506,13 @@ export class VoxelVolume {
   chunkCount(key: number) {
     return this.#chunks.get(key)?.count ?? 0;
   }
+  // A caller-owned buffer keeps the shared copy-on-write data private.
+  copyChunkTo(key: number, target: Uint8Array) {
+    const chunk = this.#chunks.get(key);
+    if (chunk) target.set(chunk.cells);
+    else target.fill(0, 0, CAPACITY);
+    return chunk?.count ?? 0;
+  }
 
   *occupied(key?: number): Generator<Voxel, void, void> {
     if (key === undefined) {

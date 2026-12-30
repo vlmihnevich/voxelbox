@@ -1,0 +1,5 @@
+MediaBunny 1.66.8, Copyright (c) 2026-present, Vanilagy and contributors.
+This distribution includes compiled portions of the unmodified library
+under the Mozilla Public License, v. 2.0. Its source code is available at
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz (package/src/).
+A copy of the license is provided with this distribution.

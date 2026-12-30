@@ -43,6 +43,7 @@ export const menus = {
     [
       ["export-png", "Изображение PNG", "6"],
       ["export-jpeg-file", "Изображение JPEG…", "Shift 6"],
+      ["export-video", "Видео и анимация…"],
       ["capture-window", "Снимок окна PNG", "Mod 6"],
       ["export-slices", "Лист срезов PNG"],
     ],
@@ -61,7 +62,16 @@ export const menus = {
       ["file-appearance", "Оформление…"],
       ["file-reset", "Сбросить вид и панели", "F12"],
     ],
-    [["file-keys", "Сочетания клавиш…", "?"]],
+    [
+      ["file-manual", "Руководство…"],
+      [
+        "inspect-control",
+        "Что это?",
+        "Shift F1",
+        "Выберите элемент интерфейса или нажмите Shift F1 над ним",
+      ],
+      ["file-keys", "Сочетания клавиш…", "?"],
+    ],
   ],
 } as const satisfies Record<MenuName, readonly (readonly Choice[])[]>;
 export type MenuEntry = (typeof menus)[MenuName][number][number];

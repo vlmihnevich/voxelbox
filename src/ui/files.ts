@@ -28,6 +28,7 @@ import { filePreferences, resourceSettings } from "./file-preferences.ts";
 import { VoxelDocument } from "../model/document.ts";
 import { VoxelVolume } from "../model/volume.ts";
 import { artistPalette } from "../model/palette.ts";
+import type { Lesson } from "./manual/request.ts";
 import { chooseExample } from "./example-gallery.ts";
 import { Project } from "../scene/project.ts";
 import { saveBackup, backups } from "../io/recovery.ts";
@@ -342,19 +343,35 @@ export function fileActions({
         "Без названия.vbox",
       );
   });
-  bindFileAction("demo", async () => {
+  async function openExample(lesson?: Lesson) {
     const guard = replacementGuard();
     try {
-      const sample = await chooseExample();
-      if (!sample) return;
+      const sample = await chooseExample(lesson);
+      if (!sample) return false;
+      if (lesson?.worldCamera !== undefined && sample.view.mode === "world") {
+        const camera = sample.data.cameras[lesson.worldCamera];
+        if (camera) sample.view.camera = camera;
+      }
+      if (lesson?.recipe) {
+        const { applyLesson } = await import("./manual/lessons.ts");
+        applyLesson(sample, lesson.recipe, lesson.movie?.size);
+      }
       guard();
-      await openProject(new Project(sample.data), sample.name + ".vbox", sample.view, [], false, {
-        guard,
-      });
+      return await openProject(
+        new Project(sample.data),
+        sample.name + ".vbox",
+        sample.view,
+        [],
+        false,
+        {
+          guard,
+        },
+      );
     } catch (error) {
-      failure(error);
+      return failure(error);
     }
-  });
+  }
+  bindFileAction("demo", () => openExample());
   bindFileAction("recover", recover);
   input("input").accept =
     ".vox,.vbox,.qb,.xraw,.slab,.xyz,.obj,.ply,.mtl,.png,.jpg,.jpeg,.webp,.bmp,.gif,.zip";
@@ -425,6 +442,7 @@ export function fileActions({
   });
   return {
     openDocument,
+    openExample,
     openProject,
     openStored,
     openFiles,

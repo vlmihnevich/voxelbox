@@ -5,48 +5,88 @@ import { $, press, select, input, required, query } from "./controls.ts";
 import { bindingLabels, keys, layouts } from "./bindings.ts";
 import { appleKeys, shortcutAria, shortcutLabel } from "./shortcut-label.ts";
 
-const symbols: Record<string, string> = {
-  Minus: "−",
-  Equal: "=",
-  BracketLeft: "[",
-  BracketRight: "]",
-  Backslash: "\\",
-  Semicolon: ";",
-  Quote: "'",
-  Backquote: "`",
+import { binding, codeLabel, aliases } from "./binding-display.ts";
+import { requestHelp } from "./coach/context.ts";
+import { menuCommands } from "./coach/commands.ts";
+import { icon } from "./icons.ts";
+
+const references: Record<string, string> = {
+  Отменить: "undo",
+  Повторить: "redo",
+  Вращение: "camera-target",
+  "Сдвиг камеры": "view-settings",
+  Масштаб: "zoom-value",
+  "Взять цвет": "pick",
+  Рендер: "mode-render",
+  "Перейти из модели в мир и обратно": "mode-world",
+  "Сохранить / восстановить ракурс": "slot",
+  "Открыть модель в мире": "enter-model",
+  Манипулятор: "manipulate",
+  "Выделить слой": "select-layer",
+  "Снять выделение": "select-clear",
+  "Отмена / снять": "select-clear",
+  "Ближайший вид по оси": "views",
+  "Следующая подсказка": "file-keys",
+  "Предыдущая подсказка": "file-keys",
+  "Поиск в руководстве": "file-keys",
+  "Выбрать слои": "layers-tab",
+  "Выбор слоя": "layers-tab",
+  "Воспроизведение / пауза": "frame-play",
+  "Записать / удалить ключ": "frame-key",
+  "Сохранить копию в библиотеке": "projects",
+  Группа: "group",
+  Разгруппировать: "ungroup",
+  Обмен: "pal-sort",
+  Градиент: "pal-gradient",
+  Отвязать: "unlink",
+  "Поставить на пол": "object-ground",
+  "Независимая копия": "clone-object",
+  Экземпляр: "link-object",
+  "По цвету или связности": "connected",
 };
-const codeLabel = (code: string) => symbols[code] ?? code.replace(/^(Key|Digit)/, "");
+for (const [id, item] of menuCommands) references[item.name.replace(/…$/, "")] = id;
+function subject(title: string, id?: string) {
+  if (!id) return title;
+  const link = document.createElement("button");
+  link.type = "button";
+  link.className = "key-topic";
+  link.title = "Найти в руководстве";
+  link.dataset.guide = id;
+  link.setAttribute("aria-label", "В руководстве · " + title);
+  link.append(title, icon("book"));
+  link.onclick = () => {
+    $("hotkeys", "dialog").close();
+    requestHelp(id);
+  };
+  return link;
+}
 // Platform conventions for keyboard chords. Mouse gestures and alternative
 // shortcuts retain the written separator rather than becoming one chord.
-const chordPattern = /^(?:(?:Ctrl|Shift|Alt) )+[A-Z0-9]$/;
+const chordPattern = /^(?:(?:Ctrl|Shift|Alt) )+(?:[A-Z0-9]|F\d+|Enter)$/;
 function keycaps(value: string) {
   if (value === "Двойной щелчок") return [value];
   if (chordPattern.test(value)) {
     const label = shortcutLabel(value);
-    return appleKeys ? Array.from(label) : label.split("+");
+    if (!appleKeys) return label.split("+");
+    const suffix = label.match(/F\d+$/)?.[0];
+    return suffix ? [...label.slice(0, -suffix.length), suffix] : Array.from(label);
   }
   return value
     .split(" ")
     .filter((key) => key !== "+")
     .map((key) => (key === "Ctrl" && !value.includes("ЛКМ") ? shortcutLabel(key) : key));
 }
-const aliases: Partial<Record<Binding, string>> = { add: "KeyT", erase: "KeyR", stamp: "Digit4" };
-function binding(action: Binding) {
-  const code = keys.get(action);
-  const labels = code ? [codeLabel(code)] : [];
-  if (keys.profile === "voxelbox" && aliases[action] && !keys.match(aliases[action]))
-    labels.push(codeLabel(aliases[action]));
-  if (action === "fit") labels.push("5");
-  return labels.join(" / ");
-}
-
-function commands(list: Element, heading: string, rows: readonly (readonly [string, string])[]) {
+function commands(
+  list: Element,
+  heading: string,
+  rows: readonly (readonly [string, string, string?])[],
+) {
   const section = document.createElement("section"),
     h = document.createElement("h3");
   h.textContent = heading;
   section.dataset.category = heading;
   section.append(h);
-  for (const [action, value] of rows) {
+  for (const [action, value, reference] of rows) {
     if (!value) continue;
     const row = document.createElement("p"),
       chord = document.createElement("span");
@@ -66,7 +106,13 @@ function commands(list: Element, heading: string, rows: readonly (readonly [stri
       chord.append(cap);
     }
     row.dataset.search = [action, display, value, caps.join(" ")].join(" ");
-    row.append(action, chord);
+    row.append(
+      subject(
+        action,
+        reference ?? (action === "Группа" && heading === "Палитра" ? "pal-select" : references[action]),
+      ),
+      chord,
+    );
     section.append(row);
   }
   list.append(section);
@@ -186,7 +232,7 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
     button.onblur = () => {
       if (listening === action) cancel();
     };
-    row.append(title, button);
+    row.append(subject(title, action), button);
     edit.append(row);
     controls.set(action, button);
   }
@@ -204,6 +250,7 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
               ? "По цвету или связности"
               : bindingLabels[name],
             binding(name),
+            name,
           ] as const,
       );
     const tools: Binding[] = [

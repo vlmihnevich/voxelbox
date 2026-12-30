@@ -1,3 +1,4 @@
+import { frameFormats, fixedSize } from "../model/frame-size.ts";
 import type { RenderSettings } from "../model/materials.ts";
 
 export type RenderPreset =
@@ -49,50 +50,9 @@ export const lighting = {
     shadows: true,
   },
 } satisfies Record<string, RenderPreset>;
-export const processing = {
-  Нейтральная: {
-    tone: "linear",
-    exposure: -0.5,
-    contrast: 1,
-    saturation: 1,
-    vignette: 0,
-    bloom: 0,
-    gamma: 2.2,
-  },
-  Плёнка: {
-    tone: "aces",
-    exposure: -0.65,
-    contrast: 1.08,
-    saturation: 0.87,
-    vignette: 0.38,
-    bloom: 0.1,
-    gamma: 2.2,
-  },
-  Монохром: {
-    tone: "aces",
-    exposure: -0.45,
-    contrast: 1.15,
-    saturation: 0,
-    vignette: 0.2,
-    bloom: 0,
-    gamma: 2.2,
-  },
-  "Мягкий свет": {
-    tone: "reinhard",
-    exposure: 0.1,
-    contrast: 0.95,
-    saturation: 1.06,
-    vignette: 0.1,
-    bloom: 0.55,
-    threshold: 0.8,
-    radius: 16,
-  },
-} satisfies Record<string, RenderPreset>;
+export { processing } from "../model/color-presets.ts";
 export const sizes = {
   "По окну": { sizeMode: "view", scale: 1 },
-  Квадрат: { sizeMode: "custom", width: 1080, height: 1080 },
-  "Full HD": { sizeMode: "custom", width: 1920, height: 1080 },
-  "4K UHD": { sizeMode: "custom", width: 3840, height: 2160 },
-  Вертикальный: { sizeMode: "custom", width: 1080, height: 1920 },
+  ...Object.fromEntries(frameFormats.map((format) => [format.label, fixedSize(format)])),
   "Поменять оси": (s) => ({ sizeMode: "custom", width: s.height, height: s.width }),
 } satisfies Record<string, RenderPreset>;

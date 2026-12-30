@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { gallery } from "../../src/scene/examples.ts";
 import { examples } from "../../src/model/examples/index.ts";
 import { decodeWorkspace } from "../../src/io/project.ts";
 import { editor } from "./launch.js";
@@ -36,7 +37,7 @@ test("the gallery is lazy, reflows with its keyboard grid and keeps every captio
     ),
   );
   await browse(p);
-  assert.equal(await p.locator("[data-example]").count(), examples.length + 2);
+  assert.equal(await p.locator("[data-example]").count(), gallery.length);
   assert.ok(p.workers().some((w) => w.url().endsWith("example-worker.ts")));
   await p.evaluate(() => document.fonts.ready);
   await p.locator(".example-cover").evaluateAll((els) =>
@@ -49,11 +50,11 @@ test("the gallery is lazy, reflows with its keyboard grid and keeps every captio
       }),
     ),
   );
-  assert.equal(await p.evaluate(() => document.activeElement.dataset.example), "Guardian");
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.example), "Highlands");
   for (const [width, height, secondRow] of [
     [1280, 720, "Caldera"],
     [800, 600, "Caldera"],
-    [680, 568, "Obelisk"],
+    [680, 568, "Falls"],
     [390, 844, "Falls"],
     [320, 568, "Falls"],
   ]) {
@@ -71,7 +72,9 @@ test("the gallery is lazy, reflows with its keyboard grid and keeps every captio
           const title = tile.querySelector(".example-caption").getBoundingClientRect();
           const img = tile.querySelector(".example-cover").getBoundingClientRect();
           return (
-            title.top >= img.bottom - 1 &&
+            (tile.classList.contains("example-world")
+              ? title.left >= img.right - 1
+              : title.top >= img.bottom - 1) &&
             title.bottom <= tile.getBoundingClientRect().bottom + 1 &&
             title.height > 13 &&
             tile.scrollWidth <= tile.clientWidth + 1

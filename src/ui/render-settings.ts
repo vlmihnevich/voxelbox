@@ -1,3 +1,4 @@
+import { frameFormats, fixedSize } from "../model/frame-size.ts";
 import type { RenderActions } from "./render-form.ts";
 import type { EnvironmentImage } from "../render/environment.ts";
 import type { RenderProgress } from "../render/progressive.ts";
@@ -105,8 +106,33 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
   headerFields(bloom.header, ["bloomEnabled"]);
   group(bloom.body, ["bloom", "threshold", "radius", "bloomAspect"]);
   const frame = section(image, "Изображение");
-  presetsFor(frame.header, "Размеры кадра", "Форматы", sizes);
+  // Wide panels expose the format picker even while changing lighting.
+  // In the compact transport it moves into the Image header.
+  const sizeLabel = query(root, ".rt-size");
+  const format = presetsFor(query(root, ".rt-state"), "Размеры кадра", "Форматы", sizes);
+  format.classList.add("rt-quick-format");
+  sizeLabel.replaceWith(format);
+  format.replaceChild(sizeLabel, required(format.firstChild));
+  sizeLabel.textContent = "Форматы";
+  presetsFor(frame.header, "Размеры кадра", "Форматы", sizes).classList.add("rt-small-format");
   group(frame.body, ["pass", "sizeMode"]);
+  // Selecting a format sets both dimensions in a single history entry.
+  const sizeMenu = query<HTMLSelectElement>(field("sizeMode").row, "select");
+  sizeMenu.replaceChildren(new Option("По окну", "view"));
+  for (const fmt of frameFormats) sizeMenu.add(new Option(fmt.label, fmt.id));
+  sizeMenu.add(new Option("Свой размер", "custom"));
+  sizeMenu.onchange = () => {
+    const mode = sizeMenu.value;
+    const chosen = frameFormats.find((f) => f.id === mode);
+    if (chosen) actions.applyPreset(fixedSize(chosen));
+    else actions.changeSetting("sizeMode", mode, false);
+    if (mode === "custom") {
+      sizeMenu.value = mode;
+      const width = field("width").input;
+      width.focus();
+      if (width instanceof HTMLInputElement) width.select();
+    }
+  };
   const dimensions = group(frame.body, ["width", "height"], "rt-dimensions");
   for (const key of ["width", "height"] as const) {
     const { row, input } = field(key);
@@ -195,6 +221,10 @@ export function renderSettings(root: HTMLElement, actions: RenderActions) {
     geometry.summary.textContent = selected("shape");
     scale.summary.textContent = [s.scaleX, s.scaleY, s.scaleZ].join(" × ");
     show(s.sizeMode === "view", "scale");
+    if (s.sizeMode === "custom") {
+      const preset = frameFormats.find((f) => f.width === s.width && f.height === s.height);
+      sizeMenu.value = preset?.id ?? "custom";
+    }
     dimensions.hidden = s.sizeMode !== "custom";
     photoButton.hidden = photoInfo.hidden = s.sizeMode !== "custom";
     const photoLabel = "Фото " + s.width + " × " + s.height;

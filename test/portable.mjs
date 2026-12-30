@@ -13,10 +13,10 @@ import { decodeWorkspace, encodeWorkspace } from "../src/io/project.ts";
 import { decodeSceneVox, encodeSceneVox } from "../src/io/vox-scene.ts";
 import { observe } from "./reference/observed.mjs";
 import { eventsFrom } from "../parity/ledger.js";
-import { dioramas } from "../src/scene/examples.ts";
+import { dioramas, gallery } from "../src/scene/examples.ts";
 import { exampleLayers } from "../src/scene/example-layers.ts";
 
-test("the portable archive opens the eight editable projects, videos, comparison and history offline", async (t) => {
+test("the portable archive opens the sample projects and handbook, videos, comparison and history offline", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "voxelbox-portable-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const files = unzipSync(await readFile(new URL("../out/Voxelbox.zip", import.meta.url)));
@@ -108,7 +108,7 @@ test("the portable archive opens the eight editable projects, videos, comparison
       }),
     ),
   );
-  assert.equal(covers.length, 8);
+  assert.equal(covers.length, gallery.length);
   assert.ok(covers.every(Boolean), "gallery cover not embedded in the standalone editor");
   await page.keyboard.press("Escape");
   await page.waitForSelector("#example-gallery", { state: "detached" });

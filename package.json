@@ -24,7 +24,7 @@
     "test:ledger": "node --import ./scripts/ts-register.mjs --test test/browser/ledger.test.js",
     "build": "node scripts/build.mjs",
     "source": "node scripts/source.mjs",
-    "release": "npm run build && node --import ./scripts/ts-register.mjs scripts/portable.mjs && npm run source",
+    "release": "npm run build && npm run worlds && node --import ./scripts/ts-register.mjs scripts/portable.mjs && npm run source",
     "test:release": "node --import ./scripts/ts-register.mjs --test test/portable.mjs",
     "test:offline": "node --import ./scripts/ts-register.mjs --test test/offline.mjs",
     "test:audit": "node test/reference/paired-archive.mjs verify && node test/reference/verify-iteration.mjs && node test/reference/paired-report.mjs && node --import ./scripts/ts-register.mjs --test test/action-report.mjs",
@@ -40,7 +40,15 @@
     "format": "prettier --write src test scripts parity/*.js parity/*.css style.css render.css",
     "check:style": "prettier --check src test scripts parity/*.js parity/*.css style.css render.css",
     "test:visual": "node --import ./scripts/ts-register.mjs --test --test-concurrency=1 test/browser/artist.test.js test/browser/layout.test.js test/browser/manipulation.test.js test/browser/rotation.test.js test/browser/color-preview.test.js test/browser/graphics.test.js",
-    "materials": "node --import ./scripts/ts-register.mjs scripts/materials.mjs"
+    "materials": "node --import ./scripts/ts-register.mjs scripts/materials.mjs",
+    "bench:worlds": "node --import ./scripts/ts-register.mjs test/worlds.bench.mjs",
+    "worlds": "node --import ./scripts/ts-register.mjs scripts/worlds.mjs",
+    "capture:shorts": "node --import ./scripts/ts-register.mjs scripts/shorts.mjs",
+    "capture:lessons": "node --import ./scripts/ts-register.mjs scripts/lessons.mjs",
+    "capture:stills": "node --import ./scripts/ts-register.mjs scripts/lesson-stills.mjs",
+    "capture:guide": "node --import ./scripts/ts-register.mjs scripts/context-demo.mjs && node scripts/context-media.mjs",
+    "capture:manual": "node --import ./scripts/ts-register.mjs scripts/capture-manual.mjs",
+    "test:guides": "node --import ./scripts/ts-register.mjs --test test/guide-tour.mjs"
   },
   "dependencies": {
     "@radix-ui/react-menu": "2.3.3",
@@ -48,9 +56,11 @@
     "@radix-ui/react-popover": "1.5.1",
     "@radix-ui/react-radio-group": "1.5.8",
     "@radix-ui/react-separator": "1.2.6",
+    "mediabunny": "1.66.8",
     "oidn-webgpu": "0.7.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-router": "8.5.5",
     "three": "0.187.0"
   },
   "devDependencies": {
@@ -58,6 +68,7 @@
     "@types/react-dom": "19.3.0",
     "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
+    "marked": "18.4.5",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2"

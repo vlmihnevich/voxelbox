@@ -2,6 +2,7 @@ import { mapVec3, type VoxelVolume, type VoxelWriter, type Vec3, type Point } fr
 
 export type RenderVolume = Pick<VoxelVolume, "size" | "get" | "contains" | "occupied" | "forEach"> & {
   readonly allocatedChunks?: number;
+  copyBlocksTo?(target: Uint8Array, offset: (x: number, y: number, z: number) => number): void;
 };
 // Keep the shader's 256-texel row stride. Each nonempty 8³ block fills
 // two rows. Up to 128 blocks fit in a single (possibly short) layer.
@@ -105,8 +106,8 @@ export function sparseGrid(volume: RenderVolume, surface: boolean, max3D = 1024)
         "Атлас превышает предел 3D-текстуры видеокарты (" + max3D + "). Скройте часть объектов.",
       );
   }
-  // Local VoxelVolume already provides an exact count, so one pass
-  // suffices. WorldVolume is scanned before allocating any data pages.
+  // Local and composed volumes provide exact counts. Other sources and
+  // isosurfaces need a marking pass before we can allocate the atlas.
   const allocated = volume.allocatedChunks;
   const direct = !surface && allocated !== undefined && Number.isInteger(allocated);
   let count = 0;

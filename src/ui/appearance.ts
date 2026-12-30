@@ -22,19 +22,25 @@ function readAppearance(): Appearance {
     return defaults;
   }
 }
+export function applyAppearance(settings = readAppearance()) {
+  const isDark =
+    settings.scheme === "system"
+      ? matchMedia("(prefers-color-scheme: dark)").matches
+      : settings.scheme === "dark";
+  const root = document.documentElement;
+  root.classList.toggle("dark", isDark);
+  root.classList.toggle("light", !isDark);
+  root.dataset.accent = settings.accent;
+  root.dataset.theme = settings.scheme;
+  document
+    .querySelector("meta[name=theme-color]")
+    ?.setAttribute("content", isDark ? "#181a1f" : "#ffffff");
+}
 export function installAppearance(status: (message: string) => void) {
   const system = matchMedia("(prefers-color-scheme: dark)");
   let settings = readAppearance();
   function apply() {
-    const isDark = settings.scheme === "system" ? system.matches : settings.scheme === "dark";
-    const root = document.documentElement;
-    root.classList.toggle("dark", isDark);
-    root.classList.toggle("light", !isDark);
-    root.dataset.accent = settings.accent;
-    root.dataset.theme = settings.scheme;
-    document
-      .querySelector("meta[name=theme-color]")
-      ?.setAttribute("content", isDark ? "#181a1f" : "#ffffff");
+    applyAppearance(settings);
   }
   function change(next: Appearance) {
     settings = next;

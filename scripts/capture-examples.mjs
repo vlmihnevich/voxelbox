@@ -19,6 +19,8 @@ for (const id of ids)
     "Unknown example " + id,
   );
 const output = new URL("../out/examples/", import.meta.url);
+const worlds = new URL("../out/worlds/", import.meta.url);
+await mkdir(worlds, { recursive: true });
 const covers = new URL("../src/ui/examples/", import.meta.url);
 await mkdir(output, { recursive: true });
 await mkdir(covers, { recursive: true });
@@ -37,11 +39,15 @@ async function render(example, plan, lightsOff = false) {
   // have the same image size and sample target, even in the other orbit.
   await page.reload();
   await page.waitForSelector(".layer-row.active");
-  const { data, view } = example.create(plan);
+  const slot = plan === "third" ? 2 : plan === "fourth" ? 3 : -1;
+  const { data, view } = example.create(plan === "detail" ? "detail" : "overview");
+  if (slot >= 0) view.camera = data.cameras[slot];
   // Only the capture gets the print size. Opening a large example in the
   // editor continues to respect its authored interactive resolution.
   data.render = { ...data.render, width, height, samples, sizeMode: "custom" };
-  const name = example.id + (lightsOff ? "-Quiet" : plan === "detail" ? "-Detail" : "");
+  const name =
+    example.id +
+    (lightsOff ? "-Quiet" : plan === "detail" ? "-Detail" : slot >= 0 ? "-View" + (slot + 1) : "");
   await page.setInputFiles("#input", {
     name: name + ".vbox",
     mimeType: "application/octet-stream",
@@ -76,7 +82,7 @@ async function render(example, plan, lightsOff = false) {
   const png = await readFile(await (await download).path());
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
   if (!proof && !["Beacon", "Harbor"].includes(example.id))
-    await writeFile(new URL(name + ".png", output), png);
+    await writeFile(new URL(name + ".png", example.scale ? worlds : output), png);
   if (lightsOff) await page.click("#undo");
   console.log(name, Math.round((performance.now() - start) / 100) / 10 + "s", png.length);
   return png.toString("base64");
@@ -128,6 +134,40 @@ async function overview() {
     });
     await sheet.screenshot({ path: savePath("Examples" + suffix) });
   }
+  const rows = gallery
+    .filter((w) => w.scale)
+    .map(({ name, id, scale }) => {
+      const number = (scale.occupied / 1e6).toLocaleString("ru", { maximumFractionDigits: 1 });
+      const images = ["", "-Detail", "-View3", "-View4"]
+        .map((s) => '<img alt="" src="/out/worlds/' + id + s + '.png">')
+        .join("");
+      return (
+        "<section><header><h2>" +
+        name +
+        "</h2><span>1024³ · " +
+        number +
+        " млн вокселей · " +
+        scale.objects +
+        " объектов</span></header>" +
+        images +
+        "</section>"
+      );
+    })
+    .join("");
+  await sheet.setViewportSize({ width: 1800, height: 960 });
+  await sheet.setContent(`<!doctype html><html lang="ru"><meta charset="utf-8"><style>
+   @font-face{font-family:Golos;src:url("/src/ui/fonts/golos-text-cyrillic.woff2");font-weight:400 900}
+   body{background:#16191e;margin:0;color:#eff1f5;display:grid;gap:24px;padding:24px;grid-template-columns:repeat(2,1fr);font:450 18px/1.35 Golos,sans-serif}
+   section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+   header{display:flex;align-items:baseline;justify-content:space-between;grid-column:1/-1;height:36px}
+   h2{font-weight:590;font-size:25px;margin:0;letter-spacing:-.025em}
+   header span{color:#bbc3cc}img{width:100%;border-radius:6px}img:first-of-type{grid-column:1/-1}
+  </style><body>${rows}</body></html>`);
+  await sheet.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((i) => i.decode()));
+  });
+  await sheet.screenshot({ path: savePath("Worlds"), fullPage: true });
   await sheet.close();
 }
 try {
@@ -156,6 +196,10 @@ try {
     );
     assert.match(sheet, /^data:image\/webp;base64,/);
     await writeFile(new URL(example.id + ".webp", covers), Buffer.from(sheet.split(",")[1], "base64"));
+    if (example.scale && !proof) {
+      await render(example, "third");
+      await render(example, "fourth");
+    }
   }
   if (!proof && !sheets) {
     const obelisk = items.find(({ id }) => id === "Obelisk");

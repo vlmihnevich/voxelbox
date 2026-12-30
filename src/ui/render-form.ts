@@ -31,6 +31,7 @@ export type RenderActions = Pick<
   pause(): void;
   restart(): void;
   save(): void;
+  exportVideo?(): void;
   savePhoto(): void;
   compare(cut: number, manual?: boolean): void;
   filterAuto(): boolean;
@@ -119,6 +120,11 @@ export function renderForm(root: HTMLElement, actions: RenderActions) {
   exportButton.setAttribute("aria-label", "Скачать PNG");
   exportButton.className = "primary";
   exportButton.id = "rt-save";
+  if (actions.exportVideo) {
+    const video = button(actionsRow, "Видео", actions.exportVideo, "film");
+    video.id = "rt-video";
+    video.title = "Видео и анимация";
+  }
   const error = element("p", "rt-error");
   error.id = "rt-render-error";
   error.setAttribute("role", "alert");

@@ -12,6 +12,7 @@ type SequenceSettings = {
   count: number;
   angle: number;
   animate: boolean;
+  reverse: boolean;
   start: number;
   end: number;
   shutter: number;
@@ -29,6 +30,12 @@ const defaults = {
 };
 export type CapturePreferences = typeof defaults & { pt_anim_f0?: number; pt_anim_f1?: number };
 export type CaptureName = keyof CapturePreferences;
+type MovieSettings = Pick<SequenceSettings, "source" | "animate" | "reverse"> & { fps: number };
+const videos = new WeakMap<Project, MovieSettings>();
+export function movieSetup(project: Project, settings?: MovieSettings) {
+  if (settings) videos.set(project, settings);
+  return videos.get(project);
+}
 export const captureNames: readonly string[] = [...Object.keys(defaults), "pt_anim_f0", "pt_anim_f1"];
 
 export function captureSession(project: Owner) {

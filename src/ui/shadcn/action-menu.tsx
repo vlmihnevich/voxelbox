@@ -8,6 +8,7 @@ export type ActionItem = {
   label: string;
   run(): void;
   note?: string;
+  aspect?: number;
   separate?: boolean;
 };
 
@@ -65,6 +66,20 @@ export function showActions(
                   item.run();
                 }}
               >
+                {item.aspect && (
+                  <svg aria-hidden="true" width="17" height="17" viewBox="-9 -9 18 18">
+                    <rect
+                      x={-7 * Math.min(1, item.aspect)}
+                      y={-7 * Math.min(1, 1 / item.aspect)}
+                      width={14 * Math.min(1, item.aspect)}
+                      height={14 * Math.min(1, 1 / item.aspect)}
+                      rx="1.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                    />
+                  </svg>
+                )}
                 {item.label}
                 {item.note && <span>{item.note}</span>}
               </Menu.Item>

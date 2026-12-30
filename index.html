@@ -9,7 +9,8 @@
       { "imports": {
         "three": "./node_modules/three/build/three.module.js",
         "three/": "./node_modules/three/",
-        "oidn-webgpu": "./node_modules/oidn-webgpu/dist/oidn.js"
+        "oidn-webgpu": "./node_modules/oidn-webgpu/dist/oidn.js",
+        "mediabunny": "./node_modules/mediabunny/dist/bundles/mediabunny.min.mjs"
       } }
     </script>
     <link rel="stylesheet" href="./src/ui/theme.css" />
@@ -20,7 +21,9 @@
     <link rel="stylesheet" href="./src/ui/projects.css" />
     <link rel="stylesheet" href="./src/ui/example-gallery.css" />
     <link rel="stylesheet" href="./src/ui/timeline.css" />
+    <link rel="stylesheet" href="./src/ui/sequence.css" />
     <link rel="stylesheet" href="./src/ui/keymap.css" />
+    <link rel="stylesheet" href="./src/ui/coach/indicator.css" />
     <link rel="stylesheet" href="./render.css" />
     <link rel="stylesheet" href="./src/ui/material-panel.css" />
     <link rel="stylesheet" href="./src/ui/workspace.css" />
@@ -61,6 +64,7 @@
         <button id="undo" class="flat" aria-label="Отменить" title="Отменить (Ctrl/⌘ Z)"><i data-icon="undo"></i></button>
         <button id="redo" class="flat" aria-label="Повторить" title="Повторить (Ctrl/⌘ Shift Z)"><i data-icon="redo"></i></button>
         <button id="timeline-toggle" class="flat" aria-label="Шкала времени" title="Шкала времени" aria-controls="timeline" aria-pressed="false"><i data-icon="film"></i></button>
+        <button id="read-guide" class="flat" aria-label="Руководство" title="Руководство · Shift+F1 над инструментом открывает его описание"><i data-icon="book"></i></button>
         <button id="help" class="flat" aria-label="Сочетания клавиш" title="Сочетания клавиш (?)"><i data-icon="help"></i></button>
         <span id="appearance-control"><button id="theme-toggle" type="button" class="flat" aria-label="Оформление" title="Оформление"><i data-icon="sun"></i></button></span>
         <button id="save" data-slot="button" data-variant="default" data-size="sm" aria-label="Сохранить проект" title="Сохранить проект (Ctrl/⌘ S)"><i data-icon="save"></i><span>Сохранить</span></button>
@@ -542,6 +546,7 @@
     </footer>
     <dialog id="hotkeys" aria-labelledby="hotkeys-title">
       <div class="section-heading"><h2 id="hotkeys-title">Сочетания клавиш</h2>
+        <button id="keys-guide" class="flat" type="button" title="Руководство по сочетаниям"><i data-icon="book"></i><span>Руководство</span></button>
         <button class="flat" aria-label="Закрыть" data-close><i data-icon="close"></i></button>
       </div>
       <div class="shortcut-bar">
@@ -566,6 +571,6 @@
         </div>
       </div>
     </dialog>
-    <script type="module" src="./src/app.ts"></script>
+    <script type="module" src="./src/editor-entry.ts"></script>
   </body>
 </html>

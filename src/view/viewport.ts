@@ -1,3 +1,4 @@
+import type { FrameSize } from "../model/frame-size.ts";
 import type { Project } from "../scene/project.ts";
 import type { OrbitCamera } from "./camera.ts";
 import type { BrushTool } from "../editor/brushes.ts";
@@ -48,6 +49,7 @@ export class Viewport {
   readonly floor;
   readonly sun;
   private width = 0;
+  private outputSize: FrameSize | undefined;
   private height = 0;
   private layout = "";
   private lastCamera?: THREE.Camera;
@@ -152,10 +154,25 @@ export class Viewport {
     });
   }
   resize(w: number, h: number) {
+    if (this.outputSize) return;
     if (this.width === w && this.height === h) return;
     this.renderer.setSize(w, h, false);
     this.width = w;
     this.height = h;
+  }
+  // Capture at the requested aspect ratio even on a Retina display. The
+  // canvas CSS size and the editor's normal pixel ratio remain unchanged.
+  withOutputSize<T>(size: FrameSize | undefined, capture: () => T) {
+    if (!size) return capture();
+    const ratio = this.renderer.getPixelRatio();
+    this.outputSize = size;
+    try {
+      this.renderer.setDrawingBufferSize(size.width, size.height, 1);
+      return capture();
+    } finally {
+      this.outputSize = undefined;
+      this.renderer.setDrawingBufferSize(this.width, this.height, ratio);
+    }
   }
   setup(size: Point, origin: Point = [0, 0, 0], world = false) {
     const key = [...size, ...origin, this.options.spacing, this.options.gridTint, world].join();
@@ -193,7 +210,8 @@ export class Viewport {
     project: Project,
     { preview = null, clean = false, palette = project.doc.palette }: WorldOptions = {},
   ) {
-    const { clientWidth: w, clientHeight: h } = this.canvas;
+    const w = this.outputSize?.width ?? this.canvas.clientWidth,
+      h = this.outputSize?.height ?? this.canvas.clientHeight;
     if (!w || !h) return;
     this.resize(w, h);
     const options = this.options;
@@ -223,7 +241,8 @@ export class Viewport {
     project?: Project,
     palette?: Uint32Array,
   ) {
-    const { clientWidth: w, clientHeight: h } = this.canvas;
+    const w = this.outputSize?.width ?? this.canvas.clientWidth,
+      h = this.outputSize?.height ?? this.canvas.clientHeight;
     if (!w || !h) return;
     this.resize(w, h);
     const { doc } = session,

@@ -1,6 +1,6 @@
 import type { Point, Vec3 } from "../model/volume.ts";
 type DialogButton = readonly [value: string, label: string, style?: string];
-type Builder<T> = (form: HTMLFormElement) => (value: string) => T;
+type Builder<T> = (form: HTMLFormElement, dialog: HTMLDialogElement) => (value: string) => T;
 import { axisInputs, setAxes } from "./controls.ts";
 
 export function promptDialog(
@@ -35,7 +35,7 @@ export function promptDialog<T>(
       "margin:10px 0 14px;line-height:1.55;color:var(--muted-foreground);white-space:pre-line;overflow-wrap:anywhere";
     text.textContent = message;
     form.append(heading, text);
-    const result = build?.(form);
+    const result = build?.(form, dialog);
     const actions = document.createElement("div");
     actions.className = "row";
     actions.style.cssText = "justify-content:flex-end;margin-top:16px;flex-wrap:wrap";
