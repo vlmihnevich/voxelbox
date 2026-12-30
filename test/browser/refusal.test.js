@@ -115,11 +115,14 @@ test("a touch refusal names the layer list and fits under the camera controls", 
   const scale = (Math.min(width * 0.68, height * 0.76) * 0.9) / 72;
   await page.touchscreen.tap(x + width / 2 + 18.5 * scale, y + height / 2 + 23.5 * scale);
   await page.waitForSelector(reason);
-  assert.match(await page.innerText(reason), /Вода.*списке слоёв/);
+  assert.match(await page.innerText(reason), /Water.*layer list/);
   const notice = await page.locator(reason).boundingBox();
   const controls = await page.locator("#views").boundingBox();
   assert.ok(notice.y >= controls.y + controls.height);
   assert.ok(notice.x >= x && notice.x + notice.width <= x + width);
+  await page.locator(reason).getByRole("button", { name: "Select layer" }).tap();
+  await page.waitForSelector(reason, { state: "detached" });
+  assert.equal(await page.textContent(".layer-row.active .name"), "Water");
   assert.ok(await page.isDisabled("#undo"));
 });
 
