@@ -1,3 +1,5 @@
+import { exampleLabel } from "./examples.ts";
+import { setNameReader, translateNames } from "../../model/names.ts";
 import { $ } from "../controls.ts";
 import { chooseLocale, defaultLocale, isLocale, languages, type Locale } from "./locale.ts";
 import english from "./en.ts";
@@ -67,6 +69,8 @@ export function installLanguages() {
     document.documentElement.lang = code;
     flag.lang = code;
     document.voxelboxTranslate = t;
+    translateNames(t);
+    setNameReader((record) => (exampleLabel(record) ? t(record.name) : record.name));
     document.documentElement.style.setProperty("--example-label", JSON.stringify(t("Пример")));
     for (const choice of choices) choice.setAttribute("aria-checked", String(choice.lang === code));
     render(code, t);

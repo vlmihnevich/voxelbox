@@ -1,32 +1,32 @@
-# IO-12. Геометрия профилей MagicaVoxel
+# IO-12. Geometry of MagicaVoxel profiles
 
-Проверены исходные объёмы Unit и Duo, а также десять экспортов MagicaVoxel 0.99.7.2 Win64. В Unit одна занятая ячейка. В Duo четыре ячейки трёх цветов, два соседа имеют общий цвет. У обеих моделей размеры 5×6×7. Контрольные файлы хранятся отдельно от проекта.
+The original Unit and Duo volumes were checked, along with ten exports from MagicaVoxel 0.99.7.2 Win64. Unit has one occupied cell. Duo has four cells of three colors, two neighbors share a color. Both models measure 5×6×7. The control files are stored separately from the project.
 
-| Профиль | Оси, масштаб | Unit, вершины и грани | Duo, вершины и грани |
+| Profile | Axes, scale | Unit, vertices and faces | Duo, vertices and faces |
 | --- | --- | --- | --- |
-| OBJ | XZ−Y, 0.1 | 24 и 12 треугольников | 52 и 32 треугольника |
-| PLY | XYZ, 0.1 | 24 и 6 четырёхугольников | 72 и 18 четырёхугольников |
-| MC | XYZ, 0.1 | 24 и 8 треугольников | 168 и 56 треугольников |
-| Cube | XYZ, 0.1 | 8 и 6 четырёхугольников | 32 и 24 четырёхугольника |
-| Point | XYZ, 1 | 1 точка | 4 точки |
+| OBJ | XZ−Y, 0.1 | 24 and 12 triangles | 52 and 32 triangles |
+| PLY | XYZ, 0.1 | 24 and 6 quads | 72 and 18 quads |
+| MC | XYZ, 0.1 | 24 and 8 triangles | 168 and 56 triangles |
+| Cube | XYZ, 0.1 | 8 and 6 quads | 32 and 24 quads |
+| Point | XYZ, 1 | 1 point | 4 points |
 
-## Контракт
+## Contract
 
-[Начальные значения](../src/io/mesh-profile.ts) соответствуют секциям `io_obj`, `io_ply`, `io_mc`, `io_cube` и `io_point` в `config/config.txt` поставки. [Кодировщик](../src/io/mesh-write.ts) принимает `encodeMeshProfile(kind, volume, palette, opts)`. Объём и палитра доступны только для чтения. Результат асинхронный, содержит Blob `data` и для OBJ дополнительный Blob `materials`. Подготовка PNG и ZIP относится к уровню обмена. Старые вызовы `encodeSurface`, `encodeMarching` и `encodeXYZ` сохранили форматы.
+The [initial values](../src/io/mesh-profile.ts) correspond to the `io_obj`, `io_ply`, `io_mc`, `io_cube` and `io_point` sections in `config/config.txt` of the distribution. The [encoder](../src/io/mesh-write.ts) accepts `encodeMeshProfile(kind, volume, palette, opts)`. The volume and palette are read-only. The result is asynchronous and contains a `data` Blob and, for OBJ, an additional `materials` Blob. Preparing PNG and ZIP belongs to the exchange level. The old calls `encodeSurface`, `encodeMarching` and `encodeXYZ` kept their formats.
 
-- В координатах модели к точке прибавляется `origin`. По умолчанию это минус целая половина размера по X и Y, ноль по Z. Далее выполняются масштабирование и, при выборе XZ−Y, поворот в координаты `[x,z,-y]`. Например, в Unit точка ячейки (1, 2, 3) при исходных настройках Point получает координаты (−1, −1, 3). Флаг `cw` меняет порядок обхода граней. Нормали OBJ сохраняют внешнее направление.
-- [OBJ](../src/io/mesh-obj.ts) объединяет соседние прямоугольники по индексам палитры и учитывает вершины примыкающих участков на длинных рёбрах. При `merge=false` одна открытая сторона даёт два треугольника. Внутренние стороны отбрасываются в обоих случаях. Для цвета с индексом i используется UV `[(i−0.5)/256, 0.5]` на полосе 256×1. Общий материал palette ссылается на model.png, геометрия на model.mtl. Начальный комментарий Voxelbox сообщает импортёру оси и масштаб.
-- PLY с четырёхугольниками сохраняет отдельную сторону каждого видимого вокселя. Cube выдаёт шесть сторон на каждую ячейку, включая смежные. Зазор `margin` делится поровну между соседями, начальное значение 0.1. При граничном значении 1 вершины куба сходятся в центре. Point выдаёт цветные вершины PLY без секции граней. Смещение точки `offset` задаётся по каждой оси от 0 до 1, по умолчанию нулевое.
-- [Marching Cubes](../src/io/mesh-color-mc.ts) использует существующую таблицу изоповерхности, циклически переставляя оси для выбора диагоналей. Индекс вершины берётся из занятой ячейки на пересекаемом ребре. На плоских участках соседние треугольники сначала объединяются. Смена цвета разрезает ребро пополам, затем участки каждого цвета получают отдельные треугольники. Размер модели ограничен 256 по каждой оси.
+- In model coordinates, `origin` is added to a point. By default it is minus the integer half of the size along X and Y, zero along Z. Then scaling is applied and, when XZ−Y is chosen, rotation into `[x,z,-y]` coordinates. For example, in Unit the point of cell (1, 2, 3) with the default Point settings gets coordinates (−1, −1, 3). The `cw` flag changes the face winding order. OBJ normals keep the outward direction.
+- [OBJ](../src/io/mesh-obj.ts) merges neighboring rectangles by palette index and takes into account vertices of adjoining patches on long edges. With `merge=false`, one open side gives two triangles. Internal sides are discarded in both cases. For a color with index i, UV `[(i−0.5)/256, 0.5]` on a 256×1 strip is used. The shared palette material references model.png, the geometry references model.mtl. The Voxelbox initial comment tells the importer the axes and scale.
+- PLY with quads keeps a separate side for each visible voxel. Cube outputs six sides for each cell, including adjacent ones. The `margin` gap is split equally between neighbors, the initial value is 0.1. At the boundary value of 1, the cube vertices meet at the center. Point outputs colored PLY vertices without a face section. The point offset `offset` is set on each axis from 0 to 1, zero by default.
+- [Marching Cubes](../src/io/mesh-color-mc.ts) uses the existing isosurface table, cyclically permuting axes to choose diagonals. The vertex index is taken from the occupied cell on the intersected edge. On flat areas, neighboring triangles are merged first. A color change cuts an edge in half, then the areas of each color get separate triangles. The model size is limited to 256 on each axis.
 
-## Проверки и границы
+## Checks and boundaries
 
-[Тест](../test/mesh-profile.test.js) независимо читает экспортированные строки и сравнивает наборы ориентированных граней с Win64. Допускаются другой порядок элементов, циклический сдвиг начала грани и другое имя комплекта OBJ. Для OBJ координаты сравниваются с округлением до 10⁻⁶, UV по попаданию в центр того же пикселя, также сравниваются нормали и материал. Для PLY сравниваются численные координаты и RGB. Все десять сравнений прошли. Проверка всех 255 непустых масок 2×2×2 с разными индексами подтверждает попарный баланс направленных рёбер, положительный ориентированный объём и ненулевую площадь каждого треугольника MC.
+The [test](../test/mesh-profile.test.js) independently reads the exported lines and compares sets of oriented faces with Win64. A different element order, a cyclic shift of the face start and a different name of the OBJ set are allowed. For OBJ, coordinates are compared rounded to 10⁻⁶, UVs by hitting the center of the same pixel, and normals and material are compared too. For PLY, numeric coordinates and RGB are compared. All ten comparisons passed. A check of all 255 non-empty 2×2×2 masks with different indices confirms a pairwise balance of directed edges, a positive oriented volume and a non-zero area of each MC triangle.
 
 ```sh
 VOXELBOX_CONTROL_DIR=/private/tmp/voxelbox-controls node --test test/mesh-profile.test.js test/exchange.test.js test/editor-architecture.test.js
 ```
 
-На 29 декабря 2026 года прошли 20 из 20 проверок. Без переменной окружения пропускаются только два теста с внешними данными. В каталоге нужны Unit.vox, Duo.vox, SampleUnit и Duo-obj с расширениями OBJ и MTL, а также PLY для каждой сцены с суффиксами -ply, -cube, -pcl, -mc.
+As of December 29, 2026, 20 of 20 checks passed. Without the environment variable, only two tests with external data are skipped. The directory needs Unit.vox, Duo.vox, SampleUnit and Duo-obj with the OBJ and MTL extensions, as well as PLY for each scene with the suffixes -ply, -cube, -pcl, -mc.
 
-Сверка ограничена двумя контрольными моделями при стандартных настройках. Раскладка более сложных полигонов и неоднозначные случаи MC могут отличаться от Win64. Сравнение PNG, упаковки архива и преобразований мира в этот тест не входит. Действуют ограничения на отдельные кубы до 150 тысяч ячеек, до миллиона входных прямоугольников OBJ и до 180 МиБ текста отдельно для вершин и граней.
+The comparison is limited to two control models with default settings. The layout of more complex polygons and ambiguous MC cases may differ from Win64. Comparison of PNG, archive packaging and world transforms is not part of this test. The limits apply: up to 150 thousand cells for separate cubes, up to a million input OBJ rectangles and up to 180 MiB of text separately for vertices and faces.

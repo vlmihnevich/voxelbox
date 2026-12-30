@@ -1,87 +1,87 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Проверка действий · Voxelbox</title>
+    <title>Action checks · Voxelbox</title>
     <!-- styles -->
   </head>
   <body>
     <header>
-      <strong>Voxelbox</strong><span>Сравнение действий</span><a href="History.html">Журнал</a
+      <strong>Voxelbox</strong><span>Action comparison</span><a href="History.html">History</a
       ><a id="archive" download="Voxelbox-measurements.zip" href="data:application/zip;base64,ZIP_BYTES"
-        >Все VOX ↓</a
+        >All VOX ↓</a
       >
     </header>
     <main>
-      <aside aria-label="Список проверок">
+      <aside aria-label="Check list">
         <div class="filters">
           <input
             id="search"
             type="search"
-            placeholder="Поиск проверок"
-            aria-label="Найти проверку"
+            placeholder="Search checks"
+            aria-label="Find a check"
             autocomplete="off"
           />
-          <select id="filter" aria-label="Отбор проверок">
-            <option value="all">Все проверки</option>
-            <option value="diff">Различия</option>
-            <option value="same">Совпадения</option>
-            <option value="QA">Жесты и связи</option>
-            <option value="model">Модель</option>
-            <option value="world">Мир</option>
+          <select id="filter" aria-label="Filter checks">
+            <option value="all">All checks</option>
+            <option value="diff">Differences</option>
+            <option value="same">Matches</option>
+            <option value="QA">Gestures and links</option>
+            <option value="model">Model</option>
+            <option value="world">World</option>
           </select>
         </div>
-        <nav id="list" aria-label="Проверки"></nav>
+        <nav id="list" aria-label="Checks"></nav>
       </aside>
       <section aria-labelledby="title">
         <div class="top">
-          <div class="switch" role="group" aria-label="Этап сравнения">
-            <button id="before" aria-pressed="false">До</button>
-            <button id="after" aria-pressed="true">Сейчас</button>
+          <div class="switch" role="group" aria-label="Comparison stage">
+            <button id="before" aria-pressed="false">Before</button>
+            <button id="after" aria-pressed="true">Now</button>
           </div>
           <span id="collection"></span><span id="sequence"></span
-          ><button id="prev" aria-label="Предыдущая проверка">←</button
-          ><button id="next" aria-label="Следующая проверка">→</button>
+          ><button id="prev" aria-label="Previous check">←</button
+          ><button id="next" aria-label="Next check">→</button>
         </div>
         <h1 id="title"></h1>
         <div class="subtitle"><code id="command"></code><a id="badge"></a></div>
         <div class="view">
           <div class="tools">
             <div class="switch">
-              <button id="colors" aria-pressed="true">Цвета</button
-              ><button id="differences" aria-pressed="false">Различия</button>
+              <button id="colors" aria-pressed="true">Colors</button
+              ><button id="differences" aria-pressed="false">Differences</button>
             </div>
-            <span id="hint">Потяните для поворота</span><button id="reset">Исходный вид</button>
+            <span id="hint">Drag to rotate</span><button id="reset">Reset view</button>
           </div>
           <div class="figures">
             <figure>
               <figcaption><b id="first"></b><a id="file-a" download>VOX ↓</a></figcaption>
-              <canvas id="a" aria-label="Геометрия в исходном редакторе" tabindex="0"></canvas>
+              <canvas id="a" aria-label="Geometry in the original editor" tabindex="0"></canvas>
               <div class="meta"><strong id="count-a"></strong><span id="size-a"></span></div>
             </figure>
             <figure>
               <figcaption><b id="second"></b><a id="file-b" download>VOX ↓</a></figcaption>
-              <canvas id="b" aria-label="Геометрия после работы в Voxelbox" tabindex="0"></canvas>
+              <canvas id="b" aria-label="Geometry after editing in Voxelbox" tabindex="0"></canvas>
               <div class="meta"><strong id="count-b"></strong><span id="size-b"></span></div>
             </figure>
           </div>
           <div id="legend" hidden>
-            <span>Только с этой стороны</span><span>Другой индекс</span><span>Совпало</span>
+            <span>Only on this side</span><span>Different index</span><span>Match</span>
           </div>
         </div>
         <div class="readout" aria-live="polite">
-          <span>Ячеек только в одном файле <b id="shape"></b></span
-          ><span>С разным индексом <b id="tint"></b></span><span id="status"></span>
+          <span>Cells in only one file <b id="shape"></b></span
+          ><span>With a different index <b id="tint"></b></span><span id="status"></span>
         </div>
         <p id="note"></p>
         <details id="more">
-          <summary>Данные сохранений</summary>
+          <summary>Saved file data</summary>
           <div id="records"></div>
         </details>
         <footer>
-          MagicaVoxel 0.99.7.2 Win64 · <span id="revision"></span> · 29 декабря 2026<br />Форма
-          восстановлена по VOX. Цвета показаны без материалов. Масштаб и ракурс общие для обеих сторон.
+          MagicaVoxel 0.99.7.2 Win64 · <span id="revision"></span> · December 29, 2026<br />Shape
+          is reconstructed from VOX. Colors are shown without materials. Both sides share the scale and view.
         </footer>
       </section>
     </main>

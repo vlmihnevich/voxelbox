@@ -154,11 +154,11 @@ test("the portable archive opens the sample projects and handbook, videos, compa
   await page.click("button[data-camera=perspective]");
   await page.waitForFunction(() => document.getElementById("slot").textContent.includes("26°"));
   assert.ok(Number(await page.getAttribute("#percent", "data-value")) <= 5);
-  assert.match(await page.textContent("#tolerance"), /В пределах допуска 5 %/);
+  assert.match(await page.textContent("#tolerance"), /Within the 5% tolerance/);
   await open("Actions.html");
   await page.waitForSelector('nav [aria-current][data-id="Esc"]');
   assert.equal(await page.textContent("#shape"), "0");
-  assert.equal(await page.textContent("#count-b"), "357 вокселей");
+  assert.equal(await page.textContent("#count-b"), "357 voxels");
   await page.click("#before");
   assert.equal(await page.textContent("#shape"), "357");
   await page.click("#badge");
@@ -166,7 +166,7 @@ test("the portable archive opens the sample projects and handbook, videos, compa
   assert.equal(await page.textContent("#task"), "GAP-01");
   await page.click("#figures a");
   await page.waitForSelector('nav [aria-current][data-id="Esc"]');
-  assert.equal(await page.textContent("#count-a"), "357 вокселей");
+  assert.equal(await page.textContent("#count-a"), "357 voxels");
   await open("History.html");
   await page.waitForSelector("#chart .node");
   const download = page.waitForEvent("download");

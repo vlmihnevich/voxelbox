@@ -1,29 +1,29 @@
-# PERF-08. Сохранение больших VBOX
+# PERF-08. Saving large VBOX files
 
-На заполненном кубе 256³ максимальный интервал между срабатываниями таймера во время автокопии сократился со 139,6 до 9,0 мс. Сама запись с завершением транзакции IndexedDB заняла 97,9 мс. Снимок соответствует нажатию кнопки. Правки, сделанные позже, остаются в редакторе со знаком несохранённых изменений.
+On a filled 256³ cube, the maximum interval between timer ticks during autosave dropped from 139.6 to 9.0 ms. The write itself, including completion of the IndexedDB transaction, took 97.9 ms. The snapshot corresponds to the button press. Edits made later remain in the editor with the unsaved changes mark.
 
-## Измерения
+## Measurements
 
-29 декабря 2026 года, Apple M5 Pro, macOS arm64, Chromium 153.0.8010.12, Playwright. [Сценарий](../test/browser/file-save.bench.mjs) в одной вкладке чередует прямой вызов `encodeWorkspace` и новый путь со снимком и одноразовым Worker. В каждой строке указан переход от исходного результата к новому. Время в миллисекундах. Для каждой метрики взята медиана трёх повторов после одного прогрева. После каждого повтора побайтово сравнены оба результата.
+December 29, 2026, Apple M5 Pro, macOS arm64, Chromium 153.0.8010.12, Playwright. The [scenario](../test/browser/file-save.bench.mjs) in one tab alternates a direct `encodeWorkspace` call and the new path with a snapshot and a one-off Worker. Each row shows the change from the original result to the new one. Time is in milliseconds. For each metric, the median of three repeats after one warm-up is taken. After each repeat both results are compared byte for byte.
 
-| Операция | Размер | Байт VBOX | Синхронная часть | Максимальная пауза | Полное время |
+| Operation | Size | VBOX bytes | Synchronous part | Maximum pause | Total time |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Кодирование | 128³ | 2 798 762 | 17,0 → 0,5 | 17,0 → 5,0 | 17,0 → 23,2 |
-| Автокопия | 128³ | 2 798 762 | 16,9 → 0,4 | 17,5 → 4,8 | 18,3 → 22,4 |
-| Кодирование | 256³ | 22 372 183 | 137,2 → 1,8 | 137,2 → 4,6 | 137,2 → 86,1 |
-| Автокопия | 256³ | 22 372 183 | 134,5 → 1,7 | 139,6 → 9,0 | 145,7 → 97,9 |
+| Encoding | 128³ | 2,798,762 | 17.0 → 0.5 | 17.0 → 5.0 | 17.0 → 23.2 |
+| Autosave | 128³ | 2,798,762 | 16.9 → 0.4 | 17.5 → 4.8 | 18.3 → 22.4 |
+| Encoding | 256³ | 22,372,183 | 137.2 → 1.8 | 137.2 → 4.6 | 137.2 → 86.1 |
+| Autosave | 256³ | 22,372,183 | 134.5 → 1.7 | 139.6 → 9.0 | 145.7 → 97.9 |
 
-Однослойная модель заполнена индексом 1. Синхронная часть заканчивается при возврате Promise. Паузу оцениваем по самому длинному интервалу таймера с периодом 4 мс с учётом начала и конца операции. Для автокопии отсчёт включает штатную запись `saveBackup` до завершения транзакции. Время подготовки исходной сцены, ожидание таймера 1250 мс, диалог выбора файла, запись на диск и миниатюра библиотеки исключены. Для куба 128³ запуск потока и передача данных увеличили полное время автокопии на 4,1 мс.
+The single-layer model is filled with index 1. The synchronous part ends when the Promise is returned. The pause is estimated by the longest interval of a timer with a 4 ms period, taking into account the start and end of the operation. For autosave, the count includes the regular `saveBackup` write up to completion of the transaction. Preparation time of the source scene, the 1250 ms timer wait, the file picker dialog, writing to disk and the library thumbnail are excluded. For a 128³ cube, starting the thread and transferring data increased the total autosave time by 4.1 ms.
 
-## Что происходит при сохранении
+## What happens when saving
 
-- [Снимок](../src/ui/document-save.ts) фиксирует модель и вид до первого ожидания. Метаданные, палитру и HDR копирует `structuredClone`. Для каждого слоя используется копирование при записи. Сохраняется порядок моделей и блоков, в том числе в разреженных слоях. Связанные объекты ссылаются на одну модель.
-- [Проверка объёма](../src/io/volume-budget.ts) учитывает независимые слои и штампы до выделения буферов. Сохранились пределы 16 384 слоёв и 262 144 непустых блоков 8³. Поток используется при достижении любого порога в 65 536 занятых ячеек, 1024 блока, 256 слоёв, 1024 узла или 256 КиБ HDR. Малые документы кодируются сразу.
-- В список передачи входят только две новые таблицы непустого слоя. [Общий код обмена](../src/io/document-transfer.ts) восстанавливает модели в [рабочем потоке](../src/io/save-worker.ts). Кодирование выполняет тот же `encodeWorkspace`, включая валидацию. Поток возвращает готовый массив байтов и завершается. Если запуск Worker недоступен, исходный снимок подходит для синхронной записи.
-- [Файловое меню](../src/ui/files.ts) вызывает выбор файла внутри обработчика жеста. Упаковка больших сцен начинается после выбора. До успешного кодирования редактор не открывает поток записи в файл. После успешного закрытия обновляются имя, привязка к файлу и сохранённая позиция истории. Отмена или ошибка сохраняют прежнюю привязку.
-- Автокопия получает отдельный запрос и идентификатор сеанса. После завершения кодирования редактор проверяет оба значения перед записью в хранилище восстановления. Новый запрос, откат до чистого состояния или смена проекта делают устаревший ответ недействительным. [Библиотека](../src/ui/projects.ts) записывает миниатюру, размер и снимок одной версии проекта в отдельную базу. Входные байты готового VBOX при копировании сохраняются как есть.
+- The [snapshot](../src/ui/document-save.ts) captures the model and view before the first wait. Metadata, palette and HDR are copied with `structuredClone`. Copy-on-write is used for each layer. The order of models and blocks is preserved, including in sparse layers. Linked objects refer to one model.
+- The [volume check](../src/io/volume-budget.ts) accounts for independent layers and stamps before allocating buffers. The limits of 16,384 layers and 262,144 non-empty 8³ blocks are kept. A thread is used when any threshold is reached: 65,536 occupied cells, 1024 blocks, 256 layers, 1024 nodes or 256 KiB of HDR. Small documents are encoded immediately.
+- Only two new tables of a non-empty layer go into the transfer list. The [shared exchange code](../src/io/document-transfer.ts) restores the models in the [worker](../src/io/save-worker.ts). Encoding is done by the same `encodeWorkspace`, including validation. The thread returns the finished byte array and terminates. If a Worker cannot be started, the original snapshot is suitable for synchronous writing.
+- The [file menu](../src/ui/files.ts) invokes the file picker inside the gesture handler. Packing of large scenes starts after the choice. The editor does not open a file write stream until encoding succeeds. After a successful close, the name, file binding and saved history position are updated. Cancellation or error keeps the previous binding.
+- Autosave gets a separate request and session identifier. After encoding completes, the editor checks both values before writing to recovery storage. A new request, a rollback to a clean state or a project change invalidates a stale response. The [library](../src/ui/projects.ts) writes the thumbnail, size and snapshot of one project version into a separate database. The input bytes of a ready VBOX are kept as is when copying.
 
-## Проверка
+## Check
 
 ```sh
 node --test test/file-save.test.js test/document-worker.test.js test/arch05.test.js test/integrity.test.js
@@ -33,8 +33,8 @@ node --test test/browser/file-save.offline.mjs
 node --test test/browser/file-save.bench.mjs
 ```
 
-Прошли 27 модульных, 12 браузерных проверок и отдельная проверка автономного HTML. [Модульные тесты](../test/file-save.test.js) охватывают grid8, xyzi, cells, удержанные кадры, связанные модели, штампы, скрытые слои, HDR, историю и отказ Worker до и после передачи. [Chromium](../test/browser/file-save.test.js) задерживает ответы настоящего модульного Worker и проверяет изменение документа при открытом диалоге, отмену, истечение активации, повторную запись, Undo и Redo, автокопии в обратном порядке, смену сеанса и окончательное удаление записи каталога. Системный выбор файла и его ошибки имитируются, наличие активного жеста проверяется через `navigator.userActivation.isActive`. [Автономный прогон](../test/browser/file-save.offline.mjs) получает байты от Worker с адресом blob в HTML на диске при отключённой сети и сверяет загруженный файл.
+27 unit, 12 browser checks and a separate check of the offline HTML passed. The [unit tests](../test/file-save.test.js) cover grid8, xyzi, cells, held frames, linked models, stamps, hidden layers, HDR, history and Worker failure before and after transfer. [Chromium](../test/browser/file-save.test.js) delays the responses of a real module Worker and checks changing the document with the dialog open, cancellation, activation expiry, repeated writing, Undo and Redo, autosaves in reverse order, a session change and permanent deletion of a catalog entry. The system file picker and its errors are simulated, and the presence of an active gesture is checked via `navigator.userActivation.isActive`. The [offline run](../test/browser/file-save.offline.mjs) receives bytes from a Worker with a blob address in the HTML on disk with the network disabled and compares the loaded file.
 
-## Границы
+## Limits
 
-Копирование метаданных, подготовка блоков одного слоя, передача результата в IndexedDB и построение миниатюры занимают основной поток. При упаковке редактор уступает управление между слоями после 4 мс работы. Панорамы большого размера и сцены с десятками тысяч узлов могут дать более длинные паузы. Во время записи одновременно существуют снимок, буферы передачи и результат кодирования. Форматы VOX, экспорт изображений и работа с каталогом при импорте сторонних форматов отдельно не измерялись.
+Copying metadata, preparing the blocks of one layer, passing the result to IndexedDB and building the thumbnail occupy the main thread. When packing, the editor yields control between layers after 4 ms of work. Large panoramas and scenes with tens of thousands of nodes may give longer pauses. During a write, the snapshot, transfer buffers and encoding result exist at the same time. VOX formats, image export and catalog work when importing third-party formats were not measured separately.

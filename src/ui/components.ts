@@ -1,3 +1,4 @@
+import { translate } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import type { ComponentBundle, ComponentKey, PresetStore } from "../io/component-settings.ts";
 import type { NativeProfile } from "../io/native-settings.ts";
@@ -543,7 +544,7 @@ function recover({ getProject, files, refresh, status }: ComponentContext, store
   };
   const reset = bindPicker(dialog, "recover-models-file", async (file) => {
     clear();
-    name = baseName(file.name) + " — копия.vbox";
+    name = baseName(file.name) + translate(" — копия") + ".vbox";
     await run("Проверка моделей…", async ({ process }) => {
       result = await process({ task: "recover", file });
       if ("data" in result) {

@@ -1,135 +1,139 @@
 # Voxelbox
 
-Редактор вокселей с локальными проектами, анимацией и отдельной трассировкой путей. Для работы нужен браузер с WebGL 2.
+A voxel editor with local projects, animation and a separate path tracer. It runs in any browser with WebGL 2.
 
-**[Открыть редактор](out/Voxelbox.html)** · [Скачать комплект](out/Voxelbox.zip) · [Исходники TypeScript](out/Voxelbox-source.zip) · [Выдавливание на видео](out/gestures/index.html) · [Бухта с анимацией](out/Harbor.vbox) · [Сравнение с MagicaVoxel](out/Comparison.html) · [Журнал разработки](parity/INDEX.md) · [Воспроизведение истории](out/History.html)
+**[Open the editor](https://vlmihnevich.github.io/voxelbox/)** · **[User guide](https://vlmihnevich.github.io/voxelbox/#/docs)** · [Example gallery](https://vlmihnevich.github.io/voxelbox/#examples)
 
-[Результат сверки и оставшиеся различия](parity/ITERATION.md) · [Сравнение действий на сохранённых моделях](out/Actions.html) · [Проверка материалов и света](parity/GAP-13.md)
+Downloads: [offline bundle](out/Voxelbox.zip) · [TypeScript sources](out/Voxelbox-source.zip) · [animated bay project](out/Harbor.vbox)
 
-## Язык редактора и справки
+Development: [task ledger](parity/INDEX.md) · [comparison results and remaining differences](parity/ITERATION.md) · [material and light checks](parity/GAP-13.md)
 
-Нажмите на глобус в верхней панели редактора или руководства. Язык можно изменить и в окне **Оформление**. Доступны русский, английский, испанский, французский, немецкий, упрощённый китайский и корейский. При первом запуске выбран русский.
+Some reports are standalone HTML pages: [MagicaVoxel comparison](out/Comparison.html), [actions on saved models](out/Actions.html), [ledger playback](out/History.html), [extrusion on video](out/gestures/index.html), [contextual help demo](out/guide/index.html) and [video catalog](out/tutorials/index.html). GitHub shows their source code, so clone the repository and open them from disk.
 
-Язык меняется сразу. Открытая сцена, правки, имена файлов и собственные названия слоёв сохраняются. Если браузер разрешает локальное хранилище, он запомнит выбор. Словари и иллюстрации входят в автономный HTML. Переводы подготовлены с помощью языковой модели и частично вычитаны вручную.
+## Editor and guide language
 
-## Учитесь на открытой сцене
+Click the language button in the top bar of the editor or the guide. You can also change the language in the **Appearance** window. English, Russian, Spanish, French, German, Simplified Chinese and Korean are available. The first launch is in English.
 
-**[Руководство](out/Voxelbox.html#/docs)** · [Как работает контекстная справка](out/guide/index.html) · [Видеопримеры](out/Voxelbox.html#/docs/videos) · [14 уроков рендера](out/Voxelbox.html#/docs/recipes) · [Подобрать размер и длительность](out/Voxelbox.html#/docs/video)
+The language changes immediately. The open scene, edits, file names and your own layer names are kept. If the browser allows local storage, it remembers your choice. Dictionaries and illustrations are included in the offline HTML. The translations were prepared with a language model and partly proofread by hand.
 
-Наведите указатель на инструмент, пункт меню или поле и нажмите **Shift + F1**. Мышью можно выбрать **Вид → Что это?** и щёлкнуть по интересующему элементу. В статье нажмите на [название команды](out/GuideKeys.png), чтобы [найти её в редакторе](out/GuideStep.png). Нажатие на клавишу рядом откроет её назначение. Руководство учитывает профиль, платформу и переназначения. Внутри справки **Ctrl/⌘ + K** ищет статью, команду или сочетание клавиш.
+## Learn on a live scene
 
-Кнопка **Пройти по шагам** открывает учебный пример с подсказками на рабочих панелях. **К уроку** возвращает к нужному месту в тексте. Для готовой сцены со светом и камерой выберите **Открыть с настройками**. В каждом уроке есть контрольный кадр или видео и [инструкция по настройке](parity/HANDBOOK.md).
+**[Guide](https://vlmihnevich.github.io/voxelbox/#/docs)** · [Video examples](https://vlmihnevich.github.io/voxelbox/#/docs/videos) · [14 render lessons](https://vlmihnevich.github.io/voxelbox/#/docs/recipes) · [Choose a size and duration](https://vlmihnevich.github.io/voxelbox/#/docs/video)
 
-В рендере щёлкните по [разрешению](out/Formats.png), чтобы выбрать рамку. Нажмите [Видео](out/Video.png) рядом с PNG или **Экспорт → Видео и анимация…**. MP4 и WebM записываются без звука при наличии соответствующего кодировщика в браузере. Для монтажа и прозрачности доступны кадры PNG в ZIP.
+Point at a tool, menu item or field and press **Shift + F1**. With the mouse, choose **View → What’s this?** and click the element you want to know about. In an article, click a [command name](out/GuideKeys.png) to [find it in the editor](out/GuideStep.png). Clicking the key next to it opens its binding. The guide follows your profile, platform and custom bindings. Inside the guide, **Ctrl/⌘ + K** finds an article, command or shortcut.
 
-### Видео в шести пропорциях
+**Start walkthrough** opens a tutorial project with hints on the working panels. **Back to lesson** returns you to the same place in the text. To get a finished scene with its lighting and camera, choose **Open with settings**. Every lesson has a reference frame or video and [setup instructions](parity/HANDBOOK.md).
 
-[Смотреть оригиналы с диска](out/tutorials/index.html) · [Открыть в руководстве и скачать MP4, WebM или VBOX](http://127.0.0.1:4187/docs/videos)
+In the renderer, click the [resolution](out/Formats.png) to choose a frame. Click [Video](out/Video.png) next to PNG, or choose **Export → Video and animation…**. MP4 and WebM are recorded without sound if the browser has the required encoder. For editing and transparency, export PNG frames in a ZIP.
 
-| Пример | Кадр | Размер | Время |
+### Video in six aspect ratios
+
+[Watch in the guide and download MP4, WebM or VBOX](https://vlmihnevich.github.io/voxelbox/#/docs/videos)
+
+| Example | Aspect ratio | Size | Duration |
 | --- | --- | --- | --- |
-| [Облёт бухты](out/tutorials/orbit.mp4) | 16:9 | 1920 × 1080 | 8 с |
-| [Верфь в монохроме](out/tutorials/monochrome.mp4) | 1:1 | 1080 × 1080 | 5 с |
-| [Башня у водопада](out/tutorials/waterfall.mp4) | 9:16 | 1080 × 1920 | 5 с |
-| [Под аркой моста](out/tutorials/viaduct.webm) | 2:1 | 2048 × 1024 | 6 с |
-| [Дирижабль над городом](out/tutorials/airship.mp4) | 4:5 | 1080 × 1350 | 10 с |
-| [Встреча экспрессов](out/tutorials/trains.mp4) | 4:3 | 1440 × 1080 | 10 с |
+| [Bay flyover](out/tutorials/orbit.mp4) | 16:9 | 1920 × 1080 | 8 s |
+| [Monochrome shipyard](out/tutorials/monochrome.mp4) | 1:1 | 1080 × 1080 | 5 s |
+| [Tower by the waterfall](out/tutorials/waterfall.mp4) | 9:16 | 1080 × 1920 | 5 s |
+| [Under the bridge arch](out/tutorials/viaduct.webm) | 2:1 | 2048 × 1024 | 6 s |
+| [Airship over the city](out/tutorials/airship.mp4) | 4:5 | 1080 × 1350 | 10 s |
+| [Passing express trains](out/tutorials/trains.mp4) | 4:3 | 1440 × 1080 | 10 s |
 
-В [планировщике видео](http://127.0.0.1:4187/docs/video?format=full-hd&container=webm&seconds=6&fps=24) размер кадра, контейнер и длительность выбираются независимо. В автономный HTML встроены облегчённые копии. Оригиналы и проекты лежат отдельно в `out/tutorials/`. Откройте оттуда `index.html`, чтобы переключать MP4 и WebM без сервера. Отредактировать сцену можно через **Файл → Открыть…**, выбрав соседний файл VBOX. Кнопка **Открыть с настройками** в руководстве переносит в редактор ещё и параметры записи.
+In the [video planner](https://vlmihnevich.github.io/voxelbox/#/docs/video?format=full-hd&container=webm&seconds=6&fps=24), frame size, container and duration are chosen independently. The offline HTML embeds lightweight copies. The originals and projects are stored separately in `out/tutorials/`. Open `index.html` there to switch between MP4 and WebM without a server. To edit a scene, choose **File → Open…** and select the VBOX file next to the video. **Open with settings** in the guide also carries the recording settings into the editor.
 
-## Десять редактируемых примеров
+## Ten editable examples
 
-В **Файл → Примеры…** выберите [общий или крупный план](out/ExampleGallery.png). «Цитадель облаков» и «Неоновый меридиан» занимают по 1024 ячейки на каждой оси, включая воздух. На первом кадре заполнены 35,7 млн и 44,9 млн позиций. В режиме **Мир** вращайте сцену и редактируйте объекты. Нажмите **F2** для трассировки.
+In **File → Examples…**, choose an [overview or a close-up](out/ExampleGallery.png). "Citadel of Clouds" and "Neon Meridian" span 1024 cells on each axis, including air. Their first frames fill 35.7 million and 44.9 million positions. In **World** mode, orbit the scene and edit its objects. Press **F2** to path trace it.
 
-[![Горный архипелаг и город с двумя экспрессами](out/Worlds.png)](out/Voxelbox.html#/docs/worlds)
+[![A mountain archipelago and a city with two express trains](out/Worlds.png)](https://vlmihnevich.github.io/voxelbox/#/docs/worlds)
 
-[Открыть четыре ракурса каждого мира](out/Voxelbox.html#/docs/worlds) · [Два мира в VBOX и VOX](out/Worlds.zip) · [Поезда в движении](out/tutorials/trains.mp4) · [Геометрия и замеры](parity/SCALE.md)
+[See four views of each world](https://vlmihnevich.github.io/voxelbox/#/docs/worlds) · [Both worlds in VBOX and VOX](out/Worlds.zip) · [Trains in motion](out/tutorials/trains.mp4) · [Geometry and measurements](parity/SCALE.md)
 
-В галерее также есть «Маяк», «Бухта» и шесть диорам с отдельными слоями и материалами. У «Сердца топи» попробуйте выключить слой «Янтарные жилы».
+The gallery also has "Lighthouse", "Bay" and six dioramas with separate layers and materials. In "Heart of the Marsh", try turning off the "Amber veins" layer.
 
-[![Шесть диорам для Voxelbox](out/Examples.png)](parity/EXAMPLES.md)
+[![Six dioramas for Voxelbox](out/Examples.png)](parity/EXAMPLES.md)
 
-**[Открыть галерею](out/Voxelbox.html#examples)** · [Скачать все шесть в VBOX и VOX](out/Examples.zip) · [Крупные планы](out/Examples-Detail.png) · [Файлы по отдельности и проверка в MagicaVoxel](parity/EXAMPLES.md)
+**[Open the gallery](https://vlmihnevich.github.io/voxelbox/#examples)** · [Download all six in VBOX and VOX](out/Examples.zip) · [Close-ups](out/Examples-Detail.png) · [Individual files and the MagicaVoxel check](parity/EXAMPLES.md)
 
-[Файл](out/Menu.png), **Импорт**, [Экспорт](out/Export.png) и **Вид** открываются отдельно. Для перехода с клавиатуры нажмите F10 и используйте стрелки. На телефоне нажмите кнопку меню слева и выберите раздел в верхней строке. В **Вид → Оформление** доступны [темы и акценты](out/Appearance.png), а в [сочетаниях клавиш](out/Shortcuts.png) можно выбрать профиль MagicaVoxel.
+[File](out/Menu.png), **Import**, [Export](out/Export.png) and **View** open separately. To reach them from the keyboard, press F10 and use the arrow keys. On a phone, tap the menu button on the left and choose a section in the top row. **View → Appearance** has [themes and accents](out/Appearance.png), and you can select the MagicaVoxel profile in [keyboard shortcuts](out/Shortcuts.png).
 
-В профиле MagicaVoxel Esc отменяет жест, сохраняя готовое выделение. Ctrl/⌘ + D снимает маску. **Delete без выделения очищает активный слой.** Один шаг отмены восстанавливает воксели и маску. В профиле Voxelbox для снятия выделения остаётся Esc.
+In the MagicaVoxel profile, Esc cancels a gesture but keeps a finished selection. Ctrl/⌘ + D clears the mask. **Delete with no selection clears the active layer.** One undo step restores both the voxels and the mask. In the Voxelbox profile, Esc still clears the selection.
 
-[![Режим моделирования](out/Editor.png)](out/Voxelbox.html)
+[![Modeling mode](out/Editor.png)](https://vlmihnevich.github.io/voxelbox/)
 
-## Запуск
+## Running locally
 
-Готовый файл `out/Voxelbox.html` можно открыть с диска без установки зависимостей. В браузерах, ограничивающих хранилище и доступ к файлам для локальных страниц, используйте сервер. Каталог и автоматические копии привязаны к адресу и профилю браузера. Важные работы сохраняйте во внешний файл.
+The prebuilt `out/Voxelbox.html` opens from disk with no dependencies to install. Some browsers restrict storage and file access for local pages. Use a server there. The project library and automatic backups are tied to the address and browser profile, so save important work to an external file.
 
-Для запуска из исходников нужны npm и современный Node.js. Эту сборку проверяли на Node.js 26.3.1. Команды npm используют встроенную поддержку TypeScript или загрузчик esbuild для Node.js с `module.register`.
+To run from source, you need npm and a recent Node.js. This build was tested on Node.js 26.3.1. The npm commands use Node's built-in TypeScript support, or an esbuild loader on Node.js versions with `module.register`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-- [Редактор](http://127.0.0.1:4187/), [руководство](http://127.0.0.1:4187/docs) и [живая история разработки](http://127.0.0.1:4187/parity/) доступны на локальном компьютере. Порт можно задать переменной `PORT`.
-- `npm run worlds` создаёт большие проекты, сверяет модели и движение при обмене, записывает [архив миров](out/Worlds.zip). `npm run bench:worlds` измеряет растровые кадры и подготовку трассировки на аппаратном Chromium.
-- `npm run capture:movies` записывает примеры в реальном редакторе. Команда `npm run gallery:movies` собирает автономный каталог, `npm run test:movies` сверяет видео и учебные проекты. Для записи нужны аппаратный Chromium с WebCodecs, FFmpeg, ffprobe и cwebp. [Как устроены настройки и воспроизведение](parity/VIDEO.md).
-- `npm run test:guides` обходит пошаговые уроки, проверяет переходы к элементам и назначения клавиш в обоих профилях. Для съёмки и изменения [статей](docs/ru) см. [руководство по сборке](parity/HANDBOOK.md).
-- `npm run build` создаёт автономный редактор, [снимок истории](out/History.html) и [сравнение действий](out/Actions.html) по [исходному](parity/measurements.zip) и [повторному](parity/verification.zip) прогонам. При наличии контрольных PNG и VOX собирается [просмотр девяти пар рендера](out/Comparison.html). Трассировка загружается при входе в «Рендер». Дополнительная модель шумоподавления активируется по запросу. Все ресурсы поставляются локально.
-- Весь код приложения в `src/` написан на [строгом TypeScript](parity/TYPESCRIPT.md). `npm run typecheck` проверяет типы, обращения к полям, вызовы и другие выражения. Модули из исходников загружаются напрямую. Отдельная компиляция камеры больше не нужна.
-- `npm run examples` собирает [диорамы](src/model/examples/index.ts), [маяк](src/model/beacon.ts) и [бухту](src/scene/harbor.ts) из исходников. `npm run capture:examples` создаёт изображения галереи с помощью трассировщика редактора. Для съёмки нужен Chromium с аппаратным ускорением. Готовые обложки уже есть в исходниках.
-- `npm run release` собирает [переносимый комплект](out/Voxelbox.zip) с готовыми демонстрациями и проверяет файлы по SHA-256. `npm run test:release` открывает его в пустой временной папке через Chromium без сети с аппаратным ускорением.
-- `npm run source` упаковывает только исходники, проверки с контрольными данными, сценарии, журнал и конфигурацию. При работе из архива исходников выполните `npm ci` и `npm run build`. Готовые ролики, оригинальные контрольные кадры и демонстрационные модели в папку `out/` не включаются. Они доступны в рабочем проекте и в комплекте для запуска.
+- The [editor](http://127.0.0.1:4187/), [guide](http://127.0.0.1:4187/docs) and [live development history](http://127.0.0.1:4187/parity/) are then available on your computer. Set the `PORT` variable to change the port.
+- `npm run worlds` creates the large projects, checks models and motion after exchange, and writes the [worlds archive](out/Worlds.zip). `npm run bench:worlds` measures raster frames and path tracing setup in hardware-accelerated Chromium.
+- `npm run capture:movies` records the examples in the real editor. `npm run gallery:movies` builds the offline catalog, and `npm run test:movies` checks the videos and tutorial projects. Recording needs hardware-accelerated Chromium with WebCodecs, FFmpeg, ffprobe and cwebp. [How settings and playback work](parity/VIDEO.md).
+- `npm run test:guides` goes through the walkthroughs and checks element links and key bindings in both profiles. To capture illustrations or edit the [articles](docs/ru), which are written in Russian and translated through the dictionaries, see the [build guide](parity/HANDBOOK.md).
+- `npm run build` creates the offline editor, a [history snapshot](out/History.html) and an [action comparison](out/Actions.html) from the [original](parity/measurements.zip) and [repeat](parity/verification.zip) runs. If the reference PNG and VOX files are present, it also builds a [viewer for nine render pairs](out/Comparison.html). The path tracer loads when you enter **Render**. The additional denoising model is activated on request. All resources are supplied locally.
+- All application code in `src/` is written in [strict TypeScript](parity/TYPESCRIPT.md). `npm run typecheck` checks types, property access, calls and other expressions. Source modules load directly. The camera no longer needs a separate compilation step.
+- `npm run examples` builds the [dioramas](src/model/examples/index.ts), [lighthouse](src/model/beacon.ts) and [bay](src/scene/harbor.ts) from source. `npm run capture:examples` renders the gallery images with the editor's path tracer and needs hardware-accelerated Chromium. The finished covers are already included in the sources.
+- `npm run release` builds the [portable bundle](out/Voxelbox.zip) with ready-made demos and verifies its files by SHA-256. `npm run test:release` opens it from an empty temporary folder in hardware-accelerated Chromium with no network.
+- `npm run source` packs only the sources, tests with reference data, scripts, ledger and configuration. When working from the source archive, run `npm ci` and `npm run build`. Finished videos, original reference frames and demo models are not added to `out/`. They are available in the working project and in the portable bundle.
 
-## Попробовать за несколько минут
+## Try it in a few minutes
 
-1. При старте открыт редактируемый маяк из семи слоёв. Для чистого листа выберите **Файл → Новый проект**, задайте три размера от 1 до 256. Левой кнопкой поставьте воксель на полу, затем потяните кисть. Правая кнопка вращает вид, средняя или Shift с правой сдвигает, колесо меняет масштаб.
-2. В режиме рисования нажмите **Shift + Alt + ЛКМ** по детали, чтобы выбрать её слой. Если активен другой слой, наведите курсор и посмотрите на подпись внизу. Если попытаться изменить эту деталь, над сценой появятся имя слоя и способ его выбора. В списке слоёв Shift выбирает диапазон, Ctrl/⌘ добавляет или исключает один слой. Кнопка **Весь слой** перекрашивает занятые ячейки целиком. Для двух выбранных слоёв на ней написано **2 слоя**.
-3. Нажмите **M**. Обведите область рамкой или лассо через всю глубину. Для объёма укажите два угла, при необходимости уточните Z. Выбор по цвету различает индексы, даже если их RGB совпадает. Shift дополняет, Shift + Alt вычитает. Ctrl/⌘ с перетаскиванием двигает выделенное или выбранные слои. Ctrl/⌘ + Shift разрешает две оси. Ctrl/⌘ + Shift + Alt тянет по нормали. «Покрасить» под сценой ограничено выделением. Отмена перекраски сохраняет маску.
-4. **J** открывает манипулятор на сцене. Потяните маркер, задайте точные значения или измените тип преобразования. Enter применяет черновик, Esc возвращает исходное состояние. При повороте Shift даёт шаг 5°, Shift + Alt — 15°. Вставка из буфера также ждёт подтверждения. Поля ΔX, ΔY, ΔZ задают относительный сдвиг. Для абсолютных координат выберите «Задать позицию» и укажите угол фрагмента.
+1. The editor starts with an editable lighthouse made of seven layers. For a blank canvas, choose **File → New project…** and set three dimensions from 1 to 256. Place a voxel on the floor with the left button, then drag the brush. The right button orbits the view, the middle button or Shift with the right button pans, and the wheel zooms.
+2. In drawing mode, press **Shift + Alt + LMB** on a part to select its layer. If another layer is active, hover over the part and look at the label below. If you try to change that part, the layer name and the way to select it appear above the scene. In the layer list, Shift selects a range and Ctrl/⌘ adds or removes one layer. **Whole layer** recolors every occupied cell. With two layers selected, the button reads **2 layers**.
+3. Press **M**. Outline an area with the marquee or lasso through the full depth. For a volume, specify two corners and adjust Z if needed. Color selection tells indices apart even if their RGB values match. Shift adds, and Shift + Alt subtracts. Ctrl/⌘ with dragging moves the selection or the selected layers. Ctrl/⌘ + Shift allows two axes. Ctrl/⌘ + Shift + Alt pulls along the normal. **Paint** below the scene is limited to the selection. Undoing a recolor keeps the mask.
+4. **J** opens the manipulator in the scene. Drag a handle, enter exact values or change the transform type. Enter applies the draft, and Esc restores the original state. While rotating, Shift snaps to 5° and Shift + Alt to 15°. Pasting from the clipboard also waits for confirmation. The ΔX, ΔY and ΔZ fields set a relative offset. For absolute coordinates, choose **Set position** and specify the corner of the fragment.
 
-   Для блока **B** есть флажок [«Править рамку»](parity/BOX-GIZMO.md). Квадрат на конце стрелки меняет одну сторону, сама стрелка перемещает весь блок. Shift регулирует обе стороны симметрично. Пока рамка открыта, Ctrl/⌘ + Z отменяет правку рамки. Enter применяет весь блок за один шаг.
+   The **B** box brush has an [**Edit bounds**](parity/BOX-GIZMO.md) checkbox. The square at the end of an arrow changes one side, while the arrow itself moves the whole box. Shift adjusts both sides symmetrically. While the bounds are open, Ctrl/⌘ + Z undoes a bounds edit. Enter applies the whole box in one step.
 
-5. **Tab** при фокусе на холсте переключает модель и мир. Создайте экземпляр через Shift с перетаскиванием. Войдите двойным щелчком и измените деталь. Обе ссылки покажут обновлённую геометрию. Команда «Отвязать» разделяет их. В профиле MagicaVoxel Ctrl переносит на грань другого объекта, Shift с перетаскиванием оси создаёт связанную копию. Настройки находятся в разделе «Настройки камеры → Управление → Управление объектами».
-6. **F2** включает трассировку путей. Вход из мира снимает всю сцену, вход из модели — текущую модель. В [правой панели](out/Inspector.png) потяните за сферу солнца, чтобы направить свет. Для точной настройки удерживайте Shift с начала жеста. Alt + щелчок выбирает материал, «Все» на вкладке «Материал» включает массовую правку. В «Эффектах» можно включить локальное шумоподавление OIDN на WebGPU. **PNG** сохраняет текущий результат. Клавиша 6 снимает обычный кадр PNG, Shift + 6 открывает экспорт JPEG. Повторное нажатие F2 возвращает в рабочий вид.
-7. Откройте [бухту](out/Harbor.vbox) через **Файл → Открыть** или перетащите файл. Shift + Пробел запускает анимацию. У чайки несколько форм крыльев, у парусника — ключи положения. В шкале времени доступны диапазон, редактирование ключей и экспорт кадров.
-8. **Ctrl/⌘ + S** сохраняет проект. Ctrl/⌘ + Z отменяет целый мазок или операцию, Ctrl/⌘ + Shift + Z повторяет. Цветная точка рядом с именем файла означает несохранённые изменения.
+5. With the canvas focused, **Tab** switches between the model and the world. Create an instance by dragging with Shift. Double-click to enter it and change a detail. Both references show the updated geometry. **Unlink** separates them. In the MagicaVoxel profile, Ctrl moves an object onto another object's face, and dragging an axis with Shift creates a linked copy. These settings are under **Camera settings → Control → Object control**.
+6. **F2** turns on path tracing. Entering from the world renders the whole scene, and entering from a model renders the current model. In the [right panel](out/Inspector.png), drag the sun sphere to aim the light. For fine control, hold Shift from the start of the gesture. Alt + click picks a material, and **All** on the **Material** tab enables bulk editing. **Effects** has local OIDN denoising on WebGPU. **PNG** saves the current result. The 6 key takes a regular PNG snapshot, and Shift + 6 opens JPEG export. Pressing F2 again returns to the working view.
+7. Open the [bay](out/Harbor.vbox) with **File → Open…** or drop the file onto the editor. Shift + Space starts the animation. The gull has several wing shapes, and the sailboat has position keys. The timeline lets you set a range, edit keys and export frames.
+8. **Ctrl/⌘ + S** saves the project. Ctrl/⌘ + Z undoes a whole stroke or operation, and Ctrl/⌘ + Shift + Z redoes it. A colored dot next to the file name means there are unsaved changes.
 
-### Как проверить выдавливание
+### Checking extrusion
 
-В профиле Voxelbox нажмите **A**, затем **G**. В профиле MagicaVoxel используйте **T**, затем **F**. На маяке возьмитесь за торец красного флажка и тяните вдоль стрелки. Указатель **X +4, Y 0, Z 0, +8 вокс.** означает, что два ряда удлинились каждый на четыре ячейки. Поверните камеру правой кнопкой. Стрелка изменит экранное направление вместе с гранью.
+In the Voxelbox profile, press **A**, then **G**. In the MagicaVoxel profile, use **T**, then **F**. On the lighthouse, grab the end face of the red flag and drag along the arrow. The readout **X +4, Y 0, Z 0, +8 vox.** means that two rows each grew by four cells. Orbit the camera with the right button. The arrow changes its on-screen direction together with the face.
 
-Отпустите, чтобы применить один шаг. Возврат в начало даёт ноль. Esc отменяет жест. Обычный щелчок использует «Глубину клика». Для точного вида вдоль нормали потяните вверх при добавлении и вниз при стирании. Если нужен дополнительный ряд при начале протяжки, включите **Параметры кисти → Включать слой клика**. [Как это выглядит](out/gestures/Extrusion.mp4) · [Подробная проверка](parity/EXTRUSION-QA.md).
+Release to apply a single step. Returning to the start gives zero. Esc cancels the gesture. A plain click uses **Click depth**. When looking exactly along the normal, drag up to add and down to erase. If you need an extra row at the start of a drag, turn on **Brush settings → Include clicked layer**. [See it in action](out/gestures/Extrusion.mp4) · [Detailed check](parity/EXTRUSION-QA.md).
 
-Кнопка **?** открывает поиск команд и настройку клавиш. По умолчанию действует раскладка Voxelbox. Для привычных клавиш T/R/G, V/F/B/L/C/P, M/N и зеркал 1/2/3 выберите профиль **MagicaVoxel**. Некоторые сочетания перехватывает браузер. На сенсорном экране короткое касание применяет инструмент, жест двумя пальцами перемещает и приближает вид. Для непрерывного мазка включите «Рисовать пальцем».
+The **?** button opens command search and key bindings. The Voxelbox layout is the default. For the familiar T/R/G, V/F/B/L/C/P and M/N keys and 1/2/3 mirrors, choose the **MagicaVoxel** profile. The browser intercepts some shortcuts. On a touchscreen, a short tap applies the tool, and a two-finger gesture pans and zooms the view. For a continuous stroke, turn on **Draw with your finger**.
 
-Во вкладке «Палитра» потяните ползунок **H** под полной сеткой цветов. На маяке изменится цвет крыши и полос башни. Escape до отпускания отменяет правку. В режиме **Мир** команда **Перекрасить слой** меняет занятые ячейки всех видимых моделей этого слоя. Если только одна из двух связанных моделей находится на слое, команда изолирует её, а отмена возвращает связь. В меню дерева команда **Подогнать по вокселям** убирает пустые поля сразу у нескольких объектов без смещения их содержимого.
+On the **Palette** tab, drag the **H** slider below the full color grid. On the lighthouse, the roof and the tower stripes change color. Pressing Escape before you release cancels the edit. In **World** mode, **Recolor layer** changes the occupied cells of every visible model on that layer. If only one of two linked models is on the layer, the command isolates it, and undo restores the link. In the tree menu, **Resize to voxels** trims empty margins from several objects at once without moving their contents.
 
-[![Сцена с парусником и чайками](out/World.png)](out/Harbor.vbox)
+[![A scene with a sailboat and gulls](out/World.png)](out/Harbor.vbox)
 
-## Сценарии и форматы
+## Workflows and formats
 
-| Задача | Где искать |
+| Task | Where to look |
 |---|---|
-| Слои, инструменты, виды, клавиши и черновики | [Рабочее пространство](parity/UX.md), [композиция](parity/DESIGN-02.md), [проверка раскладки](parity/DESIGN-04.md), [поведение при запрете](parity/DESIGN-06.md) и [слияние слоёв](parity/MERGE.md) |
-| Точный поворот, повтор и настройка границ | [Кольцо и трекбол](parity/ROTATION.md) · [Узор и обрезка](parity/WRAP.md) |
-| Несколько цветов, градиенты, HSV и материалы | [Палитра](parity/PALETTE.md) |
-| Объекты, группы, штампы, булевы операции | [Мир](parity/WORLD.md) и [модель сцены](parity/SCENE.md) |
-| Ключи, импорт спрайтов, циклы и экспорт | [Шкала времени](parity/TIMELINE.md) |
-| Параметры света, оптика, материалы и фото | [Правая панель](parity/DESIGN-12.md) · [Трассировка](parity/RENDER.md) · [Разреженная упаковка](parity/SPARSE.md) · [OIDN](parity/OIDN.md) |
-| Командная строка F1, фильтры, GLSL | [Команды](parity/COMMANDS.md) · [Кисти](parity/BRUSH-COMMANDS.md) · [Библиотека GLSL](parity/SHADERS.md) |
-| Поиск работ, копии, история и корзина | [Локальная библиотека](parity/PROJECTS.md) |
-| Проект, материалы, камера, палитра, извлечение сохранившихся данных | [Компоненты](parity/COMPONENTS.md) |
-| Добавить внешний проект целиком или по частям | [Импорт сцены](parity/IMPORT-SCENE.md) |
-| VOX 150 и 200, слои, ссылки и ключи | [Бинарный формат](parity/VOX.md) · [Проверка в Win64](parity/NATIVE.md) |
-| OBJ, PLY, QB, XRAW, SLAB6, спрайты, срезы, XYZ | [Обзор](parity/EXCHANGE.md) · [Профиль MagicaVoxel](parity/MESH.md) · [Текстурный OBJ](parity/OBJ-IMPORT.md) |
+| Layers, tools, views, keys and drafts | [Workspace](parity/UX.md), [composition](parity/DESIGN-02.md), [layout check](parity/DESIGN-04.md), [behavior when an action is blocked](parity/DESIGN-06.md) and [merging layers](parity/MERGE.md) |
+| Precise rotation, repetition and boundary settings | [Ring and trackball](parity/ROTATION.md) · [Pattern and crop](parity/WRAP.md) |
+| Multiple colors, gradients, HSV and materials | [Palette](parity/PALETTE.md) |
+| Objects, groups, stamps, Boolean operations | [World](parity/WORLD.md) and [scene model](parity/SCENE.md) |
+| Keys, sprite import, loops and export | [Timeline](parity/TIMELINE.md) |
+| Light settings, optics, materials and photos | [Right panel](parity/DESIGN-12.md) · [Path tracing](parity/RENDER.md) · [Sparse packing](parity/SPARSE.md) · [OIDN](parity/OIDN.md) |
+| F1 command line, filters, GLSL | [Commands](parity/COMMANDS.md) · [Brushes](parity/BRUSH-COMMANDS.md) · [GLSL library](parity/SHADERS.md) |
+| Finding projects, backups, history and trash | [Local library](parity/PROJECTS.md) |
+| Project, materials, camera, palette, recovering saved data | [Components](parity/COMPONENTS.md) |
+| Adding all or part of an external project | [Scene import](parity/IMPORT-SCENE.md) |
+| VOX 150 and 200, layers, references and keys | [Binary format](parity/VOX.md) · [Win64 check](parity/NATIVE.md) |
+| OBJ, PLY, QB, XRAW, SLAB6, sprites, slices, XYZ | [Overview](parity/EXCHANGE.md) · [MagicaVoxel profile](parity/MESH.md) · [Textured OBJ](parity/OBJ-IMPORT.md) |
 
-**Сохраняйте исходник в `.vbox`.** В нём остаются скрытые и перекрытые воксели локальных слоёв, граф мира, палитра, материалы, камера, ключи и библиотека штампов. Читаются также старые проекты первой версии. [Beacon.vox](out/Beacon.vox) показывает плоский обмен VOX 150. [Harbor.vox](out/Harbor.vox) передаёт объекты, группы, слои мира и ключи в VOX 200. Локальные слои каждой модели в VOX сводятся к видимой композиции. Часть настроек освещения переносится приближённо.
+**Keep your master file in `.vbox`.** It preserves hidden and covered voxels in local layers, the world graph, palette, materials, camera, keys and stamp library. Older version 1 projects can also be opened. [Beacon.vox](out/Beacon.vox) shows flat VOX 150 exchange. [Harbor.vox](out/Harbor.vox) carries objects, groups, world layers and keys in VOX 200. In VOX, the local layers of each model are flattened to the visible composition. Some lighting settings are transferred approximately.
 
-Для обмена анимацией после повторного сохранения в оригинале есть опция **Экспорт → Настроить VOX → Сохранить частоту кадров в заметке 32**. Она использует свободную последнюю заметку. В стандартном VOX MagicaVoxel может убрать частоту из META. [Проверенный VOX с 24 кадрами/с](out/Harbor-24.vox) · [Условия обмена](parity/ANIM-09.md).
+To exchange animation after saving again in the original application, use **Export → VOX settings… → Maintain frame rate in note 32**. It uses the last note if it is free. In a standard VOX file, MagicaVoxel may remove the frame rate from META. [Verified 24 fps VOX](out/Harbor-24.vox) · [Exchange conditions](parity/ANIM-09.md).
 
-Для OBJ с текстурной палитрой выберите **Экспорт → Другие форматы → Поверхность · OBJ → Профиль → MagicaVoxel** или введите в F1 `o obj`. Сохраните ZIP с OBJ, MTL и PNG. Его можно сразу перетащить обратно в редактор. Настройки масштаба, осей и разбиения граней приведены в [сверке с Win64](parity/MESH.md).
+For an OBJ with a texture palette, choose **Export → Other formats… → Surface · OBJ → Profile → MagicaVoxel**, or type `o obj` in F1. Save the ZIP with the OBJ, MTL and PNG. You can drop it straight back into the editor. Scale, axis and face splitting settings are listed in the [Win64 comparison](parity/MESH.md).
 
-[![Интерфейс рендера. По ссылке — готовый кадр с 1024 выборками на пиксель](out/Renderer.png)](out/Harbor.png)
+[![The render interface. The link opens a finished frame with 1024 samples per pixel](out/Renderer.png)](out/Harbor.png)
 
-## Разработка и проверка
+## Development and testing
 
 ```sh
 npm test
@@ -141,12 +145,12 @@ npm run test:offline
 node scripts/flow.mjs --check
 ```
 
-Для собственного Chromium задайте `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Проверки тестовой страницы запускают временный сервер на свободном локальном порту. Набор для нескольких движков описан [отдельно](parity/BROWSERS.md). Контрольные замеры и воспроизводимые модели приведены в [отчёте о производительности](parity/PERFORMANCE.md).
+To use your own Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The page tests start a temporary server on a free local port. The multi-engine suite is described [separately](parity/BROWSERS.md). Reference measurements and reproducible models are in the [performance report](parity/PERFORMANCE.md).
 
-- [Схема зависимостей, команды и память](parity/ARCHITECTURE.md). Отдельные тесты проверяют границы модели, сессии и сцены, отсутствие DOM в ядре и отложенную загрузку трассировки.
-- [Миграция TypeScript](parity/TYPESCRIPT.md) и [независимое ревью](parity/TS-REVIEW.md).
-- [Нативные проверки в MagicaVoxel](parity/NATIVE.md), [большие грани](parity/FACE-PERF.md), [чтение](parity/FILE-PERF.md) и [сохранение](parity/SAVE-PERF.md) в фоновом потоке. Для испытаний на Metal используйте `npm run bench:face`, `npm run bench:latency`, `npm run test:oidn` и `node --test test/render-photo-metal.mjs`.
-- [Индекс задач и событий](parity/INDEX.md) и [порядок передачи](parity/WORKFLOW.md). Восстановить состояние после события 100 можно командой `node scripts/flow.mjs --at 100`.
-- [Результаты приёмки](parity/QA.md), [матрица сценариев](parity/COVERAGE.md) и [повторная проверка продукта](parity/QA-11.md). Ориентир — [MagicaVoxel 0.99.7.2](https://ephtracy.github.io/mv_main.html). Приёмка относится к конкретным действиям и результатам измерений. Полное совпадение во всех конфигурациях не установлено.
+- [Dependency diagram, commands and memory](parity/ARCHITECTURE.md). Separate tests check the boundaries between model, session and scene, the absence of the DOM in the core, and lazy loading of the path tracer.
+- [TypeScript migration](parity/TYPESCRIPT.md) and [independent review](parity/TS-REVIEW.md).
+- [Native checks in MagicaVoxel](parity/NATIVE.md), [large faces](parity/FACE-PERF.md), and [reading](parity/FILE-PERF.md) and [saving](parity/SAVE-PERF.md) in a background thread. For tests on Metal, use `npm run bench:face`, `npm run bench:latency`, `npm run test:oidn` and `node --test test/render-photo-metal.mjs`.
+- [Task and event index](parity/INDEX.md) and [handoff process](parity/WORKFLOW.md). To restore the state after event 100, run `node scripts/flow.mjs --at 100`.
+- [Acceptance results](parity/QA.md), [scenario matrix](parity/COVERAGE.md) and [product recheck](parity/QA-11.md). The reference is [MagicaVoxel 0.99.7.2](https://ephtracy.github.io/mv_main.html). Acceptance applies to specific actions and measurements. A full match in every configuration has not been established.
 
-[Исходные спецификации прототипа](specs/README.md) сохранены как история предыдущего этапа.
+The [original prototype specifications](specs/README.md) are kept as a record of the previous stage.

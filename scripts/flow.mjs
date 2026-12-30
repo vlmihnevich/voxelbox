@@ -22,7 +22,7 @@ try {
   if (task === "--json") console.log(JSON.stringify(events, null, 2));
   else if (task === "--at") {
     const n = Number(type);
-    if (!Number.isInteger(n) || n < 0 || n > events.length) throw Error("Номер события вне диапазона");
+    if (!Number.isInteger(n) || n < 0 || n > events.length) throw Error("Event number out of range");
     console.log(summaryFor(replay(events, n)));
   } else {
     if (task && task !== "--check") {
@@ -36,14 +36,14 @@ try {
       console.log(line);
     }
     const markers = /<!-- state -->[\s\S]*?<!-- \/state -->/;
-    if (!markers.test(md)) throw Error("В индексе нет границ сводки");
+    if (!markers.test(md)) throw Error("The index has no summary markers");
     const next = md.replace(
       markers,
       () => "<!-- state -->\n" + summaryFor(state) + "\n<!-- /state -->",
     );
     if (task === "--check") {
-      if (next !== md) throw Error("Сводка устарела");
-      console.log(state.size + " задач, " + events.length + " событий");
+      if (next !== md) throw Error("The summary is out of date");
+      console.log("Tasks: " + state.size + ", events: " + events.length);
     } else {
       writeFileSync(path + ".tmp", next);
       renameSync(path + ".tmp", path);

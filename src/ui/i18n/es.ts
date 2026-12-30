@@ -1142,7 +1142,7 @@ const messages: Catalog = {
   "Снимите блокировку слоёв в модели основы.": "Elimine la restricción de capas en el modelo base.",
   "Резец не меняет выбранные основы.": "El cincel no modifica las bases elegidas.",
   "Выбранные объекты не пересекаются.": "Los objetos seleccionados no se superponen.",
-  "· результат": "· El resultado",
+  "· результат": "· resultado",
   "Для разделения слоёв нужна одна статичная модель.":
     "Para separar las capas, se necesita un modelo estático.",
   "В примере есть пустой слой «": "En el ejemplo, existe una capa vacía «",
@@ -1198,8 +1198,8 @@ const messages: Catalog = {
   "Неоновый меридиан": "Meridiano de neón",
   Фрагмент: "Fragmento",
   "В сцене не может быть больше 100 000 узлов.": "La escena no puede contener más de 100 000 nodos.",
-  "· ссылка": "· Enlace",
-  "· копия": "· Copia",
+  "· ссылка": "· enlace",
+  "· копия": "· copia",
   "В одной из моделей заблокирован видимый слой.":
     "En uno de los modelos, está bloqueado el canal visual.",
   "Проверьте индекс и область перекраски.": "Verifique el índice y el área de repintado.",
@@ -2481,7 +2481,7 @@ const messages: Catalog = {
   "Переименовать проект": "Cambiar el nombre del proyecto",
   "Новое название в библиотеке": "Nuevo nombre en la biblioteca",
   "Проект переименован": "El proyecto ha sido renombrado",
-  "— предыдущая версия": "— la versión anterior",
+  "— предыдущая версия": "— versión anterior",
   "Удалить навсегда?": "¿Eliminar definitivamente?",
   "» и его предыдущая версия будут удалены из браузера. Отменить это действие нельзя.":
     "» Y su versión anterior también serán eliminados del navegador. No se puede deshacer esta acción.»",

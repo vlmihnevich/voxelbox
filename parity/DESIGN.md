@@ -1,44 +1,44 @@
-# Voxelbox. Рабочее пространство художника
+# Voxelbox. The artist's workspace
 
-> Это снимок на момент проверки. Для текущего состояния откройте [матрицу сценариев](COVERAGE.md), [итоговую приёмку](QA.md) и [сверку в MagicaVoxel](NATIVE.md).
+> This is a snapshot at the time of the check. For the current state, open the [scenario matrix](COVERAGE.md), the [final acceptance](QA.md) and the [comparison in MagicaVoxel](NATIVE.md).
 
-Задача [DESIGN-01](INDEX.md) от 28 декабря 2026 года. Эта страница описывает новую компоновку. [Сценарии инструментов](UX.md), [цвет](PALETTE.md), [мир](WORLD.md) и [рендер](RENDER.md) описаны отдельно.
+Task [DESIGN-01](INDEX.md) of December 28, 2026. This page describes the new layout. [Tool scenarios](UX.md), [color](PALETTE.md), [world](WORLD.md) and [render](RENDER.md) are described separately.
 
-## Как устроено рабочее место
+## How the workplace is arranged
 
-В прежнем варианте пять похожих строк вверху левой колонки занимали место самой кисти. За ними шли девять плиток, несколько рядов X, Y, Z и команды слоя. На 1440×900 при высоте инспектора 820 px его содержимое занимало 1084 px. Переключение режимов, нажатие команды и изменение свойства выглядели почти одинаково.
+In the previous version, five similar rows at the top of the left column took up the space of the brush itself. They were followed by nine tiles, several rows of X, Y, Z and layer commands. At 1440×900 with an inspector height of 820 px, its content occupied 1084 px. Switching modes, pressing a command and changing a property looked almost the same.
 
-Три пробы на одном ракурсе маяка сравнивали ряд действий внутри инспектора, отдельную полосу по центру сцены и вертикальную полосу у края модели. В двух следующих итерациях сравнили сплошную строку с отдельными группами и кнопку переменной ширины с фиксированными целями. В результате у действия есть своё место над сценой. Размер соседних кнопок при смене инструмента сохраняется. Слева от модели видно, какой отпечаток будет у следующего штриха, справа находятся цвет и цель.
+Three probes on one camera angle of the lighthouse compared a row of actions inside the inspector, a separate strip in the center of the scene and a vertical strip at the edge of the model. In the next two iterations a continuous row was compared with separate groups, and a variable-width button with fixed targets. As a result, an action has its own place above the scene. The size of neighboring buttons is preserved when the tool changes. To the left of the model you can see what footprint the next stroke will have, on the right are color and target.
 
-| Зона | Действие художника | Обратная связь |
+| Zone | Artist's action | Feedback |
 |---|---|---|
-| Верхняя строка | Открыть проект, сменить режим, отменить правку, показать время или сохранить | Активный режим подчёркнут. Точка у имени сообщает об изменениях. |
-| Сцена | Выбрать действие. Сменить проекцию или отображение | Мятная заливка выделяет активное действие. При наведении и клавиатурном фокусе появляется название с клавишей текущего профиля. |
-| Левый инспектор | Изменить форму, радиус, глубину, маску, симметрию | У форм объёмные пиктограммы. При выделении или размещении открываются команды трансформации. Размер модели виден в свёрнутой строке. |
-| Палитра | Выбрать индекс, поставить оттенок, насыщенность и яркость, открыть точный ввод по HEX | Полосы связывают соседние оттенки в ряду. Изменение HSV во время перетаскивания видно на образце. Отпускание записывает одну команду для выбранных индексов. |
-| Слои и объекты | Найти часть модели, скрыть, заблокировать, переименовать, выбрать другой объект | В строке видны миниатюра, имя и число вокселей. Операции над содержимым подписаны отдельно от структурных кнопок. |
-| Мир | Работать с деревом, положением и выравниванием | Действия мира занимают место кисти. В правой колонке видны слои сцены. Библиотека штампов открывается в заголовке сцены. |
-| Рендер | Настроить свет и камеру слева, затем назначить материал индексу справа | На вкладке материала восемь отрендеренных образцов. Связь с цветом видна по индексу и плашке. |
+| Top bar | Open a project, switch mode, undo an edit, show the timeline or save | The active mode is underlined. A dot next to the name signals changes. |
+| Scene | Choose an action. Change projection or display | A mint fill highlights the active action. On hover and keyboard focus, the name appears with the key of the current profile. |
+| Left inspector | Change shape, radius, depth, mask, symmetry | Shapes have 3D icons. During selection or placement, transform commands open. The model size is visible in the collapsed row. |
+| Palette | Choose an index, set hue, saturation and brightness, open precise HEX input | Strips connect neighboring shades in a row. The HSV change during dragging is visible on the swatch. Releasing records one command for the selected indices. |
+| Layers and objects | Find a part of the model, hide, lock, rename, choose another object | A row shows a thumbnail, name and voxel count. Operations on contents are labeled separately from structural buttons. |
+| World | Work with the tree, position and alignment | World actions take the brush's place. The right column shows the scene layers. The stamp library opens in the scene header. |
+| Render | Set up light and camera on the left, then assign a material to an index on the right | The material tab has eight rendered samples. The link to color is visible by the index and chip. |
 
-## Правила для следующих изменений
+## Rules for future changes
 
-1. Сохраняйте единый экземпляр контрола и его доступное имя. [Расположение панелей](../src/ui/docks.ts) перемещает существующие узлы DOM. Для панели рендера дождитесь создания самого модуля. У смены вкладки и масштаба интерфейса нет команды в истории документа.
-2. Используйте мятный акцент для активного состояния, фокуса или подтверждения. Буквы осей дублируют цветовое различие. Обычные пиктограммы рисуются на сетке 24, объёмные кисти на сетке 32 с одной схемой света. Редактируйте [общий набор знаков](../src/ui/icons.ts). Для основной подписи используйте локальный Golos Text, для значений и клавиш цифры фиксированной ширины. [Лицензия OFL](../src/ui/fonts/OFL.txt) хранится рядом со шрифтом.
-3. В форме оставляйте только параметры текущего действия. Для редко нужной команды предусмотрите раскрытие и короткое резюме состояния. Важные действия, например применение размещения, должны быть доступны даже при прокрутке инспектора. Вторичный текст в строке состояния исчезает при нажатии, сохраняя исходное сообщение операции.
-4. На рабочем столе при ширине окна от 991 px и области сцены от 720×470 действия находятся над сценой. При нехватке места те же кнопки возвращаются в инспектор. На телефоне у вкладок общая область под видом. Переходы между ними сохраняют размер сцены. Поля материала на таком экране находятся вместе с настройками рендера.
-5. При настройке [ползунков HSV](../src/ui/color-strip.ts) разделяйте образец и запись в документ. У серого можно выставить оттенок перед насыщенностью, у чёрного сохранить насыщенность до изменения яркости. Проверяйте выбор группы индексов, точный HEX и откат. Для [миниатюр](../src/ui/layer-previews.ts) сохраняйте отложенную обработку видимых строк без новых контекстов WebGL.
+1. Keep a single instance of a control and its accessible name. [Panel placement](../src/ui/docks.ts) moves existing DOM nodes. For the render panel, wait for the module itself to be created. Tab switching and interface scale have no command in the document history.
+2. Use the mint accent for active state, focus or confirmation. Axis letters duplicate the color distinction. Regular icons are drawn on a 24 grid, 3D brushes on a 32 grid with a single lighting scheme. Edit the [shared glyph set](../src/ui/icons.ts). Use the local Golos Text for the main labels, and fixed-width digits for values and keys. The [OFL license](../src/ui/fonts/OFL.txt) is stored next to the font.
+3. Keep only the parameters of the current action in a form. For a rarely needed command, provide a disclosure and a short state summary. Important actions, such as applying a placement, must be accessible even when the inspector is scrolled. Secondary text in the status bar disappears on click, keeping the original operation message.
+4. On desktop, with a window width from 991 px and a scene area from 720×470, actions are above the scene. When space is short, the same buttons return to the inspector. On a phone, the tabs share an area below the view. Switching between them keeps the scene size. Material fields on such a screen are together with the render settings.
+5. When tuning the [HSV sliders](../src/ui/color-strip.ts), separate the swatch from writing to the document. For gray you can set the hue before saturation, for black keep the saturation until brightness changes. Check selection of an index group, exact HEX and rollback. For [thumbnails](../src/ui/layer-previews.ts), keep the deferred processing of visible rows without new WebGL contexts.
 
-## Проверка и границы
+## Verification and boundaries
 
-Для визуальной проверки запустите `npm run dev`, затем `npm run inspect -- 1440x900 capture-model '#modes [data-mode=world]' capture-world '#modes [data-mode=render]' wait-1200 capture-render`. Сценарий сохраняет снимки в `/private/tmp`. Повторите для 1280×720 и 390×844. Для проверки своего изменения сравнивайте один ракурс и одинаковую палитру.
+For visual verification, run `npm run dev`, then `npm run inspect -- 1440x900 capture-model '#modes [data-mode=world]' capture-world '#modes [data-mode=render]' wait-1200 capture-render`. The scenario saves screenshots to `/private/tmp`. Repeat for 1280×720 and 390×844. To check your own change, compare the same camera angle and the same palette.
 
-Пройдены два набора интеграционных проверок Chromium. Во втором повторены затронутые сценарии первого набора после доработки подсказок и мира. Складывать числа как количество уникальных тестов нельзя.
+Two sets of Chromium integration checks passed. The second repeated the affected scenarios of the first set after refining the tooltips and the world. The numbers cannot be added up as a count of unique tests.
 
 ```sh
 node --test --test-concurrency=1 test/browser/{layout,workspace,touch,timeline,world-tools,render,palette,window,palette-notes,manipulation}.test.js
 node --test --test-concurrency=1 test/browser/{world-tools,touch,workspace,layout,window}.test.js test/editor-browser.mjs
 ```
 
-- Первый набор прошёл 38 из 38 проверок, второй 17 из 17. При ранней проверке нашлись промах в центре пустой сцены и перекрытие меню отображения палитрой. После исправлений повторно проверены оба сценария.
-- В отдельных прогонах проверены ширины от 320 до 1920 px, длинное имя слоя, пустой проект, кисть, выделение, размещение, ползунки, точный ввод цвета, время, скрытие панелей, объекты, мир и рендер. Для кнопки «Покрасить» показаны P и G в разных профилях. Chromium подтвердил Golos Text для кириллицы. На 1024×600 и 1024×650 видны команды слоёв и объектов. На 320×640 палитра и HSV помещаются в свою область высотой 243 px.
-- Браузерная эмуляция сенсорного ввода оставляет открытой проверку удобства на реальном телефоне. При большом масштабе интерфейса или раскрытии дополнительных секций сохраняется вертикальная прокрутка. Для слоя свыше 65 536 вокселей миниатюра использует общую рамку модели, чтобы избежать полного обхода объёма для расчёта границ. Пресеты показывают пример освещения. Внешний вид материала в проекте зависит от его окружения и индекса.
+- The first set passed 38 of 38 checks, the second 17 of 17. An early check found a miss at the center of an empty scene and the display menu being covered by the palette. After the fixes both scenarios were rechecked.
+- Separate runs checked widths from 320 to 1920 px, a long layer name, an empty project, brush, selection, placement, sliders, precise color input, timeline, hiding panels, objects, world and render. For the "Paint" button, P and G are shown in different profiles. Chromium confirmed Golos Text for Cyrillic. At 1024×600 and 1024×650, layer and object commands are visible. At 320×640, the palette and HSV fit in their own 243 px high area.
+- Browser emulation of touch input leaves the check of usability on a real phone open. At a large interface scale or with additional sections expanded, vertical scrolling remains. For a layer of more than 65,536 voxels, the thumbnail uses the overall model box to avoid a full traversal of the volume to compute bounds. Presets show an example of lighting. The look of a material in the project depends on its surroundings and index.

@@ -1,36 +1,36 @@
-# GAP-09 и GAP-10 · Сборки и булевы операции в мире
+# GAP-09 and GAP-10 · Assemblies and boolean operations in World
 
-[Остаток работ](GAPS.md) · [Методика REF-06](REF-06.md) · [Таблица 79 пар](REF-06-results.md) · [Инструменты мира](WORLD.md)
+[Remaining work](GAPS.md) · [REF-06 methodology](REF-06.md) · [Table of 79 pairs](REF-06-results.md) · [World tools](WORLD.md)
 
-29 декабря 2026 года. Изменения действуют в профиле MagicaVoxel. В профиле Voxelbox прежние результаты сохранены. Профиль передаётся в `Objects.magic` и в параметр `magic` функции `combineObjects`, сцена от интерфейса не зависит.
+December 29, 2026. The changes apply in the MagicaVoxel profile. In the Voxelbox profile the previous results are preserved. The profile is passed to `Objects.magic` and to the `magic` parameter of the `combineObjects` function; the scene does not depend on the interface.
 
-## Опора сборки
+## Assembly anchor
 
-Сборкой считаются несколько выбранных корней или одна группа. По каждой оси опора равна `min + floor(размер / 2)` общей рамки. Одиночная модель сохраняет собственную опору.
+An assembly is several selected roots or one group. On each axis the anchor equals `min + floor(size / 2)` of the common bounding box. A single model keeps its own anchor.
 
-| Действие | Результат в профиле MagicaVoxel |
+| Action | Result in the MagicaVoxel profile |
 |---|---|
-| G, `omove g`, «На пол» | Общая рамка встаёт на Z = 0, взаимные высоты сохраняются |
-| `set opos_x`, поле координаты, «Обнулить» | Сборка сдвигается целиком. Поле и запрос `opos_x` показывают опору |
-| `orot`, `oflip`, клавиши и кнопки | Опора остаётся на месте. Четыре поворота и два отражения возвращают исходные позы при любой чётности |
-| `oalign … 0` | Опоры рамок деталей совпадают с опорой общей рамки |
-| Ctrl+V, `opaste`, «Вставить» | Вставка на месте, в том числе при переходе в другую группу |
+| G, `omove g`, "To floor" | The common box is placed at Z = 0, relative heights are preserved |
+| `set opos_x`, coordinate field, "Reset" | The assembly shifts as a whole. The field and the `opos_x` query show the anchor |
+| `orot`, `oflip`, keys and buttons | The anchor stays in place. Four rotations and two mirrorings restore the original poses for any parity |
+| `oalign … 0` | The box anchors of the parts coincide with the anchor of the common box |
+| Ctrl+V, `opaste`, "Paste" | Paste in place, including when moving into another group |
 
-Команды `object rot`, `object flip` и `object subtract` принадлежат словарю Voxelbox и всегда работают по его правилам.
+The `object rot`, `object flip` and `object subtract` commands belong to the Voxelbox vocabulary and always follow its rules.
 
-## Вычитание, замена, пересечение
+## Subtraction, replacement, intersection
 
-- `osub` и `orep` применяют отмеченные резцы к каждой выбранной основе. Основа сохраняет узел, имя, слой сцены, родителя, позу и её ключи. Слои модели сохраняются, скрытые не меняются. Затем резцы удаляются, если не включено «Оставить операнды».
-- Основа получает собственную геометрию. Связанный с ней экземпляр вне выбора не меняется. Если форма менялась по кадрам, остаётся форма текущего кадра, как и в прежних булевых операциях.
-- В списке «Основа» есть пункт «Все основы». Можно выбрать и одну.
-- При нескольких резцах на одной ячейке цвет даёт верхний в дереве.
-- Без резца сцена не меняется, выводится подсказка. Так же обрабатываются блокировка, скрытый операнд и отсутствие пересечения.
-- Пересечение получает общий габарит всех рамок и цвет верхней детали.
-- Каждая операция отменяется одним шагом.
+- `osub` and `orep` apply the marked cutters to each selected base. A base keeps its node, name, scene layer, parent, pose and its keys. Model layers are preserved, hidden ones do not change. The cutters are then deleted unless "Keep operands" is enabled.
+- A base gets its own geometry. A linked instance outside the selection does not change. If the shape varied across frames, the shape of the current frame remains, as in the previous boolean operations.
+- The "Base" list has an "All bases" item. A single one can also be chosen.
+- With several cutters on one cell, the color comes from the one highest in the tree.
+- Without a cutter the scene does not change and a hint is shown. A lock, a hidden operand and a missing intersection are handled the same way.
+- Intersection gets the common extent of all boxes and the color of the top part.
+- Each operation is undone in one step.
 
-## Проверка
+## Verification
 
-[Тест](../test/world-parity.test.js) читает входы и сохранения из `measurements.zip`, выполняет команды, экспортирует VOX и сравнивает его с файлами оригинала. В профиле MagicaVoxel совпали 21 из 21 случаев мира, прежде расходились 13. В профиле Voxelbox все 21 результат совпали с прежними сохранениями. Отдельно проверены восемь сочетаний чётности по трём осям, вложенная группа, ключи, повёрнутый родитель, связи, слои модели, блокировки и отмена.
+The [test](../test/world-parity.test.js) reads inputs and saves from `measurements.zip`, runs the commands, exports VOX and compares it with the files of the original. In the MagicaVoxel profile 21 of 21 World cases matched, where 13 differed before. In the Voxelbox profile all 21 results matched the previous saves. Also checked separately: eight parity combinations across three axes, a nested group, keys, a rotated parent, links, model layers, locks and undo.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test test/world-parity.test.js
@@ -38,10 +38,10 @@ d=$(mktemp -d)
 node test/reference/paired-actions.mjs world-replay "$d"
 ```
 
-После интеграции выполнен `world-replay` с настоящими кнопками, F1, клавишей G, отметкой резца и экспортом VOX через новое меню. Все 21 пары совпали, включая размеры и положение объектов. [Сравнить опускание сборки](../out/Actions.html#QGroupGroundKey).
+After integration, `world-replay` was run with the real buttons, F1, the G key, cutter marking and VOX export through the new menu. All 21 pairs matched, including object sizes and positions. [Compare lowering an assembly](../out/Actions.html#QGroupGroundKey).
 
-## Чего эталон не показывает
+## What the reference does not show
 
-- Поворот одной выбранной группы и сборки с разной чётностью сторон в плоскости поворота. Принято сохранение той же опоры.
-- Рамка пересечения при пустых полях внутри моделей. Принято пересечение рамок, а не обрезка по занятым ячейкам.
-- Поведение резца, который не задевает ни одну основу, и основы с ключами формы.
+- Rotating one selected group, and an assembly with sides of different parity in the rotation plane. Keeping the same anchor was adopted.
+- The intersection box when there are empty margins inside the models. Intersection of the boxes was adopted, not trimming to occupied cells.
+- The behavior of a cutter that touches none of the bases, and of bases with shape keys.

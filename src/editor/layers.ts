@@ -1,3 +1,4 @@
+import { names, shownName } from "../model/names.ts";
 import { halve } from "./grid-transform.ts";
 import { isList } from "../model/values.ts";
 import { mapVec3, VoxelVolume, validSize, type Point } from "../model/volume.ts";
@@ -142,8 +143,8 @@ export abstract class LayerSession extends History<VoxelDocument> {
   addLayer(copy = false) {
     const layers = this.doc.layers;
     const fresh = copy
-      ? this.targets.map((l) => layer(l.name + " — копия", l.volume.clone()))
-      : [layer("Слой " + (layers.length + 1), new VoxelVolume(this.doc.size))];
+      ? this.targets.map((l) => layer(shownName(l) + names().layerCopy, l.volume.clone()))
+      : [layer(names().layer + " " + (layers.length + 1), new VoxelVolume(this.doc.size))];
     const after = copy ? (this.targets.at(-1) ?? this.active) : this.active;
     return this.setLayers(
       layers.toSpliced(layers.indexOf(after) + 1, 0, ...fresh),

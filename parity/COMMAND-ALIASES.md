@@ -1,47 +1,47 @@
-# Команды меню в F1
+# Menu commands in F1
 
-[CLI-12](INDEX.md) · [Справочник консоли](COMMANDS.md)
+[CLI-12](INDEX.md) · [Console reference](COMMANDS.md)
 
-## Управление панелями
+## Panel control
 
-| Введите в F1 | Результат |
+| Enter in F1 | Result |
 |---|---|
-| `ui dpi` | Переключает «Высокое разрешение» рабочего вида. Используется плотность экрана с пределом 2. Масштаб интерфейса и параметры ОС остаются прежними. |
-| `set ui/scene.ruler` | Показывает или скрывает линейку камеры. |
-| `set ui/scene.cube` | Переключает «Куб видов» и «Скрыть». Если выбраны оси, первое нажатие покажет куб. |
-| `set option_import patt_match` | Переключает «Подобрать близкие цвета при открытии набора» в библиотеке штампов. Выбор файлов остаётся отдельным действием. |
-| `set pt_mtl _trans` | Читает `pt_trans` активного материала. Доступно для стекла и смеси. |
-| `set pt_mtl _trans 0.6` | Задаёт коэффициент пропускания. Диапазон от 0 до 1. Действует та же область редактирования материалов, что и для `set pt_trans 0.6`. |
+| `ui dpi` | Toggles "High resolution" of the working view. The screen density is used, capped at 2. The interface scale and OS settings stay the same. |
+| `set ui/scene.ruler` | Shows or hides the camera ruler. |
+| `set ui/scene.cube` | Toggles "View cube" and "Hide". If axes are selected, the first press shows the cube. |
+| `set option_import patt_match` | Toggles "Select similar colors when opening a set" in the stamp library. Choosing files remains a separate action. |
+| `set pt_mtl _trans` | Reads `pt_trans` of the active material. Available for glass and blend. |
+| `set pt_mtl _trans 0.6` | Sets the transmission coefficient. Range from 0 to 1. The same material editing scope applies as for `set pt_trans 0.6`. |
 
-Первые четыре переключателя выполняйте по одному. Они не создают шаг истории документа. Приложение запоминает видимость линейки и выбор куба в локальных настройках браузера. Изменение материала можно сочетать с другими правками. Например, `set pt_mtl_t glass | set pt_mtl _trans 0.6` назначает стекло и задаёт пропускание за один шаг Undo. При ошибке отменяется вся строка.
+Run the first four toggles one at a time. They do not create a document history step. The application remembers ruler visibility and the cube choice in local browser settings. A material change can be combined with other edits. For example, `set pt_mtl_t glass | set pt_mtl _trans 0.6` assigns glass and sets transmission in one Undo step. On an error the whole line is rolled back.
 
-## Импорт спрайтов
+## Sprite import
 
-Введите `i "<drop>" | opack loop`. Откроется выбор файлов для импорта кадров анимации. Кавычки вокруг `<drop>` необязательны. Для листа спрайтов укажите число столбцов и рядов. Настройте шаг ключей и частоту кадров. Кнопка «Создать проект» открывает кадры в **новом проекте** с циклическим воспроизведением. Если в текущем проекте есть несохранённые изменения, действует обычное подтверждение смены проекта.
+Enter `i "<drop>" | opack loop`. A file picker opens for importing animation frames. The quotes around `<drop>` are optional. For a sprite sheet, specify the number of columns and rows. Set the keyframe step and frame rate. The "Create project" button opens the frames in a **new project** with looped playback. If the current project has unsaved changes, the usual project change confirmation applies.
 
-`<drop>` означает ручной выбор. Команда не читает файлы по пути. Она не добавляет модели к текущей сцене и не включает отдельные циклы каналов объекта. Для выбранных объектов текущей сцены есть `opack xform`. Отдельный `opack loop` возвращает подсказку про импорт. В проверенной конфигурации он встречается только в составе команды импорта.
+`<drop>` means manual selection. The command does not read files by path. It does not add models to the current scene and does not enable separate object channel loops. For selected objects of the current scene there is `opack xform`. A standalone `opack loop` returns a hint about import. In the checked configuration it occurs only as part of the import command.
 
-## Закрытие меню
+## Closing a menu
 
-В начале строки можно указать `set ui/popup_pal.hidden 1` и после разделителя одно действие этого меню. Например, `set ui/popup_pal.hidden 1 | pal_sel all` выбирает все цвета и закрывает меню палитры. Если меню уже закрыто, выбор всё равно выполняется. Префикс можно использовать отдельно для закрытия. Допустимо только значение `1`.
+At the start of a line you can specify `set ui/popup_pal.hidden 1` and, after a separator, one action of that menu. For example, `set ui/popup_pal.hidden 1 | pal_sel all` selects all colors and closes the palette menu. If the menu is already closed, the selection is still performed. The prefix can be used on its own to close. Only the value `1` is allowed.
 
-| Имя в команде `set` | Какое меню закрывается | Пример действия |
+| Name in the `set` command | Which menu is closed | Example action |
 |---|---|---|
-| `ui/popup_anim.hidden` | Редактор ключей или настройки шкалы | `asel all` |
-| `ui/popup_outline.hidden` | Объекты мира | `oexpand 3` |
-| `ui/popup_layer.hidden` | Слои мира | `lay_vis -1 -2` |
-| `ui/popup_pal.hidden` | Палитра | `pal sort -v-sh` |
-| `ui/popup_import.hidden` | Меню «Файл» с действиями импорта | `i_model "<drop>"` |
+| `ui/popup_anim.hidden` | Keyframe editor or timeline settings | `asel all` |
+| `ui/popup_outline.hidden` | World objects | `oexpand 3` |
+| `ui/popup_layer.hidden` | World layers | `lay_vis -1 -2` |
+| `ui/popup_pal.hidden` | Palette | `pal sort -v-sh` |
+| `ui/popup_import.hidden` | "File" menu with import actions | `i_model "<drop>"` |
 
-Заданы [явные соответствия](../src/ui/console-aliases.ts) имён и действий. Произвольное обращение к элементам интерфейса запрещено. Особая пара для импорта спрайтов обрабатывается как одно открытие диалога. Дополнительные команды в такой строке отклоняются.
+[Explicit mappings](../src/ui/console-aliases.ts) of names and actions are defined. Arbitrary access to interface elements is forbidden. The special pair for sprite import is handled as a single dialog opening. Additional commands in such a line are rejected.
 
-## Проверки
+## Checks
 
-В 19 файлах `config/ui/*.ui` комплекта MagicaVoxel 0.99.7.2 Win64 после исключения комментариев найдено 253 обработчика `onClick` (включая варианты с номером), `onEnter` и `onResize`, 241 различная строка. Из них 40 содержат префикс закрытия меню. [Проверка конфигурации](../test/console-aliases.test.js) разбирает эти 40 выражений без их выполнения. [Сверка привязок](../test/qa-reference.test.js) проверяет все 192 разных имени из `bind`. Команды кнопок учитываются отдельно от этих параметров.
+In the 19 `config/ui/*.ui` files of the MagicaVoxel 0.99.7.2 Win64 package, after excluding comments, 253 `onClick` (including numbered variants), `onEnter` and `onResize` handlers were found, 241 distinct strings. 40 of them contain a menu closing prefix. The [configuration check](../test/console-aliases.test.js) parses these 40 expressions without executing them. The [binding reconciliation](../test/qa-reference.test.js) checks all 192 distinct names from `bind`. Button commands are counted separately from these parameters.
 
-[Сценарии Chromium](../test/browser/console-aliases.test.js) проверяют переключатели, состояния меню и их кнопок, отсутствие ключей на пустой шкале, выбор ключа после добавления, сохранение правок при отмене импорта и результат импорта двух кадров. Это проверка Voxelbox и разбор исходной конфигурации. Поведение исполняемого файла Win64 в этих сценариях не проверялось.
+The [Chromium scenarios](../test/browser/console-aliases.test.js) check the toggles, the states of menus and their buttons, the absence of keys on an empty timeline, key selection after adding, preservation of edits when import is cancelled and the result of importing two frames. This is a check of Voxelbox and a parse of the source configuration. The behavior of the Win64 executable was not checked in these scenarios.
 
 ```sh
-VOXELBOX_REFERENCE_09972=/путь/к/MagicaVoxel-0.99.7.2-win64 node --test test/console-{aliases,actions,extra}.test.js test/qa-reference.test.js
+VOXELBOX_REFERENCE_09972=/path/to/MagicaVoxel-0.99.7.2-win64 node --test test/console-{aliases,actions,extra}.test.js test/qa-reference.test.js
 node --test --test-concurrency=1 test/browser/console-{aliases,actions,extra}.test.js test/browser/box-gizmo.test.js
 ```

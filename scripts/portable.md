@@ -1,67 +1,67 @@
-# Voxelbox · автономный комплект
+# Voxelbox · standalone package
 
-Распакуйте весь архив и откройте **[Voxelbox.html](Voxelbox.html)** в современном браузере с WebGL 2. Редактор и примеры работают локально. Для дополнительного шумоподавления OIDN в рендере нужен WebGPU. Этот режим включается вручную. Папка с проектами браузера и настройки принадлежат текущему адресу и профилю. Свою работу сохраняйте отдельным файлом VBOX.
+Unpack the whole archive and open **[Voxelbox.html](Voxelbox.html)** in a modern browser with WebGL 2. The editor and examples work locally. The additional OIDN denoising in render requires WebGPU. This mode is enabled manually. The browser projects folder and settings belong to the current address and profile. Save your work as a separate VBOX file.
 
-## Встроенное руководство
+## Built-in handbook
 
-Нажмите на значок глобуса в редакторе или справке. После выбора языка можно продолжать работу с той же сценой. Переводы и снимки интерфейса работают без сети. Если браузер разрешает локальное хранилище, язык сохраняется между запусками.
+Click the globe icon in the editor or the help. After choosing a language you can continue working with the same scene. Translations and interface screenshots work without a network. If the browser allows local storage, the language is kept between launches.
 
-[Оглавление](Voxelbox.html#/docs) · [Уроки рендера](Voxelbox.html#/docs/recipes) · [Выбор формата](Voxelbox.html#/docs/video) · [Большие миры](Voxelbox.html#/docs/worlds)
+[Contents](Voxelbox.html#/docs) · [Render lessons](Voxelbox.html#/docs/recipes) · [Choosing a format](Voxelbox.html#/docs/video) · [Large worlds](Voxelbox.html#/docs/worlds)
 
-Наведите курсор на инструмент, команду меню или поле и нажмите **Shift + F1**. Можно выбрать **Вид → Что это?** и указать элемент. В статье подчёркнутое название показывает место команды в редакторе. Нажатие на клавишу рядом открывает справку по назначению. При поиске по Ctrl/⌘ + K в руководстве работают названия команд и горячие клавиши.
+Hover over a tool, menu command or field and press **Shift + F1**. You can choose **View → What’s this?** and point at an element. In an article, an underlined name shows where the command is in the editor. Clicking the key next to it opens the help for that binding. Command names and hotkeys work when searching the handbook with Ctrl/⌘ + K.
 
-Выберите **Пройти по шагам**, чтобы следовать подсказкам в редакторе. **К уроку** вернёт к текущей команде в тексте. Откройте [видеоподборку](Voxelbox.html#/docs/videos), выберите кадр от вертикального 9:16 до широкого 2:1 и нажмите **Открыть с настройками**. Для записи используйте кнопку **Видео**. Это же окно доступно через **Экспорт → Видео и анимация…**. MP4 и WebM требуют локального кодировщика и сохраняются без звука. Если кодировщик недоступен, используйте кадры PNG в ZIP.
+Choose **Start walkthrough** to follow the hints in the editor. **Back to lesson** returns you to the current command in the text. Open the [video collection](Voxelbox.html#/docs/videos), pick a frame from vertical 9:16 to wide 2:1 and press **Open with settings**. Use the **Video** button to record. The same window is available through **Export → Video and animation…**. MP4 and WebM require a local encoder and are saved without sound. If an encoder is unavailable, use PNG frames in a ZIP.
 
-## Первый жест
+## First gesture
 
-На старте открыт маяк. Клавиша A добавляет воксели, G активирует грань. Возьмитесь за торец красного флага и потяните по стрелке. Вверху будут видны смещение по каждой оси и объём. Четыре шага флага добавят восемь вокселей. Отпускание подтверждает результат. Перемещение к исходной точке возвращает ноль, Esc отменяет жест. В виде строго вдоль нормали тяните вверх для добавления и вниз для прохода внутрь.
+The lighthouse is open at start. The A key adds voxels, G activates the face tool. Grab the end of the red flag and pull along the arrow. The offset along each axis and the volume are shown at the top. Four steps of the flag add eight voxels. Releasing confirms the result. Moving back to the starting point returns zero, Esc cancels the gesture. In a view strictly along the normal, drag up to add and down to go inward.
 
-На рабочем столе слева находятся инструменты, справа — настройки, быстрые цвета и список слоёв. В режиме кисти Shift + Alt + щелчок выбирает слой под курсором. Кнопка «Весь слой» меняет все занятые ячейки выбранных слоёв. Для изменения только выделенной области выберите «Покрасить» под сценой.
+On desktop, tools are on the left; settings, quick colors and the layer list are on the right. In brush mode, Shift + Alt + click selects the layer under the cursor. The "Whole layer" button changes all occupied cells of the selected layers. To change only the selected region, choose "Paint" under the scene.
 
-- B рисует блок. С флажком «Править рамку» стрелка перемещает блок, а квадрат изменяет выбранную грань. Shift действует симметрично. Пока открыта рамка, Ctrl/⌘ + Z возвращает её прежние параметры. Enter применяет результат, Esc отменяет.
-- M открывает выделение. J перемещает, вращает и меняет размер с предпросмотром. Поля ΔX, ΔY, ΔZ обозначают относительный сдвиг. «Задать позицию» использует координаты угла.
-- Правая кнопка вращает камеру. Средняя или Shift с правой перемещает, колесо меняет масштаб.
-- Ctrl/⌘ + Z отменяет. Ctrl/⌘ + Shift + Z повторяет. Ctrl/⌘ + S сохраняет документ.
-- Tab с фокусом на холсте переключает «Модель» и «Мир». F2 включает трассировку путей и возвращает в рабочий вид. Клавиша 6 снимает PNG. Shift + 6 открывает настройки JPEG.
-- Знак вопроса открывает справку. В профиле MagicaVoxel добавление и грань назначены на T и F.
+- B draws a box. With the "Edit bounds" checkbox, the arrow moves the box and the square changes the selected face. Shift acts symmetrically. While the bounds are open, Ctrl/⌘ + Z restores their previous parameters. Enter applies the result, Esc cancels.
+- M opens selection. J moves, rotates and resizes with a preview. The ΔX, ΔY, ΔZ fields denote a relative offset. "Set position" uses corner coordinates.
+- The right button rotates the camera. Middle, or Shift with right, pans, the wheel changes the zoom.
+- Ctrl/⌘ + Z undoes. Ctrl/⌘ + Shift + Z redoes. Ctrl/⌘ + S saves the document.
+- Tab with focus on the canvas switches between "Model" and "World". F2 turns on path tracing and returns to the working view. The 6 key takes a PNG. Shift + 6 opens the JPEG settings.
+- The question mark opens help. In the MagicaVoxel profile, add and face are assigned to T and F.
 
-## Что открыть
+## What to open
 
-В **Файл → Примеры…** есть десять проектов. Выберите «Общий план» или «Крупный план», затем нажмите на обложку. При следующем открытии того же примера редактор создаст свежую копию. Свою версию можно сохранить в VBOX. Два мира 1024³ встроены в редактор. Для трассировки целиком нужна поддержка 3D-текстур глубиной до 971. Шесть диорам также лежат в папке [examples](examples/README.md) в форматах VBOX и VOX 200.
+**File → Examples…** has ten projects. Choose "Overview" or "Close-up", then click the cover. The next time you open the same example, the editor creates a fresh copy. You can save your own version as VBOX. Two 1024³ worlds are built into the editor. Path tracing them in full requires support for 3D textures up to 971 deep. Six dioramas are also in the [examples](examples/README.md) folder in VBOX and VOX 200 formats.
 
-Верхняя строка содержит «Файл», «Импорт», «Экспорт» и «Вид». Нажмите F10 для перехода к меню и используйте стрелки для навигации. На телефоне разделы открываются через кнопку в левом верхнем углу. Выберите «Вид → Оформление», чтобы сменить тему и акцент.
+The top bar contains "File", "Import", "Export" and "View". Press F10 to go to the menu and use the arrows to navigate. On a phone, the sections open through the button in the top left corner. Choose "View → Appearance" to change the theme and accent.
 
-В профиле MagicaVoxel Esc отменяет жест и оставляет готовую маску. Ctrl/⌘ + D снимает её. Если нажать Delete без маски, будет очищен активный слой.
+In the MagicaVoxel profile, Esc cancels a gesture and keeps the finished mask. Ctrl/⌘ + D clears it. If you press Delete without a mask, the active layer is cleared.
 
-| Файл                                 | Содержимое                                                                                                                                                  |
+| File                                 | Contents                                                                                                                                                    |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Маяк](Beacon.vbox)                  | Исходный документ с семью слоями                                                                                                                            |
-| [Бухта](Harbor.vbox)                 | Группы, анимация лодки и чаек, свет и две камеры. Перетащите файл на редактор. Клавиша 8 возвращает первую камеру, Shift + Пробел запускает воспроизведение |
-| [Демонстрации](gestures/index.html)  | Жест выдавливания с двух ракурсов и восьмисекундный облёт. Есть MP4, WebM и GIF                                                                             |
-| [Итоговый кадр](Harbor.png)          | 1800 × 1800, 1024 выборки на пиксель                                                                                                                        |
-| [Панели рендера](Inspector.png)      | Свет, оптика, эффекты, кадр и редактирование стекла в окне 1280 × 720                                                                                       |
-| [Сравнение действий](Actions.html)   | 86 примеров до и после исправлений с синхронным вращением, показом различий и выгрузкой настоящих файлов VOX                                                |
-| [Сравнение рендера](Comparison.html) | Девять пар в MagicaVoxel 0.99.7.2 и Voxelbox, шторка, разность и пробы RGB. Все девять сравнений в пределах допуска 5%                                      |
-| [История разработки](History.html)   | Последовательность событий, роли, передачи, возвраты, фильтры и экспорт истории JSON                                                                        |
+| [Lighthouse](Beacon.vbox)            | Source document with seven layers                                                                                                                           |
+| [Harbor](Harbor.vbox)                | Groups, boat and seagull animation, light and two cameras. Drag the file onto the editor. The 8 key restores the first camera, Shift + Space starts playback |
+| [Demonstrations](gestures/index.html) | The extrusion gesture from two camera angles and an eight-second orbit. MP4, WebM and GIF are included                                                     |
+| [Final frame](Harbor.png)            | 1800 × 1800, 1024 samples per pixel                                                                                                                         |
+| [Render panels](Inspector.png)       | Light, optics, effects, frame and glass editing in a 1280 × 720 window                                                                                      |
+| [Action comparison](Actions.html)    | 86 examples before and after fixes with synchronized rotation, difference display and download of real VOX files                                            |
+| [Render comparison](Comparison.html) | Nine pairs in MagicaVoxel 0.99.7.2 and Voxelbox, a wipe slider, difference and RGB probes. All nine comparisons are within the 5% tolerance                |
+| [Development history](History.html)  | Sequence of events, roles, handoffs, returns, filters and JSON export of the history                                                                        |
 
-## Графика и обмен
+## Graphics and exchange
 
-Нажмите F2 и потяните за сферу в «Свете». По горизонтали меняется азимут, по вертикали — высота солнца. Для точного движения зажмите Shift перед началом жеста. Esc отменяет движение. Один шаг отмены возвращает оба угла.
+Press F2 and drag the sphere in "Light". Horizontally the azimuth changes, vertically the sun elevation. For precise movement hold Shift before starting the gesture. Esc cancels the movement. One undo step restores both angles.
 
-«Схемы» меняют освещение всей сцены. У «Цвета» на вкладке «Эффекты» есть свои пресеты. Кнопка PNG сохраняет текущий результат. В «Кадр → Форматы» выберите размер для отдельной фотосъёмки. Меню «…» рядом с PNG открывает экспорт анимации и сброс настроек рендера.
+"Presets" change the lighting of the whole scene. "Color" on the "Effects" tab has its own presets. The PNG button saves the current result. In "Frame → Formats" choose a size for a separate photo capture. The "…" menu next to PNG opens animation export and resetting the render settings.
 
-В режиме рендера Alt + щелчок на детали выбирает материал. Кнопка «Все» включает массовую правку по 255 цветам. Метка ×255 остаётся на вкладке до отключения режима. Сравнение изображений в комплекте показывает среднюю разность цветов по шкале 0–100% и допуск 5% для каждого ракурса.
+In render mode, Alt + click on a part selects a material. The "All" button enables bulk editing across 255 colors. The ×255 mark stays on the tab until the mode is turned off. The image comparison in the package shows the mean color difference on a 0–100% scale and a 5% tolerance for each camera angle.
 
-Через «Экспорт → Другие форматы…» доступны настройки геометрии и спрайтов. В F1 команда `o obj` предлагает ZIP с OBJ, MTL и текстурой PNG. Открыть такой архив можно перетаскиванием. Для изометрии с четырьмя видами введите `o iso`. Для спрайта спереди с тенями — `o 2d`.
+Geometry and sprite settings are available through "Export → Other formats…". In F1 the `o obj` command offers a ZIP with OBJ, MTL and a PNG texture. Such an archive can be opened by dragging it in. For an isometric set with four views, enter `o iso`. For a front sprite with shadows, `o 2d`.
 
-## Обмен VOX
+## VOX exchange
 
-Обычные копии и общие формы сохраняют разную связь даже при одинаковой геометрии. Сравните [правку обычной копии](Actions.html#Copies) и [правку ключа](Actions.html#Keys). Переключатель «До / Сейчас» показывает две версии проверки. Если прошлый экспорт уже изменил связи, откройте исходный VOX повторно.
+Regular copies and shared shapes keep different linkage even with identical geometry. Compare [editing a regular copy](Actions.html#Copies) and [editing a key](Actions.html#Keys). The "Before / Now" switch shows the two versions of the check. If a past export has already changed the links, reopen the original VOX.
 
-[Beacon.vox](Beacon.vox) — видимая композиция одной модели. [Harbor.vox](Harbor.vox) — сценовый VOX 200. Оба варианта VBOX сохраняют локальные слои, невидимые ячейки и дополнительные настройки.
+[Beacon.vox](Beacon.vox) is the visible composition of one model. [Harbor.vox](Harbor.vox) is a scene VOX 200. Both VBOX variants keep local layers, invisible cells and additional settings.
 
-При сохранении файла в MagicaVoxel его служебные поля могут исчезнуть. В [Harbor-24.vox](Harbor-24.vox) использован явный перенос темпа через свободную заметку 32. Сравните [обычную перезапись](Harbor-Resaved.vox) и [перезапись с сохранением 24 кадров/с](Harbor-24-Resaved.vox). Оба файла получены через Save As в MagicaVoxel.
+When a file is saved in MagicaVoxel, its service fields may disappear. [Harbor-24.vox](Harbor-24.vox) uses an explicit transfer of the frame rate through free note 32. Compare the [regular resave](Harbor-Resaved.vox) and the [resave that keeps 24 frames/s](Harbor-24-Resaved.vox). Both files were obtained via Save As in MagicaVoxel.
 
-Сравнение подтверждает описанные примеры. У больших сцен есть пределы видеопамяти, возможны различия в оптике, сложных материалах и численной точности шейдеров. Справка по сочетаниям доступна внутри редактора.
+The comparison confirms the described examples. Large scenes have video memory limits, and differences in optics, complex materials and shader numeric precision are possible. The shortcut reference is available inside the editor.
 
-Лицензии используемых библиотек, шрифта и весов фильтра находятся в каталоге licenses. Оригинальное приложение MagicaVoxel и его проекты в поставку не входят. В manifest.json записаны размеры и SHA-256 файлов.
+The licenses of the libraries, font and filter weights used are in the licenses directory. The original MagicaVoxel application and its projects are not included in the distribution. manifest.json records file sizes and SHA-256 hashes.

@@ -1,39 +1,39 @@
-# GAP-01 и GAP-04. Маска, Esc и перенос через край
+# GAP-01 and GAP-04. Mask, Esc and moving across the edge
 
-29 декабря 2026. Исправление по [независимой пробе QA-13](QA-13.md). Все изменения поведения действуют только в профиле MagicaVoxel. Принято в Chromium после интеграции.
+December 29, 2026. A fix based on the [independent QA-13 probe](QA-13.md). All behavior changes apply only in the MagicaVoxel profile. Accepted in Chromium after integration.
 
-## Поведение
+## Behavior
 
-| Действие | Профиль MagicaVoxel | Профиль Voxelbox |
+| Action | MagicaVoxel profile | Voxelbox profile |
 |---|---|---|
-| Esc без активного действия | Маска остаётся, внизу подсказка про Ctrl + D | Маска снимается, как раньше |
-| Esc во время жеста, размещения или ввода в поле | Отменяется только это действие | Без изменений |
-| Esc после первого угла блока | Угол отменяется, прежняя маска возвращается | Угол и маска снимаются |
-| Delete после первого угла блока или при вставке | Слой не очищается | Без изменений |
-| Delete без маски | Очищает слой, как в оригинале | Ничего не удаляет |
-| Undo и Redo | Возвращают воксели и маску, которая была до или после правки | Маска снимается, кроме перекраски |
-| N | Сначала «По цвету». Явный выбор связности запоминается | «Связные» |
-| Ctrl + перетаскивание | Ячейки переходят через край всей сетки по X, Y и Z, маска идёт за ними | Перенос за край отклоняется |
+| Esc with no active action | The mask stays, a hint about Ctrl + D appears at the bottom | The mask is cleared, as before |
+| Esc during a gesture, placement or typing in a field | Only that action is canceled | Unchanged |
+| Esc after the first corner of a box | The corner is canceled, the previous mask returns | The corner and the mask are cleared |
+| Delete after the first corner of a box or while pasting | The layer is not cleared | Unchanged |
+| Delete without a mask | Clears the layer, as in the original | Deletes nothing |
+| Undo and Redo | Restore the voxels and the mask that existed before or after the edit | The mask is cleared, except on repaint |
+| N | "By color" first. An explicit choice of connectivity is remembered | "Connected" |
+| Ctrl + drag | Cells wrap across the edge of the whole grid in X, Y and Z, the mask follows them | Moving past the edge is rejected |
 
-## Устройство
+## Design
 
-- [Журнал](../src/editor/history.ts) запоминает слой и маску до правки. Перед Undo запоминается текущая маска, её возвращает Redo. Маска восстанавливается, только если активен тот же видимый слой. Память масок входит в общий предел истории.
-- Восстановление маски задаётся для журнала текущего проекта. Режим обновляет [обработчик клавиш](../src/ui/shortcuts.ts) при смене профиля.
-- Циклический фрагмент помечен полем `cyclic`. Функция `wrapPlacement` в [region.ts](../src/editor/region.ts) вычисляет итоговые ячейки для предпросмотра и для записи. Подсказка координат показывает исходный сдвиг.
-- Рамка, разрезанная краем сетки, продолжается как маска занятых ячеек. Пустые ячейки рамки в неё не входят.
-- Без маски Ctrl + перетаскивание циклически сдвигает все выбранные слои одной правкой. В QA-13 этот случай с оригиналом не сравнивался.
+- The [history](../src/editor/history.ts) remembers the layer and the mask before an edit. Before Undo the current mask is remembered, and Redo restores it. The mask is restored only if the same visible layer is active. Mask memory counts toward the overall history limit.
+- Mask restoration is set for the current project's history. The [key handler](../src/ui/shortcuts.ts) updates the mode when the profile changes.
+- A cyclic fragment is marked with the `cyclic` field. The `wrapPlacement` function in [region.ts](../src/editor/region.ts) computes the resulting cells both for the preview and for writing. The coordinate hint shows the original offset.
+- A marquee cut by the grid edge continues as a mask of occupied cells. Empty cells of the marquee are not included in it.
+- Without a mask, Ctrl + drag cyclically shifts all selected layers in one edit. QA-13 did not compare this case with the original.
 
-## Проверки
+## Checks
 
 `node --import ./scripts/ts-register.mjs --test test/magic-selection.test.js`
 
-На модели QA-13 получено 84 выбранных, 357 оставшихся и 441 после Undo вместе с маской. При сдвиге на +5 через край переходят 24 ячейки, X цвета 53 равны 0, 1, 8–11, 15. Оси, отрицательные сдвиги и полные периоды сверены с независимым расчётом. Клавиши проверены через настоящий обработчик с заменённым окружением страницы.
+On the QA-13 model the result was 84 selected, 357 remaining and 441 after Undo together with the mask. With a +5 shift, 24 cells wrap across the edge, and the X values of color 53 are 0, 1, 8–11, 15. Axes, negative shifts and full periods were verified against an independent calculation. The keys were checked through the real handler with a substituted page environment.
 
-[Три браузерных сценария](../test/browser/magic-selection.test.js) проверяют выбор по цвету, отмену, перенос через край и кнопки обоих профилей. Тест первой правки удержанного кадра подтверждает возврат маски. При отмене расширения сетки через F1 возвращается исходный размер маски во всех измерениях.
+[Three browser scenarios](../test/browser/magic-selection.test.js) check selection by color, undo, wrapping across the edge and the buttons of both profiles. The test of the first edit of a held frame confirms that the mask returns. Undoing a grid expansion via F1 restores the original mask size in all dimensions.
 
-## Дополнительные наблюдения
+## Additional observations
 
-1. Первая правка удержанного кадра теперь возвращает маску при отмене. Приёмка приведена [в проверке копий](GAP-02.md).
-2. **Стрелки не изменены.** Есть одно наблюдение: четыре нажатия вправо не сдвинули воксели в оригинале. Что именно они делают, не установлено.
-3. **Заливка после N.** Выбор «По цвету» переключает и область заливки на «Весь цвет», потому что параметр `b_region` общий. Так было и при ручном выборе, теперь это происходит после первого N.
-4. Подсказки кнопок и справка по выделению учитывают активный профиль.
+1. The first edit of a held frame now restores the mask on undo. Acceptance is given [in the copy check](GAP-02.md).
+2. **Arrow keys are unchanged.** There is one observation: four presses to the right did not move the voxels in the original. What exactly they do has not been established.
+3. **Fill after N.** Choosing "By color" also switches the fill region to "Entire color", because the `b_region` parameter is shared. This was already the case with manual selection, and now it happens after the first N.
+4. Button tooltips and the selection help take the active profile into account.

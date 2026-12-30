@@ -1,60 +1,60 @@
-# Покрытие MagicaVoxel
+# MagicaVoxel coverage
 
-Цель сравнения — [MagicaVoxel 0.99.7.2, журнал функций и изменений](https://ephtracy.github.io/mv_main.html). Дополнительные ориентиры — [словарь интерфейса](https://raw.githubusercontent.com/ephtracy/voxel-model/master/language/english/dict.txt), [структура VOX](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt), [сцена, кадры и материалы VOX](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox-extension.txt). Более старые записи и словарь могут описывать предыдущее поведение. Сам факт наличия кнопки не доказывает паритет.
+The comparison target is [MagicaVoxel 0.99.7.2, the log of features and changes](https://ephtracy.github.io/mv_main.html). Additional references are the [interface dictionary](https://raw.githubusercontent.com/ephtracy/voxel-model/master/language/english/dict.txt), the [VOX structure](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt), and the [VOX scene, frames and materials](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox-extension.txt). Older entries and the dictionary may describe previous behavior. The mere presence of a button does not prove parity.
 
-## Проверено после исправлений
+## Verified after the fixes
 
-[Текущие результаты](ITERATION.md) и [подтверждённые ограничения](GAP-05.md). В обновлённом редакторе проверены независимость и общая анимация экземпляров, восстановление маски, операции над сеткой и сборками. [Сравнение](../out/Actions.html) содержит оба прогона. [Три стекла](GAP-13.md) проходят допуск 5% при 64 и 256 выборках.
+[Current results](ITERATION.md) and [confirmed limitations](GAP-05.md). In the updated editor, independence and shared animation of instances, mask restoration, grid operations and assemblies were checked. The [comparison](../out/Actions.html) contains both runs. The [three glass blocks](GAP-13.md) pass the 5% tolerance at 64 and 256 samples.
 
-## Состояние до исправлений
+## State before the fixes
 
-На версии `34731ab` [независимый аудит](GAPS.md) выявил 13 групп расхождений. Перед работой с чужим VOX особенно важны [обычные копии](QA-14.md) и [анимированные экземпляры](QA-13.md). При работе с маской проверяйте цель удаления. В [проверке рендера на стекле](REF-07.md) есть два превышения принятого допуска 5%. Таблица ниже сохраняет результаты предыдущего цикла и границы каждого испытания.
+On version `34731ab` an [independent audit](GAPS.md) revealed 13 groups of differences. Before working with someone else's VOX, [regular copies](QA-14.md) and [animated instances](QA-13.md) are especially important. When working with a mask, check the deletion target. The [glass render check](REF-07.md) has two cases exceeding the accepted 5% tolerance. The table below keeps the results of the previous cycle and the limits of each trial.
 
-## Состояние при первой приёмке
+## State at the first acceptance
 
-Выпуск пригоден для работы с многослойными моделями, сценами и анимацией в браузере. [Аудит управления](QA-11.md) и [проверка TypeScript](TS-REVIEW.md) описывают дефекты на момент соответствующего прогона. Связанные с ним изменения вошли в контролируемую версию. Для интерпретации результата важно различать проверку действия в Voxelbox, независимое чтение файла и исполнение тех же действий в оригинале. У каждой проверки своя область применимости.
+The release is fit for working with multilayer models, scenes and animation in the browser. The [controls audit](QA-11.md) and the [TypeScript check](TS-REVIEW.md) describe defects as of the respective run. The related changes went into the controlled version. To interpret a result, it is important to distinguish checking an action in Voxelbox, independent reading of a file and performing the same actions in the original. Each check has its own scope.
 
-| Функция | Что проверено | Свидетельство и оставшиеся границы |
+| Feature | What was checked | Evidence and remaining limits |
 |---|---|---|
-| Модель и слои | Активный и множественный выбор, блокировки, видимость, сдвиг, объединение, перенос, фактический цвет в VBOX после отмены | [Сценарии художника](../test/browser/targets.test.js). [Слияние разнесённых слоёв](MERGE.md) сохраняет видимую композицию или сообщает о конфликте. Стек внутри одной модели — расширение Voxelbox. В VOX передаётся видимая композиция |
-| Граница и выдавливание | Обе проекции, крен, шесть нормалей, подсказки XYZ и объёма, обратный ход, зеркала, маски, препятствия | [Проверка](EXTRUSION-QA.md). В оригинале при начале добавляется слой клика. В Voxelbox это [отдельная настройка](../test/browser/extrusion.test.js) |
-| Маска и трансформации | Объём, экранная рамка, лассо, связность, индекс, кисть, правила объединения, сохранение маски при Undo перекраски, поворот по трём осям и трекбол, повторы и обрезка | [Жесты](UX.md), [блок и объёмная рамка](BOX-GIZMO.md), [поворот](ROTATION.md), [окна повторов](WRAP.md), [контроль клавиш T/R/G/I](../test/browser/magic-profile.test.js) |
-| Рабочее пространство | Разделение действия и формы, закреплённый список слоёв, контекстная полоса маски, отдельные абсолютные и относительные координаты, масштаб и фокус | [Замеры](DESIGN-04.md) и [проверка отказов и компоновки](DESIGN-06.md). Сенсорный ввод проверен в эмуляции |
-| Мир | Объекты, мировые слои, группы, связи, библиотека, маски, булевы операции, выбор пересечением центра и перенос на поверхность, копирование с анимацией | [Нативные сохранения Boxes](NATIVE.md) и [проверки мыши](../test/browser/world-native.test.js). Ctrl и Shift настраиваются отдельно для каждой раскладки |
-| Цвет и материалы | 255 индексов, несколько образцов, собственные подписи, корректировка группы, режим всех материалов, четыре слота готовых палитр, перестановка, история, обмен палитрой и материалами | [Палитра](PALETTE.md), [TXT](COMPONENTS.md) и [параметры света](RENDER-PROFILES.md). В программе собственная начальная палитра |
-| Анимация | Формы и позы, повторы на дорожках, общая и локальная область, сдвиг и разворот ключей, защитный ключ при редактировании промежуточного кадра, ZIP и лист кадров | [Бухта](../out/Harbor.vbox), [облёт](../out/Harbor.mp4), [24 кадра/с](ANIM-09.md). Все 1 920 поз проверены. [Повтор ключа и неподвижные оси](ANIM-10.md) проверены отдельно. При обычном Save As в оригинале может исчезнуть частота |
-| Команды и GLSL | 136 команд, 192 разных имени привязок в F1, аргументы, автодополнение, откат ошибочных пакетов, шейдеры в рабочем потоке, интерактивное изменение области, маска, библиотека | [Команды](COMMANDS.md), [кисти](BRUSH-COMMANDS.md), [задачи рендера](CAPTURE-COMMANDS.md), [префиксы меню](COMMAND-ALIASES.md). В [сравнении семи генераторов](NATIVE.md) на Metal совпали все 229 376 ячеек. На SwiftShader отличаются 4 |
-| Файлы | VBOX 1/2, VOX 150/200, камера и ключи, запись, восстановление, очередь автокопий, совместная палитра при добавлении сцены и пять TXT | [25 внешних VOX](VOX.md), [Win64](NATIVE.md), [запись](SAVE-PERF.md), [защита повторного импорта](../test/browser/reopen-file.test.js). Неподдерживаемые служебные поля исходная программа может отбросить |
-| Экспорт и импорт | PNG, JPEG, лист, ZIP, вокселизация, OBJ/MTL, PLY, QB, XRAW, SLAB6, XYZ, спрайты, срезы и изоповерхности | [Таблица форматов](EXCHANGE.md). [OBJ с UV и PNG](OBJ-IMPORT.md) и [пять вариантов сеток](MESH.md). OBJ передаёт поверхность. У SLAB6 ограниченная точность цвета |
-| Режимы и рендер | Чистый растровый вид в модели и мире, F2 вызывает отдельную трассировку. Солнце, HDR, объём, оптика, материалы, прозрачность, накопление, OIDN и фото по частям | [Сравнение двух ракурсов](../out/Comparison.html). Средняя абсолютная разность 0,71% и 0,65% при допуске 5%. [OIDN](OIDN.md) требует WebGPU. Полное оптическое совпадение сложных материалов не установлено |
-| Большие сцены | Дальний объект за пределами 2048, все шесть форм, крайние координаты и выбор, аварийный переход на лимит и восстановление | [Разреженная сетка](SPARSE.md). До 8192 по оси с дополнительными ограничениями адресов, пути и памяти GPU |
-| Архитектура | Отложенная загрузка, отсутствие циклов и DOM в ядре, одна история, локальная правка блока, отказ без ложной записи и сохранение активной работы | [Строгий TypeScript](TYPESCRIPT.md), [АРХ-05](ARCH-05.md), [границы](ARCHITECTURE.md), [замеры мыши](PERFORMANCE.md), [тест графа](../test/editor-architecture.test.js) |
+| Model and layers | Active and multiple selection, locks, visibility, shift, merge, move, actual color in VBOX after undo | [Artist scenarios](../test/browser/targets.test.js). [Merging separated layers](MERGE.md) keeps the visible composition or reports a conflict. A stack inside one model is a Voxelbox extension. VOX receives the visible composition |
+| Bounds and extrusion | Both projections, roll, six normals, XYZ and volume hints, reverse drag, mirrors, masks, obstacles | [Check](EXTRUSION-QA.md). In the original a click layer is added at the start. In Voxelbox this is a [separate setting](../test/browser/extrusion.test.js) |
+| Mask and transforms | Volume, screen box, lasso, connectivity, index, brush, combination rules, keeping the mask when undoing a repaint, rotation about three axes and trackball, repeats and cropping | [Gestures](UX.md), [block and volume box](BOX-GIZMO.md), [rotation](ROTATION.md), [repeat windows](WRAP.md), [T/R/G/I key control](../test/browser/magic-profile.test.js) |
+| Workspace | Separation of action and shape, pinned layer list, contextual mask bar, separate absolute and relative coordinates, zoom and focus | [Measurements](DESIGN-04.md) and [failure and layout check](DESIGN-06.md). Touch input was checked in emulation |
+| World | Objects, world layers, groups, links, library, masks, boolean operations, selection by center crossing and moving onto a surface, copying with animation | [Native Boxes saves](NATIVE.md) and [mouse checks](../test/browser/world-native.test.js). Ctrl and Shift are configured separately for each layout |
+| Color and materials | 255 indices, several swatches, custom labels, group adjustment, all-materials mode, four slots of built-in palettes, permutation, history, palette and material exchange | [Palette](PALETTE.md), [TXT](COMPONENTS.md) and [light parameters](RENDER-PROFILES.md). The program has its own initial palette |
+| Animation | Shapes and poses, repeats on tracks, shared and local range, shifting and reversing keys, protective key when editing an intermediate frame, ZIP and frame sheet | [The bay](../out/Harbor.vbox), [orbit](../out/Harbor.mp4), [24 frames/s](ANIM-09.md). All 1,920 poses were checked. [Key repeat and fixed axes](ANIM-10.md) were checked separately. With a regular Save As in the original, the frame rate may disappear |
+| Commands and GLSL | 136 commands, 192 distinct binding names in F1, arguments, autocompletion, rollback of failed batches, shaders in a worker, interactive region editing, mask, library | [Commands](COMMANDS.md), [brushes](BRUSH-COMMANDS.md), [render tasks](CAPTURE-COMMANDS.md), [menu prefixes](COMMAND-ALIASES.md). In the [comparison of seven generators](NATIVE.md) all 229,376 cells matched on Metal. On SwiftShader 4 differ |
+| Files | VBOX 1/2, VOX 150/200, camera and keys, writing, recovery, autosave queue, joint palette when adding a scene, and five TXT | [25 external VOX](VOX.md), [Win64](NATIVE.md), [writing](SAVE-PERF.md), [repeat import protection](../test/browser/reopen-file.test.js). The source program may discard unsupported service fields |
+| Export and import | PNG, JPEG, sheet, ZIP, voxelization, OBJ/MTL, PLY, QB, XRAW, SLAB6, XYZ, sprites, slices and isosurfaces | [Format table](EXCHANGE.md). [OBJ with UV and PNG](OBJ-IMPORT.md) and [five mesh variants](MESH.md). OBJ transfers the surface. SLAB6 has limited color precision |
+| Modes and rendering | A clean raster view in model and world, F2 invokes a separate path tracer. Sun, HDR, volume, optics, materials, transparency, accumulation, OIDN and tiled photo | [Comparison of two view angles](../out/Comparison.html). Mean absolute difference 0.71% and 0.65% with a 5% tolerance. [OIDN](OIDN.md) requires WebGPU. Full optical match of complex materials has not been established |
+| Large scenes | A distant object beyond 2048, all six shapes, extreme coordinates and selection, emergency switch at the limit and recovery | [Sparse grid](SPARSE.md). Up to 8192 per axis with additional limits on addresses, path and GPU memory |
+| Architecture | Lazy loading, no cycles and no DOM in the core, a single history, local block edits, failure without a false write and preservation of active work | [Strict TypeScript](TYPESCRIPT.md), [ARCH-05](ARCH-05.md), [boundaries](ARCHITECTURE.md), [mouse measurements](PERFORMANCE.md), [graph test](../test/editor-architecture.test.js) |
 
-## Начальное состояние
+## Initial state
 
-В исходной версии работали один объём с растровым отображением, ортографическая камера, отдельные щелчки, общая палитра с 16 видимыми индексами, стек слоёв, включительная область по двум углам, копирование и перемещение с предпросмотром. Внутренний проект версии 1 хранил слои, профиль VOX 150 — только одну плоскую модель. Исходные 11 тестов прошли.
+The source version had a single volume with raster display, an orthographic camera, single clicks, a shared palette with 16 visible indices, a layer stack, an inclusive region by two corners, copying and moving with preview. The internal project version 1 stored layers, the VOX 150 profile only one flat model. The initial 11 tests passed.
 
-## Сценарии приёмки
+## Acceptance scenarios
 
-| ИД | Что сверить в редакторе |
+| ID | What to verify in the editor |
 |---|---|
-| EDIT-01 | Изолировать, выбрать несколько и заблокировать слои. Перекрасить все занятые ячейки за одну отмену, сохранить пустоту. Для нерегулярной маски изменить только заданную форму. Повернуть, отразить, сдвинуть и повторить. |
-| BR-01 | Протянуть непрерывный мазок, увеличить радиус, провести линию без дыр, вытянуть видимую грань. Проверить зеркала, штамп, геометрию, заливку, отмену и выход за края. |
-| BR-02 | Выбрать смежную область, цвет, рамку через глубину и произвольный контур. Сложить и вычесть маски. Переместить к границе с отменой. |
-| VIEW-01 | Спроецировать и выбрать один и тот же воксель в любой проекции. Вращение не меняет модель, накопление трассировки выключено. |
-| PAL-01 | Выбрать несколько индексов, изменить группу, построить градиент, перенести палитру. Одинаковый RGB не сливает разные индексы. |
-| IO-01 | Заменить, сохранить, восстановить. Отмена открытия и ошибка записи не теряют работу. Старый документ открывается. |
-| IO-02 | В обоих направлениях сохранить оси, поля, видимость, вложенность, ссылки на модели, материалы, ключевые кадры. Различать плоский и сценовый экспорт. |
-| IO-03 | Прочитать спрайты и геометрию, проверить габариты и цвет на выходе в 2D и 3D. |
-| WORLD-01 | Войти в модель и вернуться к сцене, изменить связанную копию, разделить связь. Проверить порядок, группировку, видимость, выбор, трансформы и выравнивание. |
-| WORLD-02 | Объединить, пересечь и вычесть модели. Сохранить и применить повторяемый фрагмент. |
-| ANIM-01 | Создать и изменить ключи геометрии и положения, проверить диапазон, перемещение и повтор кадров. Сохранить последовательность. |
-| GEN-01 | Наполнить полости, получить оболочку, маскировать участок, применить повторяемое преобразование и откатить. |
-| RT-01 | Включить трассировку, проверить изменение освещения от солнца и эмиссии, отражение и переломление, сброс накопления, прозрачность и вывод PNG. Вернуться в модель без зерна и незавершённых вычислений. |
-| PERF-01 | Плотная и разреженная сетка, серия коротких правок, слои и смены видов. Сравнить со стоимостью полного прохода. |
+| EDIT-01 | Isolate, select several and lock layers. Repaint all occupied cells in one undo, keep the empty space. For an irregular mask, change only the given shape. Rotate, mirror, shift and repeat. |
+| BR-01 | Drag a continuous stroke, increase the radius, draw a line without holes, extrude a visible face. Check mirrors, stamp, geometry, fill, undo and going past the edges. |
+| BR-02 | Select an adjacent region, a color, a box through depth and an arbitrary outline. Add and subtract masks. Move to the boundary with undo. |
+| VIEW-01 | Project and pick the same voxel in any projection. Rotation does not change the model, path tracing accumulation is off. |
+| PAL-01 | Select several indices, change the group, build a gradient, transfer the palette. Identical RGB does not merge different indices. |
+| IO-01 | Replace, save, restore. Cancelling an open and a write error do not lose work. An old document opens. |
+| IO-02 | In both directions preserve axes, margins, visibility, nesting, model references, materials, key frames. Distinguish flat and scene export. |
+| IO-03 | Read sprites and geometry, check dimensions and color on output in 2D and 3D. |
+| WORLD-01 | Enter a model and return to the scene, change a linked copy, break the link. Check order, grouping, visibility, selection, transforms and alignment. |
+| WORLD-02 | Unite, intersect and subtract models. Save and apply a repeatable fragment. |
+| ANIM-01 | Create and change geometry and position keys, check the range, moving and repeating frames. Save the sequence. |
+| GEN-01 | Fill cavities, obtain a shell, mask an area, apply a repeatable transform and roll back. |
+| RT-01 | Turn on path tracing, check lighting changes from the sun and emission, reflection and refraction, accumulation reset, transparency and PNG output. Return to the model without grain or unfinished computations. |
+| PERF-01 | Dense and sparse grid, a series of short edits, layers and view changes. Compare with the cost of a full pass. |
 
-## Пределы доказательств
+## Limits of the evidence
 
-Верификация ограничена описанными конфигурациями. Остаются возможные отличия численных методов рендера, сглаживания при ресэмплинге и поведения сторонних GLSL-программ. Работа с папками браузера зависит от поддержки файлового API и разрешений. Каталог и настройки хранятся в текущем профиле, расположение файлов оригинала на диске не используется. Открытие проверено через Wine с реальной программой Win64. Отдельная проверка на физическом сенсорном устройстве и достаточная выборка независимых художников не проводились.
+Verification is limited to the described configurations. Possible differences remain in numerical rendering methods, smoothing during resampling and the behavior of third-party GLSL programs. Working with browser folders depends on File System API support and permissions. The catalog and settings are stored in the current profile, the original's on-disk file layout is not used. Opening was checked via Wine with the real Win64 program. A separate check on a physical touch device and a sufficient sample of independent artists were not done.
 
-Список задач в [индексе](INDEX.md) отражает операционные результаты, исправления и аудиты. Число закрытых строк не является статистической оценкой паритета. Текущие команды и результаты приёмки собраны в [QA.md](QA.md).
+The task list in the [index](INDEX.md) reflects operational results, fixes and audits. The number of closed rows is not a statistical estimate of parity. Current commands and acceptance results are collected in [QA.md](QA.md).

@@ -1,38 +1,38 @@
-# GAP-13 · Стекло в трассировщике
+# GAP-13 · Glass in the path tracer
 
-[Сравнить три стекла](../out/Comparison.html#glazing) · [Повтор на 256 выборках](../out/Comparison.html#glazing256) · [Первоначальная проверка](REF-07.md) · [Повторное измерение](verification.zip)
+[Compare the three glass blocks](../out/Comparison.html#glazing) · [Repeat at 256 samples](../out/Comparison.html#glazing256) · [Initial check](REF-07.md) · [Repeat measurement](verification.zip)
 
-У трёх стеклянных объектов на одинаковой сцене средняя абсолютная разность уменьшилась **с 8,39% до 2,51%** при 64 выборках и **с 8,09% до 1,67%** при 256. Изменены поглощение света и чтение параметров сцены. Изображения сняты заново в Chromium с Metal. Контрольные PNG из MagicaVoxel 0.99.7.2 Win64 остались прежними.
+For three glass objects on the same scene, the mean absolute difference fell **from 8.39% to 2.51%** at 64 samples and **from 8.09% to 1.67%** at 256. Light absorption and the reading of scene parameters were changed. The images were shot again in Chromium with Metal. The control PNGs from MagicaVoxel 0.99.7.2 Win64 stayed the same.
 
-## Почему менялась яркость
+## Why the brightness differed
 
-В ряду из восьми пластин толщина последовательно равна 0, 1, 2, 4, 6, 8, 12 и 16 вокселям. Цвета от чёрного до белого, включая серый и два цветных образца. Белое равномерное окружение, солнечный свет и пол выключены. Прямая ортографическая камера исключает изменение угла. Пробы снимались при гамме 1 и 2,2, отдельно при коэффициенте преломления 1,52.
+In a row of eight plates, the thickness is in turn 0, 1, 2, 4, 6, 8, 12 and 16 voxels. Colors run from black to white, including gray and two colored swatches. White uniform environment, sunlight and floor off. A straight orthographic camera excludes a change of angle. Samples were shot at gamma 1 and 2.2, and separately at a refractive index of 1.52.
 
-При гамме 1 на сером образце #808080 и плотности 0,08 оригинал даёт ряд **204, 193, 183, 164, 147, 131, 105, 84**. Измеренные значения соответствуют пропусканию линейного цвета в степени оптической толщины. Для чёрного канала при положительной толщине пропускание равно нулю. При нулевой плотности цвет не ослабляет луч. Вычисление используется [на прямом пути к источнику](../src/render/light.ts) и [внутри материала](../src/render/shaders.ts). Туман и рассеяние остаются отдельными моделями.
+At gamma 1 on the gray swatch #808080 and density 0.08, the original gives the row **204, 193, 183, 164, 147, 131, 105, 84**. The measured values correspond to transmission of the linear color raised to the power of the optical thickness. For a black channel at positive thickness, transmission is zero. At zero density, color does not attenuate the ray. The computation is used [on the direct path to the source](../src/render/light.ts) and [inside the material](../src/render/shaders.ts). Fog and scattering remain separate models.
 
-При единичном коэффициенте преломления нативный файл не содержит ни `_ri`, ни `_ior`. Прежний код подставлял 1,5. В исходном приложении для контрольной сцены также выключен TR-Shadow. Флаг не записывается при штатном Save As. При [импорте нативной сцены](../src/model/materials.ts) используется измеренное состояние, а собственный экспорт Voxelbox сохраняет выбор через `_vb_tr`. Настройка доступна в «Свет → Диск и тени». Уже сохранённым проектам VBOX новая настройка не навязывается.
+With a unit refractive index, the native file contains neither `_ri` nor `_ior`. The previous code substituted 1.5. In the source application, TR-Shadow is also off for the control scene. The flag is not written by a regular Save As. When [importing a native scene](../src/model/materials.ts), the measured state is used, and Voxelbox's own export keeps the choice via `_vb_tr`. The setting is available in "Light → Disk and shadows". The new setting is not forced on already saved VBOX projects.
 
-После одного только исправления поглощения оставалось 5,51% на 64 выборках. Для проверки отдельно изменили режим пропускания теней. После согласования импорта повторный рендер исходных файлов уже без ручных изменений дал следующие значения.
+After the absorption fix alone, 5.51% remained at 64 samples. For verification, the shadow transmission mode was changed separately. After reconciling the import, a repeat render of the source files, now without manual changes, gave the following values.
 
-| Сцена | До | Сейчас |
+| Scene | Before | Now |
 |---|---:|---:|
-| [Бухта, ортография](../out/Comparison.html#ortho) | 0,71% | 0,71% |
-| [Бухта, перспектива](../out/Comparison.html#perspective) | 0,65% | 0,65% |
-| [Матовый материал](../out/Comparison.html#flat) | 0,92% | 0,92% |
-| [Металл](../out/Comparison.html#metal) | 1,71% | 1,71% |
-| [Стекло в центре](../out/Comparison.html#glass) | 3,28% | 1,53% |
-| [Свечение](../out/Comparison.html#emit) | 2,69% | 2,69% |
-| [Смешанные материалы](../out/Comparison.html#optics) | 4,57% | 4,03% |
-| [Три стекла, 64](../out/Comparison.html#glazing) | 8,39% | 2,51% |
-| [Три стекла, 256](../out/Comparison.html#glazing256) | 8,09% | 1,67% |
+| [Bay, orthographic](../out/Comparison.html#ortho) | 0.71% | 0.71% |
+| [Bay, perspective](../out/Comparison.html#perspective) | 0.65% | 0.65% |
+| [Matte material](../out/Comparison.html#flat) | 0.92% | 0.92% |
+| [Metal](../out/Comparison.html#metal) | 1.71% | 1.71% |
+| [Glass in the center](../out/Comparison.html#glass) | 3.28% | 1.53% |
+| [Glow](../out/Comparison.html#emit) | 2.69% | 2.69% |
+| [Mixed materials](../out/Comparison.html#optics) | 4.57% | 4.03% |
+| [Three glass blocks, 64](../out/Comparison.html#glazing) | 8.39% | 2.51% |
+| [Three glass blocks, 256](../out/Comparison.html#glazing256) | 8.09% | 1.67% |
 
-Допуск 5% относится к средней абсолютной разности трёх каналов RGB по целому кадру, делённой на 255. У отдельных пикселей разность выше. Результат описывает только измеренные сцены. Вид в режиме редактирования остаётся растровым.
+The 5% tolerance refers to the mean absolute difference of the three RGB channels over the whole frame, divided by 255. Individual pixels differ more. The result describes only the measured scenes. The view in editing mode remains raster.
 
-## Воспроизведение
+## Reproduction
 
 ```sh
 node test/reference/paired-light.mjs measure out
 node --test test/browser/native-light.test.js
 ```
 
-[Сценарий стенда](../test/reference/paired-light.mjs) принимает имена Tint, TintGamma и TintBend после каталога для действий fixtures, native и web. В папке Glass [архива](verification.zip) лежат три небольших VOX, сохранённые самим MagicaVoxel. В [браузерной проверке](../test/browser/native-light.test.js) максимальное допускаемое расхождение образцов при прямом прохождении через пластины равно одному уровню на канал. Эту проверку проходят в том числе нулевые каналы в программном WebGL.
+The [bench script](../test/reference/paired-light.mjs) takes the names Tint, TintGamma and TintBend after the directory for the fixtures, native and web actions. The Glass folder of the [archive](verification.zip) holds three small VOX files saved by MagicaVoxel itself. In the [browser check](../test/browser/native-light.test.js), the maximum allowed difference of samples for direct passage through the plates equals one level per channel. Zero channels in software WebGL pass this check too.

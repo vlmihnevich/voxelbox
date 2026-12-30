@@ -1,31 +1,31 @@
-# DESIGN-10 · Меню палитры
+# DESIGN-10 · Palette menu
 
-[Палитра](PALETTE.md) · [Навигация](../src/ui/palette-menu.ts) · [Оформление](../src/ui/palette-menu.css) · [Тесты](../test/browser/palette-menu.test.js)
+[Palette](PALETTE.md) · [Navigation](../src/ui/palette-menu.ts) · [Styling](../src/ui/palette-menu.css) · [Tests](../test/browser/palette-menu.test.js)
 
-Меню открывается по правому щелчку на образце или кнопке с тремя точками. На первом уровне три группы команд для выбора цветов, работы с вокселями и буфера обмена. Внизу находятся переходы к настройкам. Каждый раздел открывается внутри того же окна.
+The menu opens on a right click on a swatch or on the three-dot button. The first level has three groups of commands for selecting colors, working with voxels and the clipboard. Links to settings are at the bottom. Each section opens inside the same window.
 
-- **Заметки к рядам** сохраняют прежний переход по рядам через Tab, Shift+Tab и стрелки. Enter сохраняет текст, Esc отменяет текущий ввод.
-- **Импорт и экспорт** разделяет ограничение импорта выбранными ячейками и выбор формата экспорта. JSON сохраняет материалы и заметки. TXT и PNG передают цвета.
-- **Готовые палитры** показывают предварительную сетку всех 255 цветов выбранной палитры. Изменение проекта требует нажатия «Заменить все цвета».
+- **Notes for Rows** keeps the previous row navigation with Tab, Shift+Tab and arrows. Enter saves the text, Esc cancels the current input.
+- **Import and export** separates restricting import to the selected cells from choosing the export format. JSON keeps materials and notes. TXT and PNG carry colors.
+- **Pre-built Palettes** show a preview grid of all 255 colors of the chosen palette. Changing the project requires pressing "Replace all colors".
 
-## Клавиатура
+## Keyboard
 
-На кнопке меню стрелки вниз и вверх начинают с первой или последней команды. В списке они обходят недоступные команды. Home и End переходят к краям. Enter или стрелка вправо открывают раздел, стрелка влево на кнопке заголовка возвращает к вызвавшей его команде. В открытом разделе Tab переводит фокус в поля. Esc закрывает меню.
+On the menu button, the down and up arrows start from the first or last command. In the list they skip unavailable commands. Home and End jump to the ends. Enter or the right arrow opens a section, the left arrow on the header button returns to the command that opened it. In an open section, Tab moves focus to the fields. Esc closes the menu.
 
-Пока фокус в списке команд, сочетания действуют на палитру. Поля заметок сохраняют обычные сочетания для текста. Для клавиш используется то же [обозначение модификаторов](../src/ui/shortcut-label.ts), что и в главном меню.
+While focus is in the command list, shortcuts act on the palette. Note fields keep the usual text shortcuts. Keys use the same [modifier notation](../src/ui/shortcut-label.ts) as the main menu.
 
-| Действие | macOS | Windows и Linux |
+| Action | macOS | Windows and Linux |
 |---|---|---|
-| Выбрать все цвета | ⌘A | Ctrl+A |
-| Инвертировать выбор | ⌘I | Ctrl+I |
-| Копировать цвета и материалы | ⌘C | Ctrl+C |
-| Вставить цвета и материалы | ⌘V | Ctrl+V |
+| Select all colors | ⌘A | Ctrl+A |
+| Invert selection | ⌘I | Ctrl+I |
+| Copy colors and materials | ⌘C | Ctrl+C |
+| Paste colors and materials | ⌘V | Ctrl+V |
 
-## Проверка
+## Verification
 
-На снимках Chromium в светлой и тёмной темах проверены размеры 1440×900, 1280×720, 390×740 и 320×570. Для обычного указателя высота списка сократилась с 701 до 540 пикселей. На 320×570 меню занимает 304 пикселя по ширине. На сенсорных устройствах строки увеличиваются с 33 до 38 пикселей, при недостатке высоты список прокручивается. Вид надписей Ctrl проверен с подстановкой Win32 в Chromium на macOS.
+Chromium screenshots in the light and dark themes checked the sizes 1440×900, 1280×720, 390×740 and 320×570. With a regular pointer the list height dropped from 701 to 540 pixels. At 320×570 the menu is 304 pixels wide. On touch devices rows grow from 33 to 38 pixels, and when height is short the list scrolls. The appearance of Ctrl labels was checked by substituting Win32 in Chromium on macOS.
 
-В тестах проверяются команды и сочетания на клавиатуре, возврат фокуса, редактирование заметок, предварительный просмотр без изменения модели, импорт и экспорт, материалы и отмена изменений.
+The tests check commands and keyboard shortcuts, focus return, note editing, preview without changing the model, import and export, materials and undoing changes.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test --test-concurrency=1 test/browser/palette*.test.js

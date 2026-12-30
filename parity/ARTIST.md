@@ -1,35 +1,35 @@
-# QA-06. Проверка рабочего места художника
+# QA-06. Checking the artist's workplace
 
-> Это снимок на момент проверки. Для текущего состояния откройте [матрицу сценариев](COVERAGE.md), [итоговую приёмку](QA.md) и [сверку в MagicaVoxel](NATIVE.md).
+> This is a snapshot as of the time of the check. For the current state, open the [scenario matrix](COVERAGE.md), the [final acceptance](QA.md) and the [MagicaVoxel comparison](NATIVE.md).
 
-28 декабря 2026. Проверены [компоновка](DESIGN.md) и действия с холстом, слоями, объектами и рендером в изолированном Chromium 153.0.8010.12 на macOS. Воспроизводимый набор запускается из корня проекта.
+December 28, 2026. The [layout](DESIGN.md) and actions with the canvas, layers, objects and render were checked in an isolated Chromium 153.0.8010.12 on macOS. The reproducible set is run from the project root.
 
 ```sh
 node --test --test-concurrency=1 test/browser/artist.test.js test/browser/layout.test.js
 ```
 
-Совместно прошли 11 из 11 проверок за 54,55 с, в том числе пять новых [сценариев художника](../test/browser/artist.test.js). В одном промежуточном запуске начальная панель слоёв не появилась за 8 с. Причина не установлена. В двух следующих прогонах сбой не повторился.
+11 of 11 checks passed together in 54.55 s, including five new [artist scenarios](../test/browser/artist.test.js). In one intermediate run, the initial layers panel did not appear within 8 s. The cause is not established. The failure did not recur in the next two runs.
 
-## Какие ошибки удалось воспроизвести
+## Which bugs could be reproduced
 
-**Наиболее серьёзная ошибка затрагивала соседний объект.** В демо на вкладке «Объекты» создать ещё две модели. Выбрать вторую через Shift, затем из мира перейти в «Модель» верхней кнопкой. В списке подсвечивалась только «Модель 2». Корзина удаляла обе новые модели, копирование добавляло обе. Теперь команда применяется к подсвеченной модели. В проверке после удаления остаются «Модель 3» и «Маяк», после копирования число объектов растёт с трёх до четырёх. Ctrl+Z возвращает исходный состав и порядок.
+**The most serious bug affected a neighboring object.** In the demo, on the "Objects" tab, create two more models. Select the second with Shift, then switch from the world to "Model" with the top button. Only "Model 2" was highlighted in the list. The trash button deleted both new models, copying added both. Now the command applies to the highlighted model. In the check, "Model 3" and "Lighthouse" remain after deletion, after copying the number of objects grows from three to four. Ctrl+Z returns the original set and order.
 
-| Сценарий | До исправления | Результат повторной проверки |
+| Scenario | Before the fix | Result of the repeat check |
 |---|---|---|
-| На 1024×600 и 1024×650 открыть «Слои» и «Объекты» | Кнопки создания и удаления оказывались под нижней строкой | Команды доступны без прокрутки. Проверены границы кнопок до автопрокрутки Playwright |
-| На вкладке «Объекты» щёлкнуть по воде у лодки с Shift+Alt. Открыть слои и нажать замок | Выбранный слой оказывался вне списка при открытии и после появления предупреждения | Строка «Вода» и замок видны в обоих состояниях |
-| Отменить создание модели | В строке состояния оставалось имя удалённой модели | При отмене указано имя текущего объекта |
-| Заблокировать маяк в мире, перейти в рендер и открыть слои | Команды редактирования модели выглядели доступными, но не срабатывали | Видны слои сцены. Скрытие и отмена меняют счётчик с 40 129 до 0 и обратно |
-| Рендер → Кадр → Выборок → 4 → Enter → F2 | Фокус числового поля мешал вернуться | Снова открыта модель, фокус на холсте, настройка отменяется одним шагом |
+| At 1024×600 and 1024×650, open "Layers" and "Objects" | The create and delete buttons ended up under the bottom bar | Commands are accessible without scrolling. Button bounds were checked before Playwright auto-scroll |
+| On the "Objects" tab, click the water by the boat with Shift+Alt. Open layers and press the lock | The selected layer ended up outside the list on opening and after a warning appeared | The "Water" row and the lock are visible in both states |
+| Undo creating a model | The status bar kept the name of the deleted model | On undo, the name of the current object is shown |
+| Lock the lighthouse in the world, switch to render and open layers | Model editing commands looked available but did not work | Scene layers are visible. Hiding and undo change the counter from 40,129 to 0 and back |
+| Render → Frame → Samples → 4 → Enter → F2 | Focus in the numeric field prevented returning | The model is open again, focus on the canvas, the setting is undone in one step |
 
-## Контрольные сценарии
+## Control scenarios
 
-- В пустой сетке 32³ штрих занимает восемь ячеек. После отмены документ чист. На новом слое «Свет» блок 5×3 даёт в сумме 23 вокселя. Выделение захватывает только 15 вокселей этого слоя. После Esc в предпросмотре копии одна отмена убирает блок. При переключении объектов сохраняются содержимое и активный слой.
-- На маяке перетаскивание оси X с Shift создаёт связанный экземпляр. После добавления одного вокселя счётчик мира вырос с 80 258 до 80 260. На паузе число выборок сохранялось, после продолжения росло. F2 вернула мир с X = 78. Отдельно проверен PNG 320×240 с материалом «Металл» и четырьмя выборками.
-- Осмотрены кадры от 1024×600 до 1920×1080, дополнительно проверены вкладки рендера при 850×665. При увеличении масштаба интерфейса до 125 % на 1024×600 для части действий нужна прокрутка.
+- In an empty 32³ grid, a stroke takes eight cells. After undo the document is clean. On a new "Light" layer, a 5×3 block gives 23 voxels in total. The selection captures only the 15 voxels of this layer. After Esc in a copy preview, one undo removes the block. When switching objects, contents and the active layer are kept.
+- On the lighthouse, dragging the X axis with Shift creates a linked instance. After adding one voxel, the world counter grew from 80,258 to 80,260. On pause the sample count was kept, after resume it grew. F2 returned the world with X = 78. A 320×240 PNG with the "Metal" material and four samples was checked separately.
+- Frames from 1024×600 to 1920×1080 were reviewed, the render tabs were additionally checked at 850×665. When the interface scale is increased to 125% at 1024×600, some actions require scrolling.
 
-## Отклик
+## Responsiveness
 
-В отдельном прогоне на Apple M5 Pro с ANGLE Metal размер окна составил 1366×768, холста 861×692. На маяке измеряли время от события указателя на холсте до чтения пикселя WebGL в ближайшем кадре после отрисовки. На действие пришлось четыре прогрева и 20 измерений. Медиана и p95 для наведения составили 2,3 и 2,6 мс, для вращения 2,3 и 2,5 мс, для отпускания кисти 19,8 и 21,0 мс. Каждый щелчок менял счётчик с 40 129 на 40 130, затем выполнялась отмена. Задержки ОС и монитора не измерялись.
+In a separate run on an Apple M5 Pro with ANGLE Metal, the window size was 1366×768, the canvas 861×692. On the lighthouse, the time from a pointer event on the canvas to reading a WebGL pixel in the next frame after drawing was measured. Each action had four warm-ups and 20 measurements. The median and p95 were 2.3 and 2.6 ms for hover, 2.3 and 2.5 ms for rotation, 19.8 and 21.0 ms for brush release. Each click changed the counter from 40,129 to 40,130, then an undo was performed. OS and monitor latencies were not measured.
 
-Автотесты используют SwiftShader. Эта проверка охватывает перечисленные сценарии и не устанавливает полного совпадения с MagicaVoxel.
+The automated tests use SwiftShader. This check covers the listed scenarios and does not establish a full match with MagicaVoxel.

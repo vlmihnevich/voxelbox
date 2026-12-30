@@ -134,7 +134,7 @@ export function server() {
       stream.on("error", () => res.destroy()).pipe(res);
     } catch {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Файл не найден.");
+      res.end("File not found.");
     }
   });
 }
@@ -143,6 +143,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const app = server();
   app.listen(port, "127.0.0.1", () => {
     const base = "http://127.0.0.1:" + app.address().port + "/";
-    console.log("Voxelbox · " + base + "\nИстория · " + base + "parity/");
+    console.log("Voxelbox · " + base + "\nHistory ·  " + base + "parity/");
   });
 }

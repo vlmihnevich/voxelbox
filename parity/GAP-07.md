@@ -1,51 +1,51 @@
-# GAP-07 и GAP-08 · Замена объёма и соседи по диагонали
+# GAP-07 and GAP-08 · Volume replacement and diagonal neighbors
 
-[Остаток работ](GAPS.md) · [Исходные измерения](REF-06.md) · [Таблица пар](REF-06-results.md)
+[Remaining work](GAPS.md) · [Original measurements](REF-06.md) · [Pair table](REF-06-results.md)
 
-Поведение зависит от профиля клавиатуры. В профиле MagicaVoxel операции заменяют содержимое области, как в оригинале. В профиле Voxelbox они по-прежнему дополняют пустые места.
+Behavior depends on the keyboard profile. In the MagicaVoxel profile the operations replace the contents of the region, as in the original. In the Voxelbox profile they still fill in empty places.
 
-| Действие | Профиль MagicaVoxel | Профиль Voxelbox |
+| Action | MagicaVoxel profile | Voxelbox profile |
 |---|---|---|
-| Клавиша U, `full` | Вся область получает текущий цвет | Заполняются пустые ячейки, прежние цвета остаются |
-| `prim elli`, `prim cyli`, `prim pyra`, `prim cone` | В области остаётся только новая форма | Форма добавляется в пустые ячейки |
-| `dil`, `ero`, `dilate N`, `erode N` | 26 соседей, включая рёбра и углы | 6 соседей по граням |
+| Key U, `full` | The whole region gets the current color | Empty cells are filled, existing colors stay |
+| `prim elli`, `prim cyli`, `prim pyra`, `prim cone` | Only the new shape remains in the region | The shape is added into empty cells |
+| `dil`, `ero`, `dilate N`, `erode N` | 26 neighbors, including edges and corners | 6 face neighbors |
 
-Область — выделение, а без него вся сетка активного слоя. Ячейки вне маски и другие слои не меняются. Операция отменяется одним шагом. Если результат совпал с моделью или слой заблокирован, шаг в историю не добавляется.
+The region is the selection, or without one the whole grid of the active layer. Cells outside the mask and other layers do not change. The operation is undone in one step. If the result matches the model or the layer is locked, no step is added to history.
 
-Для фильтров действует выбранный режим маски. Она применяется после каждого повтора. Место за краем сетки считается пустым, поэтому эрозия снимает и крайние ячейки. Новые ячейки получают текущий цвет, прежние сохраняют свой. `shell`, `smooth` и `clean` не изменились.
+Filters use the selected mask mode. It is applied after each iteration. Space beyond the grid edge is considered empty, so erosion also removes the outermost cells. New cells get the current color, existing ones keep theirs. `shell`, `smooth` and `clean` are unchanged.
 
-## Реализация
+## Implementation
 
-- [patterns.ts](../src/editor/patterns.ts): параметр `replace` у `modifySpace` и `primitive`, по умолчанию выключен. Профиль выбирают [F1](../src/ui/console-model.ts) и [клавиша U](../src/ui/shortcuts.ts).
-- [filters.ts](../src/editor/filters.ts): параметр `neighbors`, 6 или 26, по умолчанию 6. Окрестность 3×3×3 считается тремя проходами по осям. [Проверка сообщений](../src/editor/filter-messages.ts) отклоняет другие значения. В редакторе расчёт выполняет прежний воркер.
+- [patterns.ts](../src/editor/patterns.ts): the `replace` parameter of `modifySpace` and `primitive`, off by default. The profile is chosen by [F1](../src/ui/console-model.ts) and the [U key](../src/ui/shortcuts.ts).
+- [filters.ts](../src/editor/filters.ts): the `neighbors` parameter, 6 or 26, default 6. The 3×3×3 neighborhood is computed in three passes along the axes. [Message validation](../src/editor/filter-messages.ts) rejects other values. In the editor the computation runs in the same worker as before.
 
-## Проверка
+## Verification
 
-[Тест](../test/region-replace.test.js) выполняет команды на исходных QOdd и QEven из [архива](measurements.zip) и сверяет размер, координаты и индексы с файлами MagicaVoxel. Совпали все 22 случая: `full`, U, четыре примитива, `dil`, `ero`, `fill`, конус и пирамида после очистки. Для U здесь вызывается та же операция через `full`. Нажатие самой клавиши требует браузера.
+The [test](../test/region-replace.test.js) runs commands on the original QOdd and QEven from the [archive](measurements.zip) and compares size, coordinates and indices with the MagicaVoxel files. All 22 cases matched: `full`, U, four primitives, `dil`, `ero`, `fill`, the cone and the pyramid after clearing. For U the same operation is called here through `full`. Pressing the key itself requires a browser.
 
-Там же проверены рамка и маска с дырой, слои, блокировка, Undo и Redo, повтор без изменений. Оба вида соседей сверены с прямым подсчётом на пяти сетках, включая 1×1×1, с маской и без, для одного и трёх повторов.
+It also checks the marquee and a mask with a hole, layers, locking, Undo and Redo, and a repeat with no changes. Both neighbor kinds were verified against direct counting on five grids, including 1×1×1, with and without a mask, for one and three iterations.
 
-[Замер](../test/region-replace.bench.mjs) в Node на 256³, один прогон:
+[Benchmark](../test/region-replace.bench.mjs) in Node at 256³, one run:
 
-| Операция | Время |
+| Operation | Time |
 |---|---:|
-| 26 соседей, один повтор | 104–167 мс |
-| 6 соседей, один повтор | 66–107 мс |
-| 26 соседей, 32 повтора | 3,1–4,8 с |
-| 6 соседей, 32 повтора | 2,2–2,7 с |
-| Замена занятой сетки через `full` | 316 мс |
-| Замена занятой сетки конусом | 194 мс |
+| 26 neighbors, one iteration | 104–167 ms |
+| 6 neighbors, one iteration | 66–107 ms |
+| 26 neighbors, 32 iterations | 3.1–4.8 s |
+| 6 neighbors, 32 iterations | 2.2–2.7 s |
+| Replacing an occupied grid via `full` | 316 ms |
+| Replacing an occupied grid with a cone | 194 ms |
 
-Предел воркера 15 с. Заливка и примитивы, как и раньше, выполняются в основном потоке.
+The worker limit is 15 s. Fill and primitives run in the main thread, as before.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test test/region-replace.test.js
 node --import ./scripts/ts-register.mjs --test test/region-replace.bench.mjs
 ```
 
-## Проверка после интеграции
+## Verification after integration
 
-- В Chromium повторены все команды из архивного набора, включая QOddKeyU и QEvenKeyU.
-- [Тест кнопок](../test/browser/magic-volume.test.js) открывает одну сцену, выбирает «Конус», «Заполнить» и «Нарастить» с панели в каждом профиле, скачивает VOX и сравнивает все координаты и цвета. Команды F1 и кнопки используют один выбор профиля.
-- Записи оригинала сделаны без выделения и для одного повтора. Поведение с маской и при нескольких повторах принято по аналогии.
-- Отличия между профилями описаны в [списке команд](COMMANDS.md).
+- All commands from the archive set were repeated in Chromium, including QOddKeyU and QEvenKeyU.
+- The [button test](../test/browser/magic-volume.test.js) opens one scene, chooses "Cone", "Fill" and "Build up" from the panel in each profile, downloads VOX and compares all coordinates and colors. F1 commands and the buttons use the same profile choice.
+- The original was recorded without a selection and for a single iteration. Behavior with a mask and with several iterations was accepted by analogy.
+- The differences between profiles are described in the [command list](COMMANDS.md).

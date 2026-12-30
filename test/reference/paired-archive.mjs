@@ -91,12 +91,12 @@ async function pack() {
   files["README.txt"] = Buffer.from(
     [
       "Voxelbox 34731ab • MagicaVoxel 0.99.7.2 Win64 • 2026-12-29",
-      "Сценарии и порядок действий находятся в parity/QA-13.md, QA-14.md и REF-06.md.",
-      "В REF-06 исходные сцены названы QOdd, QEven, QGroup и QOverlap.",
-      "M — результат MagicaVoxel, V — результат Voxelbox. Файл TXT хранит ответы консоли Voxelbox во втором прогоне.",
-      "Сравните MQOddScale.vox и VQOddScale.vox. Проверить таблицы можно командой node test/reference/paired-archive.mjs verify.",
-      "В QA-13 файлы replay2 принадлежат Voxelbox. В x2 — экспорт сцены rframe из Voxelbox. Остальные сохранения получены в MagicaVoxel, кроме входной модели ka.",
-      "В QA-14 входы cp14 и rf14 из MagicaVoxel. Экспорт Voxelbox в re3. Файлы direct и back показывают правку в оригинале напрямую и после обмена.",
+      "Scenarios and steps are described in parity/QA-13.md, QA-14.md and REF-06.md.",
+      "In REF-06 the source scenes are named QOdd, QEven, QGroup and QOverlap.",
+      "M is the MagicaVoxel result, V is the Voxelbox result. The TXT file holds the Voxelbox console responses from the second run.",
+      "Compare MQOddScale.vox and VQOddScale.vox. The tables can be checked with node test/reference/paired-archive.mjs verify.",
+      "In QA-13 the replay2 files come from Voxelbox. x2 holds the Voxelbox export of the rframe scene. The other files were saved in MagicaVoxel, except the input model ka.",
+      "In QA-14 the inputs cp14 and rf14 come from MagicaVoxel. The Voxelbox export is in re3. The direct and back files show the edit in the original, directly and after the exchange.",
     ].join("\n") + "\n",
   );
   files["SHA256SUMS"] = Buffer.from(

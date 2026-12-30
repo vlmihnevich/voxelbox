@@ -2,12 +2,12 @@ const el = (id) => document.getElementById(id);
 const picture = el("picture"),
   wipe = el("wipe");
 const buttons = [...document.querySelectorAll("button[data-view]")];
-const format = new Intl.NumberFormat("ru", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const format = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const descriptions = {
-  split: "Потяните границу на изображении или сдвиньте её стрелками.",
-  original: "Оригинальный кадр из MagicaVoxel 0.99.7.2 Win64, снятый с помощью клавиши 6.",
-  editor: "Кадр, сохранённый через PNG в режиме «Рендер» Voxelbox.",
-  diff: "Чем светлее участок, тем больше различие. Для наглядности каждый канал усилен в 4 раза.",
+  split: "Drag the boundary on the image or move it with the arrow keys.",
+  original: "The original frame from MagicaVoxel 0.99.7.2 Win64, captured with the 6 key.",
+  editor: "A frame saved with PNG in Voxelbox Render mode.",
+  diff: "The lighter the area, the larger the difference. Each channel is amplified 4 times for visibility.",
 };
 function choose(mode) {
   picture.dataset.view = mode;
@@ -38,7 +38,7 @@ async function measure(ticket) {
   const [original, editor] = await Promise.all([raster(el("original")), raster(el("editor"))]);
   if (ticket !== revision) return;
   const { width, height } = original;
-  if (width !== editor.width || height !== editor.height) throw Error("Размеры кадров различаются.");
+  if (width !== editor.width || height !== editor.height) throw Error("The frame sizes differ.");
   el("size").textContent = width + " × " + height;
   const samples = width * height,
     counts = new Uint32Array(3 * 255 + 1);
@@ -67,9 +67,9 @@ async function measure(ticket) {
   const mae = total / (samples * 3);
   const percent = (100 * mae) / 255;
   el("mae").textContent = format.format(mae);
-  el("percent").textContent = format.format(percent) + " %";
+  el("percent").textContent = format.format(percent) + "%";
   el("percent").dataset.value = String(percent);
-  el("tolerance").textContent = percent <= 5 ? "В пределах допуска 5 %" : "Превышен допуск 5 %";
+  el("tolerance").textContent = percent <= 5 ? "Within the 5% tolerance" : "Exceeds the 5% tolerance";
   el("tolerance").classList.toggle("over", percent > 5);
   el("median").textContent = format.format(percentile(0.5));
   el("p95").textContent = format.format(percentile(0.95));
@@ -112,12 +112,12 @@ async function selectCamera(mode) {
   el("cameras").hidden = !!variant;
   el("harbor").setAttribute("aria-pressed", String(!variant));
   el("samples").setAttribute("aria-pressed", String(!!variant));
-  const scene = variant ? "Образцы материалов" : "Бухта";
+  const scene = variant ? "Material samples" : "Bay";
   el("scene-name").textContent = scene;
   el("spp").textContent = mode === "glazing256" ? "256" : "64";
   el("setup").textContent = variant
-    ? "Во всех вариантах одни и те же блоки, пол и полосатая стена. Меняются только материалы. Для трёх стёкол можно сопоставить результаты на 64 и 256 выборках."
-    : "Первый ракурс ортографический, второй снят в перспективе с углом объектива 26°. Свет, рассеяние и выбор случайных путей могут различаться.";
+    ? "All variants use the same blocks, floor and striped wall. Only the materials change. For the three glass blocks you can compare results at 64 and 256 samples."
+    : "The first view is orthographic, the second is in perspective with a 26° lens angle. Lighting, scattering and random path selection may differ.";
   const model = mode === "glazing256" ? variants.get("glazing") : variant;
   el("source").href = model ? model.dataset.src : harborSource;
   el("source").download = model
@@ -136,12 +136,12 @@ async function selectCamera(mode) {
       : isZoom
         ? image.dataset.perspective
         : first[i];
-    image.alt = scene + " в " + (i ? "Voxelbox" : "MagicaVoxel");
+    image.alt = scene + " in " + (i ? "Voxelbox" : "MagicaVoxel");
     if (image.getAttribute("src") !== src) image.src = src;
   });
   try {
     await measure(ticket);
-    if (ticket === revision) el("slot").textContent = isZoom ? "Слот 2 · 26°" : "Слот 1";
+    if (ticket === revision) el("slot").textContent = isZoom ? "Slot 2 · 26°" : "Slot 1";
   } catch (error) {
     if (ticket === revision) el("error").textContent = error.message;
   } finally {

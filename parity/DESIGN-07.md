@@ -1,32 +1,32 @@
-# DESIGN-07 и DESIGN-08. Компоненты и компоновка редактора
+# DESIGN-07 and DESIGN-08. Editor components and layout
 
-29 декабря 2026 года. Сцена «Маяк», Playwright Chromium, масштаб интерфейса 100 %.
+December 29, 2026. The "Lighthouse" scene, Playwright Chromium, interface scale 100%.
 
-## Как устроено оформление
+## How the styling works
 
-[Тема](../src/ui/theme.css) использует [семантические переменные shadcn/ui](https://ui.shadcn.com/docs/theming). Светлый и тёмный режимы задают одинаковые пары цветов для поверхностей и надписей. Цвет акцента задаётся отдельно. Фон сцены, цвета вокселей, палитра и настройки рендера остаются частью рабочего пространства и модели.
+The [theme](../src/ui/theme.css) uses the [shadcn/ui semantic variables](https://ui.shadcn.com/docs/theming). Light and dark modes define the same color pairs for surfaces and labels. The accent color is set separately. The scene background, voxel colors, palette and render settings remain part of the workspace and the model.
 
-Строка главного меню и панель оформления используют локальные [Menubar](../src/ui/shadcn/menubar.tsx), [Popover и RadioGroup](../src/ui/shadcn/preferences.tsx) на основе shadcn/ui и Radix. Остальные элементы редактора работают с прежними DOM-узлами. Кнопки, поля, флажки, ползунки, подсказки и списки используют общие [стили](../style.css). Для [Native Select](https://ui.shadcn.com/docs/components/radix/native-select) сохранены HTML-элементы select и option. Браузеры с поддержкой base-select оформляют и раскрытый список. В остальных выбор открывается системным способом.
+The main menu bar and the appearance panel use local [Menubar](../src/ui/shadcn/menubar.tsx), [Popover and RadioGroup](../src/ui/shadcn/preferences.tsx) based on shadcn/ui and Radix. The other editor elements work with the previous DOM nodes. Buttons, fields, checkboxes, sliders, tooltips and lists use shared [styles](../style.css). For [Native Select](https://ui.shadcn.com/docs/components/radix/native-select), the HTML select and option elements are kept. Browsers with base-select support also style the open list. In others the choice opens the system way.
 
-Кнопка с солнцем открывает светлую, тёмную и системную темы и четыре акцента. По умолчанию включены тёмная тема и мятный акцент. Предпочтение хранится в браузере отдельно от файла проекта. Если браузер блокирует хранилище, выбранное оформление действует в текущем окне до перезагрузки.
+The sun button opens the light, dark and system themes and four accents. The dark theme and the mint accent are on by default. The preference is stored in the browser separately from the project file. If the browser blocks storage, the chosen appearance applies in the current window until reload.
 
-## Панели и клавиатура
+## Panels and keyboard
 
-- Положение инструментов, инспектора и слоёв сохраняется при смене кисти. Переключатель режимов и вкладки рендера выделяют активный сегмент. Вкладки панели и стека отмечены линией. Текущая строка дерева получает цветовой маркер и подложку.
-- На планшете с высокой боковой панелью формы кисти показаны с подписями в сетке 3 × 3. На коротком телефоне компактная полоса сохраняет место для радиуса, зеркала и настроек кисти.
-- Tab переводит фокус между [группами кнопок](../src/ui/toggle-group.ts). Стрелки, Home и End выбирают доступную кнопку внутри группы. Enter или пробел применяют выбор. Когда фокус на холсте, Tab переключает модель и мир.
-- В [справке](../src/ui/keymap.ts) слева выбирают раздел. На телефоне раздел доступен через список. Поиск работает сразу по всем разделам, распознаёт названия и сочетания, например Ctrl+Shift+S. Сочетания macOS и Windows используют те же обозначения, что главное меню. Вкладка «Назначения» сохраняет настройку отдельных клавиш и проверку конфликтов.
+- The position of tools, inspector and layers is kept when changing the brush. The mode switcher and render tabs highlight the active segment. Panel and stack tabs are marked with a line. The current tree row gets a color marker and a backing.
+- On a tablet with a tall side panel, brush shapes are shown with labels in a 3 × 3 grid. On a short phone, a compact strip leaves room for radius, mirror and brush settings.
+- Tab moves focus between [button groups](../src/ui/toggle-group.ts). Arrows, Home and End choose an available button inside a group. Enter or space applies the choice. When the focus is on the canvas, Tab switches between model and world.
+- In [help](../src/ui/keymap.ts), the section is chosen on the left. On a phone the section is available through a list. Search works across all sections at once and recognizes names and shortcuts, for example Ctrl+Shift+S. macOS and Windows shortcuts use the same notation as the main menu. The "Bindings" tab keeps the configuration of individual keys and the conflict check.
 
-## Проверка
+## Check
 
-Снимки на настольном экране 1440 × 900 охватывают «Модель», «Мир», «Рендер», смену темы и акцента, меню, настройки камеры и коррекцию цвета. Дополнительно проверены компактная компоновка при 990 × 700 и сенсорные окна 320 × 640, 390 × 844, 850 × 860 и 1024 × 768. Сенсорный ввод эмулировался в Chromium. Варианты обозначений клавиш проверены с подменой navigator.platform в тестовой странице.
+Snapshots on a 1440 × 900 desktop screen cover "Model", "World", "Render", theme and accent change, the menu, camera settings and color correction. The compact layout at 990 × 700 and the touch windows 320 × 640, 390 × 844, 850 × 860 and 1024 × 768 were additionally checked. Touch input was emulated in Chromium. Key notation variants were checked by substituting navigator.platform in a test page.
 
-[Браузерные сценарии](../test/browser/design-system.test.js) проверяют управление группами, справку, обозначения клавиш, границы всплывающих панелей, выбор и восстановление темы, реакцию на настройки ОС и отказ доступа к хранилищу.
+The [browser scenarios](../test/browser/design-system.test.js) check group control, help, key notation, popup panel bounds, theme choice and restoration, reaction to OS settings and denied storage access.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test --test-concurrency=1 test/browser/design-system.test.js test/browser/design04.test.js test/browser/material-layout.test.js
 ```
 
-Шесть проверок design-system, три design04 и одна material-layout прошли. При ширине 800, 850 и 990 px повторно проверена видимость «Файл» после исправления конфликтующего стиля. В этих окнах ширина страницы совпала с шириной окна.
+Six design-system checks, three design04 and one material-layout passed. At widths of 800, 850 and 990 px, the visibility of "File" was rechecked after fixing a conflicting style. In these windows the page width matched the window width.
 
-По цветам, вычисленным Chromium, контраст основного текста к фону составил 14,43 в тёмной и 15,00 в светлой теме. Для второстепенного текста на том же фоне получено 7,98 и 5,70 соответственно. Для надписи на кнопке основного действия минимальный результат по восьми сочетаниям темы и акцента составил 5,30. Замеры относятся к этим парам цветов.
+By the colors computed by Chromium, the contrast of body text to the background was 14.43 in the dark and 15.00 in the light theme. For secondary text on the same background, 7.98 and 5.70 were obtained respectively. For the label on the primary action button, the minimum result across the eight theme and accent combinations was 5.30. The measurements apply to these color pairs.

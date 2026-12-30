@@ -1,57 +1,57 @@
-# Руководство и контекстная справка
+# Handbook and contextual help
 
-[Оглавление](http://127.0.0.1:4187/docs) · [Короткая запись в двух темах](../out/guide/index.html) · [Уроки рендера](http://127.0.0.1:4187/docs/recipes) · [Автономная версия](../out/Voxelbox.html#/docs)
+[Table of contents](http://127.0.0.1:4187/docs) · [Short recording in two themes](../out/guide/index.html) · [Render lessons](http://127.0.0.1:4187/docs/recipes) · [Offline version](../out/Voxelbox.html#/docs)
 
-## Попробуйте на кисти «Грань»
+## Try it on the "Face" brush
 
-1. В редакторе выберите **Вид → Что это?** и щёлкните по кисти **Грань**. Второй путь — навести указатель на кисть и нажать **Shift + F1**. На активном поле также работает клавиатурный фокус. **F1** без модификатора открывает консоль.
-2. В [статье](http://127.0.0.1:4187/docs/extrude?section=part-1&control=face) подсвечено название команды. Нажмите на клавишу рядом с названием. Откроется окно назначений с выбранным действием. В профиле Voxelbox исходное назначение G, в MagicaVoxel — F.
-3. Кнопка **К уроку** возвращает к тому же месту. Если переназначить клавишу, в статье и поиске появится новое значение. В [таблице стандартных сочетаний](http://127.0.0.1:4187/docs/shortcuts) можно отдельно сверить исходные профили.
-4. Нажмите на [подчёркнутое название](../out/GuideKeys.png), чтобы найти инструмент на холсте. Для поиска по названию команды, пути в меню или сочетанию используйте **Ctrl + K** или **⌘ K** в руководстве.
+1. In the editor, choose **View → What’s this?** and click the **Face** brush. The other way is to hover over the brush and press **Shift + F1**. Keyboard focus also works on an active field. **F1** without a modifier opens the console.
+2. In the [article](http://127.0.0.1:4187/docs/extrude?section=part-1&control=face) the command name is highlighted. Click the key next to the name. A bindings window opens with the chosen action. In the Voxelbox profile the default binding is G, in MagicaVoxel it is F.
+3. The **Back to lesson** button returns to the same place. If you rebind the key, the new value appears in the article and in search. In the [table of standard shortcuts](http://127.0.0.1:4187/docs/shortcuts) you can check the default profiles separately.
+4. Click the [underlined name](../out/GuideKeys.png) to find the tool on the canvas. To search by command name, menu path or shortcut, use **Ctrl + K** or **⌘ K** in the handbook.
 
-Так же можно найти [насыщенность](../out/GuideStep.png) и [команду экспорта](../out/GuideMenu.png). Ссылка на пункт открывает меню и ставит указатель на нужную строку. Для сохранения, экспорта или удаления пользователь сам нажимает на команду. Если поле зависит от другой настройки, подсказка объясняет, как его открыть. Например, [ширина](http://127.0.0.1:4187/docs/render?section=part-2&control=rt-width) доступна при заданном размере кадра.
+The same way you can find [saturation](../out/GuideStep.png) and the [export command](../out/GuideMenu.png). A link to an item opens the menu and puts the pointer on the right row. To save, export or delete, the user presses the command themselves. If a field depends on another setting, the hint explains how to open it. For example, [width](http://127.0.0.1:4187/docs/render?section=part-2&control=rt-width) is available when a frame size is set.
 
-## Два способа пройти урок
+## Two ways to take a lesson
 
-Нажмите **Открыть с настройками**, если нужен результат для экспериментов. **Пройти по шагам** открывает свежий пример и указывает на действующие элементы интерфейса. Стрелки подсказки листают шаги. Ctrl + Enter ведёт вперёд, Ctrl + Shift + Enter — назад. На Mac работает ⌘. **К уроку** возвращает к текущему полю в тексте. Esc закрывает подсказку.
+Click **Open with settings** if you need the result for experiments. **Start walkthrough** opens a fresh example and points to the live interface elements. The hint arrows page through the steps. Ctrl + Enter goes forward, Ctrl + Shift + Enter goes back. On a Mac ⌘ works. **Back to lesson** returns to the current field in the text. Esc closes the hint.
 
-Переключение между справкой и текущим проектом сохраняет документ и историю отмен. Для подмены сцены учебным примером действует стандартная проверка несохранённых изменений. У части полей есть условия доступности. Например, кнопка работы с выбранными вокселями требует выделения. В таком случае ссылка показывает необходимое действие. На телефоне параметры могут быть в другой вкладке.
+Switching between help and the current project keeps the document and undo history. Replacing the scene with a training example goes through the standard check for unsaved changes. Some fields have availability conditions. For example, the button for working with selected voxels requires a selection. In that case the link shows the required action. On a phone the parameters may be in another tab.
 
-## Съёмка в редакторе
+## Filming in the editor
 
-[Выбор пропорций и длительности](http://127.0.0.1:4187/docs/video) позволяет увидеть одну сцену в разных рамках и открыть её с выбранной частотой кадров. В рендере нажмите на [текущее разрешение](../out/Formats.png). В компактном окне используйте **Кадр → Изображение → Форматы**. Для записи есть кнопка **Видео** рядом с PNG и **Экспорт → Видео и анимация…** вне рендера.
+[Choosing aspect ratios and duration](http://127.0.0.1:4187/docs/video) lets you see one scene in different frames and open it with the chosen frame rate. In render mode, click the [current resolution](../out/Formats.png). In a compact window use **Frame → Image → Formats**. For recording there is a **Video** button next to PNG and **Export → Video and animation…** outside render mode.
 
-| Урок | Сцена и приём | Итоговый файл |
+| Lesson | Scene and technique | Final file |
 | --- | --- | --- |
-| [Верфь в монохроме](http://127.0.0.1:4187/docs/recipes/monochrome) | [Орбитальная верфь](../out/tutorials/monochrome.vbox), 48° от −112° до −64° | [5 с · 1080 × 1080](../out/tutorials/monochrome.mp4) |
-| [Башня у водопада](http://127.0.0.1:4187/docs/recipes/waterfall) | [Башня водопада](../out/tutorials/waterfall.vbox), обратный ход от −82° до −110° | [5 с · 1080 × 1920](../out/tutorials/waterfall.mp4) |
-| [Плавный облёт](http://127.0.0.1:4187/docs/recipes/orbit) | Бухта, 360°, ключи объектов во время облёта | [8 с · 1920 × 1080](../out/tutorials/orbit.mp4) |
-| [Встреча экспрессов](http://127.0.0.1:4187/docs/recipes/trains) | Неоновый меридиан, неподвижная камера, два поезда | [10 с · 1440 × 1080](../out/tutorials/trains.mp4) |
-| [Под аркой моста](http://127.0.0.1:4187/docs/recipes/viaduct) | Цитадель облаков, низкий ракурс и широкая рамка 2:1 | [6 с · 2048 × 1024](../out/tutorials/viaduct.webm) |
-| [Дирижабль над городом](http://127.0.0.1:4187/docs/recipes/airship) | Неоновый меридиан, камера и дирижабль движутся одновременно | [10 с · 1080 × 1350](../out/tutorials/airship.mp4) |
+| [Monochrome shipyard](http://127.0.0.1:4187/docs/recipes/monochrome) | [Orbital shipyard](../out/tutorials/monochrome.vbox), 48° from −112° to −64° | [5 s · 1080 × 1080](../out/tutorials/monochrome.mp4) |
+| [Tower by the waterfall](http://127.0.0.1:4187/docs/recipes/waterfall) | [Waterfall tower](../out/tutorials/waterfall.vbox), reverse move from −82° to −110° | [5 s · 1080 × 1920](../out/tutorials/waterfall.mp4) |
+| [Smooth orbit](http://127.0.0.1:4187/docs/recipes/orbit) | The bay, 360°, object keys during the orbit | [8 s · 1920 × 1080](../out/tutorials/orbit.mp4) |
+| [Passing express trains](http://127.0.0.1:4187/docs/recipes/trains) | Neon meridian, static camera, two trains | [10 s · 1440 × 1080](../out/tutorials/trains.mp4) |
+| [Under the bridge arch](http://127.0.0.1:4187/docs/recipes/viaduct) | Cloud citadel, low angle and a wide 2:1 frame | [6 s · 2048 × 1024](../out/tutorials/viaduct.webm) |
+| [Airship over the city](http://127.0.0.1:4187/docs/recipes/airship) | Neon meridian, camera and airship move at the same time | [10 s · 1080 × 1350](../out/tutorials/airship.mp4) |
 
-Все шесть роликов записаны в редакторе при 24 кадрах/с без звука. Поезда сняты в растровом виде. В остальных пяти использованы трассировка путей, 24 выборки на пиксель и затвор 90°. [В каталоге](../out/tutorials/index.html) есть MP4, WebM и VBOX каждого примера. Для воспроизведения в статьях подготовлены уменьшенные копии. VBOX хранит камеру и обработку. Длительность, угол и направление относятся к сеансу экспорта. Воспроизвести их в один шаг позволяет кнопка в статье.
+All six clips were recorded in the editor at 24 frames/s without sound. The trains were shot in the raster view. The other five use path tracing, 24 samples per pixel and a 90° shutter. [The catalog](../out/tutorials/index.html) has MP4, WebM and VBOX for each example. Downscaled copies are prepared for playback in articles. VBOX stores the camera and processing. Duration, angle and direction belong to the export session. The button in the article lets you reproduce them in one step.
 
-В [остальных уроках](../out/RenderLessons.png) показаны свет, тени, глубина резкости, альфа-канал, панорама, оценка формы и работа с шумом. На семи сравнениях ползунок открывает две версии одного кадра. В [панораме](http://127.0.0.1:4187/docs/recipes/panorama) мышь, палец или стрелки поворачивают взгляд. Кнопка **Развёртка** показывает исходное сферическое изображение.
+The [other lessons](../out/RenderLessons.png) cover light, shadows, depth of field, the alpha channel, panorama, form evaluation and dealing with noise. On seven comparisons a slider opens two versions of one frame. In the [panorama](http://127.0.0.1:4187/docs/recipes/panorama), the mouse, finger or arrow keys turn the view. The **Unwrapped** button shows the source spherical image.
 
-MP4 (H.264) и WebM (VP9) зависят от локальных кодировщиков WebCodecs. Редактор проверяет поддержку выбранных параметров до запуска. Если формат недоступен, выберите другой или PNG в ZIP. Для прозрачности нужен PNG. Длинные видео требуют памяти на закодированный файл. Для объёмной серии кадров в поддерживаемых браузерах доступна потоковая запись ZIP на диск.
+MP4 (H.264) and WebM (VP9) depend on local WebCodecs encoders. The editor checks support for the chosen parameters before starting. If a format is unavailable, choose another one or PNG in ZIP. Transparency needs PNG. Long videos require memory for the encoded file. For a large series of frames, supported browsers offer streaming ZIP writing to disk.
 
-## Ориентиры проектирования
+## Design references
 
-У [Adobe Photoshop Discover](https://helpx.adobe.com/uk/photoshop/desktop/get-started/learn-the-basics/access-discover-panel.html) поиск связывает материалы об инструментах, практику и справку. В [инструкции по созданию урока Photoshop](https://helpx.adobe.com/tutorial-builder/user-guide/photoshop-tutorial-builder/-ps--create-a-tutorial.html) автор указывает конкретную панель, инструмент или команду меню для каждого шага. В [руководстве Blender](https://docs.blender.org/manual/en/latest/getting_started/help.html) есть обратный переход по элементу под указателем. В Voxelbox переходы работают локально и учитывают текущий профиль клавиш.
+In [Adobe Photoshop Discover](https://helpx.adobe.com/uk/photoshop/desktop/get-started/learn-the-basics/access-discover-panel.html), search ties together tool materials, practice and help. In the [instructions for creating a Photoshop tutorial](https://helpx.adobe.com/tutorial-builder/user-guide/photoshop-tutorial-builder/-ps--create-a-tutorial.html), the author specifies a particular panel, tool or menu command for each step. The [Blender manual](https://docs.blender.org/manual/en/latest/getting_started/help.html) offers a reverse jump from the element under the pointer. In Voxelbox the jumps work locally and respect the current key profile.
 
-## Язык и снимки интерфейса
+## Language and interface screenshots
 
-На панели редактора и в шапке руководства есть глобус. При смене языка меняются подписи, команды, поиск и подсказки. Попробуйте открыть [статью о рендере](http://127.0.0.1:4187/docs/render) и выбрать English. Иллюстрация покажет то же меню с названиями из английского редактора. Видео с демонстрацией жестов и нажатий клавиш показывают исходные русские подписи интерфейса.
+There is a globe on the editor toolbar and in the handbook header. Changing the language changes labels, commands, search and hints. Try opening the [render article](http://127.0.0.1:4187/docs/render) and choosing English. The illustration will show the same menu with names from the English editor. Videos demonstrating gestures and key presses show the original Russian interface labels.
 
-При изменении исходной статьи обновите [словари](../src/ui/i18n/) и проверьте весь абзац. Ссылка, жирное выделение и код делят предложение на фрагменты. Читайте предложение вместе с подписью кнопки и назначенной клавишей. Команды консоли, кодеки, порядок размеров и пути файлов сохраняют исходное написание.
+When changing a source article, update the [dictionaries](../src/ui/i18n/) and check the whole paragraph. A link, bold emphasis and code split a sentence into fragments. Read the sentence together with the button label and the assigned key. Console commands, codecs, size order and file paths keep their original spelling.
 
-Для пересъёмки редактора на выбранном языке выполните `npm run capture:manual -- --locale=de`. Аналогично работают `en`, `es`, `fr`, `zh-CN` и `ko`. Без параметра команда обновляет русские изображения и снимки страниц в `out/`. В каждой локали снимки показывают галерею, настройки камеры, начальную сцену, палитру, выделение, рендер и материалы. Чистые изображения сцен используются совместно.
+To recapture the editor in a chosen language, run `npm run capture:manual -- --locale=de`. `en`, `es`, `fr`, `zh-CN` and `ko` work the same way. Without the parameter, the command updates the Russian images and page snapshots in `out/`. In each locale the snapshots show the gallery, camera settings, initial scene, palette, selection, render and materials. Clean scene images are shared.
 
-## Поддержка и проверка
+## Maintenance and checks
 
-- [Исходники статей](../docs/ru) проходят проверку при сборке. Внутренняя ссылка имеет вид `[Камера](camera.md)`, ссылка на реальный элемент — `[Грань](#ui-face)`. Специальные ссылки работают в собранном руководстве. Сырой HTML, внешние адреса и произвольные команды из пользовательского файла не допускаются. Идентификаторы меню и клавиш берутся из каталога редактора.
-- [React Router](../src/ui/manual/index.tsx) обслуживает адреса `/docs`, `/docs/:slug`, `/docs/recipes`, `/docs/recipes/:slug` и `/docs/videos`. В автономном HTML используются те же адреса после `#`. Глава загружается отдельно от WebGL. Для перехода к уже запущенному редактору сохраняется прежний экземпляр приложения.
-- [Последовательности](../src/ui/manual/workshops.ts) содержат только идентификаторы целей. [Навигация по интерфейсу](../src/ui/coach/targets.ts) открывает нужную панель. [Указатель](../src/ui/coach/indicator.ts) отслеживает размеры и прокрутку. Выбор ссылки через URL только открывает статью.
-- `npm run test:guides` проверяет 27 последовательностей, все цели ссылок на интерфейс и переходы к назначениям в обоих профилях. Часть элементов появляется только в соответствующем режиме. `npm run test:offline` проверяет ссылки, семь языков, воспроизведение и запись из файла без сервера.
-- `npm run capture:stills`, `npm run capture:movies`, `npm run gallery:movies`, `npm run capture:guide` и `npm run capture:manual` переснимают контрольные кадры, ролики и UI через редактор. Нужны Chromium с аппаратной графикой, FFmpeg, ffprobe, cwebp и видеокодировщик Playwright для записи экрана. Только в записи работы со справкой поверх реальных событий мыши дорисован указатель, поскольку в записи Playwright нет системного курсора.
+- [Article sources](../docs/ru) are checked at build time. An internal link looks like `[Camera](camera.md)`, a link to a real element like `[Face](#ui-face)`. Special links work in the built handbook. Raw HTML, external addresses and arbitrary commands from a user file are not allowed. Menu and key identifiers are taken from the editor catalog.
+- [React Router](../src/ui/manual/index.tsx) serves the addresses `/docs`, `/docs/:slug`, `/docs/recipes`, `/docs/recipes/:slug` and `/docs/videos`. The offline HTML uses the same addresses after `#`. A chapter loads separately from WebGL. To switch to an already running editor, the previous application instance is kept.
+- [Sequences](../src/ui/manual/workshops.ts) contain only target identifiers. [Interface navigation](../src/ui/coach/targets.ts) opens the needed panel. The [pointer](../src/ui/coach/indicator.ts) tracks sizes and scrolling. Choosing a link via URL only opens the article.
+- `npm run test:guides` checks 27 sequences, all targets of interface links and jumps to bindings in both profiles. Some elements appear only in the corresponding mode. `npm run test:offline` checks links, seven languages, playback and recording from a file without a server.
+- `npm run capture:stills`, `npm run capture:movies`, `npm run gallery:movies`, `npm run capture:guide` and `npm run capture:manual` recapture the control frames, clips and UI through the editor. They need Chromium with hardware graphics, FFmpeg, ffprobe, cwebp and the Playwright video encoder for screen recording. Only in the recording of working with help is a pointer drawn over real mouse events, because a Playwright recording has no system cursor.

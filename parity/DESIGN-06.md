@@ -1,35 +1,35 @@
-# DESIGN-06. Что видит художник при отказе кисти
+# DESIGN-06. What the artist sees when the brush refuses
 
-29 декабря 2026 года. Независимая оценка рабочих экранов и жестов. До чтения [DESIGN-04](DESIGN-04.md) и [UX](UX.md) просмотрены «Модель», «Мир», «Рендер», «Материал», кадры [выдавливания](../out/gestures/index.html), правка блока и узкая панель материала. Сценарии повторены в отдельном профиле Chromium на локальной версии редактора.
+December 29, 2026. An independent evaluation of working screens and gestures. Before reading [DESIGN-04](DESIGN-04.md) and [UX](UX.md), the reviewer looked at "Model", "World", "Render", "Material", the [extrusion](../out/gestures/index.html) frames, box editing and the narrow material panel. The scenarios were repeated in a separate Chromium profile on a local version of the editor.
 
-## Что сохранить
+## What to keep
 
-На 1280 × 720 холст занимает 924 × 648 px. Между полосой инструментов 52 px и инспектором 304 px остаётся место для работы прямо по модели. Внутреннее поле 16 px даёт правой панели общий край. При V → G → M быстрый цвет и пять видимых слоёв остаются на месте. Полная палитра получает собственную высоту, как предусмотрено в DESIGN-04. В «Мире» янтарная рамка отличает объект от мятного выделения модели. Во время выдавливания направление видно у курсора, точный результат над сценой.
+At 1280 × 720 the canvas takes 924 × 648 px. Between the 52 px tool strip and the 304 px inspector there is room to work directly on the model. The 16 px inner margin gives the right panel a common edge. On V → G → M the quick color and the five visible layers stay in place. The full palette gets its own height, as provided for in DESIGN-04. In "World" an amber outline distinguishes an object from the mint selection of the model. During extrusion the direction is visible at the cursor and the exact result above the scene.
 
-## P1. Отказ терялся при движении мыши
+## P1. The refusal got lost as the mouse moved
 
-На «Маяке» при 1280 × 720 и масштабе 100% нажать G и протянуть от (498, 289) до (548, 315). Красная полоса принадлежит «Башне маяка», активен слой «Огонь и галерея». За пределами полосы исчезал пунктир. Внизу одновременно оставались совет выбрать слой и «ЛКМ Добавить».
+On "Lighthouse" at 1280 × 720 and 100% scale, press G and drag from (498, 289) to (548, 315). The red stripe belongs to "Lighthouse tower", the active layer is "Light and gallery". Outside the stripe the dashed outline disappeared. At the bottom the advice to select a layer and "LMB Add" remained at the same time.
 
-В UX-12 причина на 1,8 с занимает место измерений над сценой. Внизу виден активный слой. Для мыши указано сочетание Shift + Alt + щелчок, для касания — список слоёв. При блокировке или скрытии показано имя защищённого слоя. Новый жест, Esc и смена цели убирают сообщение. Обычное наведение сохраняет прежний пунктир. Повторить с выбором «Башни маяка» и потянуть до (550, 315). Получается X +11, добавляется 99 вокселей. Отмена возвращает 40 129. Сам отказ не меняет слой и историю.
+In UX-12 the reason takes the place of the measurements above the scene for 1.8 s. The active layer is visible at the bottom. For a mouse the Shift + Alt + click combination is given, for touch, the layer list. With a lock or a hidden layer, the name of the protected layer is shown. A new gesture, Esc and a change of target remove the message. Ordinary hovering keeps the previous dashed outline. Repeat with "Lighthouse tower" selected and drag to (550, 315). The result is X +11, 99 voxels are added. Undo returns 40,129. The refusal itself does not change the layer or the history.
 
-## P2. Три рекомендации по композиции
+## P2. Three layout recommendations
 
-- При включённых «Все» на 320 × 640 прокрутка до палитры скрывала переключатель. Оставлять ×255 на вкладке «Материал», пока действует массовая правка. Иначе один выбранный образец выглядит единственной целью.
-- На 1280 × 720 у панели блока шириной 545 px справа оставалось около 4 px до управления камерой. Заложить 12 px с обеих сторон, при нехватке ширины сдвигать панель ниже кнопок. Сохранить выбор верхнего или нижнего края по положению блока.
-- Сохранить Golos Text. Для заголовков и имён слоёв использовать 13 px, для подписей и чисел 12 px, для вспомогательных данных 11 px. Веса 400, 500 и 600 позволят отличить подпись, действие и заголовок без дополнительных линий.
+- With "All" enabled at 320 × 640, scrolling to the palette hid the toggle. Keep ×255 on the "Material" tab while bulk editing is in effect. Otherwise one selected swatch looks like the only target.
+- At 1280 × 720, a 545 px wide box panel had about 4 px left on the right before the camera controls. Allow 12 px on both sides, and when width is short, move the panel below the buttons. Keep the choice of top or bottom edge based on the box position.
+- Keep Golos Text. Use 13 px for headings and layer names, 12 px for labels and numbers, 11 px for auxiliary data. Weights 400, 500 and 600 will distinguish a label, an action and a heading without extra lines.
 
-Замечания P2 относятся к состоянию на момент первого осмотра. Их реализацию и проверку ведёт координатор отдельно.
+The P2 remarks refer to the state at the time of the first review. The coordinator handles their implementation and verification separately.
 
-## Проверка UX-12
+## UX-12 verification
 
-[Сценарии отказа](../test/browser/refusal.test.js) проверяют выбор слоя, блокировку, отмену, следующий жест и подсказку при касании. Изменения ограничены [обработкой жеста](../src/ui/editing.ts), [измерениями](../src/ui/workspace.ts) и [стилями](../style.css). Сенсорный ввод проверяется в эмуляции Chromium.
+The [refusal scenarios](../test/browser/refusal.test.js) check layer selection, locking, undo, the next gesture and the hint on touch. The changes are limited to [gesture handling](../src/ui/editing.ts), [measurements](../src/ui/workspace.ts) and [styles](../style.css). Touch input is checked in Chromium emulation.
 
 ```sh
 node --test --test-concurrency=1 test/browser/{refusal,targets,extrusion,touch}.test.js
 ```
 
-Прошли все 19 проверок, включая четыре новых сценария. Проверка форматирования изменённых файлов также прошла.
+All 19 checks passed, including four new scenarios. The formatting check of the changed files also passed.
 
-## Приёмка композиции
+## Layout acceptance
 
-Все три рекомендации P2 вошли в рабочую версию. Вкладка хранит ×255 до отключения массового режима, в том числе при прокрутке. При ширине холста меньше 952 px верхняя рамка блока располагается под управлением камерой. Основные подписи и заголовки используют шкалу 11, 12 и 13 px с весами 400, 500 и 600. В окне 1024 × 600 флажок объёмного выделения перенесён к подписи метода. Это оставило обе кнопки правки над палитрой. [Проверка клика без прокрутки](../test/browser/design04.test.js) и [шесть размеров окна инспектора](../test/browser/material-layout.test.js) проверяют фактическую доступность.
+All three P2 recommendations made it into the working version. The tab keeps ×255 until bulk mode is turned off, including while scrolling. When the canvas width is below 952 px, the top box panel is placed below the camera controls. The main labels and headings use a scale of 11, 12 and 13 px with weights 400, 500 and 600. In a 1024 × 600 window the volume selection checkbox was moved next to the method label. This left both edit buttons above the palette. The [click-without-scrolling check](../test/browser/design04.test.js) and [six inspector window sizes](../test/browser/material-layout.test.js) verify actual accessibility.

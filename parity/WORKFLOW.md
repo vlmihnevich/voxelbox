@@ -1,60 +1,60 @@
-# Как передаём работу
+# How we hand off work
 
-Одна точка входа — [INDEX.md](INDEX.md). В нём есть реестр результатов и полная цепочка событий. Другие страницы раскрывают решения и доказательства. Внешний трекер не требуется. Отдельные задачи назначаются по функциям, один участник может принимать несколько ролей.
+There is one entry point, [INDEX.md](INDEX.md). It holds the registry of results and the full chain of events. Other pages expand on decisions and evidence. No external tracker is required. Separate tasks are assigned by function, one participant can take on several roles.
 
-| Роль в журнале | Решения и границы | Что передаёт |
+| Role in the ledger | Decisions and boundaries | What it hands off |
 |---|---|---|
-| Product | Сверяет версии и реальные действия художника, различает ядро и расширения | Задача с наблюдаемым результатом и негативными сценариями |
-| Lead | Координирует, разрешает зависимости, назначает ответственного за файлы, интегрирует | Назначение и собранная версия для QA |
-| Architect | Отвечает за зависимость модулей, память, единственность модели, обратимость команд и дизайн API | Контракт для разработчика и вывод ревью |
-| UX | Проектирует жест от наведения до отмены, клавиатурный эквивалент, состояние панелей, видимость цели | Спецификация, реализация интерфейса, проверка разных размеров |
-| ArtDirector | Проверяет композицию и визуальную иерархию, рабочие расстояния, шрифт, контраст и расположение панелей | Сравнение вариантов на одной сцене, снимки работающей версии и правила в [DESIGN.md](DESIGN.md) |
-| PrincipalDesigner | После независимого разбора перегрузки отвечает за сетку, расположение панелей и расстояния между элементами | [Сравнение вариантов](DESIGN-02.md), [устойчивость состава](DESIGN-04.md), браузерные измерения и снимки |
-| Core, Editor, Model, Graphics, Render, Scene, IO, Commands | Исполнитель отдельной задачи. Меняет согласованный модуль и его тесты | Путь к коду, команды проверки, ограничения и запрос ревью |
-| QA | Воспроизводит сценарии, проверяет на границах, записывает измерения и заводит возвраты | Сценарий, результат, свидетельство, решение о приёмке |
+| Product | Checks versions and the artist's real actions, distinguishes the core from extensions | A task with an observable result and negative scenarios |
+| Lead | Coordinates, resolves dependencies, assigns the owner of files, integrates | The assignment and the built version for QA |
+| Architect | Responsible for module dependencies, memory, a single model, command reversibility and API design | A contract for the developer and a review conclusion |
+| UX | Designs the gesture from hover to undo, the keyboard equivalent, panel state, target visibility | Specification, interface implementation, check at different sizes |
+| ArtDirector | Checks composition and visual hierarchy, working distances, font, contrast and panel placement | Comparison of variants on one scene, snapshots of the working version and rules in [DESIGN.md](DESIGN.md) |
+| PrincipalDesigner | After an independent analysis of clutter, responsible for the grid, panel placement and spacing between elements | [Comparison of variants](DESIGN-02.md), [composition stability](DESIGN-04.md), browser measurements and snapshots |
+| Core, Editor, Model, Graphics, Render, Scene, IO, Commands | Performer of an individual task. Changes the agreed module and its tests | Path to the code, check commands, limitations and a review request |
+| QA | Reproduces scenarios, checks at the boundaries, records measurements and files returns | Scenario, result, evidence, acceptance decision |
 
-Координатор совмещает продукт, интеграцию и часть проверок. GPT-6.3 Astra выделена для архитектуры, UX и рендера. Разработчик ядра совмещает эту роль с архитектурой, дизайнер реализует панели. Для собственных изменений доказательства отдельно перепроверяет принимающий. Передача через сообщение сопровождается событием в журнале. Статус «Проверено» подтверждает сценарий данной строки. Он не означает соответствия остальным функциям референса.
+The coordinator combines product, integration and part of the checks. GPT-6.3 Astra is allocated for architecture, UX and render. The core developer combines this role with architecture, the designer implements the panels. For one's own changes, the evidence is rechecked separately by the accepting party. A handoff by message is accompanied by an event in the ledger. The "Verified" status confirms the scenario of that row. It does not mean conformance to the other functions of the reference.
 
-## Жизненный цикл
+## Lifecycle
 
-1. Product, Architect или Lead создаёт запись с постоянным кодом. В названии указывается проверяемый результат. При необходимости добавляется ссылка на раздел приёмки.
-2. Lead назначает задачу. Получатель сам пишет `take`. Перед изменениями в общем API согласует контракт и пишет `design`. Контракт должен явно определять владельца данных, поведение отмены и границы.
-3. Разработчик проверяет локально, передаёт результат через `pass` или `review` с именами файлов и тестов. Архитектор проверяет зависимости, стоимость горячего пути и устойчивость форматов. UX проверяет целевой жест, обратную связь и отмену.
-4. QA принимает через `test`. Ошибка — `fail` с шагами и фактическим результатом, после исправления снова `pass` и `test`. Частичная реализация получает `partial` с конкретным остатком. Зависимость, которую пока нельзя разрешить, получает `block`. Решённая задача получает `done`. Если появится регрессия, `reopen` оставит предыдущую приёмку в истории.
-5. Для каждого изменения документа проверяем отсутствие ложного шага при отмене, сбое и операции без эффекта. Для действий с файлами проверяем сохранение предыдущей работы. Для горячего пути измеряем стоимость наведения, изменения и вращения отдельно. Проверка рендера включает визуальный результат и остановку накопления.
-6. В общем рабочем каталоге исполнитель сначала добавляет модули и лишь затем подключает их к точке входа. Один автор отвечает за изменяемый файл. Новый API и совместные изменения согласуются до подключения. Независимый QA проверяет цепочку на чистой модели и на проекте со связанными объектами. Приёмка всего выпуска включает повторное открытие автономного HTML без сети.
+1. Product, Architect or Lead creates an entry with a permanent code. The title states the result to be verified. If needed, a link to an acceptance section is added.
+2. Lead assigns the task. The recipient writes `take` themselves. Before changes to a shared API, they agree on a contract and write `design`. The contract must explicitly define the data owner, undo behavior and boundaries.
+3. The developer checks locally and hands off the result via `pass` or `review` with file and test names. The architect checks dependencies, the cost of the hot path and format stability. UX checks the target gesture, feedback and undo.
+4. QA accepts via `test`. A bug is `fail` with steps and the actual result, after the fix `pass` and `test` again. A partial implementation gets `partial` with the specific remainder. A dependency that cannot be resolved yet gets `block`. A solved task gets `done`. If a regression appears, `reopen` keeps the previous acceptance in the history.
+5. For every document change we check that there is no false step on undo, failure and a no-effect operation. For file actions we check that the previous work is preserved. For the hot path we measure the cost of hover, change and rotation separately. A render check includes the visual result and stopping accumulation.
+6. In a shared working directory, the performer first adds modules and only then connects them to the entry point. One author is responsible for a file being changed. A new API and joint changes are agreed before connecting. Independent QA checks the chain on a clean model and on a project with linked objects. Acceptance of the whole release includes reopening the standalone HTML without a network.
 
-## Команды
+## Commands
 
-Запускать из корня. Здесь используется пример нового кода, команды не выполнялись.
+Run from the root. An example of a new code is used here, the commands were not executed.
 
 ```sh
-node scripts/flow.mjs EX-01 create Product Lead "Проверяемый результат"
-node scripts/flow.mjs EX-01 assign Lead Architect "Рассмотреть границы"
-node scripts/flow.mjs EX-01 take Architect Architect "Изучаю контракт"
-node scripts/flow.mjs EX-01 design Architect Editor "Контракт и файлы"
-node scripts/flow.mjs EX-01 take Editor Editor "Беру реализацию"
-node scripts/flow.mjs EX-01 review Editor Architect "Пути к коду и проверкам"
-node scripts/flow.mjs EX-01 pass Architect QA "Замечания закрыты"
-node scripts/flow.mjs EX-01 test QA QA "Сценарий и окружение"
-node scripts/flow.mjs EX-01 done QA Lead "Результат и доказательства"
+node scripts/flow.mjs EX-01 create Product Lead "Result to verify"
+node scripts/flow.mjs EX-01 assign Lead Architect "Review the boundaries"
+node scripts/flow.mjs EX-01 take Architect Architect "Studying the contract"
+node scripts/flow.mjs EX-01 design Architect Editor "Contract and files"
+node scripts/flow.mjs EX-01 take Editor Editor "Taking the implementation"
+node scripts/flow.mjs EX-01 review Editor Architect "Paths to code and checks"
+node scripts/flow.mjs EX-01 pass Architect QA "Comments resolved"
+node scripts/flow.mjs EX-01 test QA QA "Scenario and environment"
+node scripts/flow.mjs EX-01 done QA Lead "Result and evidence"
 ```
 
-Событие `note` добавляет контекст и оставляет состояние и исполнителя прежними. Вставлять строки вручную в середину истории не следует. Исправления дополняют историю. `node scripts/flow.mjs --check` сверяет цепочки и сводку. `node scripts/flow.mjs` восстанавливает сводку. `node scripts/flow.mjs --json` выводит массив для визуализации со столбцами `id, utc, task, type, from, to, prev, text`. Файл-источник один. Блокировка на время изменения и атомарная замена защищают его от параллельных записей.
+A `note` event adds context and leaves the state and performer unchanged. Lines should not be inserted by hand into the middle of the history. Corrections add to the history. `node scripts/flow.mjs --check` verifies the chains and the summary. `node scripts/flow.mjs` restores the summary. `node scripts/flow.mjs --json` outputs an array for visualization with the columns `id, utc, task, type, from, to, prev, text`. There is one source file. A lock during the change and atomic replacement protect it from concurrent writes.
 
-## Воспроизведение
+## Reproduction
 
-Откройте [историю команды](http://127.0.0.1:4187/parity/) при запущенном `npm run dev`. В карточке задачи подписи сверху означают номера событий. Стрелка идёт от инициатора к получателю. Щелчок на узле открывает запись, ссылка с номером в правом столбце возвращает к предыдущему событию этой задачи. Фильтры позволяют отдельно увидеть возвраты или передачи. Ползунок восстанавливает сводку на момент произвольной записи. Выгрузка JSON содержит все события до этого момента. Обновление читает текущий индекс с диска.
+Open the [team history](http://127.0.0.1:4187/parity/) with `npm run dev` running. In a task card, the labels on top are event numbers. An arrow goes from the initiator to the recipient. A click on a node opens the entry, a numbered link in the right column returns to the previous event of this task. Filters let you view returns or handoffs separately. The slider restores the summary as of any entry. The JSON export contains all events up to that moment. Refresh reads the current index from disk.
 
-Без сервера можно открыть [автономный снимок](../out/History.html), который обновляется командой `npm run build`. Для консоли доступен `node scripts/flow.mjs --at 100`. Общая функция [replay](ledger.js) обслуживает CLI и браузер. Время сортировки не меняет последовательность строк. На случай параллельной записи используется блокировка только на время проверки и атомарной замены.
+Without a server you can open the [standalone snapshot](../out/History.html), which is updated by the `npm run build` command. For the console, `node scripts/flow.mjs --at 100` is available. The shared [replay](ledger.js) function serves the CLI and the browser. Time sorting does not change the order of lines. In case of concurrent writes, a lock is used only for the time of the check and the atomic replacement.
 
-Кнопка «Только эта задача» переводит ползунок к первому событию открытой задачи. Следующий шаг пропускает события других исполнителей по другим задачам. Номера на графике и время остаются общими для всего проекта. Можно менять скорость воспроизведения от ½× до 8×. «Весь журнал» возвращает исходную позицию. Выгрузка JSON всегда содержит полный префикс истории, поэтому связи с предыдущими событиями не теряются.
+The "This task only" button moves the slider to the first event of the open task. The next step skips other performers' events on other tasks. Numbers on the graph and time remain common for the whole project. Playback speed can be changed from ½× to 8×. "Entire log" returns the original position. The JSON export always contains the full prefix of the history, so links to previous events are not lost.
 
-### Исполнители этого цикла
+### Performers of this cycle
 
-- Координатор вёл интеграцию, ядро жестов, анимацию, сетку, камеры и сборку.
-- Выделенные исполнители GPT-6.3 Astra отвечали за архитектуру и ядро, UX, трассировку и обмен, оптимизацию WebGL, инструменты мира, каталог проектов, обмен компонентами и отдельные циклы независимой приёмки.
-- Отдельный процесс Codex CLI на GPT-6.2 Sol выполнил PAL-03. Он записал взятие и передачу через тот же интерфейс. Координатор проверил оба браузерных сценария новой панели.
-- Карточки фиксируют рабочую роль. Lead может выполнять действия разработчика и тестировщика. Другая роль в записи сама по себе не доказывает независимость проверки. Независимые проверки явно отмечены в [отчёте](AUDIT.md), [сверке поведения](PRODUCT.md) и [прогоне нескольких браузеров](BROWSERS.md).
-- Позднее независимый UX проверял второе действие после выбора инструмента. Из [UX-08](UX-08.md) вышли DESIGN-04 и UX-09. Независимый архитектор в [ARCH-05](ARCH-05.md) воспроизвёл потерю повтора и отказ открытия крупных файлов. Тесты проверяют исправления в CLI-05 и IO-10. [QA-11](QA-11.md) показала расхождение клавиш и кнопок с реальной потерей ячеек, исправленное в UX-10.
-- При переносе на TypeScript один исполнитель последовательно вёл модель, сцену и обмен. Второй отвечал за транзакции, рабочие жесты и F1. Третий — за растеризацию, трассировку, палитру и шкалу. Координатор свёл интерфейсы, компилятор и сборку. Отдельный архитектор проверил собранную систему и оставил [воспроизведения](TS-REVIEW.md). Имена модулей в прежних событиях являются историческими. Действующие ссылки в документации ведут на TS.
+- The coordinator led integration, the gesture core, animation, grid, cameras and build.
+- Dedicated GPT-6.3 Astra performers were responsible for architecture and core, UX, path tracing and exchange, WebGL optimization, world tools, the project catalog, component exchange and separate independent acceptance cycles.
+- A separate Codex CLI process on GPT-6.2 Sol carried out PAL-03. It recorded the take and handoff through the same interface. The coordinator checked both browser scenarios of the new panel.
+- Cards record the working role. Lead may perform developer and tester actions. A different role in an entry does not by itself prove that the check was independent. Independent checks are explicitly marked in the [report](AUDIT.md), the [behavior comparison](PRODUCT.md) and the [multi-browser run](BROWSERS.md).
+- Later, an independent UX checked the second action after choosing a tool. DESIGN-04 and UX-09 came out of [UX-08](UX-08.md). An independent architect in [ARCH-05](ARCH-05.md) reproduced the loss of redo and a failure to open large files. Tests check the fixes in CLI-05 and IO-10. [QA-11](QA-11.md) showed a divergence between keys and buttons with a real loss of cells, fixed in UX-10.
+- During the port to TypeScript, one performer handled model, scene and exchange in sequence. A second was responsible for transactions, working gestures and F1. A third for rasterization, path tracing, palette and timeline. The coordinator brought together the interfaces, compiler and build. A separate architect checked the assembled system and left [reproductions](TS-REVIEW.md). Module names in earlier events are historical. Current links in the documentation point to TS.

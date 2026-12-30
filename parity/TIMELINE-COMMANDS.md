@@ -1,59 +1,59 @@
-# CLI-10 · Имена и воспроизведение через F1
+# CLI-10 · Names and playback through F1
 
-Одна строка меняет имя выбранного узла, название текущего слоя мира, диапазон и темп. Одного Undo достаточно, чтобы вернуть все проектные значения. Переход на кадр выполняется отдельной строкой.
+One line changes the name of the selected node, the name of the current World layer, the range and the tempo. One Undo is enough to restore all project values. Jumping to a frame is done with a separate line.
 
 ```text
-set oname "Маяк | Запад" | set lay_name "Порт 3" | set a_min 72 | set a_max 84 | set a_speed 24
+set oname "Lighthouse | West" | set lay_name "Port 3" | set a_min 72 | set a_max 84 | set a_speed 24
 set a_time 80
 set oname | set lay_name | set a_min | set a_max | set a_speed | set a_time
 ```
 
-Без значения каждая команда показывает текущее значение. В F1 доступны дополнение через Tab и справка вида `help set a_speed`.
+Without a value each command shows the current value. F1 offers Tab completion and help of the form `help set a_speed`.
 
-## Контракт
+## Contract
 
-| Поле | Привязка в MagicaVoxel 0.99.7.2, каталог config/ui | Поведение Voxelbox |
+| Field | Binding in MagicaVoxel 0.99.7.2, config/ui directory | Voxelbox behavior |
 |---|---|---|
-| `oname` | editor.ui, строка 358, Object Name | Один выделенный узел дерева, включая группу. Запись отклоняется при блокировке узла, предка или потомка группы. |
-| `lay_name` | editor.ui, строка 419, Layer Name | Текущий слой мира по `Project.layerId`, даже если объект находится на другом слое. Нужен незаблокированный слой. |
-| `a_min`, `a_max` | editor.ui, строки 403 и 405, Min Frame и Max Frame | Целые кадры 0–360 включительно. Обе границы проверяются вместе в конце строки. Равные границы допустимы. |
-| `a_time` | upper.ui, строка 35, Current Frame | Целый кадр 0–360, в том числе вне диапазона воспроизведения. При записи открывается шкала, курсор и выделение ключа меняются через штатный `seek`. |
-| `a_speed` | editor.ui, строка 603, Playback Speed | Целая ступень 0–31. В просмотре используется дробная частота, в проекте сохраняются целые к/с. |
+| `oname` | editor.ui, line 358, Object Name | One selected tree node, including a group. The write is rejected when the node, an ancestor or a descendant of the group is locked. |
+| `lay_name` | editor.ui, line 419, Layer Name | The current World layer by `Project.layerId`, even if the object is on another layer. An unlocked layer is required. |
+| `a_min`, `a_max` | editor.ui, lines 403 and 405, Min Frame and Max Frame | Integer frames 0–360 inclusive. Both bounds are checked together at the end of the line. Equal bounds are allowed. |
+| `a_time` | upper.ui, line 35, Current Frame | An integer frame 0–360, including outside the playback range. Writing opens the timeline; the cursor and key selection change through the regular `seek`. |
+| `a_speed` | editor.ui, line 603, Playback Speed | An integer step 0–31. Preview uses a fractional rate, the project stores whole fps. |
 
-Оба поля имени в поставке имеют `maxLength=64`. F1 принимает один аргумент, обрезает внешние пробелы и требует от 1 до 64 единиц UTF-16 без перевода строки. Имя с пробелами или разделителями заключают в кавычки. Ограничение действует при вводе через F1. Более длинные существующие имена читаются целиком.
+Both name fields in the distribution have `maxLength=64`. F1 takes one argument, trims outer spaces and requires 1 to 64 UTF-16 units without a line break. A name with spaces or separators is put in quotes. The limit applies to input through F1. Longer existing names are read in full.
 
-[Диспетчер](../src/ui/console-commands.ts) открывает одну группу истории проекта. [Обработчик](../src/ui/console-timeline.ts) меняет имена через `Objects` в порядке команд и откладывает запись шкалы до проверки обеих границ. Только после успешного закрытия группы курсор ограничивается новым диапазоном, как в панели. Поэтому изменение диапазона с 0–60 на 72–84 допустимо в любом порядке. Команды создания ключей в этой же строке работают на исходном кадре. Чтение `a_time` показывает ожидаемое положение курсора с учётом предшествующих правок. Смена позиции через `Project.setFrame` завершает текущую группу, поэтому запись `a_time` нельзя смешивать с другими командами. Перемещение курсора не добавляет шаг отмены и не отменяется вместе с правкой диапазона.
+The [dispatcher](../src/ui/console-commands.ts) opens one project history group. The [handler](../src/ui/console-timeline.ts) changes names through `Objects` in command order and defers writing the timeline until both bounds are checked. Only after the group closes successfully is the cursor clamped to the new range, as in the panel. Therefore changing the range from 0–60 to 72–84 is allowed in any order. Key creation commands in the same line operate on the original frame. Reading `a_time` shows the expected cursor position taking preceding edits into account. A position change through `Project.setFrame` ends the current group, so writing `a_time` cannot be mixed with other commands. Moving the cursor does not add an undo step and is not undone together with a range edit.
 
-## Как рассчитана скорость
+## How speed is calculated
 
-У ползунка заданы пределы и шаг, но конфигурация не задаёт физическую частоту. По замерам координатора на 192-кадровой «Бухте» принята **приближённая модель** `60 / (32 − k)` к/с. Она соответствует одному кадру анимации за `32 − k` тактов при 60 Гц. Таблица показывает наблюдаемый сдвиг курсора в нативном приложении за интервал и расчётную частоту Voxelbox. Равенство скорости на всех машинах не установлено.
+The slider has limits and a step, but the configuration does not define a physical rate. Based on the coordinator's measurements on the 192-frame "Bay", an **approximate model** of `60 / (32 − k)` fps was adopted. It corresponds to one animation frame per `32 − k` ticks at 60 Hz. The table shows the observed cursor shift in the native application over an interval and the calculated Voxelbox rate. Equal speed on all machines has not been established.
 
-| k | Сдвиг, кадров | Интервал, с | Наблюдение, к/с | Модель, к/с |
+| k | Shift, frames | Interval, s | Observed, fps | Model, fps |
 |---:|---:|---:|---:|---:|
-| 0 | 8 | 4,455 | 1,80 | 1,875 |
-| 8 | 11 | 4,45 | 2,47 | 2,5 |
-| 15 | 15 | 4,444 | 3,38 | 3,529 |
-| 20 | 21 | 4,422 | 4,75 | 5 |
-| 24 | 31 | 4,431 | 7,00 | 7,5 |
-| 27 | 50 | 4,445 | 11,25 | 12 |
-| 28 | 65 | 4,426 | 14,69 | 15 |
-| 29 | 58 | 3,1365 | 18,49 | 20 |
-| 30 | 82 | 3,162 | 25,93 | 30 |
-| 31 | 163 | 3,1575 | 51,62 | 60 |
+| 0 | 8 | 4.455 | 1.80 | 1.875 |
+| 8 | 11 | 4.45 | 2.47 | 2.5 |
+| 15 | 15 | 4.444 | 3.38 | 3.529 |
+| 20 | 21 | 4.422 | 4.75 | 5 |
+| 24 | 31 | 4.431 | 7.00 | 7.5 |
+| 27 | 50 | 4.445 | 11.25 | 12 |
+| 28 | 65 | 4.426 | 14.69 | 15 |
+| 29 | 58 | 3.1365 | 18.49 | 20 |
+| 30 | 82 | 3.162 | 25.93 | 30 |
+| 31 | 163 | 3.1575 | 51.62 | 60 |
 
-При снимках виртуального экрана на Mesa llvmpipe наблюдалось до 52 к/с. Причина отклонения на верхних ступенях отдельно не проверялась.
+With screenshots of a virtual display on Mesa llvmpipe, up to 52 fps was observed. The cause of the deviation at the upper steps was not checked separately.
 
-[Преобразование](../src/ui/console-timeline-speed.ts) сохраняет целую частоту через `Math.round`. Явно заданная ступень привязывается к снимку шкалы в WeakMap после успешной строки. Это позволяет различать 0 и 1 при одинаковых 2 к/с в VBOX. Если меняется только ступень при той же целой частоте, эта правка действует в сеансе и не создаёт шаг истории документа. [Шкала](../src/ui/timeline.ts) считает переходы по прошедшему времени с полной точностью. Подпись и ответ F1 показывают до трёх знаков после точки. Поле частоты показывает сохранённое целое число.
+The [conversion](../src/ui/console-timeline-speed.ts) keeps a whole rate via `Math.round`. An explicitly set step is bound to the timeline snapshot in a WeakMap after a successful line. This makes it possible to distinguish 0 and 1 with the same 2 fps in VBOX. If only the step changes while the whole rate stays the same, this edit applies in the session and does not create a document history step. The [timeline](../src/ui/timeline.ts) counts transitions by elapsed time with full precision. The label and the F1 reply show up to three digits after the point. The rate field shows the stored integer.
 
-Изменения границ и цикла на панели сохраняют ступень, изменение частоты через поле FPS заменяет её. Undo и Redo возвращают привязку вместе со снимком шкалы. После открытия VBOX доступна целая частота. Если в сеансе нет явной ступени, чтение `a_speed` подбирает ближайшую по к/с, при равенстве меньшую, и выводит действительную частоту без изменения проекта. Например, для 48 к/с ответ будет `a_speed 31 · 48 к/с`.
+Changes to the bounds and loop in the panel keep the step; changing the rate through the FPS field replaces it. Undo and Redo restore the binding together with the timeline snapshot. After opening a VBOX the whole rate is available. If there is no explicit step in the session, reading `a_speed` picks the closest one by fps, the lower one on a tie, and prints the actual rate without changing the project. For example, for 48 fps the reply is `a_speed 31 · 48 fps`.
 
-## Проверка
+## Verification
 
 ```sh
 node --test test/timeline-commands.test.js test/console*.test.js test/command-capture.test.js test/timeline-ops.test.js
 node --test --test-concurrency=1 test/browser/timeline-commands.test.js test/browser/timeline.test.js test/browser/console-actions.test.js test/browser/console-extra.test.js
 ```
 
-[Node](../test/timeline-commands.test.js) проверяет сохранение VBOX, все 32 ступени, блокировки, связанные модели, кадр с удержанной формой, ошибку поздней проверки, отсутствие пустых шагов и сохранение повтора. [Chromium](../test/browser/timeline-commands.test.js) работает с F1, полями дерева и шкалы, выделением ключа и кнопками Undo/Redo.
+[Node](../test/timeline-commands.test.js) checks VBOX saving, all 32 steps, locks, linked models, a frame with a held shape, a late validation error, the absence of empty steps and preservation for repeat. [Chromium](../test/browser/timeline-commands.test.js) works with F1, the tree and timeline fields, key selection and the Undo/Redo buttons.
 
-Локальный прогон прошёл полностью. Node выполнил 33 теста, включая 6 новых. Chromium со SwiftShader выполнил 18 тестов, включая 3 новых. В браузере при `a_speed 0` за 4100 мс управляемых часов курсор перешёл с кадра 0 на 7. Округление перед воспроизведением дало бы кадр 8. После смены частоты в форме на 30 к/с консоль прочла ступень 30, а Undo вернул просмотр 1,875 к/с.
+The local run passed completely. Node ran 33 tests, including 6 new ones. Chromium with SwiftShader ran 18 tests, including 3 new ones. In the browser, at `a_speed 0`, over 4100 ms of controlled clock the cursor moved from frame 0 to 7. Rounding before playback would have given frame 8. After changing the rate in the form to 30 fps, the console read step 30, and Undo returned the preview to 1.875 fps.

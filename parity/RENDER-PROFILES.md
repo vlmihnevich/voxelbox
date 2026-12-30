@@ -1,51 +1,51 @@
-# RT-13 · Свет, оптика и эффекты MagicaVoxel
+# RT-13 · MagicaVoxel light, optics and effects
 
-29 декабря 2026. Сверены `config/ui/r_cam.ui`, `r_light.ui` и `r_display.ui` из поставки 0.99.7.2 Win64. Lead снял три контрольных TXT, один VOX и серию изображений в работающей MagicaVoxel. Render проверил их локально. Исходные модели, изображения, пути к панорамам и сторонние программы в проект не добавлялись.
+December 29, 2026. `config/ui/r_cam.ui`, `r_light.ui` and `r_display.ui` from the 0.99.7.2 Win64 distribution were checked. Lead captured three control TXT files, one VOX and a series of images in a running MagicaVoxel. Render checked them locally. The source models, images, panorama paths and third-party programs were not added to the project.
 
-## Что получает художник
+## What the artist gets
 
-В F1 можно выполнить одну строку и отменить все изменения одним шагом.
+In F1 you can run one line and undo all the changes in one step.
 
 ```
 set pt_gamma 5 | set pt_bloom 1 | set pt_bloom_mix 0.6 | set pt_bloom_asp 0.25 | set pt_bloom_thr 25 | set pt_fog_et 5
 ```
 
-Команда без значения читает настройку. Вкладка «Свет» позволяет выбирать небо и HDR, оставляя загруженную панораму в проекте. Во вкладке «Эффекты» отключение свечения сохраняет его силу. Изменение ореола использует уже накопленные выборки. Неверное значение в конце строки отменяет всю строку.
+A command without a value reads the setting. The "Light" tab lets you choose sky and HDR, keeping the loaded panorama in the project. On the "Effects" tab, turning the glow off keeps its strength. Changing the halo uses the already accumulated samples. An invalid value at the end of the line cancels the whole line.
 
-| Поле или действие | Наблюдение и реализация |
+| Field or action | Observation and implementation |
 |---|---|
-| Гамма | Панель, `pt_gamma`, TXT и VOX принимают 5. Сохранена нижняя граница Voxelbox 0,5. В конфигурации MagicaVoxel минимум 1. В профиле клавиш MagicaVoxel команда `set pt_gamma` с числом выбирает степенное преобразование входных и выходных цветов. В режиме sRGB гамма меняет вывод. |
-| Экспозиция | В оригинале `pt_expo 0` даёт `_expo=0.1`, а 1000 даёт 30. Профиль MagicaVoxel ограничивает множитель тем же диапазоном. В базовом профиле 0 остаётся ошибкой. В проекте хранятся ступени экспозиции, коэффициент ACES равен 0,6. |
-| Порог, размер и пропорции ореола | `pt_bloom_thr` и `_threshold` принимают 0–100. `_aspect` сохраняет исходную долю 0–1. Контрольные значения 0,25 и 1 записались без изменения. В комплектном room.vox хранится 0,41. Для ядра Voxelbox принята линейная аппроксимация по ширине `1 + 3 × _aspect`, радиус в пикселях `1 + 63 × _scale`. Панель показывает множитель ширины и радиус. Проверено растяжение ореола, совпадение формы и яркости ядра с оригиналом не измерялось. |
-| Туман | `pt_fog_et`, TXT и VOX используют плотность 0–5000. В панели быстрый ползунок до 10 и числовой ввод до 5000. В проекте и шейдере хранится коэффициент затухания на воксель `_d / 1000`. Старые VOX Voxelbox с `_vb_limit` и блоком ореола без `_aspect` уже содержали этот коэффициент. |
-| Источник света | `pt_env 0` выбирает однотонное небо, 1 атмосферу, 2 панораму. В режиме «Авто» старый VBOX с панорамой по-прежнему использует её. При явном выборе HDR без файла вклад окружения равен нулю, панель предлагает загрузить изображение. `pt_ibl_name` только читает имя. `pt_ibl_rot` использует градусы, поддержаны `_angle` и старый `_rot` в долях оборота. Положительный `pt_isun` снова включает солнце после нулевой интенсивности. |
-| Объектив | У отдельного TXT `_proj=0` с `_fov` выбирает перспективу с указанным углом, что может сменить ранее активную ортографию. Без угла сохраняется связь с камерой. При импорте сцены режим «Камера VOX» оставляет охват ортографии по rCAM, для перспективы читает отдельный угол объектива из rOBJ. [Контрольные координаты](NATIVE.md). Пределы Voxelbox для перспективы и стереографии составляют 179° и 359°. |
+| Gamma | The panel, `pt_gamma`, TXT and VOX accept 5. The Voxelbox lower bound of 0.5 is kept. In the MagicaVoxel configuration the minimum is 1. In the MagicaVoxel key profile, the `set pt_gamma` command with a number selects a power-law conversion of input and output colors. In sRGB mode, gamma changes the output. |
+| Exposure | In the original, `pt_expo 0` gives `_expo=0.1`, and 1000 gives 30. The MagicaVoxel profile clamps the multiplier to the same range. In the base profile, 0 remains an error. The project stores exposure stops, the ACES coefficient is 0.6. |
+| Halo threshold, size and proportions | `pt_bloom_thr` and `_threshold` accept 0–100. `_aspect` keeps the original 0–1 fraction. The control values 0.25 and 1 were written unchanged. The bundled room.vox stores 0.41. For the Voxelbox kernel, a linear approximation was adopted for width, `1 + 3 × _aspect`, with radius in pixels `1 + 63 × _scale`. The panel shows the width multiplier and radius. The halo stretching was checked; whether the shape and brightness of the kernel match the original was not measured. |
+| Fog | `pt_fog_et`, TXT and VOX use density 0–5000. The panel has a quick slider up to 10 and numeric input up to 5000. The project and shader store the extinction coefficient per voxel, `_d / 1000`. Old Voxelbox VOX files with `_vb_limit` and a halo block without `_aspect` already contained this coefficient. |
+| Light source | `pt_env 0` selects a plain sky, 1 the atmosphere, 2 a panorama. In "Auto" mode an old VBOX with a panorama still uses it. With HDR explicitly selected but no file, the environment contribution is zero and the panel offers to load an image. `pt_ibl_name` only reads the name. `pt_ibl_rot` uses degrees; `_angle` and the old `_rot` in fractions of a turn are supported. A positive `pt_isun` turns the sun back on after zero intensity. |
+| Lens | In a standalone TXT, `_proj=0` with `_fov` selects perspective with the given angle, which may replace a previously active orthographic projection. Without an angle the link to the camera is kept. On scene import, the "VOX Camera" mode keeps the orthographic extent from rCAM, and for perspective reads a separate lens angle from rOBJ. [Control coordinates](NATIVE.md). The Voxelbox limits for perspective and stereographic are 179° and 359°. |
 
-## Измерение тумана
+## Fog measurement
 
-> Ниже приведён этап калибровки плотности RT-13. В RT-15 добавлен расчёт неба и затухания на последующих отрезках пути. [Новые замеры на готовых кадрах](NATIVE.md) включают матовую поверхность и фон.
+> Below is the RT-13 density calibration stage. RT-15 added sky and extinction computation on subsequent path segments. [New measurements on finished frames](NATIVE.md) include a matte surface and background.
 
-Плоскость Flat, камера сверху, центр на расстоянии 99 вокселей, чёрный туман. На светящейся поверхности измерено среднее значение канала в центральном квадрате 31 × 31 пиксель снимков Win64. Прогноз рассчитан как `82 × exp(−99 × _d / 1000)`.
+The Flat plane, camera from above, center at a distance of 99 voxels, black fog. On an emissive surface, the mean channel value was measured in the central 31 × 31 pixel square of Win64 screenshots. The prediction is computed as `82 × exp(−99 × _d / 1000)`.
 
-| Плотность | Win64 | Прогноз |
+| Density | Win64 | Prediction |
 |---:|---:|---:|
 | 0 | 82 | 82 |
-| 5 | 50,09 | 49,98 |
-| 20 | 12,06 | 11,32 |
-| 100 | 0,64 | 0,004 |
+| 5 | 50.09 | 49.98 |
+| 20 | 12.06 | 11.32 |
+| 100 | 0.64 | 0.004 |
 
-В WebGL на расстоянии 99 вокселей тест проверяет 82 и 50 с допуском в один уровень. Измерение подтверждает масштаб затухания прямого излучения. Для матовой плоскости с белым небом в Win64 наблюдался переход от 204 при нулевой плотности к чёрному уже при 0,001. У Voxelbox туман моделирует затухание на первичном отрезке и однократное рассеяние. Свет неба на вторичных отрезках и результат при плотном тумане могут заметно отличаться.
+In WebGL at a distance of 99 voxels, the test checks 82 and 50 with a tolerance of one level. The measurement confirms the scale of direct emission extinction. For a matte plane with a white sky, Win64 showed a transition from 204 at zero density to black already at 0.001. In Voxelbox, fog models extinction on the primary segment and single scattering. Sky light on secondary segments and the result in dense fog may differ noticeably.
 
-## Сохранение и ограничения
+## Saving and limitations
 
-- В контрольных `RT13Control.txt` и `RT13Max.txt` получены `_mode=2`, повороты 120° и 270°, плотности 5 и 1000, пороги 1,6 и 100. В первом файле при отключённом Bloom осталось `_mix=0.6`. Отдельного флага включения и значения фиксированной глубины фокуса в этих TXT нет.
-- После `set pt_prim sphr | set pt_cell 0.75 | set pt_sv 1 | set pt_bloom 0` в `RT13Shapes.txt` и rOBJ `RT13Shapes.vox` остался `_cell=0.75`. Полей формы, Sparse и включения Bloom в этих контрольных файлах нет. При обмене между экземплярами Voxelbox VOX сохраняет форму в `_vb_prim`, отключение Bloom в `_vb_bloom`, ширину меньше 1 в `_vb_aspect`. Пересохранение сторонним редактором может удалить эти поля.
-- В TXT сохраняются поддерживаемые нативные поля. Перед скачиванием диалог предупреждает о потере формы, отключения свечения и преобразовании узкого ореола в круглый. Настройки целиком переносит JSON компонентов. Для сохранения настроек вместе с байтами HDR нужен VBOX. Параметр [Sparse](SPARSE.md) сохраняется в VBOX, без расширения VOX. Путь из TXT или VOX не открывается.
-- [Преобразование единиц](../src/model/vox-units.ts) общее для [модели](../src/model/materials.ts) и [консоли](../src/ui/console-settings.ts). Проверка входных значений выполняется в [чтении TXT](../src/io/native-settings-read.ts). Состояние HDR и его отмена находятся в [команде окружения](../src/render/environment.ts). Проверены реальные пиксели [WebGL](../src/render/gpu.ts) и расчёт полей для [плиточного фото](../src/render/photo.ts).
+- The control `RT13Control.txt` and `RT13Max.txt` gave `_mode=2`, rotations of 120° and 270°, densities 5 and 1000, thresholds 1.6 and 100. In the first file, with Bloom turned off, `_mix=0.6` remained. These TXT files have no separate enable flag and no fixed focus depth value.
+- After `set pt_prim sphr | set pt_cell 0.75 | set pt_sv 1 | set pt_bloom 0`, `_cell=0.75` remained in `RT13Shapes.txt` and in the rOBJ of `RT13Shapes.vox`. These control files have no fields for shape, Sparse or Bloom enable. In exchange between Voxelbox instances, VOX keeps the shape in `_vb_prim`, Bloom off in `_vb_bloom`, width below 1 in `_vb_aspect`. Resaving by a third-party editor may remove these fields.
+- TXT keeps the supported native fields. Before downloading, the dialog warns about the loss of shape and glow-off, and the conversion of a narrow halo into a round one. Component JSON transfers the settings in full. To save settings together with the HDR bytes, a VBOX is needed. The [Sparse](SPARSE.md) parameter is saved in VBOX, without a VOX extension. The path from TXT or VOX is not opened.
+- [Unit conversion](../src/model/vox-units.ts) is shared by the [model](../src/model/materials.ts) and the [console](../src/ui/console-settings.ts). Input values are validated in [TXT reading](../src/io/native-settings-read.ts). HDR state and its undo are in the [environment command](../src/render/environment.ts). Real [WebGL](../src/render/gpu.ts) pixels and the field computation for [tiled photo](../src/render/photo.ts) were checked.
 
-## Воспроизведение проверок
+## Reproducing the checks
 
-Пройдено 53 теста Node и 15 браузерных сценариев Chromium со SwiftShader. В том числе проверены сохранение и отмена, отказ всей строки при ошибке, чтение старых файлов, предупреждение об ограничениях TXT при ширине 390 px, яркость при гамме 5, изменение ширины ореола, освещение HDR и переключение на однотонное небо. Два набора Chromium запускались отдельно.
+53 Node tests and 15 Chromium browser scenarios with SwiftShader passed. Among other things, they check saving and undo, rejection of the whole line on error, reading old files, the warning about TXT limitations at 390 px width, brightness at gamma 5, changing the halo width, HDR lighting and switching to a plain sky. The two Chromium sets were run separately.
 
 ```sh
 node --test test/{render-profile,native-settings,render,render-environment,console-extra,render-state,components,render-sparse}.test.js
@@ -53,4 +53,4 @@ node --test --test-concurrency=1 test/browser/{render-profile,native-settings,re
 node --test test/browser/render.test.js
 ```
 
-Повторный импорт после записи трёх контрольных TXT дал одинаковые нормализованные настройки. Проверка через [editor-vox-fixtures](../test/editor-vox-fixtures.mjs) показала совпадение параметров рендера на всех 11 VOX верхнего уровня комплектной папки `vox` и на `RT13Shapes.vox`. Это проверка обмена данными. Для других сцен сравнение изображений с оригиналом остаётся отдельной задачей.
+Re-importing after writing three control TXT files gave identical normalized settings. A check via [editor-vox-fixtures](../test/editor-vox-fixtures.mjs) showed matching render parameters on all 11 top-level VOX files of the bundled `vox` folder and on `RT13Shapes.vox`. This is a data exchange check. For other scenes, comparing images with the original remains a separate task.

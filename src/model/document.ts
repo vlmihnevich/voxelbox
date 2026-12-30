@@ -1,3 +1,4 @@
+import { names } from "./names.ts";
 import { VoxelVolume, type Point, type Vec3 } from "./volume.ts";
 import { studioPalette } from "./palette.ts";
 import type { EnvironmentSource, Materials, RenderSettings } from "./materials.ts";
@@ -70,7 +71,7 @@ export class VoxelDocument {
 
   constructor(volume = new VoxelVolume(), palette: Uint32Array = studioPalette()) {
     this.size = volume.size;
-    this.layers = [layer("Слой 1", volume)];
+    this.layers = [layer(names().layer + " 1", volume)];
     this.palette = palette;
     this.materials = {};
     this.render = {};

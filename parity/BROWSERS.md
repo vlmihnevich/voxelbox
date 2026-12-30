@@ -1,38 +1,38 @@
-# QA-04 · Проверка браузеров
+# QA-04 · Browser check
 
-Прогон 28 декабря 2026 года на macOS 27.0.1, Apple M1, Node.js 26.3.1, Playwright 1.66.1. Все браузеры работали в headless с временными профилями. Проверяли локальный редактор на `http://127.0.0.1:4187/` при 1280 × 800.
+Run of December 28, 2026 on macOS 27.0.1, Apple M1, Node.js 26.3.1, Playwright 1.66.1. All browsers ran headless with temporary profiles. The local editor at `http://127.0.0.1:4187/` was checked at 1280 × 800.
 
-| Движок и сборка Playwright | WebGL 2 | Мазок, слои и переходы режимов | Восстановление рабочего холста и рендера | PNG 192 × 128 |
+| Engine and Playwright build | WebGL 2 | Stroke, layers and mode transitions | Recovery of the working and render canvas | PNG 192 × 128 |
 |---|---|---|---|---|
-| WebKit 27.2, 2359 | Да | Пройдено | Пройдено | Пройдено |
-| Firefox 162.0.1, 1589, ANGLE Metal | Да | Пройдено | Пройдено | Пройдено |
-| Chromium 153.0.8010.12, 1243, SwiftShader | Да | Пройдено | Пройдено | Пройдено |
+| WebKit 27.2, 2359 | Yes | Passed | Passed | Passed |
+| Firefox 162.0.1, 1589, ANGLE Metal | Yes | Passed | Passed | Passed |
+| Chromium 153.0.8010.12, 1243, SwiftShader | Yes | Passed | Passed | Passed |
 
-## Что проверяет [тест трёх движков](../test/browserqa.mjs)
+## What the [three-engine test](../test/browserqa.mjs) checks
 
-1. Создать пустой проект, включить вид сверху, добавить слой и провести непрерывную линию. Один мазок даёт 19 вокселей, отмена возвращает ноль и повтор восстанавливает 19. Щелчок на заблокированном слое оставляет 19.
-2. Снять блокировку, принудительно потерять и вернуть контекст рабочего холста через `WEBGL_lose_context`. Следующий щелчок даёт 20 вокселей. Перейти в «Мир» и обратно. Проверить отсутствие ошибок GL и запросов модулей из `src/render/`.
-3. Войти в «Рендер», отключить пол, выбрать прозрачный фон, дождаться двух выборок и скачать PNG. Потерять и восстановить отдельный контекст рендера. Повторить сохранение сразу после окончания накопления. В каждом движке проверяется равенство декодированных каналов RGBA до и после восстановления. Оба кадра содержат 24 382 полностью прозрачных и 176 полностью непрозрачных пикселей, ещё 18 с промежуточной альфой.
-4. Вернуться в «Модель». Холст трассировки скрыт, следующий щелчок даёт 21 воксель. В консоли нет ошибок.
+1. Create an empty project, turn on the top view, add a layer and draw a continuous line. One stroke gives 19 voxels, undo returns zero and redo restores 19. A click on a locked layer leaves 19.
+2. Unlock, forcibly lose and restore the context of the working canvas via `WEBGL_lose_context`. The next click gives 20 voxels. Go to "World" and back. Check for the absence of GL errors and requests for modules from `src/render/`.
+3. Enter "Render", turn off the floor, choose a transparent background, wait for two samples and download a PNG. Lose and restore the separate render context. Repeat saving right after accumulation ends. In each engine, equality of the decoded RGBA channels before and after recovery is checked. Both frames contain 24,382 fully transparent and 176 fully opaque pixels, plus 18 with intermediate alpha.
+4. Return to "Model". The path tracing canvas is hidden, the next click gives 21 voxels. No errors in the console.
 
-В раннем прогоне после восстановления рендера кнопка PNG заново запускала накопление и сохраняла первую выборку с 183 непрозрачными пикселями. При первой правке после восстановления рабочего холста WebKit также сообщал об удалении буферов старого контекста. После исправлений в [Progressive](../src/render/progressive.ts) и [Viewport](../src/view/viewport.ts) оба сценария прошли повторно.
+In an early run, after render recovery the PNG button restarted accumulation and saved the first sample with 183 opaque pixels. On the first edit after recovery of the working canvas, WebKit also reported deletion of buffers of the old context. After fixes in [Progressive](../src/render/progressive.ts) and [Viewport](../src/view/viewport.ts), both scenarios passed again.
 
-## [Сенсорное управление](../test/browser/touch.test.js)
+## [Touch controls](../test/browser/touch.test.js)
 
-Chromium, эмуляция мобильного экрана с DPR 2. Тест отправляет браузеру касания через Playwright и CDP `Input.dispatchTouchEvent`. На 390 × 844 одиночное касание добавляет воксель. Сдвиг пальца поворачивает камеру без записи в историю. В режиме «Рисовать пальцем» прерванный мазок не оставляет следа, завершённый мазок из 19 вокселей отменяется одним действием. Второй палец отменяет начатый мазок. После разведения пальцев тот же путь на экране рисует меньше вокселей, масштаб страницы остаётся равным единице.
+Chromium, emulation of a mobile screen with DPR 2. The test sends touches to the browser via Playwright and CDP `Input.dispatchTouchEvent`. At 390 × 844, a single tap adds a voxel. Moving a finger rotates the camera without writing to history. In "Draw with your finger" mode, an interrupted stroke leaves no trace, and a completed stroke of 19 voxels is undone in one action. A second finger cancels a started stroke. After spreading the fingers, the same path on screen draws fewer voxels, and the page zoom stays at one.
 
-На 320 × 640, 740 × 390 и 390 × 844 проверены выбор цвета № 37, добавление слоя, отмена и возврат к кисти. При смене панелей рабочий холст сохраняет размер и положение, страница не требует прокрутки. Это эмуляция Chromium. Физические устройства, мобильные версии Safari и Firefox, производительность мобильных GPU и восстановление после сбоя драйвера не проверялись.
+At 320 × 640, 740 × 390 and 390 × 844, choosing color No. 37, adding a layer, undo and returning to the brush were checked. When switching panels, the working canvas keeps its size and position, and the page needs no scrolling. This is Chromium emulation. Physical devices, mobile versions of Safari and Firefox, mobile GPU performance and recovery after a driver crash were not checked.
 
-## Повторение
+## Repeating
 
-Для теста движков запустить `npm run dev`, если локальный сервер ещё не работает. Сенсорный тест использует собственный временный сервер стандартной браузерной обвязки проекта. При установленных штатных сборках Playwright достаточно следующих команд.
+For the engine test, run `npm run dev` if the local server is not yet running. The touch test uses its own temporary server of the project's standard browser harness. With the standard Playwright builds installed, the following commands are enough.
 
 ```sh
 VOXELBOX_ENGINES=webkit,chromium,firefox node --test test/browserqa.mjs
 node --test test/browser/touch.test.js
 ```
 
-Для этого прогона WebKit и Chromium взяты из локального кеша. Старая сборка Firefox 155.0 из кеша не прошла инициализацию страницы с текущим Playwright, поэтому проверен Firefox 162.0.1. Установщик Playwright поместил его и вспомогательный FFmpeg во временный каталог `/private/tmp/voxelbox-qa04-playwright`. Путь к Chromium подбирает [общий запуск](../test/browser/launch.js). Точные команды для данного окружения приведены ниже.
+For this run, WebKit and Chromium were taken from the local cache. The old Firefox 155.0 build from the cache did not pass page initialization with the current Playwright, so Firefox 162.0.1 was checked. The Playwright installer placed it and the auxiliary FFmpeg in the temporary directory `/private/tmp/voxelbox-qa04-playwright`. The path to Chromium is picked by the [shared launcher](../test/browser/launch.js). The exact commands for this environment are given below.
 
 ```sh
 PLAYWRIGHT_BROWSERS_PATH=/private/tmp/voxelbox-qa04-playwright node node_modules/playwright/cli.js install firefox

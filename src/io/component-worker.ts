@@ -1,3 +1,4 @@
+import { setNames, type Names } from "../model/names.ts";
 import { errorText } from "../model/values.ts";
 import type { VoxScene } from "./vox-scene.ts";
 import type { PackedScene } from "./component-transfer.ts";
@@ -7,6 +8,7 @@ export type ComponentRequest =
   | { task: "export"; data: PackedScene<VoxScene>; options?: Parameters<typeof encodeProfile>[1] }
   | { task: "insert"; file: File; options: ImportOptions }
   | { task: "recover" | "read"; file: File; options?: SettingsOptions };
+export type ComponentMessage = { request: ComponentRequest; names: Names };
 export type ComponentReplies = {
   read: Extracted;
   recover: Extracted | { data: PackedScene; warnings: string[] };
@@ -19,7 +21,8 @@ import { encodeProfile } from "./component-profile.ts";
 import { packScene, unpackScene } from "./component-transfer.ts";
 import { readSceneImport } from "./import-scene-read.ts";
 
-self.onmessage = async ({ data: request }: MessageEvent<ComponentRequest>) => {
+self.onmessage = async ({ data: { request, names } }: MessageEvent<ComponentMessage>) => {
+  setNames(names);
   try {
     if (request.task === "export") {
       const { data, options } = request;

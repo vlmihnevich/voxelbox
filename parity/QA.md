@@ -1,36 +1,36 @@
-# Приёмка Voxelbox
+# Voxelbox acceptance
 
-**30 декабря 2026 года · галерея примеров**
+**December 30, 2026 · example gallery**
 
-[Галерея](http://127.0.0.1:4187/#examples) · [Архив проектов](../out/Examples.zip) · [Пообъектная сверка и ракурсы](EXAMPLES.md)
+[Gallery](http://127.0.0.1:4187/#examples) · [Project archive](../out/Examples.zip) · [Per-object comparison and viewpoints](EXAMPLES.md)
 
-Пройдены 504 модульные и файловые проверки и 247 сценариев Chromium без пропусков. После добавления прямой ссылки на галерею повторно проверены три сценария примеров и запуск из распакованного архива. Типизация и форматирование прошли проверку.
+504 unit and file checks and 247 Chromium scenarios passed with no skips. After adding a direct link to the gallery, three example scenarios and launch from the unpacked archive were checked again. Type checking and formatting passed.
 
-У шести новых сцен проверены независимая генерация, выбор рабочего слоя и цвета, сохранение двух ракурсов и перенос геометрии из фонового потока. [Проверки файлов](../test/examples.test.js) прошли на всех шести дополнительных сохранениях MagicaVoxel Win64 0.99.7.2. При сравнении учтены перекрытия 56 слоёв, собственные размеры объектов в VOX и циклическая запись азимута камеры.
+For the six new scenes, independent generation, choice of working layer and color, saving of two viewpoints and geometry transfer from the background thread were checked. [File checks](../test/examples.test.js) passed on all six additional MagicaVoxel Win64 0.99.7.2 saves. The comparison accounts for overlaps of 56 layers, the objects' own sizes in VOX and the cyclic notation of camera azimuth.
 
-[Проверки интерфейса](../test/browser/examples.test.js) включают отказ от замены проекта с правками, отмену во время сборки, запоздавший ответ фонового потока, повторное открытие исходного примера после сохранения своей копии и подписи в окне 320 × 568. В WebKit, Firefox и Chromium проверены открытие крупного плана, переключение видимости слоя «Янтарные жилы» и отмена операции. Автономный комплект открывается в отдельном временном каталоге при отключённой сети.
+[Interface checks](../test/browser/examples.test.js) include declining to replace a project with edits, cancel during assembly, a late reply from the background thread, reopening the original example after saving your own copy, and captions in a 320 × 568 window. In WebKit, Firefox and Chromium, opening the close-up, toggling visibility of the "Amber veins" layer and undoing the operation were checked. The offline bundle opens in a separate temporary directory with the network disabled.
 
-**29 декабря 2026 года · правая панель**
+**December 29, 2026 · right panel**
 
-[Обзор пяти вкладок](../out/Inspector.png) · [Замеры и ревью](DESIGN-12.md) · [Работа со светом и кадром](RENDER.md) · [Границы модулей](RENDER-ARCH.md)
+[Overview of five tabs](../out/Inspector.png) · [Measurements and review](DESIGN-12.md) · [Working with light and frame](RENDER.md) · [Module boundaries](RENDER-ARCH.md)
 
-Прошли 491 проверка ядра и файловых форматов и 244 браузерных сценария без пропусков. В браузерный набор входят пять [сценариев настроек](../test/browser/render-inspector.test.js) и четыре [сценария материалов и мира](../test/browser/material-inspector.test.js). Проверяются все 87 ключей схемы, отмена движения сферы, клавиатура, настройка кадра, переходы между разделами и доступность последней строки. Для длинных чисел тест сравнивает фактическую ширину текста с доступным местом в поле. На телефоне проверена эмуляция касаний в Chromium.
+491 core and file format checks and 244 browser scenarios passed with no skips. The browser set includes five [settings scenarios](../test/browser/render-inspector.test.js) and four [material and world scenarios](../test/browser/material-inspector.test.js). All 87 schema keys, cancelling sphere movement, keyboard, frame setup, transitions between sections and accessibility of the last row are checked. For long numbers the test compares the actual text width with the space available in the field. On a phone, touch emulation in Chromium was checked.
 
-В отдельном [прогоне WebKit, Firefox и Chromium](../test/browserqa.mjs) проверены меню схем, изменение высоты солнца стрелкой, отмена, четыре вкладки и PNG до и после восстановления контекста WebGL. В каждом движке декодированные пиксели контрольного кадра 192 × 128 сохранились без изменений. По [тесту Metal](../test/render-photo-metal.mjs) прочитаны все строки PNG 12 000 × 12 000 и подтверждено 100 000 выборок на отдельном кадре 1 × 1. В [тесте WebGPU](../test/oidn-metal.mjs) фильтр OIDN уменьшил среднеквадратичную ошибку RGB с 11,90 до 3,64 относительно изображения с 256 выборками.
+In a separate [WebKit, Firefox and Chromium run](../test/browserqa.mjs) the schema menu, changing sun elevation with an arrow, undo, the four tabs and PNG before and after WebGL context restoration were checked. In each engine the decoded pixels of the 192 × 128 control frame were preserved unchanged. In the [Metal test](../test/render-photo-metal.mjs) all rows of a 12,000 × 12,000 PNG were read and 100,000 samples were confirmed on a separate 1 × 1 frame. In the [WebGPU test](../test/oidn-metal.mjs) the OIDN filter reduced the RGB root mean square error from 11.90 to 3.64 relative to an image with 256 samples.
 
-**29 декабря 2026 года · приёмка исправлений**
+**December 29, 2026 · acceptance of fixes**
 
-[Текущая проверка](ITERATION.md) · [Новый интерфейс](DESIGN-09.md) · [Сравнение действий](../out/Actions.html) · [Рендер](GAP-13.md) · [Повторные VOX](verification.zip)
+[Current check](ITERATION.md) · [New interface](DESIGN-09.md) · [Action comparison](../out/Actions.html) · [Render](GAP-13.md) · [Repeat VOX](verification.zip)
 
-Оба варианта запуска, с локального сервера и из автономного HTML с отключённой сетью, дали побайтно одинаковые 79 VOX. На 79 сохранениях MagicaVoxel сравнивали содержимое по установленным критериям. Это отдельная проверка, формат служебных данных у двух редакторов различается.
+Both launch variants, from a local server and from the offline HTML with the network disabled, produced byte-identical 79 VOX files. On 79 MagicaVoxel saves the contents were compared by the established criteria. This is a separate check; the service data format differs between the two editors.
 
-В конце второго цикла прошли **491 из 491** модульных и файловых проверок и **235 из 235** браузерных сценариев без пропусков. Набор запущен в Chromium с локальными контрольными файлами и аппаратным рендером в сценариях Metal. Дополнительно проверены обе версии интерактивного отчёта, история, автономный HTML и извлечение ZIP в пустую папку.
+At the end of the second cycle, **491 of 491** unit and file checks and **235 of 235** browser scenarios passed with no skips. The set was run in Chromium with local control files and hardware render in the Metal scenarios. Both versions of the interactive report, the history, the offline HTML and ZIP extraction into an empty folder were additionally checked.
 
-В первой общей серии три сценария обращались к старым, постоянно присутствующим кнопкам. Теперь команды доступны через реестр действий, а строки меню существуют только во время показа. Исправлены точки вызова проверок с сохранением синхронного сценария отмены и повторного открытия. Отдельно устранено переполнение диалога шейдеров из-за длинного имени. Пройден повтор всей серии.
+In the first common series, three scenarios accessed old, permanently present buttons. Now commands are available through the action registry, and menu rows exist only while shown. The call points of the checks were fixed, keeping the synchronous cancel and reopen scenario. Separately, overflow of the shader dialog caused by a long name was eliminated. A repeat of the whole series passed.
 
-В «Бухте» у двух чаек разные дорожки, использующие три общих изображения крыльев в противоположном порядке. В файле находится 11 блоков геометрии с 42 459 ячейками. После чтения родного сохранения MagicaVoxel есть 14 раздельно редактируемых документов с 11 наборами данных до первой правки. [Тест комплекта](../test/portable.mjs) отдельно проверяет физические блоки до и после перезаписи и независимость правок. После разделения этих понятий повторно прошли тесты графа, связей и формата.
+In "Bay" two seagulls have different tracks using three shared wing images in opposite order. The file holds 11 geometry chunks with 42,459 cells. After reading a native MagicaVoxel save there are 14 separately editable documents with 11 data sets before the first edit. The [bundle test](../test/portable.mjs) separately checks the physical chunks before and after rewriting and independence of edits. After separating these concepts, the graph, link and format tests passed again.
 
-Чтобы повторить расширенный запуск, укажите каталоги контрольных файлов из инструкции ниже и задайте переменные окружения `VOXELBOX_METAL=1` и `VOXELBOX_TEST_HARDWARE=1`. Для очередного прогона интерфейса можно использовать два параллельных процесса.
+To repeat the extended run, specify the control file directories from the instructions below and set the environment variables `VOXELBOX_METAL=1` and `VOXELBOX_TEST_HARDWARE=1`. For the next interface run you can use two parallel processes.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test --test-concurrency=2 test/browser/*.test.js test/editor-browser.mjs
@@ -41,68 +41,68 @@ npm run test:offline
 npm run test:ledger
 ```
 
-## Состояние перед исправлениями на событии 1214
+## State before the fixes at event 1214
 
-См. [приоритеты по итогам сравнения](GAPS.md). [Независимые пробы](QA-13.md) и [проверка копий](QA-14.md) выявили три риска для данных. В [серии из 79 пар](REF-06.md) есть четыре контроля без правок и 55 различий. [Две проверки стекла](REF-07.md) вышли за пределы допуска. Воспроизвести архивные примеры после сборки можно командой `npm run test:audit`.
+See [priorities from the comparison](GAPS.md). [Independent trials](QA-13.md) and the [copy check](QA-14.md) revealed three data risks. In the [series of 79 pairs](REF-06.md) there are four controls without edits and 55 differences. [Two glass checks](REF-07.md) exceeded the tolerance. The archived examples can be reproduced after a build with `npm run test:audit`.
 
-В повторном прогоне проверены 389 из 389 модульных и файловых тестов и **211 из 211 сценариев Chromium** с подключёнными контрольными моделями, `VOXELBOX_METAL=1` и `VOXELBOX_TEST_HARDWARE=1`. Пропусков и отменённых тестов нет. Сравнение с оригиналом имеет отдельные критерии. Собственные тесты редактора могут подтверждать поведение, которое отличается от MagicaVoxel.
+In the repeat run, 389 of 389 unit and file tests and **211 of 211 Chromium scenarios** were checked with control models connected, `VOXELBOX_METAL=1` and `VOXELBOX_TEST_HARDWARE=1`. There are no skipped or cancelled tests. Comparison with the original has separate criteria. The editor's own tests may confirm behavior that differs from MagicaVoxel.
 
-Из переносимого ZIP проверены переход к воспроизведению удаления и обратно в журнал, открытие документов, видео, рендер и выгрузка истории. При первом открытии большого сравнения ранний щелчок мог опередить загрузку обработчика. После исправления порядок проверен шестью быстрыми открытиями. Отдельный браузерный тест прошёл 86 доступных пар VOX, поворот, фильтры, ширины от 320 до 1440 пикселей и загрузку исходного архива. Коды ошибок, тестовые файлы и порядок передачи записаны в [индексе](INDEX.md).
+From the portable ZIP, going to deletion playback and back to the log, opening documents, video, render and history export were checked. On the first opening of the large comparison, an early click could get ahead of the handler loading. After the fix, the order was checked with six quick openings. A separate browser test went through the 86 available VOX pairs, rotation, filters, widths from 320 to 1440 pixels and loading of the source archive. Error codes, test files and the handoff order are recorded in the [index](INDEX.md).
 
-## Предыдущий цикл на событии 1153
+## Previous cycle at event 1153
 
-На момент первой приёмки были приняты 159 задач, в [журнале](INDEX.md) было 1 153 события с передачами, возвратами и результатами. [Исходники TypeScript](../out/Voxelbox-source.zip) собираются из чистого каталога.
+At the time of the first acceptance 159 tasks had been accepted, and the [log](INDEX.md) had 1,153 events with handoffs, returns and results. The [TypeScript sources](../out/Voxelbox-source.zip) build from a clean directory.
 
 
-[Автономный редактор](../out/Voxelbox.html) · [Комплект](../out/Voxelbox.zip) · [Пример жеста](../out/gestures/Extrusion.mp4) · [Два ракурса](../out/Comparison.html) · [История](../out/History.html) · [Матрица сценариев](COVERAGE.md)
+[Offline editor](../out/Voxelbox.html) · [Bundle](../out/Voxelbox.zip) · [Gesture example](../out/gestures/Extrusion.mp4) · [Two viewpoints](../out/Comparison.html) · [History](../out/History.html) · [Scenario matrix](COVERAGE.md)
 
-Задачи проекта собраны в [едином журнале](INDEX.md). Приёмка относится к проверенным сценариям. Количество закрытых задач нельзя переводить в процент функциональной эквивалентности. Проверка имён команд, выполнение действия и сверка результата с другим приложением дают разные виды подтверждения.
+Project tasks are collected in a [single log](INDEX.md). Acceptance applies to the checked scenarios. The number of closed tasks cannot be converted into a percentage of functional equivalence. Checking command names, performing an action and comparing the result with another application give different kinds of confirmation.
 
-## Последние изменения для художника
+## Latest changes for the artist
 
-| Действие | Как проверить | Что подтверждено |
+| Action | How to check | What is confirmed |
 |---|---|---|
-| Вытянуть поверхность | На стартовом маяке A → G, взять правый торец флажка и двигаться по стрелке. В профиле MagicaVoxel — T → F. | До отпускания видно X +4, Y 0, Z 0 и +8 вокс. В VBOX число занятых ячеек меняется с 40 129 до 40 137. Отмена возвращает исходное состояние. [Шесть граней и оба вида камеры](EXTRUSION-QA.md). |
-| Выбрать слой под указателем | Shift + Alt + щелчок на красной полосе башни. Если слой чужой или защищён, потянуть без выбора. | Видно имя владельца и способ переключиться. Отказ не создаёт записи Undo. [Дизайн жеста](DESIGN-06.md). |
-| Исправить блок | B → «Править рамку». Потянуть квадрат на конце оси, затем стрелку. Нажать Ctrl/⌘ + Z, затем Enter. | Отдельно меняются сторона и позиция. Во время правки отменяется только последний шаг черновика. После применения отменяется весь блок. [Сценарии](BOX-GIZMO.md). |
-| Окрасить слой | Выбрать слои через Shift или Ctrl/⌘. Нажать «Весь слой» или кнопку с количеством слоёв. | Изменяются занятые ячейки. Пустоты сохраняются. Для действия только в выделенной области есть отдельная кнопка. [Правила слияния](MERGE.md). |
-| Применить материал ко всем индексам | F2 → «Материал» → «Все». Просмотреть палитру, затем отключить «Все». | На вкладке видна метка ×255, исходный выбор образцов сохранён. Один шаг Undo отменяет изменение. [Работа с цветом](PALETTE.md). |
-| Открыть сетку с текстурой | Ввести в F1 `o obj`, сохранить ZIP и перетащить его обратно в редактор. | Удалённые ресурсы не запрашиваются. Цвет определяется по локальному PNG и UV. Упакованные палитры из 255 цветов сохраняют индексы. [Границы преобразования](OBJ-IMPORT.md). |
+| Extrude a surface | On the starting lighthouse A → G, take the right end face of the flag and move along the arrow. In the MagicaVoxel profile, T → F. | Before release you see X +4, Y 0, Z 0 and +8 voxels. In VBOX the number of occupied cells changes from 40,129 to 40,137. Undo returns the original state. [Six faces and both camera views](EXTRUSION-QA.md). |
+| Select the layer under the pointer | Shift + Alt + click on the tower's red stripe. If the layer is another or protected, drag without selecting. | The owner's name and the way to switch are visible. Refusal does not create an Undo entry. [Gesture design](DESIGN-06.md). |
+| Fix a box | B → "Edit bounds". Drag the square at the end of an axis, then the arrow. Press Ctrl/⌘ + Z, then Enter. | Side and position change separately. During editing only the last draft step is undone. After applying, the whole box is undone. [Scenarios](BOX-GIZMO.md). |
+| Paint a layer | Select layers with Shift or Ctrl/⌘. Press "Whole layer" or the button with the layer count. | Occupied cells change. Empty space is kept. For an action only in the selected area there is a separate button. [Merge rules](MERGE.md). |
+| Apply a material to all indices | F2 → "Material" → "All". Look through the palette, then turn "All" off. | A ×255 mark is visible on the tab, the original swatch selection is kept. One Undo step reverts the change. [Working with color](PALETTE.md). |
+| Open a textured mesh | Enter `o obj` in F1, save the ZIP and drag it back into the editor. | No remote resources are requested. Color is determined from the local PNG and UV. Packed palettes of 255 colors keep indices. [Conversion limits](OBJ-IMPORT.md). |
 
-## Что и на чём проверяли
+## What was checked and on what
 
-Стенд — macOS ARM64, Apple M5 Pro, Node.js 26.3.1, TypeScript 7.1.2, Chromium 153 с программным WebGL и Metal. Отдельно проверены Firefox 162 и WebKit 27.2. У всех трёх движков при тесте слоёв, чистого рабочего вида, трассировки и восстановления контекста PNG 192 × 128 содержал 176 непрозрачных пикселей. Проверена сенсорная эмуляция Chromium. Физический планшет и Apple Pencil не проверялись.
+The rig is macOS ARM64, Apple M5 Pro, Node.js 26.3.1, TypeScript 7.1.2, Chromium 153 with software WebGL and Metal. Firefox 162 and WebKit 27.2 were checked separately. In all three engines, in the test of layers, clean working view, tracing and context restoration, the 192 × 128 PNG contained 176 opaque pixels. Chromium touch emulation was checked. A physical tablet and Apple Pencil were not checked.
 
-| Проверка | Результат |
+| Check | Result |
 |---|---|
-| [Строгий TypeScript](TYPESCRIPT.md) | Компилятор проверяет все модули приложения. Дополнительный анализ охватил 18 263 объявления и 71 946 выражений. Не найдено явных или выведенных типов `any`, обходов через двойное приведение и отключения диагностики. |
-| Модульные и файловые проверки с локальными образцами | 389 из 389. Включены негативные тесты анализатора, VBOX обеих версий, VOX, кисти, маски, кадры, Worker, форматы геометрии и спрайты. |
-| Интерфейс Chromium | Повторный полный запуск прошёл 210 из 210 сценариев. Нет пропусков и отменённых тестов. Включены оба JPEG, горячие клавиши, панель кадров, сенсорная эмуляция, импорт OBJ с палитрой и работа с прямой загрузкой TypeScript. |
-| Автономная версия | Отдельный запуск без сети, импорт и сохранение, фоновая запись, HDR, переключение F2, воспроизведение журнала и сравнение двух кадров. В распакованном комплекте проверены 33 файла, включая манифест с суммами SHA-256. Видео доступны с локального диска и с поддержкой перемотки на сервере. |
-| Чистая установка | В пустую папку извлечены исходники, затем установлены зависимости из lock-файла командой `npm ci --ignore-scripts`. Сборка редактора и история совпали побайтно. Повторная упаковка исходников дала идентичный ZIP. На этой установке также прошли все 389 проверок с локальными образцами. |
-| WebGPU и OIDN | 4 из 4. В контрольном кадре среднеквадратичная ошибка RGB относительно 256 выборок уменьшилась с 11,90 до 3,64. Фильтр запускается по запросу. [Зависимости, веса и лицензии](OIDN.md). |
-| Аппаратный прогон на Metal | 11 из 11. Проверены 49 лучей на больших расстояниях, все шесть вариантов поверхности, восстановление после ошибки размера, туман, управление захватом, совпадение черновика с подтверждённым блоком. В фото 12 000 × 12 000 с одной выборкой прочитаны 12 000 строк и проверены контрольные суммы. Отдельный тест выполнил 100 000 проходов на 1 × 1. |
-| Обмен сценами | Обратное чтение 25 внешних VOX, 1 642 740 занятых ячеек. Сторонним C++-ридером ogt_vox проверены 25 файлов и ещё 7 контролей. [Две конфигурации и правила округления](VOX.md). |
-| Проверка в [MagicaVoxel 0.99.7.2 Win64](https://github.com/ephtracy/ephtracy.github.io/releases/tag/0.99.7) | Реальное открытие и Save As под Wine. В анимации подтверждены 42 459 ячеек, 11 моделей, две камеры и все 1 920 поз в 192 кадрах. Сохранение скорости 24 кадра/с проверено в [профиле с меткой](ANIM-09.md). [Метод и файлы](NATIVE.md). |
-| Команды и шейдеры | 136 верхнеуровневых команд и 192 поля `set`. С конфигурацией оригинала сверены 108 используемых глаголов и все 192 имени привязок. Для семи внешних шейдеров на Metal совпали 229 376 ячеек. В программном SwiftShader четыре ячейки отличаются в одном фрактале. [F1](COMMANDS.md) и [методика](NATIVE.md). |
-| Экспорт OBJ, PLY и PNG | У Unit и Duo сверены десять экспортов геометрии. Вокселизация вернула все пять занятых ячеек с правильными цветами. [Геометрия](MESH.md) и [дополнительные контрольные изображения](EXCHANGE.md). |
+| [Strict TypeScript](TYPESCRIPT.md) | The compiler checks all application modules. Additional analysis covered 18,263 declarations and 71,946 expressions. No explicit or inferred `any` types, double-cast workarounds or disabled diagnostics were found. |
+| Unit and file checks with local samples | 389 of 389. Includes negative analyzer tests, both VBOX versions, VOX, brushes, masks, frames, Worker, geometry formats and sprites. |
+| Chromium interface | A repeat full run passed 210 of 210 scenarios. No skipped or cancelled tests. Includes both JPEG, hotkeys, frame panel, touch emulation, OBJ import with palette and working with direct TypeScript loading. |
+| Offline version | A separate run without network, import and save, background write, HDR, F2 switching, log playback and comparison of two frames. In the unpacked bundle 33 files were checked, including a manifest with SHA-256 sums. Videos are available from local disk and with seeking support on a server. |
+| Clean install | The sources were extracted into an empty folder, then dependencies installed from the lock file with `npm ci --ignore-scripts`. The editor build and history matched byte for byte. Repacking the sources produced an identical ZIP. All 389 checks with local samples also passed on this install. |
+| WebGPU and OIDN | 4 of 4. In the control frame the RGB root mean square error relative to 256 samples dropped from 11.90 to 3.64. The filter runs on request. [Dependencies, weights and licenses](OIDN.md). |
+| Hardware run on Metal | 11 of 11. 49 rays over large distances, all six surface variants, recovery after a size error, fog, capture control and the match between draft and confirmed box were checked. For a 12,000 × 12,000 photo with one sample, 12,000 rows were read and checksums verified. A separate test performed 100,000 passes at 1 × 1. |
+| Scene exchange | Read-back of 25 external VOX files, 1,642,740 occupied cells. The third-party C++ reader ogt_vox checked 25 files and 7 more controls. [Two configurations and rounding rules](VOX.md). |
+| Check in [MagicaVoxel 0.99.7.2 Win64](https://github.com/ephtracy/ephtracy.github.io/releases/tag/0.99.7) | Real opening and Save As under Wine. In the animation 42,459 cells, 11 models, two cameras and all 1,920 poses in 192 frames were confirmed. Preservation of 24 frames/s speed was checked in the [profile with a mark](ANIM-09.md). [Method and files](NATIVE.md). |
+| Commands and shaders | 136 top-level commands and 192 `set` fields. 108 verbs in use and all 192 binding names were checked against the original configuration. For seven external shaders 229,376 cells matched on Metal. In software SwiftShader four cells differ in one fractal. [F1](COMMANDS.md) and [methodology](NATIVE.md). |
+| OBJ, PLY and PNG export | For Unit and Duo ten geometry exports were compared. Voxelization returned all five occupied cells with correct colors. [Geometry](MESH.md) and [additional control images](EXCHANGE.md). |
 
-### Допуск рендера
+### Render tolerance
 
-Для каждой точки сравниваются абсолютные разности каналов RGB. Сумма делится на число пикселей, три канала и 255. Допуск — **5% для кадра в среднем**. Прозрачность, положения вокселей и результат Undo имеют отдельные проверки. На одинаковых кадрах 960 × 800, 64 выборки на пиксель, без обработки вне обоих редакторов получены **0,71%** в ортографии и **0,65%** в перспективе 26°. [Интерактивное сравнение](../out/Comparison.html) пересчитывает значения из PNG. В рабочих режимах «Модель» и «Мир» используется только растеризация.
+For each point the absolute differences of the RGB channels are compared. The sum is divided by the number of pixels, three channels and 255. The tolerance is **5% for a frame on average**. Transparency, voxel positions and the Undo result have separate checks. On identical 960 × 800 frames, 64 samples per pixel, without processing outside both editors, **0.71%** in orthographic and **0.65%** in 26° perspective were obtained. The [interactive comparison](../out/Comparison.html) recalculates the values from PNG. The "Model" and "World" working modes use rasterization only.
 
-### Что вернулось на исправление
+### What was returned for fixing
 
-- Новый флажок объёмного выделения при 1024 × 600 закрывал доступ к нижней части двух кнопок. Перенесён в заголовок. Повторный запуск проверил касания и края элементов без автоматической прокрутки.
-- Проверка типов выявила отказ старых записей IndexedDB без необязательных полей, сбой восстановления дальней камеры и принятие недопустимого цвета слоя. [Проверка](TS-REVIEW.md) и [регрессии](../test/workspace-validation.test.js).
-- При запросе воксельного шейдера без поля маски требовалось сохранить прежний смысл «весь объём». [Адаптер](../src/editor/filter-messages.ts) обрабатывает оба варианта, по-прежнему проверяя размеры и типы. Семь внешних программ запущены повторно.
-- В первой общей серии на TypeScript прошли 208 из 209 сценариев. Тест JPEG остановился по восьмисекундному тайм-ауту до появления первого слоя, ещё до действия экспорта. При отдельном повторе прошли оба сценария JPEG. Условия проверки и лимит ожидания сохранены. Во второй полной серии прошли 210 из 210 сценариев за 13 мин 57 с. В неё добавлен сценарий готовых палитр. В ходе проверки отдельно доработан старый формат входа шейдера. Его обработчик затем проверен повторно на всех семи внешних программах, в семи браузерных сценариях F1 и рабочей кисти, а также в автономной сборке.
+- The new volume selection checkbox at 1024 × 600 blocked access to the lower part of two buttons. It was moved to the heading. A repeat run checked touches and element edges without automatic scrolling.
+- Type checking revealed rejection of old IndexedDB entries without optional fields, failure to restore a far camera and acceptance of an invalid layer color. [Check](TS-REVIEW.md) and [regressions](../test/workspace-validation.test.js).
+- When a voxel shader without a mask field is requested, the previous meaning "the whole volume" had to be kept. The [adapter](../src/editor/filter-messages.ts) handles both variants, still checking sizes and types. Seven external programs were run again.
+- In the first common series on TypeScript 208 of 209 scenarios passed. The JPEG test stopped on an eight-second timeout before the first layer appeared, before the export action. In a separate repeat both JPEG scenarios passed. The check conditions and wait limit were kept. In the second full series 210 of 210 scenarios passed in 13 min 57 s. A ready palettes scenario was added to it. During the check the old shader input format was separately improved. Its handler was then re-checked on all seven external programs, in seven browser scenarios of F1 and the working brush, and in the offline build.
 
-## Проверка отклика
+## Responsiveness check
 
-На том же M5 Pro при движении указателя по широкой грани 256 × 256 медиана обновления составила 3,9 мс. При включённом зеркале X — 3,6 мс. Подтверждение этого крупного изменения занимало около 54 мс. Обычный мазок на маяке — 2,5 мс в медиане. [Результаты и границы измерения](PERFORMANCE.md).
+On the same M5 Pro, moving the pointer over a wide 256 × 256 face, the median update was 3.9 ms. With the X mirror enabled, 3.6 ms. Confirming this large change took about 54 ms. An ordinary stroke on the lighthouse is 2.5 ms median. [Results and measurement limits](PERFORMANCE.md).
 
-## Повторить
+## Repeat
 
 ```sh
 npm ci
@@ -116,8 +116,8 @@ npm run test:release
 node scripts/flow.mjs --check
 ```
 
-Обычный запуск использует доступные в репозитории данные. Для расширенной сверки задайте `VOXELBOX_REFERENCE_09972` с путём к распакованной поставке и `VOXELBOX_CONTROL_DIR` с подготовленными в ней результатами [проверок сеток](MESH.md), [спрайтов](EXCHANGE.md) и [OBJ с палитрой](OBJ-IMPORT.md). Для пересчёта PNG нужен FFmpeg. Эти ресурсы можно не подключать для повседневной разработки. [Сравнение внешних шейдеров](NATIVE.md), [другие браузеры](BROWSERS.md) и [контроль больших сцен](SPARSE.md) запускаются отдельно.
+An ordinary run uses the data available in the repository. For the extended comparison set `VOXELBOX_REFERENCE_09972` with the path to the unpacked distribution and `VOXELBOX_CONTROL_DIR` with the results of the [mesh](MESH.md), [sprite](EXCHANGE.md) and [OBJ with palette](OBJ-IMPORT.md) checks prepared in it. FFmpeg is needed to recalculate PNG. These resources can be left unconnected for everyday development. [External shader comparison](NATIVE.md), [other browsers](BROWSERS.md) and [large scene control](SPARSE.md) are run separately.
 
-## Предел приёмки
+## Limit of acceptance
 
-Числа по двум камерам не распространяются на все материалы, способы освещения и видеокарты. Сложные варианты освещения, дискретизации и произвольные сторонние GLSL могут вести себя иначе. Палитра 1 у Voxelbox авторская, можно загрузить собственный набор. Браузерные каталоги и доступ к диску зависят от выбранного браузера. Для проекта со скрытыми слоями, перекрытиями, библиотекой и HDR сохраняйте VBOX. Для обмена с MagicaVoxel используйте VOX и учитывайте [потери формата](VOX.md).
+Figures from two cameras do not extend to all materials, lighting methods and video cards. Complex variants of lighting, sampling and arbitrary third-party GLSL may behave differently. Palette 1 in Voxelbox is our own; you can load your own set. Browser catalogs and disk access depend on the chosen browser. For a project with hidden layers, overlaps, a library and HDR, save VBOX. For exchange with MagicaVoxel use VOX and take into account the [format losses](VOX.md).

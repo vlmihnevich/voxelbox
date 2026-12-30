@@ -1,30 +1,30 @@
-# DESIGN-04. Устойчивое положение инструментов и слоёв
+# DESIGN-04. Stable position of tools and layers
 
-29 декабря 2026 года. Реализация по [ревью UX-08](UX-08.md). Проверял работающую «Модель» в Chromium на примере «Маяк» при масштабе интерфейса 100%. Вкладка полной палитры и раскрытые настройки сохраняют доступ к точному вводу и дополнительным командам.
+December 29, 2026. Implemented following the [UX-08 review](UX-08.md). I checked the working "Model" mode in Chromium on the "Lighthouse" example at 100% interface scale. The full palette tab and expanded settings keep access to precise input and additional commands.
 
-## Результат
+## Result
 
-При переходе от вокселя к грани, затем к выделению и размещению фрагмента верх списка остаётся на месте. Высота свойств зависит от высоты окна и масштаба интерфейса. Ширина правой колонки по умолчанию 304 px, поля по 16 px. Значения измерены в CSS px от верхнего края окна.
+When moving from voxel to face, then to selection and fragment placement, the top of the list stays in place. The height of the properties depends on the window height and interface scale. The right column is 304 px wide by default, with 16 px margins. Values are measured in CSS px from the top edge of the window.
 
-| Окно | Свойства | Быстрый цвет | Начало списка | Полезная высота списка | Строк из семи |
+| Window | Properties | Quick color | Top of list | Usable list height | Rows out of seven |
 |---|---:|---:|---:|---:|---:|
 | 1024 × 600 | 195 | 112 | 435 | 96 | 3 |
 | 1280 × 720 | 219 | 128 | 475 | 176 | 5 |
 | 1440 × 900 | 244 | 144 | 516 | 315 | 7 |
 | 1600 × 1000 | 244 | 144 | 516 | 415 | 7 |
 
-Поправка на 1 px у коротких окон нужна для нижней границы списка. До поправки в 95 px попадало только две полные строки при минимальной высоте 32 px. Заголовки и имена слоёв набраны Golos Text 13 px разного веса. Подписи, числовые поля и статус модели на рабочем столе используют 12 px.
+The 1 px correction for short windows is needed for the bottom border of the list. Before the correction, 95 px fit only two full rows at a minimum height of 32 px. Headings and layer names are set in Golos Text 13 px of different weights. Labels, numeric fields and the model status on desktop use 12 px.
 
-- У кисти радиус и форма следа занимают одну строку. Для грани обе настройки связности находятся рядом. На коротком экране «Ещё» возле зеркала открывает те же параметры, что «Параметры кисти» в большом окне.
-- На рабочем столе убран повтор цвета на вкладке. В быстрой строке сохранён прямой ввод с подписью «Индекс», чтобы художник мог ввести номер без перехода в полную палитру. Нажатие на HEX по-прежнему открывает редактор каналов. На телефоне образец на вкладке остаётся видимым при работе с кистью.
-- У выделения кнопка с многоточием раскрывает буфер и дополнительные действия. «Задать позицию» и «Заполнить» видны сразу. В компактном режиме при объёмном выделении на место размеров становятся поля диапазона Z. Счётчик остаётся на холсте. Остальные преобразования доступны в «Правке».
-- Стрелки под сценой вызывают тот же манипулятор, что J. Абсолютное позиционирование показывает «Угол фрагмента», XYZ и размеры. Вкладка различает «Перенос», «Дубликат», «Вставка». В этом режиме дискретные преобразования доступны под кнопками применения и отмены.
+- For the brush, radius and footprint shape take one row. For the face tool, both connectivity settings sit side by side. On a short screen, "More" next to the mirror opens the same parameters as "Brush settings" in a large window.
+- On desktop the duplicate color on the tab was removed. The quick row keeps direct input labeled "Index", so the artist can enter a number without switching to the full palette. Clicking HEX still opens the channel editor. On a phone the swatch on the tab stays visible while working with the brush.
+- For a selection, the ellipsis button reveals the clipboard and additional actions. "Set position" and "Fill" are visible right away. In compact mode with a volume selection, Z range fields take the place of the sizes. The counter stays on the canvas. Other transforms are available in "Edit".
+- The arrows under the scene invoke the same manipulator as J. Absolute positioning shows "Fragment corner", XYZ and sizes. The tab distinguishes "Move", "Duplicate", "Insert". In this mode, discrete transforms are available under the apply and cancel buttons.
 
-## Проверка
+## Verification
 
-[Три новых сценария](../test/browser/design04.test.js) проверяют видимость верхнего и нижнего краёв кнопок до автоматической прокрутки, неизменность границ сцены и стека, ввод индекса, управление стрелками и работу на коротком телефоне. На 320 × 640 при эмуляции касаний базовая кисть и палитра помещаются в панель высотой 243 px. Дополнительно осмотрены 390 × 844 и сужение колонки до 264 px.
+[Three new scenarios](../test/browser/design04.test.js) check the visibility of the top and bottom edges of buttons before automatic scrolling, that the scene and stack bounds do not change, index input, arrow control and operation on a short phone. At 320 × 640 with touch emulation, the basic brush and palette fit in a 243 px high panel. In addition, 390 × 844 and narrowing the column to 264 px were inspected.
 
-Команды для повтора из корня проекта
+Commands to repeat from the project root
 
 ```sh
 node --test --test-concurrency=1 test/browser/{design04,touch}.test.js
@@ -32,8 +32,8 @@ node --test --test-concurrency=1 test/browser/{artist,editing,workspace}.test.js
 node --test --test-concurrency=1 test/browser/{layout,live-shader,extrusion,palette,color-preview,window}.test.js
 ```
 
-Первая команда прошла 4 из 4, вторая 17 из 17. В раннем общем прогоне во время интеграции прошли 37 из 41. В трёх тестах artist не дождались строки слоя, в одном тесте editing было обращение к отсутствующему элементу. Все четыре проверены повторно в составе второй команды. Сценарии из третьей строки прошли в составе раннего прогона. Эти результаты пересекаются, их нельзя складывать.
+The first command passed 4 of 4, the second 17 of 17. In an early full run during integration, 37 of 41 passed. In three artist tests the layer row never appeared, in one editing test a missing element was accessed. All four were rechecked as part of the second command. The scenarios from the third line passed as part of the early run. These results overlap and cannot be added up.
 
-Реализация в [разметке](../index.html), [стилях](../src/ui/workspace.css), [переключении контекста](../src/ui/workspace.ts), [подсказках](../src/ui/docks.ts), [параметрах кисти](../src/ui/advanced-brush.ts) и [действиях выделения](../src/ui/selection.ts). Подключение манипулятора в точке входа и подписи на полосе холста выполнены координатором.
+Implemented in the [markup](../index.html), [styles](../src/ui/workspace.css), [context switching](../src/ui/workspace.ts), [tooltips](../src/ui/docks.ts), [brush parameters](../src/ui/advanced-brush.ts) and [selection actions](../src/ui/selection.ts). The coordinator wired up the manipulator in the entry point and the labels on the canvas bar.
 
-Для приёмки отдельно проверить на физическом сенсорном устройстве. При крупном масштабе, раскрытых группах, редактировании штампа и сочетании маски с настройками кисти допускается вертикальная прокрутка области свойств. Полная палитра занимает отдельную вкладку, для неё высота списка рассчитывается отдельно.
+For acceptance, check separately on a physical touch device. At large scale, with groups expanded, when editing a stamp and when a mask is combined with brush settings, vertical scrolling of the properties area is acceptable. The full palette occupies a separate tab, and the list height is calculated separately for it.

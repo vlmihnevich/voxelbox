@@ -1219,7 +1219,7 @@ const messages: Catalog = {
   Фрагмент: "Fragment",
   "В сцене не может быть больше 100 000 узлов.":
     "Die Szene darf nicht mehr als 100.000 Knoten umfassen.",
-  "· ссылка": "· Link",
+  "· ссылка": "· Verknüpfung",
   "· копия": "· Kopie",
   "В одной из моделей заблокирован видимый слой.":
     "In einem der Modelle ist die sichtbare Schicht deaktiviert.",
@@ -2531,7 +2531,7 @@ const messages: Catalog = {
   "Переименовать проект": "Den Projektnamen ändern",
   "Новое название в библиотеке": "Eine neue Bezeichnung in der Bibliothek",
   "Проект переименован": "Der Projektname wurde geändert",
-  "— предыдущая версия": "— – die vorherige Version",
+  "— предыдущая версия": "— vorherige Version",
   "Удалить навсегда?": "Endgültig löschen?",
   "» и его предыдущая версия будут удалены из браузера. Отменить это действие нельзя.":
     "» „Und die vorherige Version sowie diese werden aus dem Browser entfernt. Die Rückgängigmachung dieser Aktion ist nicht möglich.“",

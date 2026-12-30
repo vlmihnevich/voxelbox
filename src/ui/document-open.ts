@@ -1,3 +1,4 @@
+import { names } from "../model/names.ts";
 import { abortReason } from "./controls.ts";
 import type { DocumentPacket, DocumentFormat, DecodedDocument } from "../io/document-transfer.ts";
 import { query } from "./controls.ts";
@@ -61,8 +62,8 @@ async function parse(
       // after cancellation, even if the input is a view into a larger buffer.
       if (source instanceof Uint8Array) {
         const bytes = new Uint8Array(source);
-        worker.postMessage({ source: bytes, format }, [bytes.buffer]);
-      } else worker.postMessage({ source, format });
+        worker.postMessage({ source: bytes, format, names: names() }, [bytes.buffer]);
+      } else worker.postMessage({ source, format, names: names() });
     });
   } finally {
     worker.terminate();

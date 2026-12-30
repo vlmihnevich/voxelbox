@@ -1,34 +1,34 @@
-# DESIGN-09 · Главное меню и оформление
+# DESIGN-09 · Main menu and appearance
 
-[Открыть Voxelbox](../out/Voxelbox.html) · [Стиль и сетка](DESIGN-07.md) · [Палитра](DESIGN-10.md) · [Объекты и слои](DESIGN-11.md) · [Итоги](ITERATION.md)
+[Open Voxelbox](../out/Voxelbox.html) · [Style and grid](DESIGN-07.md) · [Palette](DESIGN-10.md) · [Objects and layers](DESIGN-11.md) · [Summary](ITERATION.md)
 
-У прежней кнопки «Файл» было две колонки и 26 действий с разным назначением. В правой колонке сокращения OBJ и PLY стояли там же, где сочетания клавиш. Под одинаковыми названиями скрывались разные форматы. В новой строке пользователь сначала выбирает задачу, затем видит одну группу команд.
+The former "File" button had two columns and 26 actions with different purposes. In the right column the abbreviations OBJ and PLY stood in the same place as key shortcuts. Identical names hid different formats. In the new bar the user first chooses a task, then sees one group of commands.
 
-| Раздел | Содержание |
+| Section | Contents |
 |---|---|
-| [Файл](../out/Menu.png) | Восемь команд. Создание и открытие, библиотека, сохранение, резервные копии, восстановление и пример |
-| Импорт | Добавление сцены, модели, изображения, кадров или компонентов проекта |
-| [Экспорт](../out/Export.png) | Модель VOX и сцена VOX, параметры обмена, сетки OBJ и PLY, изображения, срезы, компоненты и другие форматы |
-| Вид | Шкала времени, библиотека штампов, консоль, оформление, сброс вида, справка по клавишам |
+| [File](../out/Menu.png) | Eight commands. Create and open, library, save, backups, restore and example |
+| Import | Adding a scene, model, image, frames or project components |
+| [Export](../out/Export.png) | VOX model and VOX scene, exchange options, OBJ and PLY meshes, images, slices, components and other formats |
+| View | Timeline, stamp library, console, appearance, view reset, key reference |
 
-Список открывается под названием раздела. После первого щелчка соседний раздел открывается при наведении. Слева идут названия, включая формат файла. Справа стоят только действующие сочетания клавиш. Высота обычной строки 33 px, размер текста 14 px. Первое действие при работе мышью не обводится яркой рамкой.
+The list opens under the section name. After the first click, a neighboring section opens on hover. Names, including the file format, are on the left. Only working key shortcuts are on the right. A regular row is 33 px high, text size is 14 px. With a mouse, the first action is not outlined with a bright frame.
 
-## Управление
+## Controls
 
-- F10 фокусирует строку меню. Стрелки влево и вправо выбирают раздел. Стрелки вниз и вверх открывают список, Home и End ведут к его краям. Enter выполняет действие, Esc закрывает меню и возвращает фокус на его кнопку.
-- При ширине меньше 800 px разделы переезжают внутрь одной панели. Для перехода между ними не нужно закрывать меню. На коротком экране прокручивается список. Переключатель разделов остаётся видимым.
-- [Сочетания клавиш](../out/Shortcuts.png) используют обозначения текущей платформы. Команда «Сохранить как…» подписана ⇧⌘S на Mac и Ctrl+Shift+S на Windows. Поиск поддерживает названия команд и сочетания.
-- [Оформление](../out/Appearance.png) открывается через «Вид» или кнопку с солнцем. Доступны светлая, тёмная и системная темы. Акценты — мятный, синий, фиолетовый и янтарный. Настройка относится к профилю браузера. Цвета проекта, растровый холст, файл и история от этого не меняются.
-- Настройки над холстом разделены на «Камеру», «Холст» и «Управление». У каждой вкладки свои поля. В рендере недоступная вкладка растрового вида скрывается. В параметрах палитры и сцены повседневные команды отделены от заметок, файлов и переименования.
+- F10 focuses the menu bar. Left and right arrows choose a section. Down and up arrows open the list, Home and End go to its ends. Enter runs the action, Esc closes the menu and returns focus to its button.
+- Below 800 px wide, the sections move inside one panel. There is no need to close the menu to switch between them. On a short screen the list scrolls. The section switcher stays visible.
+- [Key shortcuts](../out/Shortcuts.png) use the notation of the current platform. The "Save as…" command is labeled ⇧⌘S on Mac and Ctrl+Shift+S on Windows. Search supports command names and shortcuts.
+- [Appearance](../out/Appearance.png) opens through "View" or the sun button. Light, dark and system themes are available. Accents are mint, blue, violet and amber. The setting belongs to the browser profile. Project colors, the raster canvas, the file and history do not change because of it.
+- Settings above the canvas are split into "Camera", "Canvas" and "Control". Each tab has its own fields. In render, the unavailable raster view tab is hidden. In the palette and scene options, everyday commands are separated from notes, files and renaming.
 
-## Где менять
+## Where to make changes
 
-Для обновления снимков запустите `npm run capture -- --ui` в системе с аппаратным WebGL2. Сценарий откроет настоящий редактор, выберет меню, сменит тему и сохранит экран модели, мира, рендера и материалов. Экспорт печатного кадра и анимации при таком запуске не выполняется.
+To update the screenshots, run `npm run capture -- --ui` on a system with hardware WebGL2. The script opens the real editor, selects menus, changes the theme and saves a screen of the model, world, render and materials. Print frame and animation export are not performed in such a run.
 
-В репозитории находятся [компоненты строки меню](../src/ui/shadcn/menubar.tsx) и [всплывающей панели](../src/ui/shadcn/preferences.tsx). Адаптированы исходные компоненты [Menubar](https://ui.shadcn.com/docs/components/radix/menubar), [Popover](https://ui.shadcn.com/docs/components/radix/popover) и [Radio Group](https://ui.shadcn.com/docs/components/radix/radio-group) из реестра shadcn/ui, вариант new-york-v4. Доступность и навигация основаны на Radix. Для плотной компоновки используются [локальные стили](../src/ui/appearance.css) и [переменные темы](../src/ui/theme.css). [Лицензия shadcn](../scripts/licenses/shadcn.txt) и [уведомления библиотек](../scripts/licenses/appearance.txt) включены в автономный комплект.
+The repository contains the [menu bar](../src/ui/shadcn/menubar.tsx) and [popup panel](../src/ui/shadcn/preferences.tsx) components. The original [Menubar](https://ui.shadcn.com/docs/components/radix/menubar), [Popover](https://ui.shadcn.com/docs/components/radix/popover) and [Radio Group](https://ui.shadcn.com/docs/components/radix/radio-group) components from the shadcn/ui registry, new-york-v4 variant, were adapted. Accessibility and navigation are based on Radix. [Local styles](../src/ui/appearance.css) and [theme variables](../src/ui/theme.css) are used for the dense layout. The [shadcn license](../scripts/licenses/shadcn.txt) and [library notices](../scripts/licenses/appearance.txt) are included in the offline bundle.
 
-[Список действий](../src/ui/file-commands.ts) связан с реальными обработчиками импорта, экспорта и сохранения. Команды доступны клавиатуре и F1 до открытия всплывающей панели. Когда панель закрыта, её строки отсутствуют в DOM. Так устраняется зависимость программных команд от расположения скрытых кнопок.
+The [action list](../src/ui/file-commands.ts) is connected to the real import, export and save handlers. Commands are available to the keyboard and F1 before the popup panel is opened. When the panel is closed, its rows are absent from the DOM. This removes the dependence of programmatic commands on the placement of hidden buttons.
 
-[Загрузка](../src/ui/appearance.ts) происходит при первом открытии меню или оформления. React монтируется только на этих участках. Остальные инструменты сохранили существующие DOM-элементы, теперь с общей типографикой, цветами и состояниями. Это позволяет сохранить поведение нативных диалогов выбора файлов, горячих клавиш, кисти и захвата указателя. Доступность настроек не зависит от сети.
+[Loading](../src/ui/appearance.ts) happens on the first opening of the menu or appearance. React is mounted only in these areas. The other tools kept their existing DOM elements, now with shared typography, colors and states. This preserves the behavior of native file picker dialogs, hotkeys, the brush and pointer capture. Settings availability does not depend on the network.
 
-[Проверки строки меню](../test/browser/menubar.test.js) охватывают клавиатуру, быстрый повторный щелчок, наведение, маршруты сохранения, возврат фокуса, импорт со шкалы времени и ширины 320–1440 px. [Проверки темы](../test/browser/design-system.test.js) охватывают смену темы ОС, запрет хранилища и перезагрузку. Раскладка Windows и сенсорные жесты проверялись в эмуляции Chromium.
+The [menu bar checks](../test/browser/menubar.test.js) cover the keyboard, a quick repeated click, hover, save routes, focus return, import from the timeline and widths of 320–1440 px. The [theme checks](../test/browser/design-system.test.js) cover an OS theme change, blocked storage and reload. The Windows layout and touch gestures were checked in Chromium emulation.

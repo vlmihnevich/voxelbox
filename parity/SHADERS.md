@@ -1,47 +1,47 @@
-# Локальная библиотека шейдеров
+# Local shader library
 
-[Задача SHADER-02](INDEX.md) · [Команды и GLSL](COMMANDS.md) · [Наборы аргументов проекта](COMPONENTS.md)
+[Task SHADER-02](INDEX.md) · [Commands and GLSL](COMMANDS.md) · [Project argument sets](COMPONENTS.md)
 
-В режиме модели нажмите C или откройте «Операции со слоем → Воксельный шейдер → Открыть редактор GLSL». Вверху редактора есть общий список встроенных примеров и ваших программ. Текст под списком показывает команду для F1.
+In model mode, press C or open "Layer operations → Voxel shader → Open GLSL editor". At the top of the editor there is a shared list of the built-in examples and your programs. The text below the list shows the command for F1.
 
-## Как добавить свою программу
+## How to add your own program
 
-1. Нажмите «Файлы…» и выберите один или несколько файлов `.glsl` или `.txt` в UTF-8. Кнопка «Папка…» в поддерживаемых браузерах добавляет файлы выбранной папки и её подпапок. Расширение отбрасывается. Например, `Набор/Скалы/Гранит.txt` получает имя `Набор/Скалы/Гранит`. Вложенные имена позволяют различить несколько наборов с одинаковыми названиями шейдеров.
-2. После импорта откроется первая добавленная программа. Если за время чтения вы продолжили ввод или выбрали другой шейдер, редактор сохранит текущее содержимое. В списке появятся все новые программы. При совпадении имён у новых записей появятся номера, например `torus-2` и `torus-3`. Встроенные имена остаются за примерами и командой `custom`.
-3. Измените код, аргументы или повторы. Точка в списке отмечает черновик. При смене программы и закрытии окна редактора черновики остаются доступными в этой вкладке **до перезагрузки**. «Сбросить» после подтверждения восстанавливает исходную запись.
-4. Чтобы добавить пример или собственный текст в библиотеку, нажмите «В библиотеку…». Для локальной записи кнопка «Сохранить…» предлагает текущее имя. Подтвердите замену или укажите свободное имя для создания копии. Переименование сохраняет черновик. Перед удалением сохраните или сбросьте его. Удаление требует подтверждения и не входит в историю проекта.
-5. «Скачать код» выгружает содержимое редактора в отдельный файл `.glsl`. Изменённые в числовых полях аргументы и повторы сохраняются вместе с программой в библиотеке. Для отдельной передачи параметров используйте [наборы аргументов](COMPONENTS.md).
+1. Press "Files…" and select one or more `.glsl` or `.txt` files in UTF-8. The "Folder…" button, in supported browsers, adds the files of the selected folder and its subfolders. The extension is dropped. For example, `Set/Rocks/Granite.txt` gets the name `Set/Rocks/Granite`. Nested names make it possible to distinguish several sets with identical shader names.
+2. After import, the first added program opens. If you continued typing or selected another shader while the files were being read, the editor keeps the current content. All new programs appear in the list. On name collisions the new records get numbers, for example `torus-2` and `torus-3`. Built-in names remain reserved for the examples and the `custom` command.
+3. Change the code, arguments or iterations. A dot in the list marks a draft. When you switch programs or close the editor window, drafts remain available in this tab **until reload**. "Reset" restores the original record after confirmation.
+4. To add an example or your own text to the library, press "To library…". For a local record, the "Save…" button suggests the current name. Confirm the replacement or give a free name to create a copy. Renaming keeps the draft. Before deleting, save or reset it. Deletion requires confirmation and is not part of the project history.
+5. "Download code" exports the editor contents to a separate `.glsl` file. Arguments and iterations changed in the numeric fields are saved together with the program in the library. To transfer parameters separately, use [argument sets](COMPONENTS.md).
 
-## Как запустить
+## How to run
 
-Выбор в списке, чтение проекта и импорт файлов не запускают вычисления. «Применить» или Ctrl/⌘ + Enter обрабатывает слой с его текущей маской. «На сцене» открывает предпросмотр. Меняйте область и аргументы, вернитесь через «Код» или завершите расчёт кнопкой «Готово». Esc отменяет предпросмотр. Изменение вокселей записывается одним шагом Undo.
+Selecting in the list, reading a project and importing files do not start computations. "Apply" or Ctrl/⌘ + Enter processes the layer with its current mask. "In the scene" opens a preview. Change the region and arguments, return via "Code" or finish the computation with the "Done" button. Esc cancels the preview. A voxel change is recorded as one Undo step.
 
-В консоли F1 указывайте полное имя. Для имени с пробелами используйте кавычки. Ввод `xs` с началом имени и Tab подставляет первое совпадение из подсказок.
+In the F1 console, give the full name. For a name with spaces, use quotes. Typing `xs` with the start of a name and Tab inserts the first match from the suggestions.
 
-Чтобы изменить [параметры текущего черновика](SHADER-SETTINGS.md), наведите курсор на нужное поле в редакторе. Подсказка покажет имя для F1. Например, у «Волны» команда `set xs_arg_0 5 | set xs_iter 2` задаёт пять волн и два прохода. Затем отдельной строкой выполните `xs`. Команда `xs wave` по-прежнему запускает исходный пример.
+To change [parameters of the current draft](SHADER-SETTINGS.md), hover over the desired field in the editor. A tooltip shows the name for F1. For example, for "Wave" the command `set xs_arg_0 5 | set xs_iter 2` sets five waves and two passes. Then run `xs` as a separate line. The command `xs wave` still runs the original example.
 
-| Команда | Результат |
+| Command | Result |
 |---|---|
-| `xs Набор/Скалы/Гранит` | Выполнить сохранённый код с его аргументами и числом повторов. |
-| `xs -n 2 "Мой набор/Гранит" 4.5` | Выполнить два прохода, изменив первый аргумент только для этого запуска. |
-| `xs -prev Набор/Скалы/Гранит` | Прочитать предыдущий кадр согласно [правилам консоли](COMMANDS.md). |
-| `xs` | Выполнить текущий текст с аргументами и числом повторов панели. |
-| `xs custom` | Выполнить текущий текст с полями редактора, включая несохранённые правки. По умолчанию один проход. |
+| `xs Set/Rocks/Granite` | Run the saved code with its arguments and iteration count. |
+| `xs -n 2 "My set/Granite" 4.5` | Run two passes, changing the first argument for this run only. |
+| `xs -prev Set/Rocks/Granite` | Read the previous frame according to the [console rules](COMMANDS.md). |
+| `xs` | Run the current text with the panel's arguments and iteration count. |
+| `xs custom` | Run the current text with the editor fields, including unsaved edits. One pass by default. |
 
-## Границы и восстановление
+## Boundaries and recovery
 
-- Библиотека принадлежит браузеру и адресу приложения. В файл сцены код не попадает. При смене браузера, адреса или переходе к автономному HTML может открыться другая библиотека. Перед очисткой данных браузера скачайте важные программы.
-- Допустимы 128 программ и 2 МиБ для всей записи JSON. На одну программу отводится 64 КиБ исходного текста, до 16 числовых аргументов и от 1 до 64 проходов. Код исполняется существующим обработчиком GLSL ES 3.00 в Worker с WebGL 2 и ограничением времени. Синтаксис проверяется при запуске.
-- В имени до 128 знаков. Каждая часть начинается с буквы, цифры или подчёркивания. Внутри допустимы также пробелы, дефисы, круглые скобки и точки. Регистр локальных имён при поиске не учитывается. Для файла с чисто числовым именем добавляется префикс `_`, чтобы отличить его от количества проходов. Символ `/` разделяет части имени. Команда `xs` ищет только в памяти библиотеки, без чтения файлов или запросов по URL.
-- Другие расширения пропускаются. Если один из шейдеров пуст, содержит нулевой байт, не читается как UTF-8 или нарушает лимиты, отклоняется вся партия. При нехватке места предыдущая запись сохраняется. Если другая вкладка уже изменила библиотеку, скачайте свои черновики и обновите страницу. При недоступном хранилище или повреждённом каталоге редактор сообщает о временном режиме. В этом режиме изменения доступны до перезагрузки страницы.
+- The library belongs to the browser and the application address. The code does not go into the scene file. When changing browser or address, or switching to the standalone HTML, a different library may open. Download important programs before clearing browser data.
+- Up to 128 programs and 2 MiB for the whole JSON record are allowed. One program gets 64 KiB of source text, up to 16 numeric arguments and from 1 to 64 passes. Code is executed by the existing GLSL ES 3.00 handler in a Worker with WebGL 2 and a time limit. Syntax is checked at run time.
+- A name is up to 128 characters. Each part starts with a letter, digit or underscore. Spaces, hyphens, parentheses and dots are also allowed inside. Case of local names is ignored in lookup. A file with a purely numeric name gets a `_` prefix, to distinguish it from a pass count. The `/` character separates parts of a name. The `xs` command searches only in the library memory, without reading files or requesting URLs.
+- Other extensions are skipped. If one of the shaders is empty, contains a zero byte, cannot be read as UTF-8 or violates the limits, the whole batch is rejected. When space runs out, the previous record is preserved. If another tab has already changed the library, download your drafts and refresh the page. When storage is unavailable or the catalog is damaged, the editor reports a temporary mode. In this mode, changes are available until the page is reloaded.
 
-## Проверки
+## Checks
 
-[Хранилище](../src/io/shader-library.ts) · [Панель](../src/ui/shader-library.ts) · [Запуск](../src/ui/modifiers.ts) · [Проверки данных](../test/shader-library.test.js) · [Сценарии Chromium](../test/browser/shader-library.test.js)
+[Storage](../src/io/shader-library.ts) · [Panel](../src/ui/shader-library.ts) · [Execution](../src/ui/modifiers.ts) · [Data checks](../test/shader-library.test.js) · [Chromium scenarios](../test/browser/shader-library.test.js)
 
 ```sh
 npm test
 node --test --test-concurrency=1 test/browser/{shader-library,live-shader,console-extra,components}.test.js test/editor-browser.mjs
 ```
 
-Проверки охватывают перенос аргументов, повторов и кода между открытиями редактора, дубликаты имён, сбой чтения и записи, работу с черновиками, выбор в F1, запуск через Worker и возврат к исходной модели. Для ручной проверки узких окон задайте переменную окружения `SHADER_SCREENSHOT=/private/tmp/voxelbox-shader-library` при запуске сценария Chromium. Получатся снимки диалога при ширине окна 1280, 390 и 320 пикселей.
+The checks cover carrying arguments, iterations and code between editor openings, duplicate names, read and write failure, working with drafts, selection in F1, running through a Worker and returning to the original model. For a manual check of narrow windows, set the environment variable `SHADER_SCREENSHOT=/private/tmp/voxelbox-shader-library` when running the Chromium scenario. You get screenshots of the dialog at window widths of 1280, 390 and 320 pixels.

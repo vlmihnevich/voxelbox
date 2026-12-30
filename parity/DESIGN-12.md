@@ -1,52 +1,52 @@
-# DESIGN-12. Правый инспектор
+# DESIGN-12. Right inspector
 
-[Открыть редактор](http://127.0.0.1:4187/) · [Свет в сцене «Бухта»](../out/Renderer.png) · [Светящийся материал](../out/Materials.png) · [Справка](RENDER.md) · [Архитектура](RENDER-ARCH.md)
+[Open the editor](http://127.0.0.1:4187/) · [Light in the "Bay" scene](../out/Renderer.png) · [Glowing material](../out/Materials.png) · [Help](RENDER.md) · [Architecture](RENDER-ARCH.md)
 
-**29 декабря 2026 года.** В окне 1280 × 720 пользователь видит настройки солнца, окружения, пола и тумана, а также прогресс и сохранение кадра. Во вкладке «Материал» на той же высоте видны палитра, восемь образцов и три основных свойства стекла.
+**December 29, 2026.** In a 1280 × 720 window the user sees the settings of the sun, environment, floor and fog, as well as progress and frame saving. On the "Material" tab at the same height the palette, eight swatches and the three main properties of glass are visible.
 
-[![Свет, оптика, эффекты, кадр и стекло на проекте «Маяк»](../out/Inspector.png)](../out/Inspector.png)
+[![Light, optics, effects, frame and glass on the "Lighthouse" project](../out/Inspector.png)](../out/Inspector.png)
 
-Каждый столбец снят отдельно в Chromium при 100 % масштабе интерфейса. Ширина колонки 304 px. Для стекла выбран тип материала, остальные столбцы показывают исходные настройки «Маяка». Снимок можно повторить командой `npm run capture -- --ui`.
+Each column was captured separately in Chromium at 100% interface scale. The column width is 304 px. For glass the material type is selected, the other columns show the original "Lighthouse" settings. The snapshot can be repeated with the `npm run capture -- --ui` command.
 
-## Где уходило место
+## Where the space went
 
-В исходной версии `b3279b2` область расчёта занимала 150 px вместе с границей. Меню пресетов, дополнительные поля и сброс конкурировали за место с рабочими настройками. На вкладке материала три ползунка HSV оставались открыты при работе с готовыми образцами. Смена типа добавляла свойства над образцами и сдвигала их за край окна.
+In the original version `b3279b2` the computation area took 150 px including the border. The preset menu, additional fields and reset competed for space with the working settings. On the material tab the three HSV sliders stayed open while working with ready swatches. A type change added properties above the swatches and pushed them beyond the edge of the window.
 
-Теперь верхняя область занимает 132 px при 1280 × 720 и 89 px при 1024 × 600. Строка переключения между рендером, материалом и слоями измеряется отдельно. Ниже показана высота содержимого за нижней границей, в CSS-пикселях. Ноль означает, что вкладка целиком видна без прокрутки. Учитываются и сама панель, и вложенная область настроек.
+Now the top area takes 132 px at 1280 × 720 and 89 px at 1024 × 600. The row switching between render, material and layers is measured separately. Below is the height of content beyond the bottom boundary, in CSS pixels. Zero means the whole tab is visible without scrolling. Both the panel itself and the nested settings area are counted.
 
-| Вкладка | До, 1024 × 600 | До, 1280 × 720 | До, 1440 × 900 | После, все три окна |
+| Tab | Before, 1024 × 600 | Before, 1280 × 720 | Before, 1440 × 900 | After, all three windows |
 |---|---:|---:|---:|---:|
-| Свет | 330 | 210 | 30 | 0 |
-| Оптика | 163 | 43 | 0 | 0 |
-| Эффекты | 373 | 253 | 73 | 0 |
-| Кадр | 181 | 61 | 0 | 0 |
+| Light | 330 | 210 | 30 | 0 |
+| Optics | 163 | 43 | 0 | 0 |
+| Effects | 373 | 253 | 73 | 0 |
+| Frame | 181 | 61 | 0 | 0 |
 
-У стекла на 1280 × 720 за пределами окна оставались 153 px, на 1440 × 900 оставались 57 px. После изменений превышение на обоих размерах равно нулю. При переключении между материалами сетка образцов сохраняет своё положение.
+For glass at 1280 × 720, 153 px remained outside the window, at 1440 × 900, 57 px. After the changes the overflow on both sizes is zero. When switching between materials, the swatch grid keeps its position.
 
-## Повседневные действия
+## Everyday actions
 
-- У [рендера](../src/ui/render-settings.ts) остаются четыре знакомые вкладки. Вверху видны состояние расчёта, прогресс и сохранение PNG. Настройки собраны по объектам работы. Предустановки открываются из заголовка соответствующего раздела. Свёрнутый раздел показывает текущий режим, значение или состояние переключателя. Каждая вкладка запоминает свою прокрутку.
-- У [материала](../src/ui/render-material.ts) все 255 ячеек по-прежнему доступны в исходном порядке. На настольном экране видны цвет, HEX, индекс и восемь подписанных образцов. При переходе между типами положение образцов сохраняется. «Палитра» сворачивает сетку, а кнопка HSV независимо показывает каналы. Обе команды действуют только на вкладке материала.
-- Для стекла в первую очередь доступны прозрачность, шероховатость и преломление. В «Среде» сначала выбирается режим. Дальше видны зависящие от него свойства. Заголовок показывает режим даже в свёрнутом состоянии.
-- Предупреждение о действии на группу цветов или на все 255 цветов расположено над образцами. При прокрутке свойств тип материала, область изменения и команды остаются доступны. На телефоне нажатие на образец рядом с типом возвращает к палитре.
-- У [мира](../src/ui/world.css) отступы и разделители различают иерархию, буфер обмена и выбор. [При раскрытии](../src/ui/docks.ts) нижний раздел становится виден с сохранением фокуса на его заголовке. Если раздел выше области, прокрутка начинается с заголовка. В модели оставлены прежние места кисти, быстрых цветов и стека слоёв.
+- The [render](../src/ui/render-settings.ts) keeps its four familiar tabs. The computation state, progress and PNG saving are visible at the top. Settings are grouped by objects of work. Presets open from the heading of the corresponding section. A collapsed section shows the current mode, value or toggle state. Each tab remembers its scroll position.
+- In [material](../src/ui/render-material.ts) all 255 cells are still available in the original order. On a desktop screen the color, HEX, index and eight labeled swatches are visible. Switching between types keeps the swatch position. "Palette" collapses the grid, and the HSV button shows the channels independently. Both commands apply only on the material tab.
+- For glass, transparency, roughness and refraction come first. In "Medium" the mode is chosen first. Then the properties that depend on it are visible. The heading shows the mode even when collapsed.
+- A warning about acting on a group of colors or on all 255 colors is placed above the swatches. While scrolling through properties, the material type, change scope and commands remain available. On a phone, tapping the swatch next to the type returns to the palette.
+- In [World](../src/ui/world.css) spacing and dividers distinguish the hierarchy, clipboard and selection. [On expanding](../src/ui/docks.ts), the lower section becomes visible with focus kept on its heading. If the section is above the area, scrolling starts from the heading. In the model, the previous places of the brush, quick colors and layer stack are kept.
 
-## Проверка
+## Verification
 
-[Тесты рендера](../test/browser/render-inspector.test.js) сверяют все 87 полей со схемой, проверяют четыре вкладки в панелях шириной 264 и 304 px, фокус меню и отмену при медленной загрузке. Перетаскивание проверяется с Escape, отменой, повтором и уходом через F2. Повторяется открытие «Кадр → Геометрия и линии», переход к свету и возврат на прежнюю строку. В сенсорной проверке на 320 × 568 и 812 × 375 прокрутка нижней части панели сохраняет сцену в окне.
+The [render tests](../test/browser/render-inspector.test.js) check all 87 fields against the schema, check the four tabs in 264 and 304 px wide panels, menu focus and cancellation on slow loading. Dragging is checked with Escape, undo, redo and leaving via F2. Opening "Frame → Geometry and lines", switching to light and returning to the previous row is repeated. In the touch check at 320 × 568 and 812 × 375, scrolling the lower part of the panel keeps the scene in the window.
 
-[Тесты материалов и мира](../test/browser/material-inspector.test.js) проверяют неподвижность восьми образцов и их различные миниатюры, изменение типа и среды, независимость палитры и HSV между режимами, область группового изменения, клавиатуру на коротком экране и доступность первой и последней ячеек на телефоне.
+The [material and world tests](../test/browser/material-inspector.test.js) check that the eight swatches do not move and have different thumbnails, type and medium changes, independence of the palette and HSV between modes, the scope of a group change, the keyboard on a short screen and the accessibility of the first and last cells on a phone.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test --test-concurrency=1 test/browser/render-inspector.test.js test/browser/material-inspector.test.js test/browser/material-layout.test.js test/browser/color-preview.test.js test/browser/palette.test.js
 ```
 
-На малой высоте, при раскрытии дополнительных параметров, работе с группой цветов или сложным материалом допускается вертикальная прокрутка. Касания проверялись в Chromium с эмуляцией устройства.
+At small heights, when additional parameters are expanded, or when working with a group of colors or a complex material, vertical scrolling is acceptable. Touches were checked in Chromium with device emulation.
 
-## Художественное ревью
+## Art review
 
-Шар направления солнца даёт наглядное представление об освещённой стороне до завершения расчёта. Слева от азимута и высоты он занимает две строки. Для точного ввода остаются числовые поля. В ручной проверке перетаскивание изменило азимут с −124° до −34°, высоту с 48° до 17°. Одно нажатие Ctrl+Z вернуло оба исходных угла. При фокусе на шаре стрелка вверх изменила высоту с 48° до 49°.
+The sun direction sphere gives a visual idea of the lit side before the computation finishes. To the left of azimuth and elevation it takes two rows. Numeric fields remain for precise input. In a manual check, dragging changed the azimuth from −124° to −34° and the elevation from 48° to 17°. One press of Ctrl+Z restored both original angles. With focus on the sphere, the up arrow changed the elevation from 48° to 49°.
 
-После первой проверки поправили обрезанную подпись «Продолжить» и отступы разделов. При повторном осмотре все четыре начальные вкладки рендера поместились без прокрутки в окне 1024 × 600 при ширине панели 304 px и в окне 1280 × 720 при ширине 264 px. На телефоне основная панель переходит под сцену. При 320 × 640 после перехода через образец цвета оказалось видно обе крайние ячейки палитры.
+After the first check, the clipped "Continue" label and section spacing were fixed. On re-inspection, all four initial render tabs fit without scrolling in a 1024 × 600 window with a 304 px panel and in a 1280 × 720 window with a 264 px panel. On a phone the main panel moves below the scene. At 320 × 640, after going through the color swatch, both outermost palette cells were visible.
 
-В совместном прогоне прошли 13 из 13 сценариев. После добавления сводки свёрнутой группы уточнено ожидание следующего кадра для проверки группового выделения. Повторный прогон двух файлов material-inspector и material-layout прошёл 5 из 5. Эти проверки пересекаются.
+In the joint run 13 of 13 scenarios passed. After adding the collapsed group summary, the wait for the next frame was refined for the group selection check. A repeat run of the two files material-inspector and material-layout passed 5 of 5. These checks overlap.

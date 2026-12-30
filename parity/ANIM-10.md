@@ -1,8 +1,8 @@
-# ANIM-10 · Повтор ключа формы и неподвижные оси
+# ANIM-10 · Repeating a shape key and stationary axes
 
-## Связь объектов
+## Object link
 
-На пустой модели выполнить в F1 по одной строке.
+On an empty model, execute in F1 one line at a time.
 
 ```text
 voxel 1 2 3 5
@@ -13,23 +13,23 @@ voxel 1 2 3 8
 log colors
 ```
 
-До исправления повторное назначение ключа заменяло модель у выбранного экземпляра. В воспроизведённом примере общая пара `m2/m2` становилась `m2/m4`. Счётчик истории возрастал с 3 до 4, а последняя правка оставляла цвета 5 и 8. Теперь повтор отвечает «Этот ключ уже существует», а последняя правка даёт `8 × 2`. Undo возвращает `5 × 2`. Повторный вызов между Undo и Redo сохраняет возможность повтора.
+Before the fix, assigning a key again replaced the model of the selected instance. In the reproduced example, the shared pair `m2/m2` became `m2/m4`. The history counter rose from 3 to 4, and the last edit left colors 5 and 8. Now the repeat replies "This key already exists", and the last edit gives `8 × 2`. Undo returns `5 × 2`. Calling it again between Undo and Redo keeps the ability to redo.
 
-[Установка ключа](../src/scene/animation.ts) проверяет каждый выбранный узел до копирования формы. На одном кадре могут одновременно присутствовать уже записанные узлы и объекты без ключа. Первые сохраняют свой документ, вторые получают новый ключ. Общая исходная модель у нескольких новых целей копируется один раз. Блокировка по-прежнему проверяется для всего набора до изменения проекта. При отсутствии изменений `addFrame` возвращает `false`. [Консоль](../src/ui/console-scene.ts) и [панель](../src/ui/timeline.ts) используют общую проверку заполненного кадра и сообщают о повторе без ложной ошибки.
+[Setting a key](../src/scene/animation.ts) checks every selected node before copying the shape. On one frame there can be both already recorded nodes and objects without a key. The former keep their document, the latter get a new key. A common source model for several new targets is copied once. Locking is still checked for the whole set before the project is changed. If there are no changes, `addFrame` returns `false`. The [console](../src/ui/console-scene.ts) and [panel](../src/ui/timeline.ts) use a common check of a filled frame and report the repeat without a false error.
 
-## Положение при интерполяции
+## Position under interpolation
 
-На модели 8×8×40 включить интерполяцию, выполнить `key transform`, затем `frame 30` и `object move 10 0 0`. До исправления в начале интервала Z принимала значения 20, 19, 20. Причиной было усечение суммы двух округлённых произведений. Теперь [вычисление положения](../src/scene/frames.ts) возвращает неизменную координату напрямую. Для движущихся осей сохранён расчёт с одинарной точностью.
+On an 8×8×40 model, enable interpolation, execute `key transform`, then `frame 30` and `object move 10 0 0`. Before the fix, at the start of the interval Z took the values 20, 19, 20. The cause was truncation of the sum of two rounded products. Now [position computation](../src/scene/frames.ts) returns an unchanged coordinate directly. Single-precision calculation is kept for moving axes.
 
-[Экспорт VOX](../src/io/vox-graph.ts) проверяет также отклонение неподвижной оси. На отрезке от [0, −30, 30] до [3, −30, 30] за три кадра все три порядка вычисления, включая варианты с совмещённым умножением и сложением, дают на первом промежуточном кадре −29 и 29. Раньше сравнение этих вариантов между собой пропускало интервал. Теперь в файл попадают координаты [1, −30, 30] и [2, −30, 30]. Метка `_vb_sample` позволяет Voxelbox при чтении оставить два исходных ключа. Обычный экспорт добавляет образцы на интервале, если неподвижная ось меняется при обычной интерполяции float32. Режим «Точные позиции» дополнительно проверяет совместное округление умножения и сложения на движущихся осях.
+[VOX export](../src/io/vox-graph.ts) also checks the deviation of a stationary axis. On the segment from [0, −30, 30] to [3, −30, 30] over three frames, all three evaluation orders, including the variants with fused multiply-add, give −29 and 29 on the first intermediate frame. Previously, comparing these variants with each other skipped the interval. Now the coordinates [1, −30, 30] and [2, −30, 30] get into the file. The `_vb_sample` mark lets Voxelbox keep the two source keys on reading. Ordinary export adds samples on an interval if a stationary axis changes under ordinary float32 interpolation. The "Precise positions" mode additionally checks joint rounding of multiplication and addition on moving axes.
 
-## Проверки
+## Checks
 
 ```sh
 node --test test/animation-keys.test.js test/{scene,editor-vox,import-scene,project,qa-scene,group-links,integrity,timeline-ops,timeline-commands,world-tools,scene-fit,console-extra}.test.js
 node --test --test-concurrency=1 test/browser/animation-keys.test.js test/browser/timeline.test.js test/browser/timeline-commands.test.js
 ```
 
-- Node прошёл 102 теста. [Пять новых проверок](../test/animation-keys.test.js) охватывают повтор после редактирования кадра, созданного мазком, смешанный выбор, историю, повторное открытие VBOX и VOX, а также координаты в блоках nTRN до повторного чтения. Проверены 64 620 промежуточных положений на интервалах продолжительностью от 2 до 360 кадров. Движение X от −29 до 31 совпало с предыдущим расчётом float32, Y и Z сохранили 20 и −30.
-- Chromium со SwiftShader прошёл 10 тестов. [Новый сценарий](../test/browser/animation-keys.test.js) использует F1, клавишу F5, кнопки сохранения, отмены и повтора. В сохранённом VBOX два экземпляра по-прежнему используют один документ. При смешанном выборе количество ключей на трёх узлах сменилось с [1, 1, 0] на [1, 1, 1], а после одной отмены вернулось к [1, 1, 0].
-- [Независимый C++-ридер](../test/interop/check.mjs) в двух конфигурациях подтвердил положения для каждого кадра на интервалах 0–3 и 0–30. При обычном экспорте контрольная модель T-Rex-m теперь сохраняет высоту 13 вместо значения 12 в первом кадре. 
+- Node passed 102 tests. [Five new checks](../test/animation-keys.test.js) cover repeating after editing a frame created by a stroke, mixed selection, history, reopening VBOX and VOX, as well as coordinates in nTRN chunks before re-reading. 64,620 intermediate positions were checked on intervals lasting from 2 to 360 frames. X motion from −29 to 31 matched the former float32 calculation, Y and Z kept 20 and −30.
+- Chromium with SwiftShader passed 10 tests. The [new scenario](../test/browser/animation-keys.test.js) uses F1, the F5 key, the save, undo and redo buttons. In the saved VBOX, two instances still use one document. With a mixed selection, the number of keys on three nodes changed from [1, 1, 0] to [1, 1, 1], and returned to [1, 1, 0] after one undo.
+- An [independent C++ reader](../test/interop/check.mjs) in two configurations confirmed positions for each frame on intervals 0–3 and 0–30. With ordinary export, the control model T-Rex-m now keeps height 13 instead of the value 12 on the first frame.

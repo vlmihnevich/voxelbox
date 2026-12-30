@@ -186,10 +186,14 @@ export function fileActions({
     status(recovered ? "Восстановлена копия. Сохраните её в файл." : "Открыт " + filename());
     return true;
   }
-  async function openDocument(doc: VoxelDocument, name = "Модель.vbox", builtIn = false) {
+  async function openDocument(
+    doc: VoxelDocument,
+    name = translate("Модель") + ".vbox",
+    builtIn = false,
+  ) {
     try {
       return await openProject(
-        new Project(doc, basename(name)),
+        new Project(doc, builtIn ? translate(basename(name)) : basename(name)),
         basename(name) + ".vbox",
         {},
         [],
@@ -320,7 +324,11 @@ export function fileActions({
         },
       );
       if (!source) return;
-      return await openStored(() => source.bytes, basename(source.name) + " — копия.vbox", true);
+      return await openStored(
+        () => source.bytes,
+        basename(source.name) + translate(" — копия") + ".vbox",
+        true,
+      );
     } catch (e) {
       return failure(e);
     }

@@ -1,3 +1,4 @@
+import { names, shownName } from "../model/names.ts";
 import type { Project } from "./project.ts";
 import type { SceneEntry, SceneNode, SceneLayer } from "./graph.ts";
 import type { Vec3, Point, Bounds } from "../model/volume.ts";
@@ -340,7 +341,7 @@ export class Objects {
       id,
       model,
       l.id,
-      name ?? "Модель " + (p.graph.items.length + 1),
+      name ?? names().model + " " + (p.graph.items.length + 1),
       local,
       parent?.node.id ?? null,
     );
@@ -355,7 +356,7 @@ export class Objects {
     if (!f) return false;
     const volume = new VoxelVolume(f.size);
     visitFragment(f, (x, y, z, c) => volume.set(x, y, z, c));
-    return this.add(f.size, new VoxelDocument(volume), "Фрагмент");
+    return this.add(f.size, new VoxelDocument(volume), names().fragment);
   }
   #capture(
     linked: boolean,
@@ -507,7 +508,7 @@ export class Objects {
         if (!p.state.layers.some((l) => l.id === node.layer)) node.layer = p.layerId;
         if (clip.entries.has(source.id)) {
           selected.push(node.id);
-          node.name = (node.name + (clip.linked ? " · ссылка" : " · копия")).slice(0, 2048);
+          node.name = (shownName(source) + (clip.linked ? names().link : names().copy)).slice(0, 2048);
           const parents = lookup(clip.entries, source.id);
           if (!inPlace && (parents.length !== to.length || parents.some((v, i) => v !== to[i])))
             node = moveToParent(node, parents, to, p.state.timeline.interpolate, offset);
@@ -611,7 +612,7 @@ export class Objects {
     const box = this.box;
     if (!box) return false;
     const t = point(inverse(items[0].parent?.transform ?? identity()), centerOf(box));
-    const group = objectNode(id, null, items[0].node.layer, "Группа", t, items[0].node.parent);
+    const group = objectNode(id, null, items[0].node.layer, names().group, t, items[0].node.parent);
     const nodes = p.state.nodes.map((n) =>
       !ids.has(n.id)
         ? n
@@ -644,7 +645,7 @@ export class Objects {
   addLayer() {
     const p = this.project,
       id = Math.max(...p.state.layers.map((l) => l.id)) + 1;
-    const l = { id, name: "Слой " + (id + 1), visible: true, locked: false };
+    const l = { id, name: names().layer + " " + (id + 1), visible: true, locked: false };
     const ok = p.commit({ layers: [...p.state.layers, l] });
     if (ok) p.layerId = id;
     return ok;

@@ -1,56 +1,56 @@
-# VOX 150 и 200
+# VOX 150 and 200
 
-[Журнал IO-02](INDEX.md) · [Структура проекта](SCENE.md) · [Сценовый кодек](../src/io/vox-scene.ts) · [Граф и кадры](../src/io/vox-graph.ts) · [Бинарные блоки](../src/io/vox-binary.ts)
+[IO-02 ledger](INDEX.md) · [Project structure](SCENE.md) · [Scene codec](../src/io/vox-scene.ts) · [Graph and frames](../src/io/vox-graph.ts) · [Binary chunks](../src/io/vox-binary.ts)
 
-## Профили обмена
+## Exchange profiles
 
-Строгий [плоский кодек](../src/io/vox.ts) хранит одну модель VOX 150 с палитрой. Сценовый кодек читает версии 150 и 200. Он экспортирует VOX 200. Размеры каждой модели от 1 до 256 по каждой оси, координаты от 0 до 255. Пустые поля сохраняются. Индекс 0 означает пустоту, рабочие цвета занимают позиции 1–255.
+The strict [flat codec](../src/io/vox.ts) stores a single VOX 150 model with a palette. The scene codec reads versions 150 and 200. It exports VOX 200. Each model is from 1 to 256 along each axis, coordinates from 0 to 255. Empty margins are preserved. Index 0 means empty, working colors occupy positions 1–255.
 
-В каждом документе модели в VOX попадает одна видимая композиция. Скрытые локальные воксели, перекрытые детали и стек слоёв внутри модели полностью сохраняются только в проекте `.vbox`. Мировые слои и группы, включая их видимость, передаются отдельно. Экземпляры одной модели используют общий индекс геометрии. Идентификаторы узлов и моделей при импорте назначаются заново в порядке обхода.
+Each model document goes into VOX as one visible composition. Hidden local voxels, overlapped details and the layer stack inside a model are fully preserved only in a `.vbox` project. World layers and groups, including their visibility, are transferred separately. Instances of one model use a shared geometry index. Node and model identifiers are reassigned on import in traversal order.
 
-| Блоки | Интерпретация |
+| Chunks | Interpretation |
 |---|---|
-| MAIN, PACK, SIZE, XYZI | Длины проверяются относительно родительского контейнера. Пары размеров и вокселей задают нумерацию моделей. Несколько моделей без дерева становятся дорожкой смены формы с предупреждением. |
-| RGBA, IMAP | Первая запись палитры соответствует индексу 1. Для IMAP прямой порядок применяется к палитре и материалам, обратный к ячейкам. Поддерживается перестановка 256 записей с нулём в конце, по одному или четырём байтам на число. |
-| nTRN, nGRP, nSHP | Группы содержат ссылки на преобразования. Корневой анонимный контейнер с единичным преобразованием можно опустить. Геометрия и ключи положения разделены. Сохраняются все 48 комбинаций поворота и отражения осей. |
-| LAYR, NOTE | Мировые слои, видимость, цвет метки в `_color`, блокировка через `_locked` и до 256 подписей палитры. |
-| META | Диапазон кадров считывается из `_anim_range`. Ключи лежат в диапазоне 0–360. Для нециклической дорожки с первым ключом после кадра 0 записывается нулевой кадр с базовым состоянием. Служебный признак `_vb_base` позволяет убрать его при обратном чтении. |
-| MATL, MATT, rOBJ | [Преобразование материалов и рендера](../src/model/materials.ts). Для MATT и параметров рендера предусмотрено предупреждение о приближении. Используемый альфа-канал RGBA не поддерживается. |
-| rCAM | До десяти ячеек в мировом пространстве. [Преобразование камеры](../src/io/vox-camera.ts) отбрасывает нулевые заглушки. Ортографический `_frustum` задаёт половину высоты. В перспективном режиме `_radius` и `_fov` определяют охват рабочего вида, а объектив в rOBJ — охват рендера. |
+| MAIN, PACK, SIZE, XYZI | Lengths are checked against the parent container. Pairs of sizes and voxels define model numbering. Several models without a tree become a shape-change track with a warning. |
+| RGBA, IMAP | The first palette entry corresponds to index 1. For IMAP the forward order is applied to the palette and materials, the reverse order to cells. A permutation of 256 entries with zero at the end is supported, with one or four bytes per number. |
+| nTRN, nGRP, nSHP | Groups contain references to transforms. A root anonymous container with an identity transform may be omitted. Geometry and position keys are separated. All 48 combinations of rotation and axis mirroring are preserved. |
+| LAYR, NOTE | World layers, visibility, label color in `_color`, locking via `_locked` and up to 256 palette labels. |
+| META | The frame range is read from `_anim_range`. Keys lie in the range 0–360. For a non-looped track with the first key after frame 0, a zero frame with the base state is written. The service marker `_vb_base` allows removing it on reading back. |
+| MATL, MATT, rOBJ | [Material and render conversion](../src/model/materials.ts). MATT and render parameters come with an approximation warning. A used RGBA alpha channel is not supported. |
+| rCAM | Up to ten slots in world space. The [camera conversion](../src/io/vox-camera.ts) discards zero placeholders. The orthographic `_frustum` sets half of the height. In perspective mode, `_radius` and `_fov` define the coverage of the working view, and the lens in rOBJ the coverage of the render. |
 
-Дополнительные поля словарей `_vb_fps`, `_vb_loop` и `_vb_interpolate` сохраняют темп, цикл и интерполяцию Voxelbox. Другой редактор может их проигнорировать. Независимые флаги `_loop` в nTRN и nSHP управляют локальными повторами положения и формы. Внешние сцены без служебного признака интерполяции открываются с линейным перемещением. При ступенчатой анимации меняющаяся позиция удерживается дополнительным ключом до последнего кадра перед переходом. Маркер `_vb_hold` убирает этот ключ при обратном импорте. Неизвестные блоки пропускаются с предупреждением. Данные с неверными длинами, повторными координатами, повреждёнными поворотами, циклическими ссылками или повторными кадрами не заменяют открытый документ.
+The additional dictionary fields `_vb_fps`, `_vb_loop` and `_vb_interpolate` preserve the Voxelbox tempo, loop and interpolation. Another editor may ignore them. The independent `_loop` flags in nTRN and nSHP control local repeats of position and shape. External scenes without the interpolation service marker open with linear movement. With stepped animation, a changing position is held by an extra key up to the last frame before the transition. The `_vb_hold` marker removes this key on re-import. Unknown chunks are skipped with a warning. Data with wrong lengths, duplicate coordinates, damaged rotations, cyclic references or duplicate frames does not replace the open document.
 
-Основа кодека — [спецификация VOX](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt) и [расширения сцен](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox-extension.txt). Порядок перестановок IMAP, приоритет пересечений и диапазон META сверены с [ogt_vox](https://github.com/jpaver/opengametools/blob/master/src/ogt_vox.h) и реальными файлами. В VOX 150 при пересечении выигрывает последний экземпляр в порядке обхода. Для VOX 200 первым указан верхний экземпляр. При чтении и записи версии 200 список дочерних элементов каждой группы разворачивается. Номера узлов на приоритет не влияют.
+The codec is based on the [VOX specification](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt) and the [scene extensions](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox-extension.txt). The order of IMAP permutations, intersection priority and the META range were checked against [ogt_vox](https://github.com/jpaver/opengametools/blob/master/src/ogt_vox.h) and real files. In VOX 150, on intersection the last instance in traversal order wins. For VOX 200 the top instance is listed first. When reading and writing version 200, the list of children of each group is reversed. Node numbers do not affect priority.
 
-## Проверка от 28 декабря 2026 года
+## Check of December 28, 2026
 
-Команда `node --test test/editor-vox.test.js` проверяет связанный граф с двумя формами, все ориентации осей, смещение в буфере, PACK, IMAP, неизвестные блоки и повреждения. Для независимых образцов запустить `node test/editor-vox-fixtures.mjs /путь/к/образцам/*.vox`. Исходные файлы хранятся вне репозитория. Использованные наборы доступны в [Open Game Tools](https://github.com/jpaver/opengametools/tree/master/demo/vox) и [Vengi](https://github.com/vengi-voxel/vengi/tree/master/data/tests).
+The command `node --test test/editor-vox.test.js` checks a linked graph with two shapes, all axis orientations, an offset in the buffer, PACK, IMAP, unknown chunks and damage. For independent samples run `node test/editor-vox-fixtures.mjs /path/to/samples/*.vox`. The source files are kept outside the repository. The sets used are available in [Open Game Tools](https://github.com/jpaver/opengametools/tree/master/demo/vox) and [Vengi](https://github.com/vengi-voxel/vengi/tree/master/data/tests).
 
-| Файл | Версия | Модели | Узлы | Воксели |
+| File | Version | Models | Nodes | Voxels |
 |---|---:|---:|---:|---:|
-| [animation.0.99.7.1](https://github.com/vengi-voxel/vengi/blob/master/data/tests/animation.0.99.7.1.vox) | 200 | 1 | 1 | 9 911 |
+| [animation.0.99.7.1](https://github.com/vengi-voxel/vengi/blob/master/data/tests/animation.0.99.7.1.vox) | 200 | 1 | 1 | 9,911 |
 | [chr_old](https://github.com/jpaver/opengametools/blob/master/demo/vox/chr_old.vox) | 150 | 1 | 1 | 376 |
 | [chr_rain](https://github.com/jpaver/opengametools/blob/master/demo/vox/chr_rain.vox) | 150 | 1 | 1 | 387 |
-| [splitobjects](https://github.com/vengi-voxel/vengi/blob/master/data/tests/splitobjects.vox) | 150 | 1 | 1 | 17 208 |
-| [test_groups](https://github.com/jpaver/opengametools/blob/master/demo/vox/test_groups.vox) | 150 | 15 | 23 | 1 682 |
-| [test_material](https://github.com/vengi-voxel/vengi/blob/master/data/tests/test_material.vox) | 200 | 12 | 12 | 768 000 |
-| [test_meta_chunk](https://github.com/jpaver/opengametools/blob/master/demo/vox/test_meta_chunk.vox) | 200 | 1 | 1 | 64 000 |
-| [test_multiple_model_scene](https://github.com/jpaver/opengametools/blob/master/demo/vox/test_multiple_model_scene.vox) | 150 | 41 | 104 | 6 053 |
-| [test-transform](https://github.com/vengi-voxel/vengi/blob/master/data/tests/test-transform.vox) | 150 | 3 | 28 | 126 806 |
+| [splitobjects](https://github.com/vengi-voxel/vengi/blob/master/data/tests/splitobjects.vox) | 150 | 1 | 1 | 17,208 |
+| [test_groups](https://github.com/jpaver/opengametools/blob/master/demo/vox/test_groups.vox) | 150 | 15 | 23 | 1,682 |
+| [test_material](https://github.com/vengi-voxel/vengi/blob/master/data/tests/test_material.vox) | 200 | 12 | 12 | 768,000 |
+| [test_meta_chunk](https://github.com/jpaver/opengametools/blob/master/demo/vox/test_meta_chunk.vox) | 200 | 1 | 1 | 64,000 |
+| [test_multiple_model_scene](https://github.com/jpaver/opengametools/blob/master/demo/vox/test_multiple_model_scene.vox) | 150 | 41 | 104 | 6,053 |
+| [test-transform](https://github.com/vengi-voxel/vengi/blob/master/data/tests/test-transform.vox) | 150 | 3 | 28 | 126,806 |
 | [vox_glasses](https://github.com/vengi-voxel/vengi/blob/master/data/tests/vox_glasses.vox) | 150 | 1 | 1 | 50 |
 
-Каждый образец прошёл импорт, создание Project, получение снимка, экспорт и повторный импорт. На этом пути совпали 994 473 вокселя, размеры моделей, палитры, материалы, параметры рендера, камеры, подписи, слои, узлы и ключи уже интерпретированных данных. Дополнительный синтетический тест плотной модели 256³ проверил все 16 777 216 ячеек после обратного импорта. На M5 Pro с Node 26.3.1 один прогон занял 36 мс для записи и 586 мс для чтения 67 110 297 байтов.
+Each sample went through import, Project creation, taking a snapshot, export and re-import. Along this path 994,473 voxels, model sizes, palettes, materials, render parameters, cameras, labels, layers, nodes and keys of the already interpreted data matched. An additional synthetic test of a dense 256³ model checked all 16,777,216 cells after re-import. On an M5 Pro with Node 26.3.1, one run took 36 ms for writing and 586 ms for reading 67,110,297 bytes.
 
-Дополнительно проверены все 15 моделей из каталогов `vox` и `vox/anim` локальной поставки [MagicaVoxel 0.99.7.2](https://ephtracy.github.io/). Все файлы имеют заголовок VOX 200. Четыре из них содержат анимацию. На 648 267 вокселях совпали перечисленные выше данные, включая 32 подписи и цвета меток. Общий прогон двух наборов охватил 25 файлов и 1 642 740 вокселей. Оригиналы в проект не включены.
+All 15 models from the `vox` and `vox/anim` directories of the local [MagicaVoxel 0.99.7.2](https://ephtracy.github.io/) release were additionally checked. All files have a VOX 200 header. Four of them contain animation. On 648,267 voxels the data listed above matched, including 32 labels and label colors. The combined run of the two sets covered 25 files and 1,642,740 voxels. The originals are not included in the project.
 
-### Независимый ридер
+### Independent reader
 
-Проверка `node test/interop/check.mjs --bake /путь/к/ogt_vox.h /путь/к/образцам/*.vox` сравнивает прочитанные на C++ модели и положения экземпляров с данными Voxelbox. С опцией `--bake` прошли все 25 файлов, контрольная плоская модель и группа с анимацией. Такой же результат даёт обычный экспорт и сборка ридера с `--no-contract`.
+The check `node test/interop/check.mjs --bake /path/to/ogt_vox.h /path/to/samples/*.vox` compares the models and instance positions read in C++ with the Voxelbox data. With the `--bake` option all 25 files, a control flat model and an animated group passed. A regular export and a reader build with `--no-contract` give the same result.
 
-Без этих опций на ARM64 у `animation.0.99.7.1.vox` на кадре 3 ридер показал Z = 19 вместо 20. Причина воспроизводится при объединении умножения и сложения в интерполяции с одинарной точностью. Обычный экспорт сохраняет редактируемые ключи и добавляет [страхующие позиции для неподвижных осей](ANIM-10.md), если сам расчёт float32 даёт сдвиг. При вызове `encodeSceneVox(data, { bake: true })` только интервалы, чувствительные к этому округлению, получают точные позиции на промежуточных кадрах. Они помечены `_vb_sample` и удаляются при чтении в Voxelbox.
+Without these options, on ARM64 the reader showed Z = 19 instead of 20 for `animation.0.99.7.1.vox` at frame 3. The cause reproduces when multiplication and addition are fused in single-precision interpolation. A regular export keeps editable keys and adds [safety positions for fixed axes](ANIM-10.md) if the float32 computation itself produces a shift. When calling `encodeSceneVox(data, { bake: true })`, only the intervals sensitive to this rounding get exact positions on intermediate frames. They are marked `_vb_sample` and removed on reading in Voxelbox.
 
-## Нативная проверка 29 декабря
+## Native check of December 29
 
-Два файла из [контрольной сцены с маяком](../out/Harbor.vbox) открыты и пересохранены в чистой установке MagicaVoxel 0.99.7.2 Win64. При сравнении исходных и полученных VOX вернулись все 11 моделей, 42 459 ячеек и 1 920 положений в 192 кадрах. [Методика, результаты и ограничения](NATIVE.md) охватывают также группы, циклы, ракурсы, параметры света и семь генераторов.
+Two files from the [lighthouse control scene](../out/Harbor.vbox) were opened and resaved in a clean installation of MagicaVoxel 0.99.7.2 Win64. Comparing the source and resulting VOX, all 11 models, 42,459 cells and 1,920 positions across 192 frames came back. The [methodology, results and limits](NATIVE.md) also cover groups, loops, view angles, light parameters and seven generators.
 
-Ключи `_vb_t`, `_vb_r` и `_vb_id` сохраняют исходное состояние вне анимации Voxelbox. Позиционные циклы разворачиваются на интервале воспроизведения. Нативная программа при Save As может оставить развёрнутые ключи и убрать собственные поля Voxelbox. В том числе исчезает `_vb_fps`. При передаче анимации можно [сохранить частоту через свободную заметку 32](ANIM-09.md). Служебные данные формы ячейки или нестандартного ореола также могут быть потеряны. Сохраняйте рабочий VBOX.
+The `_vb_t`, `_vb_r` and `_vb_id` keys preserve the source state outside Voxelbox animation. Position loops are unrolled over the playback interval. On Save As the native program may keep the unrolled keys and drop the Voxelbox fields. Among other things, `_vb_fps` disappears. When transferring animation you can [keep the frame rate via the free note 32](ANIM-09.md). Service data for cell shape or a non-standard halo may also be lost. Keep the working VBOX.

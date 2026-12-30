@@ -1,52 +1,52 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>История разработки · Voxelbox</title>
+    <title>Development history · Voxelbox</title>
     <link rel="stylesheet" href="./flow.css">
   </head>
   <body>
     <header>
-      <a href="../" class="brand" title="Открыть редактор"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+      <a href="../" class="brand" title="Open the editor"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
         <path fill="#a2f8e4" d="m16 1 6.4 3.4-6.4 3.5-6.4-3.5ZM8 5.3l6.4 3.5L8 12.3 1.6 8.8Zm16 0 6.4 3.5-6.4 3.5-6.4-3.5Z"/>
         <path fill="#62e2c1" d="M1.6 10.6 8 14v6.4l6.9 3.7V31L1.6 23.7Z"/>
         <path fill="#2dbf9d" d="M30.4 10.6 24 14v6.4l-6.9 3.7V31l13.3-7.3Z"/>
         <path fill="#eafff9" d="M16 9.8 22.4 13.3 16 16.8 9.6 13.3Z"/>
         <path fill="#75eacf" d="M9.6 15 15 18v4.4l-5.4-3Z"/>
         <path fill="#37c69f" d="M22.4 15 17 18v4.4l5.4-3Z"/>
-      </svg>Voxelbox</a><span class="sep"></span><strong>История разработки</strong>
-      <nav><a href="./INDEX.md">Индекс</a><a href="./COVERAGE.md">Покрытие</a><a href="./compare.html">Сравнить рендеры</a>
-        <button id="reload" title="Перечитать индекс" aria-label="Обновить">↻</button>
-        <button id="export" title="Все события проекта до текущей позиции">Скачать JSON</button></nav>
+      </svg>Voxelbox</a><span class="sep"></span><strong>Development history</strong>
+      <nav><a href="./INDEX.md">Index</a><a href="./COVERAGE.md">Coverage</a><a href="./compare.html">Compare renders</a>
+        <button id="reload" title="Reload the index" aria-label="Refresh">↻</button>
+        <button id="export" title="All project events up to the current position">Download JSON</button></nav>
     </header>
     <div class="playback">
-      <button id="play" aria-label="Воспроизвести">
+      <button id="play" aria-label="Play">
         <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="m5 3 12 7-12 7z" id="play-icon"/></svg>
       </button>
-      <button id="prev" aria-label="Предыдущее событие">‹</button>
-      <input type="range" min="1" max="1" value="1" id="cursor" aria-label="Восстановить состояние после события">
-      <button id="next" aria-label="Следующее событие">›</button>
+      <button id="prev" aria-label="Previous event">‹</button>
+      <input type="range" min="1" max="1" value="1" id="cursor" aria-label="Restore the state after an event">
+      <button id="next" aria-label="Next event">›</button>
       <output id="cursor-id"></output><time id="time"></time>
-      <select id="speed" aria-label="Скорость воспроизведения">
+      <select id="speed" aria-label="Playback speed">
         <option value="0.5">½×</option>
         <option value="1" selected>1×</option>
         <option value="2">2×</option>
         <option value="4">4×</option>
         <option value="8">8×</option>
       </select>
-      <button id="latest">К концу</button>
+      <button id="latest">Jump to end</button>
     </div>
     <main>
       <aside>
-        <h2>Задачи <span id="task-count"></span></h2>
+        <h2>Tasks <span id="task-count"></span></h2>
         <div id="completion"></div>
         <div class="filters">
-          <input type="search" id="search" placeholder="Найти задачу или событие" aria-label="Поиск">
-          <select id="role" aria-label="Роль"><option value="">Все роли</option></select>
-          <select id="status" aria-label="Статус"><option value="">Все статусы</option></select>
+          <input type="search" id="search" placeholder="Find a task or event" aria-label="Search">
+          <select id="role" aria-label="Role"><option value="">All roles</option></select>
+          <select id="status" aria-label="Status"><option value="">All statuses</option></select>
         </div>
-        <div id="tasks" aria-label="Задачи"></div>
+        <div id="tasks" aria-label="Tasks"></div>
       </aside>
       <article id="detail">
         <div id="summary">
@@ -56,20 +56,20 @@
         </div>
         <section class="visual">
           <div class="trace-heading">
-            <h2>Передачи между ролями</h2>
-            <button id="scope" aria-pressed="false" title="Перемещаться только по событиям выбранной задачи">Только эта задача</button>
+            <h2>Handoffs between roles</h2>
+            <button id="scope" aria-pressed="false" title="Step only through events of the selected task">This task only</button>
           </div>
           <div id="current-event" hidden></div>
-          <div id="chart" role="group" aria-label="Роли и переходы задачи"></div>
-          <p id="axis-note">По горизонтали идут события задачи. Выберите точку, чтобы прочитать запись.</p>
+          <div id="chart" role="group" aria-label="Roles and task transitions"></div>
+          <p id="axis-note">Task events run left to right. Select a point to read the entry.</p>
         </section>
         <section class="history">
           <div class="section-title">
-            <h2>События <span id="event-count"></span></h2>
+            <h2>Events <span id="event-count"></span></h2>
             <div id="type-filter">
-              <button value="all" aria-pressed="true">Все</button>
-              <button value="transfer" aria-pressed="false">Передачи</button>
-              <button value="issue" aria-pressed="false">Возвраты</button>
+              <button value="all" aria-pressed="true">All</button>
+              <button value="transfer" aria-pressed="false">Handoffs</button>
+              <button value="issue" aria-pressed="false">Returns</button>
             </div>
           </div>
           <div id="events"></div>

@@ -40,13 +40,13 @@ async function collect(dir) {
     files["Glass/" + name + "Saved.vox"] = await readFile(join(dir, "glass", name + "Saved.vox"));
   files["README.txt"] = Buffer.from(
     [
-      "Voxelbox • 29 декабря 2026 • повтор проверок по MagicaVoxel 0.99.7.2 Win64",
-      "Входы Q и результаты MagicaVoxel M сохранены без изменений. V и ответы консоли сняты в редакторе после исправлений.",
-      "В QA-13 и QA-14 прежние имена файлов сохранены для сопоставления по тому же пути.",
-      "replay2, x2 и re3 — свежие сохранения из браузера. cpback, rfback и rimpedit — следующая правка в MagicaVoxel.",
-      "Glass содержит сохранения теста с пластинами разной толщины в MagicaVoxel.",
-      "Исходные измерения до исправлений находятся в отдельном архиве measurements.zip.",
-      "Подробности и воспроизведение в parity/ITERATION.md.",
+      "Voxelbox • December 29, 2026 • checks repeated against MagicaVoxel 0.99.7.2 Win64",
+      "The Q inputs and MagicaVoxel M results are unchanged. V files and console responses were captured in the editor after the fixes.",
+      "QA-13 and QA-14 keep the previous file names so they can be compared at the same paths.",
+      "replay2, x2 and re3 are fresh saves from the browser. cpback, rfback and rimpedit are the next edit in MagicaVoxel.",
+      "Glass holds the MagicaVoxel saves of the test with plates of different thickness.",
+      "The original measurements from before the fixes are in a separate archive, measurements.zip.",
+      "Details and reproduction steps are in parity/ITERATION.md.",
     ].join("\n") + "\n",
   );
   files.SHA256SUMS = Buffer.from(

@@ -1,30 +1,30 @@
-# Редактор одной модели
+# Single-model editor
 
-## Документ и наблюдаемое состояние
+## Document and observable state
 
-- **M1. Сетка.** Новый документ начинается с пустого объёма 32 × 32 × 32. При создании пользователь может выбрать три целых размера от 1 до 256 включительно. Начало координат — (0, 0, 0), Z направлена вверх. Допустимые координаты по каждой оси — от нуля до размера минус один.
-- **M2. Цвет.** Ячейка пуста либо содержит один индекс палитры от 1 до 255. Художник выбирает активную ячейку, задаёт её RGB-цвет и видит результат на всех вокселях с этим индексом. Две ячейки одинакового оттенка сохраняют разные индексы.
-- **M3. Обратная связь.** Видны рабочие границы, пол, текущий инструмент, активный цвет и признак изменений. Перед мазком подсвечивается целевая ячейка или область. Смена камеры, инструмента и активного цвета сама по себе не изменяет документ.
+- **M1. Grid.** A new document starts with an empty 32 × 32 × 32 volume. When creating, the user can choose three integer sizes from 1 to 256 inclusive. The origin is (0, 0, 0), Z points up. Valid coordinates on each axis run from zero to size minus one.
+- **M2. Color.** A cell is empty or contains one palette index from 1 to 255. The artist selects the active cell, sets its RGB color and sees the result on all voxels with this index. Two cells of the same shade keep different indices.
+- **M3. Feedback.** The working bounds, floor, current tool, active color and unsaved-changes indicator are visible. Before a stroke, the target cell or area is highlighted. Changing the camera, tool or active color does not by itself change the document.
 
-## Действия
+## Actions
 
-| ID | Действие | Правило |
+| ID | Action | Rule |
 |---|---|---|
-| E1 | Добавить | Щелчок по полу помещает воксель на Z = 0. Щелчок по занятой грани помещает воксель в соседнюю ячейку по внешней нормали, если она свободна и внутри сетки. |
-| E2 | Стереть или перекрасить | Меняется ближайший видимый воксель под курсором. Стирание освобождает ячейку, покраска сохраняет геометрию. Щелчок в пустоту оставляет документ прежним. |
-| E3 | Взять цвет | Пипетка делает активным индекс выбранного вокселя. При совпадающих RGB выбирается точный индекс. |
-| E4 | Нарисовать коробку | Пользователь задаёт два противоположных угла в 3D с возможностью изменить глубину. Перед подтверждением видны контур и размеры. Добавление заполняет пустые ячейки, стирание очищает область, покраска меняет только занятые. |
-| E5 | Выделить фрагмент | Объёмное выделение по двум углам включает обе границы и воксели за видимой поверхностью. Можно снять выделение, удалить содержимое, скопировать или вырезать его. |
-| E6 | Вставить и переместить | До подтверждения видны новое положение и границы фрагмента. Занятые ячейки фрагмента замещают занятые ячейки цели. Пустоты фрагмента сохраняют содержимое цели. Выход занятой ячейки за пределы сетки блокирует подтверждение. При перекрывающемся переносе результат вычисляется из исходного фрагмента. |
-| E7 | Осмотреть | Вращение вокруг модели, панорамирование, приближение, вписывание целиком, переключение между перспективой и ортографикой, виды спереди, сбоку и сверху. Навигация доступна во время выбора инструмента. |
-| E8 | Отменить и повторить | Один непрерывный мазок, одна подтверждённая коробка, перенос, вставка или правка цвета — по одному шагу истории. Отмена восстанавливает затёртые значения. Новая правка после отмены очищает ветку повтора. |
-| E9 | Управлять документом | Создать, открыть, сохранить, сохранить как. При замене документа с изменениями доступны сохранение, отказ от изменений и отмена перехода. Ошибка записи оставляет документ открытым с признаком изменений. |
+| E1 | Add | A click on the floor places a voxel at Z = 0. A click on an occupied face places a voxel in the neighboring cell along the outward normal, if it is free and inside the grid. |
+| E2 | Erase or recolor | The nearest visible voxel under the cursor changes. Erasing frees the cell, painting keeps the geometry. A click into empty space leaves the document as it was. |
+| E3 | Pick a color | The eyedropper makes the index of the chosen voxel active. With matching RGB values, the exact index is chosen. |
+| E4 | Draw a box | The user sets two opposite corners in 3D with the ability to change depth. Before confirmation, the outline and dimensions are visible. Adding fills empty cells, erasing clears the area, painting changes only occupied ones. |
+| E5 | Select a fragment | A volumetric selection by two corners includes both bounds and voxels behind the visible surface. You can clear the selection, delete the contents, copy or cut it. |
+| E6 | Paste and move | Before confirmation, the new position and bounds of the fragment are visible. Occupied cells of the fragment replace occupied cells of the target. Empty cells of the fragment keep the target contents. An occupied cell going outside the grid blocks confirmation. For an overlapping move, the result is computed from the original fragment. |
+| E7 | Look around | Orbiting the model, panning, zooming, fitting the whole model, switching between perspective and orthographic, front, side and top views. Navigation is available while a tool is selected. |
+| E8 | Undo and redo | One continuous stroke, one confirmed box, move, paste or color edit is one history step each. Undo restores overwritten values. A new edit after undo clears the redo branch. |
+| E9 | Manage the document | New, open, save, save as. When replacing a document with changes, saving, discarding the changes and canceling the transition are available. A write error leaves the document open with the unsaved-changes indicator. |
 
-## Проверка готовности
+## Readiness check
 
-1. **Первый воксель.** Создать пустой объём 8 × 6 × 4. На полу поставить воксель, над ним второй, перекрасить верхний и стереть нижний. Проверить результат сбоку и сверху. Действие за границей объёма не создаёт ячейку и шаг истории.
-2. **Выделение по глубине.** Создать коробку 2 × 3 × 4. Выделить и удалить её заднюю половину. Вращение показывает оставшуюся геометрию, отмена восстанавливает скрытые ранее воксели и их цвета.
-3. **Перенос с перекрытием.** Поставить в ряд красный, синий и зелёный воксели. Выделить первые два и сдвинуть на одну ячейку вправо. Ожидаемый ряд — пусто, красный, синий. Одна отмена возвращает исходные три цвета.
-4. **Общая палитра.** Двум индексам назначить одинаковый RGB, покрасить ими разные детали. Изменить один индекс. Меняется только его деталь. После сохранения и открытия пипетка различает оба индекса.
-5. **История и запись.** Сохранить модель, сделать мазок, отменить его. Документ снова отмечен как сохранённый. Повтор возвращает правку и признак изменений. Отмена диалога сохранения оставляет эту модель открытой.
-6. **Сквозная приёмка.** Собрать фонарь из сценария в README, сохранить, закрыть, открыть снова и проверить в MagicaVoxel по критериям файлового контракта.
+1. **First voxel.** Create an empty 8 × 6 × 4 volume. Place a voxel on the floor, a second one above it, recolor the top one and erase the bottom one. Check the result from the side and from above. An action outside the volume creates no cell and no history step.
+2. **Selection through depth.** Create a 2 × 3 × 4 box. Select and delete its back half. Orbiting shows the remaining geometry, undo restores the previously hidden voxels and their colors.
+3. **Overlapping move.** Place red, blue and green voxels in a row. Select the first two and shift them one cell to the right. The expected row is empty, red, blue. One undo returns the original three colors.
+4. **Shared palette.** Assign the same RGB to two indices, paint different parts with them. Change one index. Only its part changes. After saving and opening, the eyedropper distinguishes both indices.
+5. **History and writing.** Save the model, make a stroke, undo it. The document is marked as saved again. Redo returns the edit and the unsaved-changes indicator. Canceling the save dialog leaves this model open.
+6. **End-to-end acceptance.** Build the lantern from the README scenario, save, close, open again and check in MagicaVoxel by the criteria of the file contract.

@@ -1,10 +1,12 @@
+import { setNames, type Names } from "../model/names.ts";
 import type { DocumentFormat } from "./document-transfer.ts";
 import { errorText } from "../model/values.ts";
 import { prepareDocument } from "./document-transfer.ts";
 
 self.onmessage = async ({
-  data: { source, format },
-}: MessageEvent<{ source: Uint8Array | Blob; format: DocumentFormat }>) => {
+  data: { source, format, names },
+}: MessageEvent<{ source: Uint8Array | Blob; format: DocumentFormat; names: Names }>) => {
+  setNames(names);
   try {
     const bytes = source instanceof Uint8Array ? source : new Uint8Array(await source.arrayBuffer());
     self.postMessage({ parsing: true });

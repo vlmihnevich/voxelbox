@@ -1,41 +1,41 @@
-# MODEL-03 · Узор и обрезка на сцене
+# MODEL-03 · Pattern and crop on the scene
 
-В режиме «Модель» нажмите **J** и выберите «Узор» или «Границы». Для входа в «Границы» также есть кнопка у размеров модели. С клавиатуры после J нажмите Tab, выберите режим стрелками и перейдите по Tab к полям X, Y и Z.
+In "Model" mode, press **J** and choose "Pattern" or "Bounds". There is also a button next to the model dimensions for entering "Bounds". From the keyboard, after J press Tab, choose the mode with the arrows and Tab to the X, Y and Z fields.
 
-Решение опирается на [официальный журнал MagicaVoxel](https://ephtracy.github.io/mv_main.html). В версии 0.99.5.1 описаны два места захвата стрелки Live Crop, в 0.99.6.2 — отражение, интервалы и обрезка повторов в Wrap. Формулы привязки и устройство панели Voxelbox описаны ниже. Сравнение с работающим исходным приложением остаётся открытым.
+The solution relies on the [official MagicaVoxel changelog](https://ephtracy.github.io/mv_main.html). Version 0.99.5.1 describes two grab points of the Live Crop arrow, 0.99.6.2 describes mirroring, intervals and cropping of repeats in Wrap. The anchoring formulas and the design of the Voxelbox panel are described below. Comparison with the running original application remains open.
 
-| Действие | Результат |
+| Action | Result |
 |---|---|
-| Потяните за **наконечник с буквой** | Вся рамка сместится по оси с сохранением размера. Числа в строке «Начало» задают координаты нижнего угла. |
-| Потяните за **стержень** | Изменится размер по оси. Верхний ряд полей XYZ задаёт его в вокселях от 1 до 256. |
-| Удерживайте **Shift** при захвате стержня | Обе грани пройдут одинаковое расстояние в противоположных направлениях. Перемещение на одну ячейку меняет размер на две. Флажок «В обе стороны» сохраняет симметричный режим для следующих изменений. |
-| Потяните ПКМ даже за саму стрелку | Повернётся камера. Shift с ПКМ сдвигает вид, колесо меняет масштаб. Когда ось направлена в камеру, удобнее ввести точное число. |
-| Нажмите **Ctrl+Z** или **Ctrl+Y** | Отмена и повтор внутри черновика восстанавливают размер, начало, интервалы, оси зеркала и симметрию. Потеря захвата возвращает состояние до текущего жеста. |
-| Нажмите **Enter** или **Esc** | Enter применяет серию правок одной командой. Esc, смена кадра или объекта отменяют черновик. Без изменения вокселей или границ шаг в историю проекта не добавляется. |
+| Drag the **lettered tip** | The whole box moves along the axis, keeping its size. The numbers in the "Start" row set the coordinates of the lower corner. |
+| Drag the **shaft** | The size along the axis changes. The top row of XYZ fields sets it in voxels from 1 to 256. |
+| Hold **Shift** while grabbing the shaft | Both faces travel the same distance in opposite directions. A move by one cell changes the size by two. The "Both ways" checkbox keeps the symmetric mode for later changes. |
+| Drag with the right button, even on the arrow itself | The camera rotates. Shift with the right button pans the view, the wheel changes the zoom. When an axis points into the camera, it is easier to enter an exact number. |
+| Press **Ctrl+Z** or **Ctrl+Y** | Undo and redo inside the draft restore size, start, intervals, mirror axes and symmetry. Losing pointer capture returns the state before the current gesture. |
+| Press **Enter** or **Esc** | Enter applies the series of edits as one command. Esc, changing frame or object cancel the draft. Without a change of voxels or bounds, no step is added to the project history. |
 
-## Узор
+## Pattern
 
-Исходник — маска или содержимое доступного активного слоя. «Повтор» по-прежнему задаёт число полных копий. В «Узоре» задайте итоговый размер. Последний фрагмент обрежется там, где закончится рамка. Размер меньше исходного вырезает часть формы. Сдвиг рамки меняет участок узора в ней. Для переноса самого рисунка есть «Сдвиг».
+The source is the mask or the contents of the available active layer. "Repeat" still sets the number of full copies. In "Pattern", set the final size. The last fragment is cut off where the box ends. A size smaller than the source cuts out part of the shape. Moving the box changes which part of the pattern is inside it. To move the drawing itself there is "Move".
 
-- «Интервал» задаёт пустой промежуток от 0 до 255 ячеек отдельно по X, Y и Z. Кнопки «Зеркало» независимо отражают каждую вторую копию по выбранным осям. Исходная копия сохраняет ориентацию при расширении в обе стороны.
-- Например, выделите три соседних вокселя с индексами 10, 20 и 30. Включите зеркало X, задайте интервал X равным 1, размер X равным 10 и «В обе стороны». Если хватает места по краям, получится **30 20 10 · 10 20 30 · 30 20**. Точки обозначают промежутки. Последняя копия содержит два вокселя.
-- При применении исходные выбранные ячейки заменяются результатом. Вне исходника промежутки и пустые места узора пропускают содержимое слоя. Занятые ячейки копии могут перекрыть другие ячейки того же слоя. Отмена восстанавливает их индексы. Выход рамки за объём модели и полностью пустой результат блокируют применение.
+- "Interval" sets an empty gap from 0 to 255 cells separately for X, Y and Z. The "Mirror" buttons independently flip every second copy along the chosen axes. The source copy keeps its orientation when expanding both ways.
+- For example, select three adjacent voxels with indices 10, 20 and 30. Enable mirror X, set the X interval to 1, size X to 10 and "Both ways". If there is enough room at the edges, you get **30 20 10 · 10 20 30 · 30 20**. The dots denote gaps. The last copy contains two voxels.
+- On applying, the original selected cells are replaced with the result. Outside the source, gaps and empty places of the pattern leave the layer contents alone. Occupied cells of a copy may cover other cells of the same layer. Undo restores their indices. A box going outside the model volume and a completely empty result block applying.
 
-## Границы
+## Bounds
 
-Обрезка меняет **все слои**. Стержень двигает положительную грань. Чтобы обрезать с другой стороны, измените размер и перенесите начало. Отрицательная координата начала добавляет пустое место перед моделью. При сохранении размера сдвиг начала на +2 по X превращает старую координату 11 в новую 9.
+Cropping changes **all layers**. The shaft moves the positive face. To crop from the other side, change the size and move the start. A negative start coordinate adds empty space before the model. With the size kept, shifting the start by +2 along X turns the old coordinate 11 into the new 9.
 
-Пока открыт черновик, видимые воксели вне рамки исчезают и возвращаются при расширении в исходных координатах камеры. Новое начало отсчёта применяется после подтверждения. Если за границей есть воксели открытых слоёв, диалог перечислит первые четыре затронутых слоя и число остальных. «Отмена» в диалоге возвращает к редактированию рамки.
+While the draft is open, visible voxels outside the box disappear and return on expansion, in the original camera coordinates. The new origin applies after confirmation. If there are voxels of open layers beyond the boundary, a dialog lists the first four affected layers and the number of the others. "Cancel" in the dialog returns to editing the box.
 
-Скрытый слой сохраняет все воксели, даже если его не видно в композиции. Если рамка отсекает хотя бы один из них, «Готово» недоступно. Для заполненного заблокированного слоя запрещён также любой сдвиг начала. Уменьшение пустых полей без сдвига разрешено.
+A hidden layer keeps all voxels, even if it is not visible in the composite. If the box cuts off at least one of them, "Done" is unavailable. For a filled locked layer, any shift of the start is also forbidden. Reducing empty margins without a shift is allowed.
 
-## Реализация и проверка
+## Implementation and checking
 
-[Расчёт](../src/editor/wrap-crop.ts) распределяет выходные координаты по исходным ячейкам для каждой оси. Номер повтора получается округлением вниз относительно начала исходника, в том числе при движении в отрицательную сторону. [Черновик](../src/editor/manipulation.ts) пересчитывает узор из исходного фрагмента. Для обрезки используется отдельная копия видимой композиции. Обновляются только блоки 8³, у которых изменилась граница среза. Исходные слои меняет единая [команда изменения размеров](../src/editor/layers.ts). [Захват указателя](../src/ui/manipulation.ts), [зоны стрелок и поля](../src/ui/wrap-crop.ts), [компоновка](../src/ui/wrap-crop.css).
+The [computation](../src/editor/wrap-crop.ts) maps output coordinates to source cells for each axis. The repeat number is obtained by rounding down relative to the start of the source, including when moving in the negative direction. The [draft](../src/editor/manipulation.ts) recalculates the pattern from the source fragment. For cropping, a separate copy of the visible composite is used. Only the 8³ blocks whose slice boundary changed are updated. The source layers are changed by a single [resize command](../src/editor/layers.ts). [Pointer capture](../src/ui/manipulation.ts), [arrow zones and fields](../src/ui/wrap-crop.ts), [layout](../src/ui/wrap-crop.css).
 
-- [Node](../test/wrap-crop.test.js) проверил знаки периодов, независимые оси отражения, плотный фрагмент, защиту повтора, скрытые и заблокированные слои, изменение начала без изменения размера и 18 положений рамки на пересекающихся слоях. В наборе с редактором, поворотом и архитектурой прошло 28 проверок.
-- [Chromium](../test/browser/wrap-crop.test.js) проверил перенос и симметричную обрезку мышью, настройку узора по маске, отказ от обрезки, ПКМ, Esc, смену кадра, индексы обоих слоёв после чтения VBOX и достижимость элементов при 320×640. Совместный прогон с прежними жестами, поворотом и шкалой времени прошёл 29 проверок. Дополнительно просмотрены кадры 390×844, 1280×720 и 1440×900. Физический телефон не проверялся.
-- На «Маяке» в Chromium с программным WebGL 2 при 1440×900 записано по 40 движений мыши. Медиана и p95 от захвата события до его всплытия на окне при уменьшении Z составили 0,1 и 0,2 мс. При наведении и вращении камеры медиана была ниже разрешения таймера 0,1 мс, p95 составил 0,1 мс. Это время синхронной обработки, следующий кадр WebGL и задержка ввода измерением не охвачены.
+- [Node](../test/wrap-crop.test.js) checked period signs, independent mirror axes, a dense fragment, repeat protection, hidden and locked layers, changing the start without changing the size and 18 box positions on intersecting layers. In a set with the editor, rotation and architecture, 28 checks passed.
+- [Chromium](../test/browser/wrap-crop.test.js) checked moving and symmetric cropping with the mouse, pattern setup by mask, refusing a crop, the right button, Esc, frame change, indices of both layers after reading VBOX and reachability of elements at 320×640. A joint run with the former gestures, rotation and timeline passed 29 checks. Frames of 390×844, 1280×720 and 1440×900 were also reviewed. A physical phone was not checked.
+- On "Beacon" in Chromium with software WebGL 2 at 1440×900, 40 mouse movements each were recorded. The median and p95 from capturing the event to its bubbling to the window when decreasing Z were 0.1 and 0.2 ms. On hover and camera rotation the median was below the 0.1 ms timer resolution, p95 was 0.1 ms. This is synchronous handling time, the next WebGL frame and input latency are not covered by the measurement.
 
 ```sh
 node --test test/editor.test.js test/manipulation.test.js test/rotation.test.js test/wrap-crop.test.js test/editor-architecture.test.js

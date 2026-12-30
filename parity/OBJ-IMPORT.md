@@ -1,39 +1,39 @@
-# Импорт OBJ с палитрой и текстурами
+# Importing OBJ with palette and textures
 
-[IO-14 в журнале](INDEX.md) · [Формат VOX](VOX.md) · [Компоненты проекта](COMPONENTS.md)
+[IO-14 in the ledger](INDEX.md) · [VOX format](VOX.md) · [Project components](COMPONENTS.md)
 
-## Как открыть модель
+## How to open a model
 
-1. В меню «Импорт → Модель или объём…» выберите вместе OBJ, MTL и PNG. Подойдёт также один ZIP с этими файлами. Набор можно перетащить в окно. Порядок файлов произвольный.
-2. Проверьте имена в диалоге «Вокселизация модели». Оставьте включённым пункт «Текстуры PNG по UV». Если PNG отсутствует или формат карты не поддерживается, можно отключить этот пункт и использовать RGB вершин или цвет `Kd` из MTL. У палитры MagicaVoxel этот цвет обычно белый.
-3. Для палитры MagicaVoxel предлагаются ось Y вверх и шаг 0,1 единицы на ячейку. У ZIP, созданного профилем MagicaVoxel в Voxelbox, ось и шаг берутся из комментария в начале OBJ. Пустое поле «Длинная сторона» с подсказкой «Авто» восстанавливает размер по шагу с ограничением до 256 ячеек. Можно указать свою ось и длину от 1 до 256. Для обычных сеток исходные настройки — Z вверх и 64 ячейки.
-4. Нажмите «Открыть модель». Ошибки чтения и отмена сохраняют открытый проект. Если есть несохранённые изменения, перед его заменой действует обычный запрос подтверждения.
+1. In the menu "Import → Model or volume…", select OBJ, MTL and PNG together. A single ZIP with these files also works. The set can be dragged into the window. File order is arbitrary.
+2. Check the names in the "Model voxelization" dialog. Leave "PNG textures (UV)" enabled. If a PNG is missing or the map format is not supported, you can disable this item and use vertex RGB or the `Kd` color from the MTL. For a MagicaVoxel palette this color is usually white.
+3. For a MagicaVoxel palette, the Y-up axis and a step of 0.1 units per cell are suggested. For a ZIP created by the MagicaVoxel profile in Voxelbox, the axis and step are taken from the comment at the start of the OBJ. An empty "Long side" field with the "Auto" hint restores the size by the step, limited to 256 cells. You can specify your own axis and a length from 1 to 256. For ordinary meshes the initial settings are Z up and 64 cells.
+4. Press "Open model". Read errors and cancel keep the open project. If there are unsaved changes, the usual confirmation prompt applies before replacing it.
 
-Для переноса исходных пустых полей вокруг объекта, внутренних цветов, слоёв и связей используйте исходный проект. В OBJ хранится поверхность. При вокселизации границы определяются по вершинам, поэтому координаты в модели отсчитываются от новой рамки. «Заполнить внутри» закрашивает замкнутые полости цветами поверхности.
+To carry over the original empty margins around an object, internal colors, layers and links, use the original project. OBJ stores the surface. During voxelization the bounds are determined by vertices, so coordinates in the model are counted from the new box. "Fill within" paints closed cavities with surface colors.
 
-## Как определяется цвет
+## How color is determined
 
-- В OBJ сохраняются ссылки на `vt` для каждого угла грани, включая отрицательные индексы. При триангуляции вогнутых граней каждая вершина треугольника получает координаты своего угла. По разные стороны шва одна позиция может соответствовать двум цветам.
-- Цвет вершин имеет приоритет. Для граней без RGB используются `usemtl`, `map_Kd` и локальная PNG. Если у материала указан `Kd`, его каналы умножаются на каналы текстуры. Без карты используется `Kd` или выбранный в диалоге цвет.
-- У палитры 256 × 1 первый пиксель соответствует индексу 1, пиксель 254 — индексу 255. При белом или отсутствующем `Kd` и одинаковой ссылке на центр пикселя во всех углах каждой грани сохраняются индексы, включая несколько одинаковых RGB. На плоских гранях, совпадающих с границей ячеек, нормаль определяет внутреннюю сторону. Касание соседней ячейки краем не перекрашивает её.
-- Для обычных текстур координаты интерполируются по треугольнику, начало UV находится внизу слева. Берётся ближайший пиксель, выход за диапазон 0–1 ограничивается краем. Альфа менее 128 пропускается. Если разных цветов больше 255, используется общее сокращение палитры.
+- In OBJ, references to `vt` are kept for each face corner, including negative indices. When concave faces are triangulated, each triangle vertex gets the coordinates of its own corner. On different sides of a seam, one position can correspond to two colors.
+- Vertex color has priority. For faces without RGB, `usemtl`, `map_Kd` and the local PNG are used. If a material has `Kd`, its channels are multiplied by the texture channels. Without a map, `Kd` or the color chosen in the dialog is used.
+- For a 256 × 1 palette, the first pixel corresponds to index 1, pixel 254 to index 255. With a white or missing `Kd` and the same reference to the pixel center in all corners of each face, indices are preserved, including several identical RGB values. On flat faces that coincide with a cell boundary, the normal determines the inner side. Touching a neighboring cell with an edge does not recolor it.
+- For ordinary textures, coordinates are interpolated across the triangle, the UV origin is at the bottom left. The nearest pixel is taken, going outside the 0–1 range is clamped to the edge. Alpha below 128 is skipped. If there are more than 255 distinct colors, the common palette reduction is used.
 
-## Ограничения
+## Limitations
 
-К одной модели OBJ можно приложить одну библиотеку MTL и до 16 текстур PNG. Поддерживается `map_Kd` с именем файла без опций. Программа ищет файлы в переданном наборе по последнему компоненту имени без учёта регистра. Если в разных папках есть одноимённые текстуры, импорт останавливается. Программа не загружает файлы по ссылкам и не открывает пути из модели. Абсолютные пути, переходы в родительские папки, ссылки и архивы с несколькими OBJ отклоняются.
+One MTL library and up to 16 PNG textures can be attached to one OBJ model. `map_Kd` with a file name without options is supported. The program looks for files in the supplied set by the last component of the name, case-insensitively. If there are textures with the same name in different folders, import stops. The program does not load files by links and does not open paths from the model. Absolute paths, moves to parent folders, links and archives with several OBJ files are rejected.
 
-| Ресурс | Предел |
+| Resource | Limit |
 | --- | --- |
-| Выбранные файлы, ZIP и суммарный объём распакованных файлов модели | По 100 МиБ |
-| ZIP | Обычный однодисковый ZIP без шифрования, STORE или Deflate, имена UTF-8. До 4096 записей и 4 МиБ центрального каталога |
-| MTL | 4 МиБ |
-| PNG | 32 МиБ на файл, не более 4096 пикселей по каждой оси. Суммарно 8 388 608 пикселей, до 32 МиБ для полученных массивов RGBA. При декодировании дополнительно используются временное растровое изображение и холст |
-| Геометрия | До 1,5 млн позиций, UV и нормалей каждого вида, 65 536 углов на грань, 1 млн треугольников и сетка не более 256³ |
+| Selected files, ZIP and total size of unpacked model files | 100 MiB each |
+| ZIP | Ordinary single-disk ZIP without encryption, STORE or Deflate, UTF-8 names. Up to 4096 entries and 4 MiB of central directory |
+| MTL | 4 MiB |
+| PNG | 32 MiB per file, no more than 4096 pixels on each axis. 8,388,608 pixels in total, up to 32 MiB for the resulting RGBA arrays. Decoding additionally uses a temporary raster image and canvas |
+| Geometry | Up to 1.5 million positions, UVs and normals of each kind, 65,536 corners per face, 1 million triangles and a grid no larger than 256³ |
 
-[Диалог](../src/ui/exchange.ts) передаёт [рабочему потоку](../src/io/mesh-worker.ts) проверку [ZIP](../src/io/mesh-archive.ts), декодирование [текстур](../src/io/mesh-assets.ts), [разбор граней](../src/io/mesh-read.ts) и [вокселизацию](../src/io/mesh-voxelize.ts). У извлекаемых файлов сверяются имя, границы, распакованный размер и CRC32. Архивы без OBJ передаются прежнему импорту PNG-срезов.
+The [dialog](../src/ui/exchange.ts) passes to a [worker](../src/io/mesh-worker.ts) the [ZIP](../src/io/mesh-archive.ts) check, [texture](../src/io/mesh-assets.ts) decoding, [face parsing](../src/io/mesh-read.ts) and [voxelization](../src/io/mesh-voxelize.ts). For extracted files, the name, bounds, unpacked size and CRC32 are verified. Archives without OBJ are passed to the former PNG slice import.
 
-## Проверка от 29 декабря 2026 года
+## Check of December 29, 2026
 
-- `node --test test/obj-import.test.js` проверяет [шесть синтетических сценариев](../test/obj-import.test.js), включая отрицательные индексы, швы, прозрачность, обе оси, оба направления обхода, слияние граней, повреждённые ZIP и пределы памяти.
-- `node --test --test-concurrency=1 test/browser/exchange.test.js test/browser/obj-import.test.js` проверяет прежние OBJ с RGB и Kd, PLY, срезы, новый экспорт ZIP через меню и повторное открытие при ширине окна 320 пикселей, обычную карту 2 × 2, отсутствие запросов по ссылке из MTL и отказ при ошибках. В ZIP профиля MagicaVoxel сохранены все 255 цветов, включая одинаковые RGB с индексами 1 и 255, при оси Z, масштабе 0,25 и обходе по часовой стрелке.
-- С переменной `VOXELBOX_CONTROL_DIR` [браузерный тест](../test/browser/obj-import.test.js) дополнительно сверяет две наши модели, экспортированные в MagicaVoxel 0.99.7.2 Win64 под Wine. В папке нужны `Unit.vox`, `Duo.vox` и тройки OBJ, MTL, PNG с именами `SampleUnit` и `Duo-obj`. Оригиналы в репозиторий не добавлены. Проверены отдельные файлы и ZIP Deflate. В скачанных VBOX совпали координаты относительно занятой рамки, индексы и RGB всех пяти ячеек. Для Unit получена сетка 1 × 1 × 1 с одной ячейкой. Для Duo — 2 × 2 × 2 с четырьмя ячейками трёх цветов #A09280, #22D5FF и #FC435D.
+- `node --test test/obj-import.test.js` checks [six synthetic scenarios](../test/obj-import.test.js), including negative indices, seams, transparency, both axes, both winding directions, face merging, damaged ZIPs and memory limits.
+- `node --test --test-concurrency=1 test/browser/exchange.test.js test/browser/obj-import.test.js` checks the former OBJ with RGB and Kd, PLY, slices, the new ZIP export through the menu and reopening at a window width of 320 pixels, an ordinary 2 × 2 map, the absence of requests for a link from MTL and refusal on errors. In a ZIP of the MagicaVoxel profile, all 255 colors are preserved, including identical RGB values with indices 1 and 255, with the Z axis, scale 0.25 and clockwise winding.
+- With the `VOXELBOX_CONTROL_DIR` variable, the [browser test](../test/browser/obj-import.test.js) additionally compares two of our models exported in MagicaVoxel 0.99.7.2 Win64 under Wine. The folder needs `Unit.vox`, `Duo.vox` and OBJ, MTL, PNG triples named `SampleUnit` and `Duo-obj`. The originals are not added to the repository. Separate files and a Deflate ZIP were checked. In the downloaded VBOX files, coordinates relative to the occupied box, indices and RGB of all five cells matched. For Unit, a 1 × 1 × 1 grid with one cell was obtained. For Duo, 2 × 2 × 2 with four cells of three colors #A09280, #22D5FF and #FC435D.

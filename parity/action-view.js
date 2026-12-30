@@ -147,10 +147,10 @@ export function inspector(canvases) {
       }
       if (!model.points.length || row.delta.palette.length) {
         const text = row.delta.palette.length
-          ? "№ 79   #" + model.colors[79].toString(16).padStart(6, "0").toUpperCase()
+          ? "Color 79   #" + model.colors[79].toString(16).padStart(6, "0").toUpperCase()
           : model.objects
-            ? "Все скрыты"
-            : "Пусто";
+            ? "All hidden"
+            : "Empty";
         ctx.font = "500 12px Golos, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";

@@ -1,3 +1,4 @@
+import { names } from "../model/names.ts";
 import { isRecord, isList } from "../model/values.ts";
 import type { CameraSnapshot } from "../model/document.ts";
 import type { Bounds, Vec3 } from "../model/volume.ts";
@@ -110,7 +111,7 @@ export function objectNode<M extends string | null>(
     shapes: [],
   };
 }
-export function initialData(doc: VoxelDocument, name = "Модель"): SceneData {
+export function initialData(doc: VoxelDocument, name = names().model): SceneData {
   const { palette, materials, render, cameras = {}, notes = [], environment = null } = doc;
   return {
     palette,
@@ -120,7 +121,7 @@ export function initialData(doc: VoxelDocument, name = "Модель"): SceneDat
     notes,
     environment,
     timeline: defaultTimeline(),
-    layers: [{ id: 0, name: "Слой 1", visible: true, locked: false }],
+    layers: [{ id: 0, name: names().layer + " 1", visible: true, locked: false }],
     nodes: [objectNode("n1", "m1", 0, name, [0, 0, Math.floor(doc.size[2] / 2)])],
     models: new Map([["m1", doc]]),
   };

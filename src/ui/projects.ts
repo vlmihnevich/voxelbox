@@ -1,4 +1,4 @@
-import { locale } from "./i18n/locale.ts";
+import { locale, translate } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { fileActions } from "./files.ts";
@@ -132,7 +132,8 @@ const shortDates: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
 };
 const pageSize = 60;
-const nameOf = (filename: string) => filename.replace(/\.(vbox|vox)$/i, "").trim() || "Без названия";
+const nameOf = (filename: string) =>
+  filename.replace(/\.(vbox|vox)$/i, "").trim() || translate("Без названия");
 const fileName = (name: string) => name.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_");
 const sizeOf = (n: number) =>
   n < 1048576 ? Math.ceil(n / 1024) + " КБ" : (n / 1048576).toFixed(1) + " МБ";
@@ -456,7 +457,7 @@ export function projects({ files, getProject, getView, download, status }: Proje
   }
   function duplicate() {
     return run(async () => {
-      const item = await saveProject(currentName() + " — копия", await fromEditor());
+      const item = await saveProject(currentName() + translate(" — копия"), await fromEditor());
       lastId = item.id;
       if (dialog.open) await reveal(item, "Создана копия");
       else status("Копия в библиотеке · " + item.name);
@@ -465,7 +466,7 @@ export function projects({ files, getProject, getView, download, status }: Proje
   }
   async function open(item: Item) {
     const recovered = "bytes" in item;
-    const name = fileName(item.name) + (recovered ? " — копия" : "") + ".vbox";
+    const name = fileName(item.name) + (recovered ? translate(" — копия") : "") + ".vbox";
     // The catalog revision can change in another tab during decoding or
     // confirmation. Check it again before replacing the current document.
     const opened = await files.openStored(
@@ -562,7 +563,7 @@ export function projects({ files, getProject, getView, download, status }: Proje
   async function copy(item: Item, previous = false) {
     const bytes = previous && !("bytes" in item) ? await readProject(item, true) : await read(item);
     const { project, view } = decode(bytes);
-    const name = item.name + (previous ? " — предыдущая версия" : " — копия");
+    const name = item.name + translate(previous ? " — предыдущая версия" : " — копия");
     await reveal(await saveProject(name, await snapshot(project, view, bytes)), "Создана копия");
   }
   async function remove(item: CatalogEntry) {

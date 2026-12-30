@@ -1,38 +1,38 @@
-# Темп анимации после сохранения в MagicaVoxel
+# Animation tempo after saving in MagicaVoxel
 
-В MagicaVoxel 0.99.7.2 команда Save As оставляет в META диапазон кадров и убирает поле `_vb_fps`. Например, 192 кадра Harbor при 24 кадрах в секунду занимают 8 секунд. При стандартных 12 кадрах в секунду после возврата в Voxelbox они занимают 16 секунд.
+In MagicaVoxel 0.99.7.2, the Save As command keeps the frame range in META and removes the `_vb_fps` field. For example, the 192 frames of Harbor at 24 frames per second take 8 seconds. At the standard 12 frames per second, after returning to Voxelbox they take 16 seconds.
 
-## Как сохранить темп
+## How to keep the tempo
 
-1. В «Экспорт → Настроить VOX…» выберите всю сцену или выбранные объекты. Нужен хотя бы один ключ положения, поворота или формы, включая ключи родительской группы.
-2. Оставьте «Заметки» включёнными. Отметьте «Сохранить частоту кадров в заметке 32» и скачайте VOX. Настройка работает с обоими режимами записи ключей.
-3. После правок в MagicaVoxel сохраните файл, оставив последнюю заметку без изменений. При открытии Voxelbox прочитает частоту и уберёт служебную строку из набора заметок.
+1. In "Export → VOX settings…" choose the whole scene or selected objects. At least one position, rotation or shape key is needed, including keys of a parent group.
+2. Leave "Notes" on. Check "Maintain frame rate in note 32" and download the VOX. The setting works with both key writing modes.
+3. After editing in MagicaVoxel, save the file, leaving the last note unchanged. On opening, Voxelbox reads the rate and removes the service line from the set of notes.
 
-Флажок изначально снят и сбрасывается при новом открытии диалога, отключении заметок или выборе неподходящей области. Занятая строка 32, даже с одним пробелом, и наборы длиннее 32 строк блокируют эту опцию. Обычный экспорт остаётся доступным. Метка предназначена для возврата в Voxelbox. Она не настраивает проигрыватель MagicaVoxel.
+The checkbox is initially cleared and is reset when the dialog is reopened, notes are turned off or an unsuitable scope is chosen. An occupied line 32, even with a single space, and sets longer than 32 lines block this option. Regular export remains available. The marker is intended for the return to Voxelbox. It does not configure the MagicaVoxel player.
 
-## Нативная проверка 29 декабря 2026 года
+## Native check of December 29, 2026
 
-Координатор открыл VOX с точными позициями и меткой в MagicaVoxel 0.99.7.2 Win64 под Wine и выполнил Save As. Повторное чтение [исходного проекта](../out/Harbor.vbox), [экспорта](../out/Harbor-24.vox) и [файла после Save As](../out/Harbor-24-Resaved.vox) дало одинаковые 24 кадра в секунду на диапазоне 0–191. Совпали 1 920 мировых преобразований десяти объектов на 192 кадрах. В каждом файле 42 459 занятых ячеек, 11 моделей, 12 узлов, 47 ключей, две заполненные ячейки камер и девять исходных заметок.
+The coordinator opened a VOX with precise positions and the marker in MagicaVoxel 0.99.7.2 Win64 under Wine and performed Save As. Re-reading the [source project](../out/Harbor.vbox), the [export](../out/Harbor-24.vox) and the [file after Save As](../out/Harbor-24-Resaved.vox) gave the same 24 frames per second on the range 0–191. 1,920 world transforms of ten objects on 192 frames matched. Each file has 42,459 occupied cells, 11 models, 12 nodes, 47 keys, two filled camera slots and nine source notes.
 
-| Проверка | До Save As | После Save As |
+| Check | Before Save As | After Save As |
 | --- | --- | --- |
-| META | Диапазон и поля Voxelbox | Только `_anim_range` |
-| NOTE | 32 строки, последняя `VB1F24N9#0a17` | 32 строки с той же меткой |
-| Импорт заметок через «Компоненты» | 9 строк | 9 строк |
+| META | Range and Voxelbox fields | Only `_anim_range` |
+| NOTE | 32 lines, the last `VB1F24N9#0a17` | 32 lines with the same marker |
+| Importing notes via "Components" | 9 lines | 9 lines |
 
-В [контрольном VOX без метки](../out/Harbor-Resaved.vox) после сохранения в MagicaVoxel импорт сохранил все 32 строки и стандартные 12 кадров в секунду.
+In the [control VOX without the marker](../out/Harbor-Resaved.vox), after saving in MagicaVoxel the import kept all 32 lines and the standard 12 frames per second.
 
-## Формат и границы
+## Format and limits
 
-[Кодек сцены](../src/io/vox-scene.ts) и [профиль](../src/io/component-profile.ts) принимают `portableFps: true`. При запросе недоступной опции запись завершается ошибкой. [Диалог](../src/ui/components.ts) проверяет область и свободное место заранее. Кодек работает с копией заметок, не меняет проект и не добавляет шагов отмены.
+The [scene codec](../src/io/vox-scene.ts) and the [profile](../src/io/component-profile.ts) accept `portableFps: true`. When an unavailable option is requested, writing fails with an error. The [dialog](../src/ui/components.ts) checks the scope and free space in advance. The codec works with a copy of the notes, does not change the project and adds no undo steps.
 
-[Метка](../src/io/animation-rate.ts) содержит версию VB1, частоту F от 1 до 120, исходную длину N от 0 до 32 и четыре шестнадцатеричных знака контрольного числа. Оно равно `((33 * F + N) * 40503) & 0xffff`. При чтении проверяются ровно 32 строки, последняя позиция и точное совпадение с заново собранной меткой. После снятия метки сокращается только пустое дополнение сверх исходной длины. Новые записи в промежуточных строках остаются на своих местах.
+The [marker](../src/io/animation-rate.ts) contains the version VB1, the rate F from 1 to 120, the original length N from 0 to 32 and four hexadecimal digits of a check number. It equals `((33 * F + N) * 40503) & 0xffff`. On reading, exactly 32 lines, the last position and an exact match with the rebuilt marker are checked. After the marker is removed, only the empty padding beyond the original length is trimmed. New entries in intermediate lines stay in their places.
 
-Приоритет имеет `_vb_fps`. В файле с этим полем для снятия метки требуется совпадающее подтверждение `_vb_rate_note`. Обычная запись VOX сохраняет даже точное совпадение в авторском тексте. Когда сторонний редактор удалил оба поля, намеренно скопированную действительную метку в строке 32 невозможно отличить от служебной. Изменённый или неверный код остаётся обычным текстом.
+`_vb_fps` takes priority. In a file with this field, removing the marker requires a matching confirmation `_vb_rate_note`. A regular VOX write preserves even an exact match in the author's text. When a third-party editor has removed both fields, a deliberately copied valid marker in line 32 cannot be told apart from a service one. A modified or wrong code remains ordinary text.
 
-[Импорт компонентов](../src/io/component-read.ts) сверяется с исходным META. Повреждённый, повторный или превышающий 8 КиБ блок при извлечении компонентов оставляет заметки без изменений. Одна служебная метка без исходных заметок не предлагает очистить заметки текущего проекта. Восстановление повреждённой модели по-прежнему читает геометрию и палитру без переноса анимации.
+[Component import](../src/io/component-read.ts) is checked against the source META. A damaged, repeated or larger than 8 KiB chunk leaves the notes unchanged when extracting components. A lone service marker without source notes does not offer to clear the notes of the current project. Recovery of a damaged model still reads geometry and palette without transferring animation.
 
-## Локальные проверки
+## Local checks
 
-- `node --test test/animation-rate.test.js test/components.test.js test/group-links.test.js` прошёл 32 проверки. [Шесть новых сценариев](../test/animation-rate.test.js) охватывают крайние значения, поведение при потере META, конфликты, обычные VOX, VBOX и JSON-палитры, поднаборы, правки и неизменность документа.
-- `node --test --test-concurrency=1 test/browser/animation-rate.test.js test/browser/components.test.js` прошёл 7 проверок Chromium на повторном запуске без изменений. В первом запуске три ожидания открытия проекта превысили таймаут до вызова диалога. [Две новые проверки](../test/browser/animation-rate.test.js) включают ширину 320 пикселей, отмену, состояние флажка, скачивание, повторное открытие данных и занятое поле.
+- `node --test test/animation-rate.test.js test/components.test.js test/group-links.test.js` passed 32 checks. The [six new scenarios](../test/animation-rate.test.js) cover edge values, behavior on META loss, conflicts, regular VOX, VBOX and JSON palettes, subsets, edits and document immutability.
+- `node --test --test-concurrency=1 test/browser/animation-rate.test.js test/browser/components.test.js` passed 7 Chromium checks on a repeat run without changes. In the first run, three waits for project opening exceeded the timeout before the dialog call. The [two new checks](../test/browser/animation-rate.test.js) include a width of 320 pixels, cancellation, checkbox state, download, reopening the data and an occupied field.

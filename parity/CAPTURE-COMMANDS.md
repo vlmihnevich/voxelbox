@@ -1,19 +1,19 @@
-# CLI-07 · Пауза, фильтр и экспорт кадров
+# CLI-07 · Pause, filter and frame export
 
-[Журнал](INDEX.md) · [Консоль F1](COMMANDS.md) · [Настройки сеанса](../src/ui/capture-settings.ts) · [Экспорт](../src/ui/sequence.ts)
+[Ledger](INDEX.md) · [F1 console](COMMANDS.md) · [Session settings](../src/ui/capture-settings.ts) · [Export](../src/ui/sequence.ts)
 
-Параметры читаются командой `set имя`. Флаги принимают `0`, `1`, `on`, `off` и `^`. Установки действуют на открытый проект до его закрытия, в файл и в историю правок не попадают. Их можно задать до первого входа в рендер.
+Parameters are read with the `set name` command. Flags accept `0`, `1`, `on`, `off` and `^`. The settings apply to the open project until it is closed and do not go into the file or the edit history. They can be set before the first entry into render.
 
-| Команда | Результат |
+| Command | Result |
 | --- | --- |
-| `set pt_auto 0` | Остановить накопление. Изменение камеры или освещения обновит кадр одной выборкой. `set pt_auto 1` продолжит расчёт. Кнопки паузы и перезапуска, а также `task stop` синхронизированы с F1. |
-| `set filter_auto 0` | Отключить автоматическое шумоподавление в предпросмотре, на фото и в последовательности с трассировкой. Сила встроенного фильтра сохраняется. Переключатель находится в «Эффектах». |
-| `set pt_spin_frames 60` | От 1 до 3600 целых кадров облёта. По умолчанию 36. |
-| `set pt_spin_angle 180` | Поворот от 0 до 360°. Для полного оборота (по умолчанию) последний кадр не дублирует первый. |
-| `set pt_spin_blur 0.25` | Доля поворота за кадр от 0 до 1. Здесь 25% соответствуют 90° затвора. По умолчанию 0. Размытие доступно в трассировке. |
-| `set pt_anim_f0 6` и `set pt_anim_f1 12` | Первый и последний кадры включительно. Команды принимают целые числа от 0 до 120. Форма Voxelbox сохраняет расширенную шкалу до 360. До первого изменения границы следуют за шкалой времени. |
+| `set pt_auto 0` | Stop accumulation. A change of camera or lighting updates the frame with a single sample. `set pt_auto 1` resumes the computation. The pause and restart buttons and `task stop` are synchronized with F1. |
+| `set filter_auto 0` | Turn off automatic denoising in the preview, in photos and in a path-traced sequence. The strength of the built-in filter is kept. The switch is in "Effects". |
+| `set pt_spin_frames 60` | From 1 to 3600 whole orbit frames. Default 36. |
+| `set pt_spin_angle 180` | Rotation from 0 to 360°. For a full turn (the default) the last frame does not duplicate the first. |
+| `set pt_spin_blur 0.25` | Fraction of the rotation per frame, from 0 to 1. Here 25% corresponds to a 90° shutter. Default 0. Blur is available in path tracing. |
+| `set pt_anim_f0 6` and `set pt_anim_f1 12` | First and last frames, inclusive. The commands accept integers from 0 to 120. The Voxelbox form keeps the extended timeline up to 360. Until first changed, the bounds follow the timeline. |
 
-## Пример
+## Example
 
 ```text
 set pt_spin_frames 24 | set pt_spin_angle 180 | set pt_spin_blur 0.5
@@ -22,16 +22,16 @@ set pt_anim_f0 80 | set pt_anim_f1 90
 task anim
 ```
 
-Каждая задача открывает форму подтверждения. Успешный экспорт запоминает исправленные значения видимых параметров. При отмене остаются прежние значения. Перемещать обе границы можно в любом порядке внутри одной строки. Если в итоге начало позже конца или недопустима любая команда, вся строка отклоняется до публикации параметров.
+Each task opens a confirmation form. A successful export remembers the corrected values of the visible parameters. On cancel the previous values remain. Both bounds can be moved in any order within one line. If the start ends up later than the end, or any command is invalid, the whole line is rejected before the parameters are published.
 
-Оба автоматических режима изначально включены. При включённом автофильтре рендер использует выбранное шумоподавление. OIDN на WebGPU требует явного включения флажком или командой `denoise exec intel_oidn`. Автофильтр сам не запрашивает модель OIDN. При выключенной автоматике `denoise exec` или «После» применяют фильтр к текущему виду, `denoise save` запрашивает обработанный PNG. Изменение ракурса запускает новый расчёт с исходным режимом автоматики.
+Both automatic modes are on initially. With the auto filter on, render uses the selected denoiser. OIDN on WebGPU has to be enabled explicitly with the checkbox or the `denoise exec intel_oidn` command. The auto filter does not request the OIDN model by itself. With automation off, `denoise exec` or "After" apply the filter to the current view, and `denoise save` requests a processed PNG. Changing the camera angle starts a new computation with the original automation mode.
 
-## Сверка и проверки
+## Comparison and checks
 
-Имена и диапазоны сверены с `config/ui/upper.ui` и `config/ui/r_image.ui` MagicaVoxel 0.99.7.2 Win64. Координатор проверил в оригинале отображение 25% для 0.25. При выходе за границы Voxelbox отклоняет команду с подсказкой, тогда как оригинал ограничивает значение. Визуальная идентичность размытия и фильтра с оригиналом не измерялась.
+Names and ranges were checked against `config/ui/upper.ui` and `config/ui/r_image.ui` of MagicaVoxel 0.99.7.2 Win64. The coordinator checked in the original that 0.25 is displayed as 25%. Out of range, Voxelbox rejects the command with a hint, whereas the original clamps the value. Visual identity of the blur and the filter with the original was not measured.
 
-- `node --test test/command-capture.test.js` проверяет чтение и границы, изоляцию проектов, сохранение redo и откат ошибочных строк.
-- `node --test test/browser/command-capture.test.js` проверяет паузу, возобновление, реальный ZIP с размытием и без, различие PNG и фото при двух состояниях фильтра и отсутствие запросов OIDN.
-- `VOXELBOX_METAL=1 node --test --test-concurrency=1 test/browser/command-capture.test.js test/oidn-metal.mjs` дополнительно проверяет реальный WebGPU, OIDN при паузе и завершении, одно чтение весов и сохранение необработанных кадров с отключённым автофильтром.
+- `node --test test/command-capture.test.js` checks reading and bounds, project isolation, redo preservation and rollback of erroneous lines.
+- `node --test test/browser/command-capture.test.js` checks pause, resume, a real ZIP with and without blur, the difference between PNG and photo in the two filter states and the absence of OIDN requests.
+- `VOXELBOX_METAL=1 node --test --test-concurrency=1 test/browser/command-capture.test.js test/oidn-metal.mjs` additionally checks real WebGPU, OIDN on pause and completion, a single read of the weights and saving unprocessed frames with the auto filter off.
 
-В финальном прогоне 29 декабря 2026 прошли 38 проверок Node по консоли и рендеру, 5 сценариев Chromium со SwiftShader и 5 с Metal. Проверка на Apple M5 Pro включала сравнение OIDN с эталоном при 256 выборках на пиксель. Среднеквадратичная ошибка RGB уменьшилась с 11,90 до 3,64. На исходном кадре и фото после фильтра разница по каналу не превысила 3 из 255. Сценарии встроенного фильтра и OIDN проверялись в отдельных вкладках. В исходном объединённом сценарии Chromium не выдал одиннадцатое скачивание подряд.
+The final run on December 29, 2026 passed 38 Node checks for the console and render, 5 Chromium scenarios with SwiftShader and 5 with Metal. The check on an Apple M5 Pro included comparing OIDN with a reference at 256 samples per pixel. The RMS RGB error dropped from 11.90 to 3.64. On the source frame and the photo after filtering, the per-channel difference did not exceed 3 out of 255. The built-in filter and OIDN scenarios were checked in separate tabs. In the original combined scenario Chromium did not deliver the eleventh download in a row.

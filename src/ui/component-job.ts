@@ -1,5 +1,11 @@
+import { names } from "../model/names.ts";
 import { abortReason } from "./controls.ts";
-import type { ComponentRequest, ComponentReplies, ComponentError } from "../io/component-worker.ts";
+import type {
+  ComponentRequest,
+  ComponentMessage,
+  ComponentReplies,
+  ComponentError,
+} from "../io/component-worker.ts";
 import type { Project } from "../scene/project.ts";
 import { query } from "./controls.ts";
 import { errorText } from "../model/values.ts";
@@ -67,7 +73,7 @@ export function componentJob(dialog: HTMLDialogElement, getProject: () => Projec
             "error" in data ? reject(Error(data.error)) : resolve(data);
           worker.onerror = (event) => reject(Error(event.message || "Не удалось прочитать данные."));
           signal.addEventListener("abort", () => reject(abortReason(signal)), { once: true });
-          worker.postMessage(request satisfies ComponentRequest, transfer);
+          worker.postMessage({ request, names: names() } satisfies ComponentMessage, transfer);
         },
       );
       try {

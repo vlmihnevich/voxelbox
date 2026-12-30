@@ -1,10 +1,10 @@
-# Следующая версия редактора
+# Next version of the editor
 
-| Этап | Архитектурное решение | Приёмка |
+| Stage | Architectural decision | Acceptance |
 |---|---|---|
-| 1. Пространственный вид | Three.js отвечает за камеру, сетку, освещение, экземпляры кубов и рамки. Экранный луч выбирает ячейки через существующий DDA. | При вращении и масштабировании щелчок продолжает попадать в видимую грань. Навигация не пересобирает модель. |
-| 2. Слои | Один документ, общая палитра и габариты. У каждого слоя свой объём, имя и видимость. Последний видимый слой в стеке имеет приоритет в общей ячейке. | Создать, назвать, дублировать, переставить, скрыть и удалить слой. Правка активного слоя и отмена сохраняют остальные. |
-| 3. Объёмные инструменты | Два угла задают включительную рамку. Буфер хранит снимок занятых ячеек с относительными координатами. Вставка и перенос показывают назначение до подтверждения. | Скопировать участок в другой слой, сместить по X/Y/Z, подтвердить и отменить одной командой. Перекрытие и выход за границу обрабатываются целиком. |
-| 4. Сохранение | Проект Voxelbox сохраняет все слои. Для MagicaVoxel экспортируется видимая композиция одной моделью VOX 150. | После открытия проекта совпадают порядок, имена, видимость, координаты и индексы. Экспорт видимых слоёв не снимает признак несохранённых изменений проекта. |
+| 1. Spatial view | Three.js handles the camera, grid, lighting, cube instances and bounding boxes. A screen ray picks cells through the existing DDA. | While rotating and zooming, a click still lands on the visible face. Navigation does not rebuild the model. |
+| 2. Layers | One document, a shared palette and dimensions. Each layer has its own volume, name and visibility. The last visible layer in the stack takes priority in a shared cell. | Create, name, duplicate, reorder, hide and delete a layer. Editing the active layer and undo leave the others intact. |
+| 3. Volume tools | Two corners define an inclusive box. The buffer holds a snapshot of the occupied cells with relative coordinates. Paste and move show the destination before confirmation. | Copy a region into another layer, offset it along X/Y/Z, confirm and undo with one command. Overlap and going out of bounds are handled for the whole fragment. |
+| 4. Saving | A Voxelbox project saves all layers. For MagicaVoxel, the visible composite is exported as a single VOX 150 model. | After opening the project, order, names, visibility, coordinates and indices match. Exporting visible layers does not clear the project's unsaved changes indicator. |
 
-Следующее расширение после этих этапов — поворот и отражение выделения. Они смогут использовать тот же снимок фрагмента и ту же операцию записи. Будущий трассировщик получает видимую воксельную композицию и палитру через интерфейс модели.
+The next extension after these stages is rotating and mirroring the selection. They will be able to use the same fragment snapshot and the same write operation. A future path tracer receives the visible voxel composite and the palette through the model interface.

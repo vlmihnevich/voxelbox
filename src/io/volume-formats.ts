@@ -1,3 +1,4 @@
+import { names } from "../model/names.ts";
 import { mapVec3, type Vec3, type Point } from "../model/volume.ts";
 import type { MeshVolume } from "./mesh-profile.ts";
 type Matrix = { name: string; w: number; h: number; d: number; offset: Vec3; colors: Uint32Array };
@@ -164,7 +165,8 @@ export function decodeQB(bytes: Uint8Array) {
   for (let m = 0; m < count; m++) {
     const len = bytes[cursor++];
     check(cursor + len + 24 <= bytes.length);
-    const name = new TextDecoder().decode(bytes.subarray(cursor, cursor + len)) || "Матрица " + (m + 1);
+    const name =
+      new TextDecoder().decode(bytes.subarray(cursor, cursor + len)) || names().matrix + " " + (m + 1);
     cursor += len;
     const w = read(),
       h = read(),

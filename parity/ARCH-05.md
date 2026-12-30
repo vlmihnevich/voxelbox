@@ -1,18 +1,18 @@
-# ARCH-05 · Целостность и стоимость правки
+# ARCH-05 · Integrity and cost of editing
 
-[Журнал работ](INDEX.md) · [Регрессии проекта](../test/arch05.test.js) · [Замер грани](../test/arch05-face.test.js)
+[Work ledger](INDEX.md) · [Project regressions](../test/arch05.test.js) · [Face measurement](../test/arch05-face.test.js)
 
-Независимая проверка 29 декабря 2026 года на Node.js 26.3.1. Здесь зафиксированы результаты на момент обнаружения и первой перепроверки. Итоговая приёмка исправлений ведётся в журнале.
+Independent check of December 29, 2026 on Node.js 26.3.1. The results as of discovery and the first recheck are recorded here. Final acceptance of the fixes is tracked in the ledger.
 
-## Риски
+## Risks
 
-| Приоритет | Проверка на реальной модели | Причина и критерий приёмки |
+| Priority | Check on a real model | Cause and acceptance criterion |
 |---|---|---|
-| P1 · IO-10 | Редактор записал 2 755 050 байтов VBOX после 14 удвоений набора слоёв и добавления ещё одного. Обработчик открытия отклонил все 16 385 слоёв. Та же граница возникает у восьми полностью занятых сеток блоков 256³ при добавлении одного блока. | [Запись](../src/io/project.ts) и [чтение](../src/io/document-transfer.ts) теперь используют [общие лимиты](../src/io/volume-budget.ts). Проверены точный предел, связанное размещение, дополнительный штамп и дубликаты слоёв. Обе новые проверки проходят. Ошибка должна возникнуть до открытия потока записи и снятия признака правок. |
-| P1 · CLI-05 | После двух правок и Undo каждая из четырёх строк ниже возвращала побайтно прежний VBOX, создавала шаг Undo и уничтожала Redo. | [Консоль](../src/ui/console-commands.ts) передавала в [журнал](../src/editor/history.ts) составные команды без проверки конечного состояния структуры. Сравнение должно сохранять содержательные правки ячеек и настроек при возврате размеров или позиции. Сериализация VBOX используется только в тесте. |
-| P2 · удержанный кадр | В модели 8³ выполнить по отдельности `voxel 0 0 0 1`, `key shape`, `frame 2`, `sel all`. При ошибке в `color 3 #abcdef | voxel 1 1 1 1 | voxel 99 99 99 1` пропадало выделение. | После исправления поиска `discardDraft` и синхронизации ревизии в [Project](../src/scene/project.ts) обе проверки ошибок с цветом и перестановкой проходят. Отдельно воспроизведён сброс выделения при `pal swap 1 2 | pal swap 2 1` без создания ключа. Составное изменение общих ресурсов должно сохранять текущий черновик и выделение. |
+| P1 · IO-10 | The editor wrote 2,755,050 bytes of VBOX after 14 doublings of a layer set and adding one more. The open handler rejected all 16,385 layers. The same boundary arises with eight fully occupied 256³ block grids when one block is added. | [Writing](../src/io/project.ts) and [reading](../src/io/document-transfer.ts) now use [common limits](../src/io/volume-budget.ts). The exact limit, a linked placement, an additional stamp and layer duplicates were checked. Both new checks pass. The error must occur before opening the write stream and clearing the unsaved-changes flag. |
+| P1 · CLI-05 | After two edits and Undo, each of the four lines below returned a byte-for-byte identical VBOX, created an Undo step and destroyed Redo. | The [console](../src/ui/console-commands.ts) passed composite commands to the [history](../src/editor/history.ts) without checking the final state of the structure. The comparison must keep meaningful edits of cells and settings when sizes or position return. VBOX serialization is used only in the test. |
+| P2 · held frame | In an 8³ model, execute separately `voxel 0 0 0 1`, `key shape`, `frame 2`, `sel all`. On an error in `color 3 #abcdef | voxel 1 1 1 1 | voxel 99 99 99 1`, the selection was lost. | After fixing the `discardDraft` lookup and revision synchronization in [Project](../src/scene/project.ts), both error checks with color and swap pass. Separately, a selection reset on `pal swap 1 2 | pal swap 2 1` without creating a key was reproduced. A composite change of shared resources must keep the current draft and selection. |
 
-Каждую строку проверять отдельно на модели 8³ с одним вокселем и доступным повтором.
+Check each line separately on an 8³ model with one voxel and redo available.
 
 ```text
 object move 1 0 0 | object move -1 0 0
@@ -21,18 +21,18 @@ layer new temp | layer delete
 size 10 10 10 | size 8 8 8
 ```
 
-## P1 · Задержка при выдавливании
+## P1 · Delay during extrusion
 
-`ARCH05_BENCH=1 node --test test/arch05-face.test.js`. Пол Z = 0, наращивание по +Z. После прогрева на половине высоты измерены три следующих шага [FaceDraft.measure](../src/editor/extrusion.ts). Приведены медианы в миллисекундах, без GPU, построения сетки вида и окончательного применения.
+`ARCH05_BENCH=1 node --test test/arch05-face.test.js`. Floor Z = 0, extrusion along +Z. After warm-up at half height, the next three steps of [FaceDraft.measure](../src/editor/extrusion.ts) were measured. Medians in milliseconds are given, without GPU, view mesh building and final application.
 
-| Сетка | Без ограничений | Зеркало X | Прямоугольная маска всей модели |
+| Grid | No restrictions | Mirror X | Rectangular mask of the whole model |
 |---|---:|---:|---:|
-| 64³ | 8,28 | 16,64 | 10,43 |
-| 128³ | 0,55 | 126,95 | 61,03 |
-| 256³ | 1,87 | 977,48 | 428,49 |
+| 64³ | 8.28 | 16.64 | 10.43 |
+| 128³ | 0.55 | 126.95 | 61.03 |
+| 256³ | 1.87 | 977.48 | 428.49 |
 
-На 64³ строится временная геометрия. Для крупных простых граней редактор вычисляет границы по высоте столбцов. При зеркале или маске после отключения сетки каждый шаг продолжал обходить миллионы ячеек. Для больших жестов стоит сначала обработать прямоугольную маску и совпадающие отражения по столбцам. Приближённые границы нельзя выдавать за точное число изменённых ячеек. Повторное наведение на ту же грань уже использует кэш, 1000 запросов заняли 0,47–0,67 мс.
+On 64³, temporary geometry is built. For large simple faces, the editor computes bounds from column heights. With a mirror or mask, after the grid was disabled, each step still traversed millions of cells. For large gestures, it is worth first handling a rectangular mask and coinciding reflections by columns. Approximate bounds must not be presented as the exact number of changed cells. Hovering again over the same face already uses a cache, 1000 requests took 0.47–0.67 ms.
 
-## Проверка модульных границ
+## Check of module boundaries
 
-Команда `node --test test/editor-architecture.test.js test/face-drag.test.js test/navigation.test.js test/document-worker.test.js test/integrity.test.js` прошла 25 проверок. Нарушений направления зависимостей scene → editor → model и ранней загрузки трассировки не выявлено. Проверки ограничены модулями и моделями. Положение подсказок на холсте и поведение браузерного диалога этим прогоном не проверялись.
+The command `node --test test/editor-architecture.test.js test/face-drag.test.js test/navigation.test.js test/document-worker.test.js test/integrity.test.js` passed 25 checks. No violations of the scene → editor → model dependency direction and no early loading of path tracing were found. The checks are limited to modules and models. The position of hints on the canvas and the behavior of the browser dialog were not checked by this run.

@@ -1150,7 +1150,7 @@ const messages: Catalog = {
     "Supprimez le verrouillage des couches dans le modèle de base.",
   "Резец не меняет выбранные основы.": "Le burin ne modifie pas les bases sélectionnées.",
   "Выбранные объекты не пересекаются.": "Les objets sélectionnés ne se chevauchent pas.",
-  "· результат": "· Résultat",
+  "· результат": "· résultat",
   "Для разделения слоёв нужна одна статичная модель.":
     "Pour séparer les couches, il est nécessaire d'utiliser un modèle statique.",
   "В примере есть пустой слой «": "L'exemple contient une couche vide «",
@@ -1207,7 +1207,7 @@ const messages: Catalog = {
   Фрагмент: "Fragment",
   "В сцене не может быть больше 100 000 узлов.": "La scène ne peut contenir plus de 100 000 nœuds.",
   "· ссылка": "· lien",
-  "· копия": "· Copie",
+  "· копия": "· copie",
   "В одной из моделей заблокирован видимый слой.":
     "Dans l'une des modèles, une couche visible est bloquée.",
   "Проверьте индекс и область перекраски.": "Vérifiez l'indice et la zone de retouche.",
@@ -2514,7 +2514,7 @@ const messages: Catalog = {
   "Переименовать проект": "Renommer le projet",
   "Новое название в библиотеке": "Nouvelle appellation dans la bibliothèque",
   "Проект переименован": "Le projet a été renommé",
-  "— предыдущая версия": "— la version précédente",
+  "— предыдущая версия": "— version précédente",
   "Удалить навсегда?": "Supprimer définitivement ?",
   "» и его предыдущая версия будут удалены из браузера. Отменить это действие нельзя.":
     "» Et sa version précédente, ainsi que la version actuelle, seront supprimées du navigateur. Il est impossible d'annuler cette action.",

@@ -1,61 +1,61 @@
-# Редактор после независимой сверки
+# The editor after independent comparison
 
-29 декабря 2026 года · [Открыть редактор](../out/Voxelbox.html) · [Сравнить «До» и «Сейчас»](../out/Actions.html) · [Сравнить девять кадров](../out/Comparison.html) · [Журнал](INDEX.md)
+December 29, 2026 · [Open the editor](../out/Voxelbox.html) · [Compare "Before" and "Now"](../out/Actions.html) · [Compare nine frames](../out/Comparison.html) · [Ledger](INDEX.md)
 
-На экране редактирования появились четыре отдельных меню. Команды создания, открытия и сохранения собраны в **Файл**. Обмен данными разделён между **Импортом** и **Экспортом**. В **Виде** находятся шкала времени, библиотека штампов, консоль, оформление, сброс панелей и клавиатурная справка.
+Four separate menus appeared on the editing screen. Commands for creating, opening and saving are gathered in **File**. Data exchange is split between **Import** and **Export**. **View** holds the timeline, stamp library, console, appearance, panel reset and keyboard reference.
 
-[![Строка меню и открытый список команд проекта](../out/Menu.png)](../out/Voxelbox.html)
+[![Menu bar and the open list of project commands](../out/Menu.png)](../out/Voxelbox.html)
 
-[Экспорт](../out/Export.png) · [Светлая тема](../out/Appearance.png) · [Сочетания клавиш](../out/Shortcuts.png) · [Меню и компоненты](DESIGN-09.md)
+[Export](../out/Export.png) · [Light theme](../out/Appearance.png) · [Keyboard shortcuts](../out/Shortcuts.png) · [Menus and components](DESIGN-09.md)
 
-## Что изменилось в работе
+## What changed in the work
 
-- При включённом профиле MagicaVoxel **Esc** вне жеста сохраняет маску. **Ctrl/⌘ + D** снимает её. Пока маска активна, Delete удаляет только выделенное. Без маски Delete очищает активный слой. Выбор N начинается с цвета. Ctrl с перетаскиванием переносит выделение через край сетки.
-- Обычные копии VOX с одинаковой геометрией редактируются отдельно. Связанные экземпляры сохраняют одну редактируемую форму и общую дорожку ключей. Если в старом экспорте связи уже изменились, откройте исходный VOX заново.
-- В профиле MagicaVoxel масштабирование и повтор расширяют сетку в допустимых пределах. Повороты всей модели учитывают незанятые поля. При уменьшении сохраняются тонкие детали. Клавиша G опускает всю сборку с сохранением разницы высот.
-- В этом же профиле **Заполнить** и примитивы заменяют содержимое области, а наращивание и эрозия учитывают 26 соседей. У профиля Voxelbox остаются дополнение формы и 6 соседей. Профиль выбирают через **Вид → Сочетания клавиш → Профиль**. Он влияет на поведение этих инструментов.
-- Для рендера пересмотрены прохождение света через цветное стекло и начальное состояние теней при импорте VOX. Обычный вид на холсте продолжает использовать отдельный растровый рендер.
+- With the MagicaVoxel profile enabled, **Esc** outside a gesture keeps the mask. **Ctrl/⌘ + D** removes it. While a mask is active, Delete removes only the selection. Without a mask, Delete clears the active layer. N selection starts from color. Ctrl with dragging moves the selection across the grid edge.
+- Regular VOX copies with identical geometry are edited separately. Linked instances keep one editable shape and a shared key track. If links have already changed in an old export, open the source VOX again.
+- In the MagicaVoxel profile, scaling and repeat extend the grid within allowed limits. Rotations of the whole model take unoccupied margins into account. Thin details are preserved on reduction. The G key drops the whole assembly while keeping height differences.
+- In the same profile, **Fill** and primitives replace the contents of the area, and dilation and erosion take 26 neighbors into account. The Voxelbox profile keeps adding to the shape and 6 neighbors. The profile is chosen via **View → Keyboard shortcuts → Profile**. It affects the behavior of these tools.
+- For the render, the passage of light through colored glass and the initial shadow state on VOX import were revised. The regular canvas view still uses a separate raster renderer.
 
-## Как распределили работу
+## How the work was distributed
 
-| Участник | Работа и передача в QA |
+| Participant | Work and handoff to QA |
 |---|---|
-| Claude Code · Editor | [GAP-01, GAP-04](GAP-01.md) · удаление, маска, перенос с переходом через границу |
-| Claude Code · Core | [GAP-07, GAP-08](GAP-07.md) · заполнение, примитивы и фильтры |
-| Claude Code · Scene | [GAP-09, GAP-10](GAP-09.md) · опора сборки, выравнивание, вставка и булевы операции |
-| Codex · IO | [GAP-02, GAP-03](GAP-02.md) · независимые и связанные формы, анимация. Второй этап — [меню объектов и слоёв](DESIGN-11.md) |
-| Codex · Model | [GAP-05, GAP-06](GAP-05.md) · размер, центр, масштабирование и обрезка. Второй этап — [меню палитры](DESIGN-10.md) |
-| Codex · PrincipalDesigner | [DESIGN-07, DESIGN-08](DESIGN-07.md) · система компонентов, сетка, типографика, справка, адаптивность |
-| Координатор | [DESIGN-09](DESIGN-09.md) · Menubar и оформление. Команды цвета, [стекло](GAP-13.md), взаимодействие истории и масок, приёмка шести направлений и проверка выпуска |
+| Claude Code · Editor | [GAP-01, GAP-04](GAP-01.md) · deletion, mask, move with crossing the boundary |
+| Claude Code · Core | [GAP-07, GAP-08](GAP-07.md) · fill, primitives and filters |
+| Claude Code · Scene | [GAP-09, GAP-10](GAP-09.md) · assembly support, alignment, paste and boolean operations |
+| Codex · IO | [GAP-02, GAP-03](GAP-02.md) · independent and linked shapes, animation. Second stage — [object and layer menus](DESIGN-11.md) |
+| Codex · Model | [GAP-05, GAP-06](GAP-05.md) · size, center, scaling and cropping. Second stage — [palette menu](DESIGN-10.md) |
+| Codex · PrincipalDesigner | [DESIGN-07, DESIGN-08](DESIGN-07.md) · component system, grid, typography, help, adaptivity |
+| Coordinator | [DESIGN-09](DESIGN-09.md) · Menubar and appearance. Color commands, [glass](GAP-13.md), interaction of history and masks, acceptance of six directions and the release check |
 
-## Реальные результаты
+## Actual results
 
-[Исходная серия](REF-06.md) сравнивает локальные ячейки, индексы, палитру, размеры сетки, положение и ряд полей сцены. Историческая версия — `34731ab`. Контрольные входы и все результаты MagicaVoxel остались побайтно неизменными. Правая сторона нового сравнения получена браузерным вводом и выгрузкой файлов из изменённого Voxelbox.
+The [original series](REF-06.md) compares local cells, indices, palette, grid sizes, position and a number of scene fields. The historical version is `34731ab`. The control inputs and all MagicaVoxel results remained byte-for-byte unchanged. The right side of the new comparison was obtained by browser input and downloading files from the modified Voxelbox.
 
-| Серия | Раньше совпало | Сейчас совпало |
+| Series | Matched before | Matched now |
 |---|---:|---:|
-| Сетка 9 × 7 × 5 | 8 из 29 | 29 из 29 |
-| Сетка 8 × 8 × 8 | 8 из 29 | 29 из 29 |
-| Сборка | 6 из 14 | 14 из 14 |
-| Перекрывающиеся объекты | 2 из 7 | 7 из 7 |
-| Всего, включая четыре контроля без правок | **24 из 79** | **79 из 79** |
+| Grid 9 × 7 × 5 | 8 of 29 | 29 of 29 |
+| Grid 8 × 8 × 8 | 8 of 29 | 29 of 29 |
+| Assembly | 6 of 14 | 14 of 14 |
+| Overlapping objects | 2 of 7 | 7 of 7 |
+| Total, including four controls without edits | **24 of 79** | **79 of 79** |
 
-Те же 79 действий повторены с отключённой сетью в автономном HTML. Между серверной и автономной версиями Voxelbox совпали все байты всех 79 файлов.
+The same 79 actions were repeated with the network disabled in the standalone HTML. All bytes of all 79 files matched between the server and standalone versions of Voxelbox.
 
-В [просмотре](../out/Actions.html) есть ещё семь примеров на пользовательских жестах и передаче файлов. В пяти результат теперь совпадает. Для [Esc и Delete](../out/Actions.html#Esc) в обоих случаях осталось 357 из 441 ячейки. Для [обычных копий](../out/Actions.html#Copies) перекраска затронула только первый объект. У [анимированной ссылки](../out/Actions.html#Keys) правка на кадре 1 изменила оба экземпляра. Две дополнительные проверки подтвердили [выбор обеих областей одного цвета](../out/Actions.html#Region) и [перенос 24 ячеек через край](../out/Actions.html#Drag).
+The [viewer](../out/Actions.html) has seven more examples on user gestures and file transfer. In five the result now matches. For [Esc and Delete](../out/Actions.html#Esc), 357 of 441 cells remained in both cases. For [regular copies](../out/Actions.html#Copies), recoloring affected only the first object. For the [animated reference](../out/Actions.html#Keys), an edit on frame 1 changed both instances. Two additional checks confirmed [selecting both areas of one color](../out/Actions.html#Region) and [moving 24 cells across the edge](../out/Actions.html#Drag).
 
-**Рендер.** Девять пар PNG 960 × 800 находятся в пределах 5%. У трёх стёкол при 64 выборках ошибка снизилась с 8,39% до 2,51%, при 256 выборках с 8,09% до 1,67%. Самая большая разность по всей серии составила 4,03%.
+**Render.** Nine pairs of 960 × 800 PNGs are within 5%. For the three glass panes, at 64 samples the error dropped from 8.39% to 2.51%, at 256 samples from 8.09% to 1.67%. The largest difference across the whole series was 4.03%.
 
-## Оставшиеся различия
+## Remaining differences
 
-- [GAP-11. Запись ключа](../out/Actions.html#Record) остаётся в очереди. При редактировании на существующем ключе Voxelbox автоматически записывает изменение. В исходном редакторе для сохранения в ключ нужно ещё одно F5. Если его нажать, оба редактора сохраняют одноцветный кадр.
-- В [сравнении циклов](../out/Actions.html#Loop) сопоставлены разные жесты. J → «Цикл» оставляет оборачивание в пределах выделения. Для переноса через край всей модели используйте Ctrl и перетаскивание. Клавиши-стрелки по-прежнему могут сдвинуть выделение иначе.
-- [Выдавливание](EXTRUSION-QA.md) по умолчанию считает шаги от нуля. Поведение с дополнительным слоем включается в параметрах кисти.
-- Безопасные отказы при изменении габаритов и переносе общей опоры описаны [в ограничениях преобразований](GAP-05.md). При булевых операциях над анимированной моделью учитывается текущая форма. Пределы [проверки мира](GAP-09.md) и [общей матрицы](COVERAGE.md) сохраняются.
+- [GAP-11. Key recording](../out/Actions.html#Record) remains queued. When editing on an existing key, Voxelbox records the change automatically. The original editor needs one more F5 to save into the key. If you press it, both editors save a single-color frame.
+- In the [loop comparison](../out/Actions.html#Loop), different gestures are compared. J → "Loop" keeps the wrapping within the selection. To move across the edge of the whole model, use Ctrl and drag. The arrow keys can still shift the selection differently.
+- [Extrusion](EXTRUSION-QA.md) counts steps from zero by default. The behavior with an extra layer is enabled in the brush parameters.
+- Safe refusals when changing bounds and moving the shared support are described [in the transform limitations](GAP-05.md). In boolean operations on an animated model, the current shape is taken into account. The limits of the [world check](GAP-09.md) and the [overall matrix](COVERAGE.md) remain.
 
-Число совпавших пар не определяет процент паритета по всему редактору. Оба этапа проверки доступны вне сети. В шапке сравнения можно скачать архив выбранного этапа.
+The number of matched pairs does not determine the parity percentage for the whole editor. Both check stages are available offline. The comparison header lets you download the archive of the chosen stage.
 
-## Как повторить
+## How to repeat
 
 ```sh
 npm ci
@@ -67,6 +67,6 @@ npm run test:e2e
 node test/reference/paired-light.mjs measure out
 ```
 
-[Исходные данные](measurements.zip) · [Повторные измерения](verification.zip) · [Независимый разбор VOX](../test/reference/observed.mjs) · [Проверка повторного прогона](../test/reference/verify-iteration.mjs)
+[Source data](measurements.zip) · [Repeat measurements](verification.zip) · [Independent VOX analysis](../test/reference/observed.mjs) · [Repeat run check](../test/reference/verify-iteration.mjs)
 
-Для новой проверки браузерных команд на оригинальных входах следуйте [инструкции replay](REF-06.md). Чтобы вместо локального сервера проверить автономный HTML с отключённой сетью, задайте `VOXELBOX_REPLAY_OFFLINE=1`. Для последующей правки копии в MagicaVoxel нужны сами выходные файлы и [отдельная программа](NATIVE.md). В архиве повторного прогона собраны файлы, на которых эти изменения уже выполнены. Пересчёт метрик PNG требует FFmpeg и кадров из каталога out.
+For a new check of browser commands on the original inputs, follow the [replay instructions](REF-06.md). To check the standalone HTML with the network disabled instead of the local server, set `VOXELBOX_REPLAY_OFFLINE=1`. A follow-up edit of a copy in MagicaVoxel needs the output files themselves and a [separate program](NATIVE.md). The repeat run archive collects files on which these changes have already been made. Recalculating PNG metrics requires FFmpeg and frames from the out directory.

@@ -1,3 +1,4 @@
+import { names } from "../model/names.ts";
 import { extent } from "../editor/region.ts";
 import type { Selection } from "../editor/mask.ts";
 import type { VoxelWriter, Point, Bounds } from "../model/volume.ts";
@@ -60,7 +61,14 @@ export async function packScene<T extends Pick<SceneData, "models" | "patterns">
     const layers: TransferLayer[] = [];
     const counts = byModel?.get(id)?.counts;
     const sources = visible
-      ? [{ name: "Слой 1", locked: false, visible: true, volume: clip?.volume ?? doc.visibleVolume }]
+      ? [
+          {
+            name: names().layer + " 1",
+            locked: false,
+            visible: true,
+            volume: clip?.volume ?? doc.visibleVolume,
+          },
+        ]
       : doc.layers;
     for (const { volume, name, visible: shown, locked } of sources) {
       const previous = snapshots?.get(volume.storageIdentity);

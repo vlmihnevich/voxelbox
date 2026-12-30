@@ -1,22 +1,22 @@
-# RT-11 · Локальное шумоподавление Open Image Denoise
+# RT-11 · Local Open Image Denoise denoising
 
-## Как проверить
+## How to check
 
-Откройте рендер клавишей F2. На вкладке «Кадр» выберите «Полный рендер» или «Глина», установите 3 выборки. В «Эффектах» включите «Шумоподавление OIDN». После расчёта или на паузе дождитесь пометки OIDN возле состояния кадра. Сравните исходное изображение и результат кнопками «До», «После» и «Сравнить». Экспозиция, гамма вывода и свечение применяются к тому же накопленному кадру. При изменении гаммы входного профиля MagicaVoxel трассировка пересчитывает материалы.
+Open render with the F2 key. On the "Frame" tab choose "Full render" or "Clay" and set 3 samples. In "Effects" enable "OIDN denoising". After computation or on pause, wait for the OIDN mark next to the frame state. Compare the source image and the result with the "Before", "After" and "Compare" buttons. Exposure, output gamma and bloom are applied to the same accumulated frame. When the gamma of the MagicaVoxel input profile changes, the tracer recalculates the materials.
 
-PNG сохраняет исходный кадр в режиме «До». В остальных режимах он ждёт результат фильтрации и сохраняет весь обработанный кадр без разделителя. «Снять фото» и трассировка кадров анимации также используют выбранный алгоритм. При движении камеры и накоплении работает прежний быстрый фильтр с его настройками. Отдельные технические каналы игнорируют OIDN.
+PNG saves the source frame in "Before" mode. In the other modes it waits for the filtering result and saves the whole processed frame without the divider. "Take a photo" and animation frame tracing also use the selected algorithm. While the camera moves and during accumulation, the previous fast filter works with its own settings. Individual technical channels ignore OIDN.
 
-Снимите флажок для возврата к прежним настройкам без пересчёта освещения. F2 останавливает работу и освобождает модель. При возвращении в рендер сохраняется выбор текущего сеанса. Настройка OIDN не записывается в проект и историю правок. Если WebGPU или HDR в WebGL 2 недоступны, приложение выводит подсказку, снимает флажок и оставляет прежний кадр доступным для сохранения.
+Clear the checkbox to return to the previous settings without recalculating lighting. F2 stops the work and releases the model. When returning to render, the current session's choice is kept. The OIDN setting is not written to the project or the edit history. If WebGPU or HDR in WebGL 2 is unavailable, the application shows a hint, clears the checkbox and leaves the previous frame available for saving.
 
-## Данные и границы
+## Data and limits
 
-- [Progressive](../src/render/progressive.ts) запускает динамический импорт [oidn.ts](../src/render/oidn.ts) только по явному выбору. Файл [rt_hdr_alb_nrm.tza](../src/render/rt_hdr_alb_nrm.tza) хранится локально. SHA-256 равен `e586ef2ff48d7fbb7611986405220ed8fc5c13ca79bfc40be4dc742fbf959e1a`. У весов [лицензия Apache 2.0](../scripts/licenses/oidn-weights.txt). Используется пакет oidn-webgpu 0.7.1 с лицензией MIT. Кадры остаются на устройстве.
-- [PathGPU](../src/render/gpu.ts) хранит среднее RGBA32F в двух чередующихся буферах. Фильтр читает последний полностью готовый буфер, снимает умножение на альфу и передаёт в сеть линейную яркость до проявки. Дополнительный проход [шейдера](../src/render/shaders.ts) использует ту же камеру, затвор, геометрию и цвета. Альбедо и нормали усредняются максимум по четырём первичным лучам и передаются в RGBA8. Нормали переводятся из диапазона [−1, 1] в [0, 1].
-- Результат попадает в отдельную текстуру RGBA16F после обработки всех частей кадра. Альфа всегда берётся из исходного накопления. Разделитель сравнения рисуется только для просмотра. Следующая выборка освобождает результат и продолжает прежнее накопление.
-- Обработка идёт частями до 768 × 768 пикселей с запасом по 96 пикселей и общей шкалой HDR. В [фото](../src/render/photo.ts) рабочая часть имеет размер до 576 × 384. Сетка пуллинга выровнена по 16 пикселям. Это ограничивает размер временных массивов и сохраняет построчную запись PNG.
-- Контроллер отмены прерывает получение весов и вызов denoise. Начатая компиляция WebGPU может закончиться после отмены. Устаревшая задача не публикует изображение. Отказ во время съёмки прерывает экспорт, чтобы не смешивать разные алгоритмы в одном файле.
+- [Progressive](../src/render/progressive.ts) starts the dynamic import of [oidn.ts](../src/render/oidn.ts) only on explicit choice. The file [rt_hdr_alb_nrm.tza](../src/render/rt_hdr_alb_nrm.tza) is stored locally. Its SHA-256 is `e586ef2ff48d7fbb7611986405220ed8fc5c13ca79bfc40be4dc742fbf959e1a`. The weights have an [Apache 2.0 license](../scripts/licenses/oidn-weights.txt). The oidn-webgpu 0.7.1 package with an MIT license is used. Frames stay on the device.
+- [PathGPU](../src/render/gpu.ts) stores the RGBA32F average in two alternating buffers. The filter reads the last fully ready buffer, removes the alpha premultiplication and passes linear brightness before developing to the network. An additional [shader](../src/render/shaders.ts) pass uses the same camera, shutter, geometry and colors. Albedo and normals are averaged over at most four primary rays and passed in RGBA8. Normals are mapped from the range [−1, 1] to [0, 1].
+- The result goes into a separate RGBA16F texture after all parts of the frame are processed. Alpha is always taken from the source accumulation. The comparison divider is drawn for viewing only. The next sample releases the result and continues the previous accumulation.
+- Processing runs in parts of up to 768 × 768 pixels with a 96-pixel margin and a common HDR scale. In [photo](../src/render/photo.ts) the working part is up to 576 × 384. The pooling grid is aligned to 16 pixels. This limits the size of temporary arrays and keeps row-by-row PNG writing.
+- The abort controller interrupts fetching the weights and the denoise call. A started WebGPU compilation may finish after cancellation. A stale task does not publish an image. A failure during shooting aborts the export so that different algorithms are not mixed in one file.
 
-## Воспроизведение
+## Reproduction
 
 ```sh
 node --test test/oidn-metal.mjs
@@ -24,19 +24,19 @@ node --test --test-concurrency=1 test/browser/oidn.test.js test/browser/render*.
 node --test test/render*.test.js test/editor-architecture.test.js test/sequence.test.js
 ```
 
-[Аппаратная проверка](../test/oidn-metal.mjs) запускает Chromium через Playwright с hardware=true. Она требует аппаратных WebGPU и WebGL 2 и запускается отдельно. [Проверка отсутствия WebGPU](../test/browser/oidn.test.js) входит в общий набор и дополнительно проверяет отложенную загрузку, доступность PNG и историю отмены.
+The [hardware check](../test/oidn-metal.mjs) launches Chromium via Playwright with hardware=true. It requires hardware WebGPU and WebGL 2 and is run separately. The [missing WebGPU check](../test/browser/oidn.test.js) is part of the common suite and additionally checks lazy loading, PNG availability and undo history.
 
-### Измерения на Apple M5 Pro, Chromium, ANGLE Metal
+### Measurements on Apple M5 Pro, Chromium, ANGLE Metal
 
-На сцене с тремя цветными ступенями, мягкими тенями и непрямым освещением размер кадра составляет 196 × 137. Эталон продолжает накопление с тех же 3 до 256 выборок на пиксель. RMSE измерена по всем каналам RGB после проявки в шкале 0–255. Меньшее значение означает меньшее отклонение от эталона.
+On a scene with three colored steps, soft shadows and indirect lighting the frame size is 196 × 137. The reference continues accumulation from the same 3 up to 256 samples per pixel. RMSE is measured over all RGB channels after developing on a 0–255 scale. A lower value means a smaller deviation from the reference.
 
-| Кадр | RMSE |
+| Frame | RMSE |
 |---|---:|
-| 3 выборки без фильтра | 11,9008 |
-| 3 выборки с OIDN | 3,6412 |
+| 3 samples without filter | 11.9008 |
+| 3 samples with OIDN | 3.6412 |
 
-На этой сцене ошибка уменьшилась на 69,4 %. Положение «До» вернуло исходные значения RGB без отличий. Прозрачный вариант сохранил всю альфу, включая 157 пикселей с частичным покрытием. Изменение экспозиции обработанного изображения сохранило доступ к HDR.
+On this scene the error dropped by 69.4%. The "Before" position returned the original RGB values with no differences. The transparent variant preserved all of the alpha, including 157 pixels with partial coverage. Changing the exposure of the processed image kept access to HDR.
 
-В интерфейсе проверен кадр 811 × 403. Сохранённые PNG в режимах «После» и «Сравнить» совпали. Первый из двух PNG в ZIP совпал с одиночным PNG. У фото из нескольких фрагментов среднее абсолютное отличие каналов RGBA от PNG составило 0,019 из 255, максимальное 3. Результат фильтрации на частях с различными размерами может немного отличаться из-за округления на GPU.
+In the interface an 811 × 403 frame was checked. The PNGs saved in "After" and "Compare" modes matched. The first of the two PNGs in the ZIP matched the single PNG. For a photo made of several fragments, the mean absolute difference of the RGBA channels from the PNG was 0.019 out of 255, maximum 3. The result of filtering on parts of different sizes may differ slightly because of GPU rounding.
 
-Дополнительный прогон проверил отмену получения весов по F2, запуск после возврата, паузу и продолжение накопления, исключение канала нормалей и режим «Глина» на Marching Cubes. В отдельном контексте Chromium с отключённой сетью открыт локальный файл `out/Voxelbox.html`. Сцена «Маяк» дошла до «Готово · OIDN» при 164 × 109 и трёх выборках. Получен файл «Маяк.png». Запросов HTTP или HTTPS и необработанных исключений страницы не было.
+An additional run checked cancelling the weight fetch with F2, launching after returning, pause and continuation of accumulation, exclusion of the normals channel and "Clay" mode on Marching Cubes. In a separate Chromium context with the network disabled, the local file `out/Voxelbox.html` was opened. The "Lighthouse" scene reached "Done · OIDN" at 164 × 109 and three samples. The file "Lighthouse.png" was received. There were no HTTP or HTTPS requests and no unhandled page exceptions.

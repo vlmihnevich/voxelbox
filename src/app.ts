@@ -1,3 +1,4 @@
+import { withSourceNames } from "./model/names.ts";
 import { locale } from "./ui/i18n/locale.ts";
 import type { EditorAction } from "./ui/manual/request.ts";
 import type { Tour } from "./ui/coach/commands.ts";
@@ -72,7 +73,7 @@ function createViewport() {
   }
 }
 const viewport = createViewport();
-let project = new Project(beacon(), "Маяк"),
+let project = withSourceNames(() => new Project(beacon(), "Маяк")),
   session = project.session;
 let mode: Mode = "model",
   originMode: EditMode = "model",

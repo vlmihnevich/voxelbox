@@ -1,71 +1,71 @@
-# Независимая приёмка Voxelbox
+# Independent acceptance of Voxelbox
 
-> Это снимок на момент проверки. Для текущего состояния откройте [матрицу сценариев](COVERAGE.md), [итоговую приёмку](QA.md) и [сверку в MagicaVoxel](NATIVE.md).
+> This is a snapshot as of the time of the check. For the current state, open the [scenario matrix](COVERAGE.md), the [final acceptance](QA.md) and the [MagicaVoxel comparison](NATIVE.md).
 
-[Журнал QA-03](INDEX.md) · [Критерии](COVERAGE.md) · [Обмен VOX](VOX.md) · [Рендер](RENDER.md)
+[QA-03 ledger](INDEX.md) · [Criteria](COVERAGE.md) · [VOX exchange](VOX.md) · [Render](RENDER.md)
 
-**Вывод на момент проверки 28 декабря 2026 года.** В Chromium прошли сквозные сценарии моделирования, слоёв, сцены, восстановления, анимации и трассировки. Семь функциональных дефектов из первоначального прогона закрыты повторными проверками. Полный паритет с MagicaVoxel 0.99.7.2 остаётся открытым. Ниже указано, где нужна дополнительная проверка.
+**Conclusion as of the check on December 28, 2026.** End-to-end scenarios of modeling, layers, scene, recovery, animation and path tracing passed in Chromium. Seven functional defects from the initial run were closed by repeat checks. Full parity with MagicaVoxel 0.99.7.2 remains open. Where an additional check is needed is stated below.
 
-## Что и как проверялось
+## What was checked and how
 
-Тесты запускались на macOS arm64, Node.js 26.3.1 и локальном Chromium через [Playwright](../test/browser/launch.js) с WebGL 2 и SwiftShader. Для сравнения использовались 19 текстовых описаний панелей из `config/ui`, раскладка `config/hotkey.txt` и 15 файлов из `vox` в [дистрибутиве MagicaVoxel 0.99.7.2](https://ephtracy.github.io/). Подсказки дают перечень действий и модификаторов. Среди 528 полей hint встретились 449 разных строк, включая подписи и повторы для разных режимов. Выводить процент покрытия по их числу нельзя.
+The tests were run on macOS arm64, Node.js 26.3.1 and local Chromium via [Playwright](../test/browser/launch.js) with WebGL 2 and SwiftShader. For comparison, 19 text descriptions of panels from `config/ui`, the `config/hotkey.txt` layout and 15 files from `vox` in the [MagicaVoxel 0.99.7.2 distribution](https://ephtracy.github.io/) were used. The hints give a list of actions and modifiers. Among the 528 hint fields there were 449 distinct strings, including labels and repeats for different modes. A coverage percentage cannot be derived from their number.
 
-Оригинальное приложение Win64 в этой проверке не запускалось. Художественные материалы и ресурсы поставки в проект не включены. Для повторения последнего прогона укажите путь к распакованной папке с каталогом `vox`.
+The original Win64 application was not launched in this check. The art materials and resources of the distribution are not included in the project. To repeat the latest run, specify the path to the unpacked folder with the `vox` directory.
 
-| Проверка | Команда | Результат контрольного прогона |
+| Check | Command | Result of the control run |
 |---|---|---|
-| Модули редактора и обмена | `npm test` | 104 из 104, запись № 260 |
-| Действия в Chromium | `npm run test:e2e` | 35 из 35 за 129 с, запись № 260 |
-| Приёмочные проверки QA в Node | `node --test test/qa-scene.test.js test/qa-lasso.test.js` | Группировка, разгруппировка, сложный контур в двух проекциях |
-| Приёмочные проверки QA в браузере | `node --test --test-concurrency=1 test/browser/qa*.test.js` | Перенос, замки, история, сохранение, палитра, пол и границы сцены |
-| Все примеры поставки | `VOXELBOX_REFERENCE_09972=/путь/к/папке node --test test/qa-reference.test.js` | 15 файлов, 44 модели, 648 267 занятых ячеек |
+| Editor and exchange modules | `npm test` | 104 of 104, entry #260 |
+| Actions in Chromium | `npm run test:e2e` | 35 of 35 in 129 s, entry #260 |
+| QA acceptance checks in Node | `node --test test/qa-scene.test.js test/qa-lasso.test.js` | Grouping, ungrouping, a complex contour in two projections |
+| QA acceptance checks in the browser | `node --test --test-concurrency=1 test/browser/qa*.test.js` | Move, locks, history, saving, palette, floor and scene bounds |
+| All distribution examples | `VOXELBOX_REFERENCE_09972=/path/to/folder node --test test/qa-reference.test.js` | 15 files, 44 models, 648,267 occupied cells |
 
-В [проверке примеров](../test/qa-reference.test.js) сравнивается результат чтения VOX с результатом записи и повторного чтения внутреннего проекта. Проверяются размеры, координаты и индексы всех ячеек, палитра, слои, полная структура узлов и ключей, шкала времени, заметки, камеры и уже преобразованные параметры рендера и материалов. На этапе чтения VOX окружающий свет и оптика преобразуются приближённо. Независимая проверка геометрии другим ридером описана в [VOX.md](VOX.md).
+The [example check](../test/qa-reference.test.js) compares the result of reading VOX with the result of writing and re-reading the internal project. It checks sizes, coordinates and indices of all cells, palette, layers, the full structure of nodes and keys, timeline, notes, cameras and the already converted render and material parameters. At the VOX reading stage, ambient light and optics are converted approximately. An independent geometry check with another reader is described in [VOX.md](VOX.md).
 
-## Регрессии, найденные до исправлений
+## Regressions found before the fixes
 
-P1 означает нарушение целостности работы или блокировку обычного жеста. P2 означает неверное отображение, сообщение или действие с доступным обходом. Каждая строка прошла повторный тест на общей сборке.
+P1 means broken integrity of the work or a blocked ordinary gesture. P2 means incorrect display, message or action with an available workaround. Each row passed a repeat test on the common build.
 
-| Приоритет | Воспроизведение | Что проверяет тест после исправления |
+| Priority | Reproduction | What the test checks after the fix |
 |---|---|---|
-| P1 | Поставить воксель, потянуть с Ctrl, нажать Esc до отпускания мыши, продолжить движение. Дважды возникало обращение к уже отменённому фрагменту. | [Жесты](../test/browser/qa-gestures.test.js) · следующий мазок действует, две отмены возвращают пустой сохранённый документ. |
-| P1 | В мире заблокировать и разблокировать объект, открыть модель, отменить разблокировку. Ранее следующий мазок проходил сквозь замок. | [Жесты](../test/browser/qa-gestures.test.js) · число ячеек остаётся нулевым, повтор доступен. |
-| P2 | В неизменённой сцене вызвать «Показать все» и сортировку одного слоя. Появлялся признак изменений. | [Жесты](../test/browser/qa-gestures.test.js) · история пуста. |
-| P1 | Два объекта при X=0 и X=10. Первый движется от 0 до 2 за четыре кадра. После группировки округление сдвигало кадры 1 и 3. | [Сцена](../test/qa-scene.test.js) · до и после группировки координаты равны 0, 0, 1, 1, 2. |
-| P1 | Разгруппировать объект с местным циклом родителя 0, 0, 5. Раньше движение замирало после третьего кадра. | [Сцена](../test/qa-scene.test.js) · цикл и отмена сохраняют все проверенные позиции. |
-| P2 | Снять сцену с сеткой на полу, затем поднять объект и камеру на восемь ячеек. PNG совпадали, пол следовал за объектом. | [Мир](../test/browser/qa-world.test.js) · проекция сетки меняется, F2 возвращает в мир. [Проверка теней](../test/browser/render.test.js) измеряет отрыв тени. |
-| P2 | Открыть рендер сцены с объектами на X=0 и X=70 000. Возникала необработанная ошибка построения общего объёма. | [Мир](../test/browser/qa-world.test.js) · пользователь видит сообщение об ограничении, возврат в мир сохраняет 32 вокселя и чистый документ. |
+| P1 | Place a voxel, drag with Ctrl, press Esc before releasing the mouse, keep moving. Twice there was an access to an already cancelled fragment. | [Gestures](../test/browser/qa-gestures.test.js) · the next stroke works, two undos return an empty saved document. |
+| P1 | In the world, lock and unlock an object, open the model, undo the unlock. Previously the next stroke went through the lock. | [Gestures](../test/browser/qa-gestures.test.js) · the cell count stays zero, redo is available. |
+| P2 | In an unchanged scene, call "Show all" and sorting of a single layer. A sign of changes appeared. | [Gestures](../test/browser/qa-gestures.test.js) · the history is empty. |
+| P1 | Two objects at X=0 and X=10. The first moves from 0 to 2 over four frames. After grouping, rounding shifted frames 1 and 3. | [Scene](../test/qa-scene.test.js) · before and after grouping the coordinates are 0, 0, 1, 1, 2. |
+| P1 | Ungroup an object with a local parent loop 0, 0, 5. Previously the motion froze after the third frame. | [Scene](../test/qa-scene.test.js) · the loop and undo keep all checked positions. |
+| P2 | Capture a scene with the floor grid, then raise the object and the camera by eight cells. The PNGs matched, the floor followed the object. | [World](../test/browser/qa-world.test.js) · the grid projection changes, F2 returns to the world. The [shadow check](../test/browser/render.test.js) measures the shadow detachment. |
+| P2 | Open the render of a scene with objects at X=0 and X=70,000. An unhandled error arose while building the combined volume. | [World](../test/browser/qa-world.test.js) · the user sees a message about the limit, returning to the world keeps 32 voxels and a clean document. |
 
-## Целостность и обратимость
+## Integrity and reversibility
 
-- [Проект](../test/browser/qa-project.test.js). Во время отложенного закрытия файлового потока добавляется слой. Сохранённый снимок содержит два слоя, открытая работа — три. Отмена возвращает признак сохранённого состояния, повтор снова помечает документ изменённым. После завершения транзакции IndexedDB и перезагрузки восстанавливаются три слоя, выбранный слой и цвет, обе крайние координаты, флаг блокировки, видимость и материал. Поток записи в этом тесте имитируется. Реальное чтение восстановленного проекта проверяется по скачанному файлу.
-- [Палитра](../test/browser/qa-project.test.js). В модель 256 × 1 × 1 записаны два одинаковых RGB с индексами 1 и 255. Только 255 излучает свет. Перетаскивание с Ctrl переставляет индексы и материал на всех слоях, включая скрытый и заблокированный. Содержимое файлов проверяется после перестановки, отмены и повтора.
-- [Редактирование](../test/browser/editing.test.js) и [рабочая область](../test/browser/workspace.test.js). Мазок, рамка сквозь глубину, вычитание, лассо, перенос между слоями, групповая перекраска и защита от выхода за границы. Проверяется фактическое число и положение вокселей. На снимках 1280 × 720 и 390 × 844 доступны выбор цвета, слои и рабочий вид. В списке слоёв на этих высотах требуется прокрутка. В узкой панели длинные имена сокращаются, полное имя доступно в поле редактирования.
-- [Рендер](../test/browser/render.test.js). В модель и мир модуль трассировки при старте не загружается. Проверены накопление, пауза, повторный старт, уход в рабочий режим, сохранение PNG с прозрачностью, изменение освещения от материалов, сравнение исходного и обработанного снимков, шесть вариантов формы и вывод по фрагментам.
+- [Project](../test/browser/qa-project.test.js). While the closing of the file stream is delayed, a layer is added. The saved snapshot contains two layers, the open work three. Undo returns the saved-state indicator, redo marks the document as changed again. After the IndexedDB transaction completes and a reload, three layers, the selected layer and color, both extreme coordinates, the lock flag, visibility and material are restored. The write stream is simulated in this test. Actual reading of the restored project is checked against the downloaded file.
+- [Palette](../test/browser/qa-project.test.js). Two identical RGB values with indices 1 and 255 are written into a 256 × 1 × 1 model. Only 255 emits light. Ctrl-dragging swaps indices and material on all layers, including hidden and locked ones. File contents are checked after the swap, undo and redo.
+- [Editing](../test/browser/editing.test.js) and [workspace](../test/browser/workspace.test.js). Stroke, box through depth, subtraction, lasso, move between layers, group recolor and protection against going out of bounds. The actual number and position of voxels is checked. On 1280 × 720 and 390 × 844 snapshots, color selection, layers and the working view are accessible. The layer list requires scrolling at these heights. In a narrow panel long names are truncated, the full name is available in the edit field.
+- [Render](../test/browser/render.test.js). The path-tracing module is not loaded into the model and world at startup. Checked: accumulation, pause, restart, leaving to working mode, saving a PNG with transparency, lighting changes from materials, comparison of the original and processed snapshots, six shape variants and tiled output.
 
-## Скорость выделения и кисти
+## Selection and brush speed
 
-Контрольные однократные измерения в Node включают только расчёт маски или обход записей. Построение меша, работа DOM, частота экрана и задержка ввода в них не входят. Для замеров отрисовки и памяти см. PERF-01 в [журнале](INDEX.md).
+The single-run control measurements in Node include only mask computation or traversal of writes. Mesh building, DOM work, screen refresh rate and input latency are not included. For draw and memory measurements, see PERF-01 in the [ledger](INDEX.md).
 
-| Сценарий | До | После | Контроль |
+| Scenario | Before | After | Control |
 |---|---:|---:|---|
-| Лассо 64³ | 1041 мс | 9 мс | 206 592 ячейки |
-| Лассо 96³ | 3625 мс | 25 мс | 694 272 ячейки |
-| Рамка 96³ | 20 мс | 20 мс | 884 736 ячеек |
-| Зеркальная линия диаметром 64 | 79 мс | 14 мс | Число вызовов записи сократилось с 8 650 752 до 618 552 |
+| Lasso 64³ | 1041 ms | 9 ms | 206,592 cells |
+| Lasso 96³ | 3625 ms | 25 ms | 694,272 cells |
+| Box 96³ | 20 ms | 20 ms | 884,736 cells |
+| Mirrored line of diameter 64 | 79 ms | 14 ms | The number of write calls dropped from 8,650,752 to 618,552 |
 
-Для лассо заполненный куб целиком проецируется сверху в квадрат 800 × 800. Контур состоит из 192 равноудалённых по углу вершин окружности радиуса 400 с центром (400, 400). [Независимый тест](../test/qa-lasso.test.js) проверяет также самопересечения, повторные вершины, дробные координаты и выходы за окно. Для линии использованы сетка 256³, точки (32, 128, 0) и (39, 128, 0), кубическая кисть радиуса 31 с чётным диаметром и тремя зеркалами.
+For the lasso, a filled cube is projected entirely from above into an 800 × 800 square. The contour consists of 192 vertices, equally spaced by angle, of a circle of radius 400 centered at (400, 400). An [independent test](../test/qa-lasso.test.js) also checks self-intersections, repeated vertices, fractional coordinates and going outside the window. For the line, a 256³ grid, points (32, 128, 0) and (39, 128, 0), a cubic brush of radius 31 with an even diameter and three mirrors were used.
 
-## Что ещё отделяет от полного паритета
+## What still separates it from full parity
 
-Список фиксирует границы проведённой проверки. Ведущему разработчику переданы отдельные задачи для последующих изменений. После контрольного прогона разработчик сообщил о переводе слотов камер в мировые координаты и сохранении отдельных ракурсов для модели и мира. Следующая приёмка должна проверить оба перехода, сохранение проекта и экспорт rCAM из смещённой и повёрнутой модели.
+The list records the boundaries of the check performed. Separate tasks for later changes were handed to the lead developer. After the control run, the developer reported moving camera slots to world coordinates and keeping separate camera angles for model and world. The next acceptance should check both transitions, project saving and rCAM export from a shifted and rotated model.
 
-| Область референса | Подтверждено | Условия дополнительной приёмки |
+| Reference area | Confirmed | Conditions for additional acceptance |
 |---|---|---|
-| Модель, `m_brush.ui` и `m_edit.ui` | Непрерывный мазок, контур, выделение области, зеркала, маски, трансформации и штамп. | Сопоставить масштаб, повтор и поворот мышью с временным предпросмотром, двусторонним режимом Shift, ограничением угла, Enter и Esc. MODEL-01. |
-| Сцена, `o_edit.ui` и `o_layer.ui` | Иерархия, ссылки, независимые копии, замки, осевые переносы и булевы операции. | Проверить выбор операндов вычитания, изменение шага повторения по трём осям, шаблоны и вставку в активную группу. Проверить систему координат камер при переходах между миром и моделью. |
-| Клавиатура, `hotkey.txt` | Профили, поиск, конфликт назначений, сохранение и сброс, основные команды моделирования. | Сверить X и K с левой кнопкой, Ctrl+6, Ctrl+Shift+P, выбор слота цифровой клавиатурой, Ctrl+H, Ctrl+Shift+T и M/N/P в мире. В браузере часть сочетаний может перехватываться системой. UX-04. |
-| Файлы, `top.ui` и `file.ui` | Импорт, повторное открытие, отказ при замене, отмена записи и восстановление IndexedDB. | Проверить отдельное управление списком проектов и корзиной, импорт и экспорт компонентов, восстановление только моделей и цветов из повреждённой сцены. LIB-01 и IO-05. |
-| Обмен и шейдеры | Геометрия и палитра примеров, чтение серий и спрайтов, экспорт сцены и кадров. | Проверить повторное открытие в самом MagicaVoxel, внешние настройки и аргументы шейдеров, численное совпадение результата. См. [форматы](EXCHANGE.md) и [команды](COMMANDS.md). |
-| Шесть панелей рендера `r_*.ui` | Изменение изображения от материалов, освещения, оптики, выборок и постобработки. | Сравнить одинаковые сцены в двух приложениях при фиксированных камерах. Остаются приближения рассеяния, шумоподавления, выбора материалов по силуэту, пределов памяти и разрешения. См. [ограничения](RENDER.md). |
-| Отклик | Ускорены два узких участка. Стабильность собственных контрольных масок подтверждена. | Измерить задержку указателя до показа на одинаковом оборудовании и сравнить с внешним приложением. Для планшета, сенсорного ввода и других браузеров отдельный прогон не проводился. |
+| Model, `m_brush.ui` and `m_edit.ui` | Continuous stroke, contour, region selection, mirrors, masks, transformations and stamp. | Compare scale, repeat and rotation by mouse with a temporary preview, two-sided Shift mode, angle constraint, Enter and Esc. MODEL-01. |
+| Scene, `o_edit.ui` and `o_layer.ui` | Hierarchy, references, independent copies, locks, axis moves and boolean operations. | Check choosing subtraction operands, changing the repeat step along three axes, patterns and insertion into the active group. Check the camera coordinate system when switching between world and model. |
+| Keyboard, `hotkey.txt` | Profiles, search, binding conflicts, saving and reset, main modeling commands. | Compare X and K with the left button, Ctrl+6, Ctrl+Shift+P, slot selection with the numeric keypad, Ctrl+H, Ctrl+Shift+T and M/N/P in the world. In the browser some shortcuts may be intercepted by the system. UX-04. |
+| Files, `top.ui` and `file.ui` | Import, reopening, refusal on replacement, cancelled write and IndexedDB recovery. | Check separate management of the project list and trash, import and export of components, recovery of only models and colors from a damaged scene. LIB-01 and IO-05. |
+| Exchange and shaders | Geometry and palette of the examples, reading of series and sprites, export of scene and frames. | Check reopening in MagicaVoxel itself, external settings and shader arguments, numeric match of the result. See [formats](EXCHANGE.md) and [commands](COMMANDS.md). |
+| Six `r_*.ui` render panels | Image changes from materials, lighting, optics, samples and post-processing. | Compare identical scenes in both applications with fixed cameras. Approximations remain in scattering, denoising, material picking at silhouettes, memory and resolution limits. See [limitations](RENDER.md). |
+| Responsiveness | Two bottlenecks were sped up. Stability of our own control masks is confirmed. | Measure pointer-to-display latency on the same hardware and compare with the external application. No separate run was done for a tablet, touch input and other browsers. |

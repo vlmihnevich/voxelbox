@@ -1,3 +1,4 @@
+import { names as newNames } from "../model/names.ts";
 import type { Reader, Writer } from "./vox-binary.ts";
 import type { VoxDictionary } from "../model/materials.ts";
 import type { VoxelDocument } from "../model/document.ts";
@@ -129,7 +130,7 @@ export function readNode(graph: VoxGraph, type: VoxNode["type"], reader: Reader)
 export function layerFields(id: number, attrs: VoxDictionary) {
   const layer: SceneLayer = {
     id,
-    name: attrs._name || "Слой " + (id + 1),
+    name: attrs._name || newNames().layer + " " + (id + 1),
     visible: attrs._hidden !== "1",
     locked: attrs._locked === "1",
   };
@@ -160,7 +161,7 @@ export function sceneNodes(
   if (!layers.size) layers.set(0, layerFields(0, {}));
   const fallback = layers.keys().next().value ?? 0;
   if (!graph.size) {
-    const node = objectNode("n1", names[0], fallback, "Модель 1", [
+    const node = objectNode("n1", names[0], fallback, newNames().model + " 1", [
       0,
       0,
       lookup(models, names[0]).size[2] >> 1,
@@ -266,7 +267,9 @@ export function sceneNodes(
       const seq = nodes.length + 1;
       const name =
         namesByTransform.get(tr.id) ??
-        (attrs._name || child.attrs._name || (group ? "Группа " : "Объект ") + seq);
+        (attrs._name ||
+          child.attrs._name ||
+          (group ? newNames().group : newNames().object) + " " + seq);
       namesByTransform.set(tr.id, name);
       const node = objectNode(
         "n" + seq,

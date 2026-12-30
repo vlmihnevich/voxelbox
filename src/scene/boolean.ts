@@ -1,3 +1,4 @@
+import { names, shownName } from "../model/names.ts";
 import type { Project } from "./project.ts";
 export type BooleanOperation = "union" | "intersect" | "subtract" | "replace" | "xor";
 type Options = {
@@ -176,7 +177,7 @@ export function combineObjects(project: Project, op: BooleanOperation, options: 
     id,
     model,
     base.node.layer,
-    (base.node.name + " · результат").slice(0, 2048),
+    (shownName(base.node) + names().result).slice(0, 2048),
     add(box.min, pivot(size)),
     parent?.node.id ?? null,
   );

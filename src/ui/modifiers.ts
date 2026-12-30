@@ -35,7 +35,7 @@ function operation() {
 }
 
 const examples = {
-  wave: `// arg : { name='Волны' var='waves' range='1 12' value='3' }
+  wave: `// arg : { name='Waves' var='waves' range='1 12' value='3' }
 float map(vec3 v) {
   vec3 uv = v / iVolumeSize;
   float h = 0.44 + 0.13 * sin(uv.x * waves * 6.283)
@@ -114,7 +114,7 @@ const template = `
   <details>
     <summary>Параметры GLSL ES 3.00</summary>
     <p class="hint"><code>float map(vec3 v)</code> получает центр ячейки и возвращает индекс 0–255. Ноль очищает ячейку. <code>voxel(v)</code> читает значение до прохода.</p>
-    <p class="hint">Доступны <code>iVolumeSize</code>, <code>iColorIndex</code>, <code>iMirror</code>, <code>iIter</code>, <code>iRand</code>, <code>iFrame</code>, <code>iNumFrames</code> и <code>iArgs[0…15]</code>. <code>i_axis</code> передаёт оси кисти, <code>i_origin</code> хранит начало области «На сцене». Палитра читается через <code>palette(k)</code> и <code>color_sel(k)</code>.</p>
+    <p class="hint">Доступны <code>iVolumeSize</code>, <code>iColorIndex</code>, <code>iMirror</code>, <code>iIter</code>, <code>iRand</code>, <code>iFrame</code>, <code>iNumFrames</code>, <code>iArgs[0…15]</code>. <code>i_axis</code> передаёт оси кисти, <code>i_origin</code> хранит начало области «На сцене». Палитра читается через <code>palette(k)</code>, <code>color_sel(k)</code>.</p>
   </details>
   <p class="hint" role="status" id="fx-log"></p>
   <div class="row">

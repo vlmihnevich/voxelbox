@@ -1,73 +1,73 @@
-# Рабочее пространство Voxelbox
+# Voxelbox workspace
 
-Цель — моделировать и красить воксели, сохраняя в поле зрения сам объект, активный инструмент и цвет. Эталон поведения — сценарии моделирования MagicaVoxel 0.99.7.2 и [критерии редактора](../specs/01-editor-mvp.md). Это собственный интерфейс Voxelbox. [Журнал передач](INDEX.md) ведётся через scripts/flow.mjs.
+The goal is to model and paint voxels while keeping the object itself, the active tool and the color in view. The behavior benchmark is the modeling scenarios of MagicaVoxel 0.99.7.2 and the [editor criteria](../specs/01-editor-mvp.md). This is Voxelbox's own interface. The [handoff ledger](INDEX.md) is maintained via scripts/flow.mjs.
 
-## Договорённости
+## Agreements
 
-- Вверху находятся файл, признак несохранённых изменений, переключатели «Модель», «Мир», «Рендер» и история. Центр принадлежит сцене. Интерфейс остаётся доступным при рисовании без перехода на отдельную страницу.
-- На рабочем столе слева полоса действий. Выберите инструмент, затем форму и параметры справа. У мира и рендера своя панель на том же месте. Ширина холста сохраняется при переключении вкладок.
-- Справа под параметрами видны быстрые цвета и стек модели. Полная палитра 1–255 открывается через вкладку «Палитра» или подпись «Цвет». В активном слое текст ярче. Shift и Ctrl/⌘ расширяют группу слоёв. Видимость и блокировка независимы. Верхний видимый занятый слой перекрывает нижние.
-- Мятное выделение указывает активное действие. Рамка мира выделена янтарным. Оси X, Y, Z обозначены буквой и цветом. [Первая перестройка](DESIGN.md), [нынешняя композиция](DESIGN-02.md) и [замеры высот](DESIGN-04.md) показывают, как менялся интерфейс.
-- Навигация использует один прямоугольник сцены. Поверх растрового canvas укладывается второй canvas с результатом трассировки. Он никогда не принимает события указателя. Возврат в модель скрывает его целиком.
-- На узком экране одна панель с переключением контекста, палитры и слоёв. Смена вкладки не двигает сцену. Текстовые имена и подсказки доступны также у кнопок с одной пиктограммой.
+- At the top are the file, the unsaved changes indicator, the "Model", "World", "Render" switches and history. The center belongs to the scene. The interface stays accessible while drawing without going to a separate page.
+- On desktop there is an action strip on the left. Choose a tool, then shape and parameters on the right. World and render have their own panel in the same place. The canvas width is preserved when switching tabs.
+- On the right, under the parameters, quick colors and the model stack are visible. The full 1–255 palette opens through the "Palette" tab or the "Color" label. In the active layer the text is brighter. Shift and Ctrl/⌘ extend the layer group. Visibility and locking are independent. The topmost visible occupied layer covers the lower ones.
+- A mint selection indicates the active action. The world box is highlighted in amber. The X, Y, Z axes are marked by letter and color. The [first redesign](DESIGN.md), the [current composition](DESIGN-02.md) and the [height measurements](DESIGN-04.md) show how the interface changed.
+- Navigation uses a single scene rectangle. A second canvas with the path tracing result is laid over the raster canvas. It never receives pointer events. Returning to the model hides it entirely.
+- On a narrow screen there is one panel with switching between context, palette and layers. Changing the tab does not move the scene. Text names and tooltips are also available on buttons with only an icon.
 
-## Проверяемые сценарии
+## Verifiable scenarios
 
-| Сценарий | Ожидаемый результат |
+| Scenario | Expected result |
 |---|---|
-| Штрих и форма | V и B меняют форму. E и P меняют действие. Видно выбранную пару, видны только применимые параметры. |
-| Точная палитра | Выбрать индекс 255 и отредактировать цвет. Повторно выбрать тот же RGB у другого индекса. Пипетка и изменение цвета учитывают индекс. |
-| Защита | Заблокировать слой и попытаться изменить воксели. Содержимое сохраняется. Видимость и чтение остаются доступны. |
-| Работа со стеком | Создать слой, назвать его, переместить, скрыть, вернуть, дублировать, объединить, отменить. Выбрать группу с Shift или Ctrl/⌘. |
-| Область | Выделить объём, поправить границы по Z, вычесть часть из него. После перехода к маске коррекция прямоугольной рамки недоступна. |
-| Размещение | Скопировать в другой слой, ввести координату вне модели, проверить запрет подтверждения. Вернуть внутрь, повернуть и подтвердить. Отменить одной командой. |
-| Портативность | Проверить ноутбук, телефон и широкий дисплей. Переключить панели на телефоне, изменить слой и цвет, вернуться к кисти. |
-| Режимы | Изменить проекцию и вид, перейти в рендер, вернуться в модель. Трассируемый слой скрыт, палитра доступна в обоих режимах. |
+| Stroke and shape | V and B change the shape. E and P change the action. The chosen pair is visible, only applicable parameters are visible. |
+| Precise palette | Choose index 255 and edit the color. Choose the same RGB again at another index. The eyedropper and color change respect the index. |
+| Protection | Lock a layer and try to change voxels. The contents are preserved. Visibility and reading remain available. |
+| Working with the stack | Create a layer, name it, move, hide, restore, duplicate, merge, undo. Select a group with Shift or Ctrl/⌘. |
+| Region | Select a volume, adjust the Z bounds, subtract part of it. After switching to a mask, correction of the rectangular box is unavailable. |
+| Placement | Copy to another layer, enter a coordinate outside the model, check that confirmation is forbidden. Move it back inside, rotate and confirm. Undo with one command. |
+| Portability | Check a laptop, a phone and a wide display. Switch panels on the phone, change a layer and color, return to the brush. |
+| Modes | Change projection and view, go to render, return to the model. The path-traced layer is hidden, the palette is available in both modes. |
 
-## Управление
+## Controls
 
-- На левой полосе нажмите значок действия. Повтор того же действия, например P, возвращает к его параметрам из палитры. Справа под быстрыми цветами расположены вкладки «Слои» и «Объекты». Во второй можно открыть соседнюю модель без перехода в мир. Копирование и удаление здесь относятся только к одной выбранной модели. Для операций над группой перейдите в мир.
-- Нажмите **J**, выберите «Угол, °». Внутренние дуги вращают вокруг осей, внешнее кольцо поворачивает изображение в плоскости экрана, свободная часть круга работает как трекбол. Отмена до подтверждения относится только к черновику. В [описании поворота](ROTATION.md) есть примеры и ограничения дискретной сетки.
-- **Ctrl/⌘ + =** и **Ctrl/⌘ + −** меняют масштаб панелей. Потяните за границу между панелью и сценой, чтобы изменить ширину. **F12** возвращает исходные размеры. В параметрах вида можно выбрать куб ориентации или оси, включить линейку. В рендере кнопки сетки и рёбер меняют параметры изображения, сохраняя настройки рабочего вида.
+- On the left strip, click an action icon. Repeating the same action, for example P, returns from the palette to its parameters. On the right, under the quick colors, are the "Layers" and "Objects" tabs. In the second you can open a neighboring model without going to the world. Copying and deleting here apply only to the one selected model. For operations on a group, go to the world.
+- Press **J** and choose "Angle, °". The inner arcs rotate around the axes, the outer ring turns the image in the screen plane, the free part of the circle works as a trackball. Cancel before confirming applies only to the draft. The [rotation description](ROTATION.md) has examples and the limitations of a discrete grid.
+- **Ctrl/⌘ + =** and **Ctrl/⌘ + −** change the panel scale. Drag the border between a panel and the scene to change the width. **F12** restores the original sizes. In the view parameters you can choose an orientation cube or axes, and turn on a ruler. In render, the grid and edge buttons change image parameters, keeping the working view settings.
 
-- Нажмите **?** или откройте справку в меню «Файл». Сочетания для обычных команд учитывают ⌘ на Mac. Пункты меню выбираются стрелками, Esc закрывает меню с возвратом фокуса.
-- Действие и форма кисти независимы. Например, **P** затем **G** красит грань. Переключение формы сохраняет радиус, зеркала и глубину. В режиме выделения **N** выбирает связную область. Shift дополняет выделение, Alt вычитает.
-- Ctrl/⌘ и щелчок по имени слоя меняют состав группы, Shift задаёт диапазон. Двойной щелчок открывает имя для редактирования. Перетаскивание строки записывает одну перестановку при отпускании. На сенсорном экране перемещать слой также можно стрелками вверх и вниз. Alt и щелчок по значку глаза изолируют слой.
-- Рамка под списком выбирает занятые ячейки активного слоя. У кнопки «Весь слой» подпись меняется на «2 слоя» и далее по количеству целей. Это действие перекрашивает все занятые воксели соответствующих слоёв, включая расположенные за рамкой выделения. При наведении подсвечиваются затрагиваемые строки. Заблокированный или скрытый слой блокирует всю операцию. Для изменения только маски нажмите «Покрасить» на полосе под сценой. Undo и Redo простой перекраски сохраняют маску.
-- Под сценой видны число выбранных вокселей и действия с ними. Четыре стрелки открывают режим J с нулевыми ΔX, ΔY, ΔZ. Для абсолютного перемещения нажмите «Задать позицию» и укажите координаты минимального угла. При размещении доступность «Применить» учитывает только занятые воксели. Esc отменяет, Enter применяет черновик. Дискретный сдвиг без маски действует на выбранные слои. Поворот, отражение, повтор и масштаб без маски относятся к активному слою.
-- Цветовой образец открывает системный диалог цвета. Код рядом с ним открывает числовой ввод HEX и RGB. Изменения применяются после подтверждения. По ячейкам палитры можно ходить стрелками, Home и End.
-- На телефоне вкладки находятся непосредственно под сценой. Значок кисти у кнопки проекции меняет перетаскивание одним пальцем с вращения на рисование. Два пальца перемещают и масштабируют вид.
+- Press **?** or open help in the "File" menu. Shortcuts for common commands use ⌘ on a Mac. Menu items are chosen with arrows, Esc closes the menu and returns focus.
+- The action and brush shape are independent. For example, **P** then **G** paints a face. Switching shape keeps radius, mirrors and depth. In selection mode, **N** selects a connected region. Shift adds to the selection, Alt subtracts.
+- Ctrl/⌘ and click on a layer name change the group membership, Shift sets a range. A double click opens the name for editing. Dragging a row records one reorder on release. On a touch screen a layer can also be moved with up and down arrows. Alt and click on the eye icon isolate a layer.
+- The box under the list selects the occupied cells of the active layer. The label of the "Whole layer" button changes to "2 layers" and so on by the number of targets. This action repaints all occupied voxels of the corresponding layers, including those outside the selection box. On hover, the affected rows are highlighted. A locked or hidden layer blocks the whole operation. To change only the mask, press "Paint" on the strip under the scene. Undo and Redo of a simple repaint keep the mask.
+- Under the scene you can see the number of selected voxels and actions on them. Four arrows open J mode with zero ΔX, ΔY, ΔZ. For absolute movement, press "Set position" and give the coordinates of the minimum corner. During placement, the availability of "Apply" takes into account only occupied voxels. Esc cancels, Enter applies the draft. A discrete shift without a mask acts on the selected layers. Rotation, reflection, repeat and scale without a mask apply to the active layer.
+- The color swatch opens the system color dialog. The code next to it opens numeric HEX and RGB input. Changes apply after confirmation. You can move through palette cells with arrows, Home and End.
+- On a phone the tabs are directly under the scene. The brush icon next to the projection button changes one-finger dragging from rotation to drawing. Two fingers pan and zoom the view.
 
-## Грань
+## Face
 
-При добавлении нажмите G или кнопку со стрелкой над плоскостью. При наведении на доступную грань видна стрелка направления. Ухватитесь левой кнопкой за любой воксель поверхности и тяните вдоль стрелки. При повороте камеры направление меняется на экране. Для стирания и окраски протяните внутрь. В почти прямом виде вдоль нормали применяется вертикальный жест, вверх для добавления и вниз для прохода внутрь.
+To add, press G or the button with an arrow above a plane. Hovering over an available face shows a direction arrow. Grab any voxel of the surface with the left button and drag along the arrow. When the camera rotates, the direction changes on screen. To erase and paint, drag inward. In a view nearly straight along the normal, a vertical gesture is used, up to add and down to go inward.
 
-Верхняя полоса показывает оси со знаком и количество затронутых ячеек. Цифры меняются при движении. Край сетки, преграда, маска и совпадение зеркальных копий учитываются до отпускания. Счётчик всей модели изменяется после применения. При возвращении в ноль шаг истории не создаётся. Обычное нажатие без движения использует «Глубину клика». Для добавления этого первого ряда и к протяжке есть настройка «Включать слой клика». При ней жест всегда оставляет минимум один ряд. [Видеопример](../out/gestures/index.html) и [проверка на шести гранях](EXTRUSION-QA.md).
+The top strip shows the signed axes and the number of affected cells. The numbers change during movement. The grid edge, an obstacle, the mask and coinciding mirror copies are taken into account before release. The whole model counter changes after applying. Returning to zero creates no history step. A regular click without movement uses "Click depth". To add this first row to a drag as well, there is the "Include clicked layer" setting. With it, the gesture always leaves at least one row. [Video example](../out/gestures/index.html) and [check on six faces](EXTRUSION-QA.md).
 
-Если в режиме покраски курсор указывает на другой слой, пунктир обозначает грань, а внизу указаны координаты и имя владельца. Shift + Alt + щелчок выбирает его, не нанося мазок.
+If in painting mode the cursor points at another layer, a dashed line marks the face, and the coordinates and owner's name are shown at the bottom. Shift + Alt + click selects it without applying a stroke.
 
-## Проверки
+## Checks
 
-28 декабря 2026. Команда `node --test test/browser/workspace.test.js` запускает три сквозные проверки в Chromium с программным WebGL 2. На общей сборке проверены блокировка группы и отмена перекраски, изоляция слоя, предпросмотр за границей, отмена и подтверждение смещения, изменение и откат HEX, навигация по индексам, ввод имени с пробелами, Esc и сохранение размеров сцены при смене мобильной вкладки.
+December 28, 2026. The command `node --test test/browser/workspace.test.js` runs three end-to-end checks in Chromium with software WebGL 2. On a shared build, checked: group lock and repaint undo, layer isolation, preview outside the bounds, cancel and confirm of an offset, HEX change and rollback, index navigation, entering a name with spaces, Esc and preservation of the scene size when changing a mobile tab.
 
-Визуальный прогон редактора с маяком охватил 1440×900, 1280×720, 864×590, 390×844 и 320×640. Смотрели область кисти, переключение на палитру и слои, выделение, размещение и клавиатурную справку. Уменьшенное окно браузера не подтверждает эргономику на физическом сенсорном устройстве.
+A visual run of the editor with the lighthouse covered 1440×900, 1280×720, 864×590, 390×844 and 320×640. The brush area, switching to palette and layers, selection, placement and keyboard help were inspected. A reduced browser window does not confirm ergonomics on a physical touch device.
 
-[Группы цветов, градиенты, перестановки и обмен палитрами](PALETTE.md)
+[Color groups, gradients, rearrangement and palette exchange](PALETTE.md)
 
-[Шкала времени, ключевые кадры и импорт анимации](TIMELINE.md)
+[Timeline, keyframes and animation import](TIMELINE.md)
 
-Выбирать слой под курсором при работе кистью можно сочетанием Alt+Shift и левой кнопкой. В режиме выделения эта комбинация вычитает воксели из маски.
+While working with the brush, you can select the layer under the cursor with Alt+Shift and the left button. In selection mode this combination subtracts voxels from the mask.
 
-## Профили и проверка интерфейса
+## Profiles and interface verification
 
-В справке **?** доступны профили Voxelbox и MagicaVoxel. Действующий профиль обновляет подсказки инструментов и кнопок. Поле поиска фильтрует действия и клавиши. На вкладке «Назначения» нажать нужную кнопку и ввести новую физическую клавишу без модификаторов. Backspace или Delete снимают основное назначение. Esc прекращает ввод. При конфликте исходная команда остаётся доступной. «Сбросить профиль» возвращает стандартные назначения только выбранного профиля.
+The **?** help offers the Voxelbox and MagicaVoxel profiles. The active profile updates tool and button tooltips. The search field filters actions and keys. On the "Bindings" tab, press the desired button and enter a new physical key without modifiers. Backspace or Delete remove the primary binding. Esc ends input. On a conflict, the original command stays accessible. "Reset profile" restores the standard bindings of the selected profile only.
 
-В Voxelbox Ctrl/⌘+D дублирует, в MagicaVoxel снимает выделение. Для команды слоя под кистью использовать Alt+Shift с левой кнопкой вне выделения. Часть системных сочетаний может перехватывать браузер или ОС. Все основные действия доступны и через панели. Проверены конфликты, отклонение зарезервированных кодов, назначение буквы, активация инструмента, перезагрузка и восстановление настроек.
+In Voxelbox Ctrl/⌘+D duplicates, in MagicaVoxel it clears the selection. For the layer-under-brush command use Alt+Shift with the left button outside selection. Some system shortcuts may be intercepted by the browser or OS. All main actions are also available through the panels. Checked: conflicts, rejection of reserved codes, binding a letter, tool activation, reload and settings restoration.
 
-Дополнительный аудит общего интерфейса проверил режимы модели и мира в Chromium при ширине от 320 до 1920 px. Создавали связанный экземпляр, переносили его по X, открывали из дерева, группировали и переносили объекты на слой сцены. После замечания об ошибочной записи двух вокселей двойным щелчком выбор рабочего слоя вынесен в отдельную комбинацию.
+An additional audit of the shared interface checked the model and world modes in Chromium at widths from 320 to 1920 px. A linked instance was created, moved along X, opened from the tree, objects were grouped and moved to a scene layer. After a remark about two voxels being written by mistake on a double click, choosing the working layer was moved to a separate combination.
 
-## Уточнение цели жеста
+## Clarifying the gesture target
 
-Если грань принадлежит другому слою, над сценой кратко появляется имя слоя и способ выбора. Shift + Alt + щелчок выбирает владельца. На сенсорном экране подсказка направляет к списку слоёв. Esc, новый жест или смена слоя снимают сообщение. [Проверка на полосе маяка](DESIGN-06.md).
+If a face belongs to another layer, the layer name and the way to select it appear briefly above the scene. Shift + Alt + click selects the owner. On a touch screen the hint points to the layer list. Esc, a new gesture or a layer change dismiss the message. [Check on a lighthouse stripe](DESIGN-06.md).
 
-Кисть B обычно применяет протяжку сразу. Флажок [«Править рамку»](BOX-GIZMO.md) оставляет редактируемый блок с шестью направлениями. Выделение объёма поддерживает ту же правку. Варианты клавиш и двусторонняя правка показаны в отдельной инструкции. Для [слияния слоёв через промежуточный](MERGE.md) проверяется сохранение текущей композиции.
+The B brush usually applies a drag immediately. The ["Edit bounds"](BOX-GIZMO.md) checkbox leaves an editable box with six directions. Volume selection supports the same editing. Key variants and two-sided editing are shown in a separate instruction. For [merging layers through an intermediate one](MERGE.md), preservation of the current composition is checked.

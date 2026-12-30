@@ -1,40 +1,40 @@
-# REF-06 · Как одинаковые действия меняют VOX
+# REF-06 · How identical actions change a VOX
 
-**Архивная проверка.** Сводка [после повторного прогона](ITERATION.md) и [новые измерения](verification.zip) хранятся отдельно. Для исходных снимков в просмотре выберите «До».
+**Archived check.** The summary [after the repeat run](ITERATION.md) and the [new measurements](verification.zip) are stored separately. For the original snapshots, choose "Before" in the viewer.
 
-[Остаток работ](GAPS.md) · [Таблица 79 пар](REF-06-results.md) · [Интерактивное сравнение](../out/Actions.html) · [Сохранения и ответы консоли](measurements.zip)
+[Remaining work](GAPS.md) · [Table of 79 pairs](REF-06-results.md) · [Interactive comparison](../out/Actions.html) · [Saves and console replies](measurements.zip)
 
-29 декабря 2026 года. Сопоставлены Voxelbox `34731ab` в чистом Chromium и [MagicaVoxel 0.99.7.2 Win64](https://github.com/ephtracy/ephtracy.github.io/releases/tag/0.99.7) в Wine под Xvfb. Разрешение обоих рабочих столов 1440×900. В Voxelbox включён клавиатурный профиль MagicaVoxel. Внешнюю программу запускали в двух временных контейнерах без сети и доступа к файлам компьютера. Декомпиляция не применялась. В отдельном профиле QA работал независимо с собственной моделью и своими сценариями, см. [QA-13](QA-13.md) и [QA-14](QA-14.md).
+December 29, 2026. Voxelbox `34731ab` in a clean Chromium was compared with [MagicaVoxel 0.99.7.2 Win64](https://github.com/ephtracy/ephtracy.github.io/releases/tag/0.99.7) in Wine under Xvfb. The resolution of both desktops is 1440×900. The MagicaVoxel keyboard profile is enabled in Voxelbox. The external program was run in two temporary containers with no network and no access to the computer's files. No decompilation was used. In a separate profile, QA worked independently with its own model and scenarios, see [QA-13](QA-13.md) and [QA-14](QA-14.md).
 
-## Что измерили
+## What was measured
 
-Для каждой строки заново открывался неизменённый вход. В модели не было выделения. В обоих редакторах активен индекс 79, исходный цвет #99CCFF. В мире предварительно выбирались все видимые объекты командой `osel_all 0`. Команды поступали в обычную консоль. G и U отдельно нажимались с фокусом в рабочей области. В MagicaVoxel вызывалось «Сохранить как», в Voxelbox экспортировалась «Сцена VOX». Повтор с новой генерацией входов и новым профилем Chromium дал **побайтно одинаковые 79 файлов Voxelbox**. Воспроизводимость нативной стороны здесь повторно проверялась на отдельных операциях, без второго полного прохода.
+For each row, an unchanged input was opened anew. There was no selection in the model. In both editors index 79 is active, original color #99CCFF. In the world, all visible objects were first selected with `osel_all 0`. Commands were entered into the regular console. G and U were pressed separately with focus in the work area. "Save As" was called in MagicaVoxel, "VOX scene" was exported in Voxelbox. A repeat with newly generated inputs and a new Chromium profile gave **79 byte-identical Voxelbox files**. Reproducibility of the native side was rechecked here on individual operations, without a second full pass.
 
-| Входная модель | Контроль без изменения | Совпало после правки | Есть различие |
+| Input model | Unchanged control | Matched after edit | Has a difference |
 |---|---:|---:|---:|
-| QOdd · 9×7×5, 30 вокселей пяти цветов | 1 | 7 | 21 |
-| QEven · та же форма на сетке 8³ | 1 | 7 | 21 |
-| QGroup · 3 детали на разных высотах и двух слоях | 1 | 5 | 8 |
-| QOverlap · 3 пересекающихся блока 6×4×4 | 1 | 1 | 5 |
-| Всего | **4** | **20** | **55** |
+| QOdd · 9×7×5, 30 voxels of five colors | 1 | 7 | 21 |
+| QEven · the same shape on an 8³ grid | 1 | 7 | 21 |
+| QGroup · 3 parts at different heights and two layers | 1 | 5 | 8 |
+| QOverlap · 3 intersecting 6×4×4 blocks | 1 | 1 | 5 |
+| Total | **4** | **20** | **55** |
 
-В модели сравнивались локальные координаты и индекс каждого вокселя, габариты сетки, опорная точка и 255 значений палитры. В мире дополнительно проверялись положения, ориентации, размеры, видимость, слои видимых объектов, количество объектов и групп. При перекрытиях на одну позицию приходится один видимый цвет согласно порядку VOX 200. Счётчик расположений в мире поэтому может оказаться меньше суммы объёмов всех объектов.
+In a model, the local coordinates and index of each voxel, the grid bounds, the pivot and the 255 palette values were compared. In the world, positions, orientations, sizes, visibility, layers of visible objects and the number of objects and groups were checked in addition. With overlaps, one position gets one visible color according to VOX 200 order. So the placement counter in the world may be smaller than the sum of the volumes of all objects.
 
-Имена, номер узла, способ упаковки одинаковых ячеек и служебные свойства в этом результате не участвуют. Слово «Совпало» относится к этим полям на нулевом кадре. Для связи между формами отдельно выполнена последующая правка в каждом редакторе. Визуальный просмотр восстанавливает исходные координаты из файлов и использует общую ортографическую камеру. Материалы и свет оцениваются [отдельно](REF-07.md).
+Names, node numbers, the way identical cells are packed and service properties do not take part in this result. The word "Matched" refers to these fields on frame zero. For the link between shapes, a follow-up edit was done separately in each editor. The visual viewer restores the original coordinates from the files and uses a common orthographic camera. Materials and light are assessed [separately](REF-07.md).
 
-## Наблюдения, которые легко пропустить
+## Observations that are easy to miss
 
-- **Центр и размер.** У [поворота вокруг Z](../out/Actions.html#QOddRotZ) разность наборов локальных ячеек равна нулю. Но сетка в оригинале стала 7×9×5, в Voxelbox осталась 9×7×5. При [обрезке на чётной сетке](../out/Actions.html#QEvenShrink) оба редактора получили 6×5×3. Опорные точки в мире оказались (0,−1,2) и (0,0,4). При отражении X ячейка с индексом 142 переходит из (6,5,2) в (2,5,2) и (1,5,2) на сетке 9×7×5. На 8³ отражение совпало.
-- **Удвоение и уменьшение.** [`x2`](../out/Actions.html#QOddDouble) в обоих редакторах удваивает весь размер и даёт 240 ячеек. [`scale xyz 2`](../out/Actions.html#QOddScale) в оригинале расширяет только нужные оси до 12×10×6 или 12×10×8. В Voxelbox получен отказ. При [`xh`](../out/Actions.html#QEvenHalf) осталось 10 и 1 соответственно. Одна из причин видна в [пересчёте слоёв](../src/editor/layers.ts). Voxelbox при уменьшении читает только полностью чётные координаты источника. Метод выбора цвета в оригинале по двум примерам установить нельзя.
-- **Заполнение и цвет.** Клавиша U и команда `full` дают 315 занятых ячеек на первой сетке и 512 на второй. В оригинале окрашен весь объём, в Voxelbox остались 30 ячеек исходных цветов. [Конус](../out/Actions.html#QOddCone) дал 83 и 101 ячейку. [После очистки](../out/Actions.html#QOddClearCone) оба результата содержат 83 и полностью совпадают. Аналогичный контроль прошли пирамида и конус на обеих сетках.
-- **Фильтры.** Расчёт соседей по шести граням воспроизвёл все 95 ячеек `dil` и одну `ero` в Voxelbox. Добавление рёбер и углов до 26 соседей воспроизвело все 178 и 0 соответственно в MagicaVoxel. Сверялись множества координат на обеих сетках. Это проверяемая гипотеза об окрестности для одного шага.
-- **Сборка.** Исходные центры Rust, Reed и Sky по Z равны 5, 7, 10. После G в оригинале получены 1, 3, 6 и в Voxelbox 1, 2, 2. [`set opos_x 4`](../out/Actions.html#QGroupPosition) меняет три X с −6, 2, 11 на −5, 3, 12 в оригинале и на 4, 4, 4 в Voxelbox. При повороте вокруг Z в Voxelbox все X на единицу больше. Отражение Y аналогично меняет Y. Вставка обычных и связанных копий смещена на (+2,+2,0).
-- **Булевы операции.** Без заданного резца `osub` и `orep` в оригинале сохранили три исходных объекта. В Voxelbox остался один. После явного назначения средней детали операндом через `ooper` [вычитание](../out/Actions.html#QOverlapCutMarked) даёт два объекта в обоих случаях. Слева в двух основах 32 и 32 ячейки, справа 32 и 96. Пересечение занимает те же 32 позиции, но все индексы различаются. Получены размеры 2×4×4 и 6×4×4. Объединение совпало.
-- **Словарь консоли.** Команды `rgb` и `pal_add` обнаружились среди обработчиков изменения полей интерфейса. Статический перечень нажатий их пропускал. Вызовы проверены реальной командой и чтением палитры с диска. При `pal_add r 20` красный канал в оригинале меняется со 153 до 173. В Voxelbox обе команды неизвестны. Защита от ошибки сработала, состояние палитры сохранилось.
+- **Center and size.** For the [rotation around Z](../out/Actions.html#QOddRotZ), the difference of the sets of local cells is zero. But the grid became 7×9×5 in the original and stayed 9×7×5 in Voxelbox. On [cropping on an even grid](../out/Actions.html#QEvenShrink), both editors got 6×5×3. The pivots in the world came out as (0,−1,2) and (0,0,4). On mirroring X, the cell with index 142 moves from (6,5,2) to (2,5,2) and (1,5,2) on the 9×7×5 grid. On 8³ the mirror matched.
+- **Doubling and halving.** [`x2`](../out/Actions.html#QOddDouble) doubles the whole size in both editors and gives 240 cells. [`scale xyz 2`](../out/Actions.html#QOddScale) in the original expands only the needed axes to 12×10×6 or 12×10×8. Voxelbox refused. With [`xh`](../out/Actions.html#QEvenHalf), 10 and 1 remained respectively. One reason is visible in the [layer recalculation](../src/editor/layers.ts). When halving, Voxelbox reads only fully even source coordinates. The original's color selection method cannot be established from two examples.
+- **Fill and color.** The U key and the `full` command give 315 occupied cells on the first grid and 512 on the second. In the original the whole volume is colored, in Voxelbox 30 cells of the original colors remained. The [cone](../out/Actions.html#QOddCone) gave 83 and 101 cells. [After clearing](../out/Actions.html#QOddClearCone) both results contain 83 and match completely. The pyramid and cone passed a similar control on both grids.
+- **Filters.** Computing neighbors over six faces reproduced all 95 cells of `dil` and one of `ero` in Voxelbox. Adding edges and corners up to 26 neighbors reproduced all 178 and 0 respectively in MagicaVoxel. Coordinate sets were compared on both grids. This is a testable hypothesis about the neighborhood for one step.
+- **Gather.** The original Z centers of Rust, Reed and Sky are 5, 7, 10. After G, the original got 1, 3, 6 and Voxelbox 1, 2, 2. [`set opos_x 4`](../out/Actions.html#QGroupPosition) changes the three X from −6, 2, 11 to −5, 3, 12 in the original and to 4, 4, 4 in Voxelbox. On rotation around Z, all X in Voxelbox are one larger. Mirroring Y similarly changes Y. Pasting of regular and linked copies is offset by (+2,+2,0).
+- **Boolean operations.** Without a designated cutter, `osub` and `orep` in the original kept the three original objects. Voxelbox was left with one. After explicitly assigning the middle part as an operand via `ooper`, [subtraction](../out/Actions.html#QOverlapCutMarked) gives two objects in both cases. In two bases there are 32 and 32 cells on the left, 32 and 96 on the right. Intersection occupies the same 32 positions, but all indices differ. The sizes obtained are 2×4×4 and 6×4×4. Union matched.
+- **Console dictionary.** The `rgb` and `pal_add` commands turned up among the change handlers of interface fields. The static list of key presses missed them. The calls were verified with a real command and by reading the palette from disk. With `pal_add r 20`, the red channel in the original changes from 153 to 173. Both commands are unknown in Voxelbox. Error protection worked, the palette state was preserved.
 
-## Проверка без установленного MagicaVoxel
+## Checking without MagicaVoxel installed
 
-После установки зависимостей в корне проекта выполните команды ниже. Для открытия оригинальных данных достаточно распаковать [архив](measurements.zip). Его SHA-256 равен `93723f26c36bc6ed2ad99411b9685bf9db1e95851c3fb91fb8fbf7d9a7fd925c`.
+After installing dependencies, run the commands below in the project root. To open the original data it is enough to unpack the [archive](measurements.zip). Its SHA-256 is `93723f26c36bc6ed2ad99411b9685bf9db1e95851c3fb91fb8fbf7d9a7fd925c`.
 
 ```sh
 node test/reference/paired-archive.mjs verify
@@ -43,7 +43,7 @@ npm run build
 npm run test:audit
 ```
 
-Чтобы проверить изменённый Voxelbox на тех же исходных файлах без запуска оригинала, выполните выборочный повтор. Без списка идентификаторов выполняется вся серия для данного режима. Команда берёт входы и сохранения MagicaVoxel из архива, открывает текущий редактор в чистом браузере и сравнивает новые экспорты с обоими сохранениями. Метка `resolved` означает, что измеренные поля теперь совпали с оригиналом, `regressed` — что прежде совпадавшие поля разошлись. Изменение результата с сохранившимся расхождением отмечается `changed`.
+To check a modified Voxelbox on the same source files without launching the original, run a selective repeat. Without a list of identifiers, the whole series for the given mode is run. The command takes the inputs and MagicaVoxel saves from the archive, opens the current editor in a clean browser and compares the new exports with both saves. The `resolved` label means the measured fields now match the original, `regressed` that fields which matched before have diverged. A change of result with a remaining discrepancy is marked `changed`.
 
 ```sh
 d=$(mktemp -d)
@@ -51,13 +51,13 @@ node test/reference/paired-actions.mjs replay "$d" QOddScale QEvenHalf
 node test/reference/paired-actions.mjs world-replay "$d" QGroupGroundKey QOverlapCutMarked
 ```
 
-[Проверка архива](../test/reference/paired-archive.mjs) сравнивает контрольные суммы 287 файлов, целостность блоков, четыре входа, результаты жестов, связи, ключи и расчёт соседей. [Независимый считыватель](../test/reference/observed.mjs) читает непосредственно SIZE, XYZI, RGBA, LAYR, nTRN, nGRP, nSHP. Для 162 файлов REF-06 он отдельно преобразует центры ячеек, обходит граф в порядке записи и получает те же позиции, индексы, палитру, опорные точки и ориентации, что и читающий модуль Voxelbox. Это узкая проверка структуры данных конкретных сцен. В качестве универсального импортёра она не предназначена.
+The [archive check](../test/reference/paired-archive.mjs) compares checksums of 287 files, chunk integrity, the four inputs, gesture results, links, keys and neighbor computation. An [independent reader](../test/reference/observed.mjs) reads SIZE, XYZI, RGBA, LAYR, nTRN, nGRP, nSHP directly. For the 162 REF-06 files it separately transforms cell centers, traverses the graph in write order and gets the same positions, indices, palette, pivots and orientations as the Voxelbox reading module. This is a narrow check of the data structure of specific scenes. It is not intended as a general-purpose importer.
 
-Внутри `REF-06` лежат 4 входа, 158 сохранений и 79 ответов F1. Префиксы M и V означают MagicaVoxel и Voxelbox. Например, `MQOddScale.vox` и `VQOddScale.vox` получены из `QOdd.vox`. В папках QA-13 и QA-14 сохранены контрольные файлы из независимого прогона. В просмотре доступны семь поясняющих примеров из этих папок. Они не входят в таблицу 79 пар.
+Inside `REF-06` are 4 inputs, 158 saves and 79 F1 replies. The prefixes M and V mean MagicaVoxel and Voxelbox. For example, `MQOddScale.vox` and `VQOddScale.vox` were obtained from `QOdd.vox`. The QA-13 and QA-14 folders keep control files from the independent run. Seven explanatory examples from these folders are available in the viewer. They are not part of the table of 79 pairs.
 
-## Новый парный прогон
+## A new paired run
 
-Нужны Node.js с поддержкой TypeScript, Chromium для Playwright и подготовленные по [описанию стенда](NATIVE.md) Docker-образ и оригинальный ZIP в переменной MVZIP. Работайте в новых каталогах, потому что скрипт пропускает уже выгруженные результаты при возобновлении серии. Дождитесь открытого окна после `open`. Проверить его можно командой `screenshot` из описания стенда.
+You need Node.js with TypeScript support, Chromium for Playwright, the Docker image prepared according to the [bench description](NATIVE.md) and the original ZIP in the MVZIP variable. Work in new directories, because the script skips already exported results when resuming a series. Wait for the window to open after `open`. You can check it with the `screenshot` command from the bench description.
 
 ```sh
 d=$(mktemp -d)
@@ -88,4 +88,4 @@ node "$box" stop
 unset VOXELBOX_REFERENCE_SLOT
 ```
 
-После каталога можно задать несколько идентификаторов из [набора операций](../test/reference/paired-data.mjs) и [сцен](../test/reference/paired-scenes.mjs). Например, `QOddRotZ QOddScale QOddHalf`. Внешние программы получают синтетические модели. Изображения их интерфейса, файлы установки и пользовательские проекты в архиве отсутствуют. Для фиксации именно исторической таблицы команда `node test/reference/paired-report.mjs --write` читает архив, а не текущие прогоны.
+After the directory you can specify several identifiers from the [set of operations](../test/reference/paired-data.mjs) and [scenes](../test/reference/paired-scenes.mjs). For example, `QOddRotZ QOddScale QOddHalf`. The external programs receive synthetic models. Images of their interface, installation files and user projects are not in the archive. To pin down specifically the historical table, the command `node test/reference/paired-report.mjs --write` reads the archive, not the current runs.

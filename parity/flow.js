@@ -27,18 +27,18 @@ const element = (tag, text, cls) => {
   return el;
 };
 const colors = {
-  Проверено: "#73d8aa",
-  Принято: "#73d8aa",
-  Возврат: "#fc8b80",
-  Ошибка: "#fc8b80",
-  Контракт: "#aeabff",
-  "В работе": "#ffbf69",
-  Взято: "#ffbf69",
-  Проверка: "#82c9fa",
-  Передано: "#82c9fa",
-  Ревью: "#82c9fa",
-  Блок: "#fc8b80",
-  Частично: "#e6a777",
+  Verified: "#73d8aa",
+  Accepted: "#73d8aa",
+  Returned: "#fc8b80",
+  Failed: "#fc8b80",
+  Contract: "#aeabff",
+  "In progress": "#ffbf69",
+  Taken: "#ffbf69",
+  Testing: "#82c9fa",
+  "Handed off": "#82c9fa",
+  Review: "#82c9fa",
+  Blocked: "#fc8b80",
+  Partial: "#e6a777",
 };
 const tint = (key) => colors[key] ?? "#a8b0bd";
 const issue = (e) => ["block", "reopen", "fail"].includes(e.type);
@@ -91,7 +91,7 @@ function chart(entries) {
   const drawing = svg("svg", {
     viewBox: "0 0 " + width + " " + height,
     role: "list",
-    "aria-label": "Путь задачи",
+    "aria-label": "Task path",
   });
   drawing.style.minWidth = width + "px";
   for (const role of roles) {
@@ -125,7 +125,7 @@ function chart(entries) {
       "data-point": e.id,
       role: "button",
       tabindex: 0,
-      "aria-label": key + " № " + e.id + " · " + e.from + " → " + e.to,
+      "aria-label": key + " #" + e.id + " · " + e.from + " → " + e.to,
     });
     g.append(svg("title", {}, key + " · " + e.from + " → " + e.to + "\n" + e.text));
     g.append(svg("rect", { class: "target", x: u - 25, y: 6, width: 50, height: height - 12, rx: 5 }));
@@ -192,7 +192,7 @@ function list(entries) {
     row.onclick = () => visit(e.id, false);
     if (e.prev) {
       const prev = element("button", "↙ " + e.prev);
-      prev.title = "К предыдущему событию задачи";
+      prev.title = "Go to the task’s previous event";
       prev.onclick = (event) => {
         event.stopPropagation();
         visit(e.prev);
@@ -202,7 +202,7 @@ function list(entries) {
     return row;
   });
   $("events").replaceChildren(
-    ...(nodes.length ? nodes : [element("p", "Событий с таким условием нет.")]),
+    ...(nodes.length ? nodes : [element("p", "No events match this filter.")]),
   );
 }
 function selectTask(id, focus = true) {
@@ -230,12 +230,12 @@ function render() {
   $("cursor-id").textContent = scoped
     ? scoped + " · " + step + "/" + track.length
     : "#" + cursor + " / " + all.length;
-  $("cursor").setAttribute("aria-valuetext", "Событие " + cursor + " · " + last.task);
+  $("cursor").setAttribute("aria-valuetext", "Event " + cursor + " · " + last.task);
   $("scope").setAttribute("aria-pressed", String(!!scoped));
-  $("scope").textContent = scoped ? "Весь журнал" : "Только эта задача";
+  $("scope").textContent = scoped ? "Entire log" : "This task only";
   $("scope").title = scoped
-    ? "Снять ограничение и вернуться в журнал"
-    : "Перемещаться только по событиям выбранной задачи";
+    ? "Clear the restriction and return to the log"
+    : "Step only through events of the selected task";
   $("prev").disabled = step <= 1;
   $("next").disabled = step >= track.length;
   describe(scoped ? last : null);
@@ -247,7 +247,7 @@ function render() {
     if (!groups.has(e.task)) groups.set(e.task, []);
     groups.get(e.task).push(e);
   }
-  const query = $("search").value.trim().toLocaleLowerCase("ru");
+  const query = $("search").value.trim().toLocaleLowerCase("en-US");
   const role = $("role").value,
     status = $("status").value;
   const visible = state.filter((s) => {
@@ -259,17 +259,17 @@ function render() {
           (!role || e.from === role || e.to === role) &&
           (!query ||
             (e.task + " " + e.text + " " + e.from + " " + e.to)
-              .toLocaleLowerCase("ru")
+              .toLocaleLowerCase("en-US")
               .includes(query)),
       );
   });
   $("task-count").textContent = visible.length + " / " + state.length;
   $("completion").textContent =
-    "Проверено задач · " +
-    state.filter((s) => s.status === "Проверено").length +
-    " из " +
+    "Tasks verified · " +
+    state.filter((s) => s.status === "Verified").length +
+    " of " +
     state.length +
-    "  ·  Передач " +
+    "  ·  Handoffs " +
     entries.filter(transfer).length;
   const item =
     (scoped ? state : visible).find((s) => s.key === active) ??
@@ -292,7 +292,7 @@ function render() {
   $("empty").hidden = !!item;
   $("detail").hidden = !item;
   if (!item) {
-    $("empty").textContent = "Нет задач с такими параметрами. Измените фильтры или момент истории.";
+    $("empty").textContent = "No tasks match. Change the filters or the point in history.";
     return;
   }
   if (item.key !== active) {
@@ -302,15 +302,15 @@ function render() {
   const path = groups.get(active);
   $("task").textContent = active;
   $("state").replaceChildren(label(item.status));
-  $("owner").textContent = "Ответственный · " + item.owner;
+  $("owner").textContent = "Owner · " + item.owner;
   $("title").textContent = item.title;
   $("figures").replaceChildren(
     ...[
-      ["Источник", item.source],
-      ["Событий", path.length],
-      ["Передач", path.filter(transfer).length],
-      ["Возвратов", path.filter(issue).length],
-      ["Участников", new Set(path.flatMap((e) => [e.from, e.to])).size],
+      ["Source", item.source],
+      ["Events", path.length],
+      ["Handoffs", path.filter(transfer).length],
+      ["Returns", path.filter(issue).length],
+      ["Participants", new Set(path.flatMap((e) => [e.from, e.to])).size],
     ].map(([name, value]) => {
       const item = element("span");
       item.append(name, element("strong", value));
@@ -322,7 +322,7 @@ function render() {
     const destination = rendering
       ? "Comparison.html#glazing256"
       : "Actions.html#" + auditSamples.get(active);
-    const link = element("a", rendering ? "Сравнить стекло →" : "Сравнить VOX →");
+    const link = element("a", rendering ? "Compare glass →" : "Compare VOX →");
     link.href = (globalThis.voxelboxHistory ? "" : "../out/") + destination;
     $("figures").append(link);
   }
@@ -333,7 +333,7 @@ function stop() {
   clearInterval(timer);
   timer = null;
   $("play-icon").setAttribute("d", "m5 3 12 7-12 7z");
-  $("play").ariaLabel = "Воспроизвести";
+  $("play").ariaLabel = "Play";
 }
 function seek(n, follow = false) {
   cursor = Math.max(1, Math.min(n, all.length));
@@ -392,7 +392,7 @@ async function load() {
     $("empty").hidden = false;
     $("detail").hidden = true;
     $("empty").textContent =
-      "Не удалось прочитать INDEX.md. Откройте /parity/ через локальный сервер. " + e.message;
+      "Could not read INDEX.md. Open /parity/ through the local server. " + e.message;
   }
 }
 function stepBy(delta) {
@@ -406,7 +406,7 @@ function play() {
   if (cursor >= track.at(-1).id) seek(track[0].id, true);
   if (track.length === 1) return;
   $("play-icon").setAttribute("d", "M4 3h4v14H4zM12 3h4v14h-4z");
-  $("play").ariaLabel = "Пауза";
+  $("play").ariaLabel = "Pause";
   timer = setInterval(
     () => {
       stepBy(1);

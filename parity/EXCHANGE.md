@@ -1,86 +1,86 @@
-# Обмен изображениями и геометрией
+# Image and geometry exchange
 
-Задача IO-03. Действия доступны в меню «Файл». Импорт открывает отдельный проект после преобразования. Если текущий проект изменён, диалог сохранения обрабатывает замены так же, как при открытии VOX. Отмена, ошибка чтения и отказ от замены оставляют старую модель открытой.
+Task IO-03. The actions are available in the "File" menu. Import opens a separate project after conversion. If the current project has been modified, the save dialog handles replacements the same way as when opening VOX. Cancel, a read error and declining the replacement leave the old model open.
 
-## Изображения
+## Images
 
-Клавиша 6 сохраняет чистый PNG текущего вида. Для JPEG нажмите Shift + 6, откройте «Экспорт → Другие форматы…» или выполните `o jpeg` в F1. В JPEG можно выбрать качество и подложку вместо прозрачности. При входе в рендер используется размер его выходного изображения. Проверка в [двух сценариях Chromium](../test/browser/jpeg.test.js).
+The 6 key saves a clean PNG of the current view. For JPEG press Shift + 6, open "Export → Other formats…" or run `o jpeg` in F1. In JPEG you can choose the quality and a backdrop instead of transparency. On entering render, the size of its output image is used. Verification in [two Chromium scenarios](../test/browser/jpeg.test.js).
 
-- «Изображение» принимает PNG, JPEG, BMP, WebP, GIF, несколько срезов и ZIP с PNG. Из анимированного файла берётся один кадр.
-- «Спрайт на XY» кладёт пиксели на слой Z = 0. «Спрайт на XZ» ставит изображение вертикально на Y = 0. Верхняя строка изображения соответствует большему значению второй координаты.
-- «Карта высот» строит столбцы от Z = 0 до округлённой яркости, умноженной на выбранную высоту. Чёрный даёт ноль. Коэффициенты каналов RGB равны 0,2126, 0,7152 и 0,0722.
-- Несколько изображений одного размера читаются по имени с учётом чисел, например 2.png идёт раньше 10.png. Первый файл соответствует Z = 0. Для другого порядка есть флажок «Обратный порядок Z».
-- PNG-лист читается рядами слева направо и сверху вниз. Суффикс имени `-z12-4x3.png` автоматически задаёт 12 срезов в 4 столбцах и 3 рядах. Пустые элементы в конце не импортируются. Вручную можно задать параметры чужого листа.
-- До 255 непрозрачных цветов RGB сохраняются точно. При превышении строится палитра до 255 оттенков методом взвешенного медианного сечения. Индекс ноль зарезервирован для пустоты. Порог альфа-канала задаёт бинарное отсечение. Частичная прозрачность и отдельные материалы в PNG-срезы не записываются.
+- "Image" accepts PNG, JPEG, BMP, WebP, GIF, several slices and a ZIP with PNG. One frame is taken from an animated file.
+- "Sprite on XY" puts pixels on the Z = 0 layer. "Sprite on XZ" stands the image vertically at Y = 0. The top row of the image corresponds to the larger value of the second coordinate.
+- "Heightmap" builds columns from Z = 0 up to the rounded brightness multiplied by the chosen height. Black gives zero. The RGB channel coefficients are 0.2126, 0.7152 and 0.0722.
+- Several images of one size are read by name with numbers taken into account, for example 2.png comes before 10.png. The first file corresponds to Z = 0. For a different order there is the "Reverse Z" checkbox.
+- A PNG sheet is read by rows, left to right and top to bottom. The name suffix `-z12-4x3.png` automatically sets 12 slices in 4 columns and 3 rows. Empty elements at the end are not imported. For a third-party sheet the parameters can be set manually.
+- Up to 255 opaque RGB colors are kept exactly. When exceeded, a palette of up to 255 shades is built with the weighted median cut method. Index zero is reserved for emptiness. The alpha channel threshold sets a binary cutoff. Partial transparency and individual materials are not written into PNG slices.
 
-## Геометрия
+## Geometry
 
-В «Модель или объём…» выбирают размер сетки по наибольшей стороне и вертикальную ось исходника. Для OBJ можно выделить OBJ, MTL и локальные текстуры PNG или выбрать один ZIP. [Как сохранить цвета и индексы](OBJ-IMPORT.md). Приоритет имеют RGB вершин, затем текстура с коэффициентом Kd, затем цвет материала или цвет в диалоге. PLY читается в ASCII и двоичном формате с прямым и обратным порядком байтов. Файл без полигонов интерпретируется как облако точек.
+In "Model or volume…" you choose the grid size along the largest side and the vertical axis of the source. For OBJ you can select the OBJ, MTL and local PNG textures or choose one ZIP. [How to keep colors and indices](OBJ-IMPORT.md). Vertex RGB takes priority, then a texture with the Kd coefficient, then the material color or the color in the dialog. PLY is read in ASCII and binary format with little-endian and big-endian byte order. A file without polygons is interpreted as a point cloud.
 
-Преобразование выполняет отдельный Worker. Полигоны триангулируются в проекции на доминирующую плоскость. Пересечение треугольника с ячейками проверяет разделяющие оси. Цвет интерполируется по барицентрическим координатам. В режиме «Заполнить внутри» обход начинается на границе сетки и помечает внешнюю пустоту по шести соседям. Замкнутые пустоты получают цвет ближайшей ранее встреченной поверхности вдоль X. В незамкнутой оболочке возможны утечки.
+Conversion is performed by a separate Worker. Polygons are triangulated in projection onto the dominant plane. Triangle-cell intersection tests separating axes. Color is interpolated by barycentric coordinates. In "Fill within" mode traversal starts at the grid boundary and marks external emptiness by six neighbors. Closed cavities get the color of the nearest previously encountered surface along X. Leaks are possible in an open shell.
 
-В профиле Voxelbox экспорт использует текущую видимую композицию в системе координат Z вверх. Начало координат совпадает с минимумом объёма. Для модели переиспользуется расчёт объединённых наружных граней. В крупном мире выводятся отдельные наружные грани ячеек.
+In the Voxelbox profile, export uses the current visible composite in a Z-up coordinate system. The origin coincides with the minimum of the volume. For a model, the merged outer faces calculation is reused. In a large world, individual outer cell faces are output.
 
-| Команда | Выходные данные |
+| Command | Output |
 | --- | --- |
-| Поверхность OBJ | Вершины с дополнительными каналами RGB от 0 до 1 и четырёхугольные грани |
-| OBJ и материалы | ZIP с model.obj и model.mtl для программ, читающих цвет по usemtl и Kd |
-| Поверхность PLY | ASCII PLY, 8-битные RGB вершины и четырёхугольные грани |
-| Координаты XYZ | Строки X Y Z R G B, целочисленные координаты ячеек и каналы от 0 до 255 |
-| Лист срезов | Один PNG с прозрачной пустотой и разметкой в имени |
-| Отдельные срезы | ZIP с PNG от z000.png, включая пустые срезы |
+| OBJ surface | Vertices with additional RGB channels from 0 to 1 and quad faces |
+| OBJ and materials | ZIP with model.obj and model.mtl for programs that read color via usemtl and Kd |
+| PLY surface | ASCII PLY, 8-bit RGB vertices and quad faces |
+| XYZ coordinates | X Y Z R G B lines, integer cell coordinates and channels from 0 to 255 |
+| Slice sheet | One PNG with transparent emptiness and the layout in the name |
+| Individual slices | ZIP with PNGs from z000.png, including empty slices |
 
-## Пределы и проверка
+## Limits and verification
 
-Размер при импорте ограничен 256 ячейками по каждой оси. Растр при уменьшении читается без сглаживания. Суммарный размер входных файлов ограничен 100 МиБ. Для ZIP учитывается также заявленный размер распакованных PNG. Срезы доступны для объёмов до 256³. Импорт сеток ограничен 1,5 млн вершин и примерно миллионом треугольников. Большие текстовые выгрузки могут исчерпать память браузера. Для текстур поддерживается локальный PNG из map_Kd. Произвольные свойства материалов, анимация и граф сцены не сохраняются в OBJ или PLY. Вокселизация может изменить тонкие детали.
+The size on import is limited to 256 cells on each axis. When downscaling, the raster is read without smoothing. The total size of input files is limited to 100 MiB. For ZIP the declared size of unpacked PNGs is also counted. Slices are available for volumes up to 256³. Mesh import is limited to 1.5 million vertices and about a million triangles. Large text exports may exhaust browser memory. For textures, a local PNG from map_Kd is supported. Arbitrary material properties, animation and the scene graph are not preserved in OBJ or PLY. Voxelization may change thin details.
 
-- `node --test test/exchange.test.js` проверяет сценарии импорта и экспорта. Среди них вогнутая грань с отрицательными индексами, заполнение замкнутого куба, срез с чёрным вокселем, квантизация и оба порядка байтов PLY.
-- `node --test test/browser/exchange.test.js` проверяет открытие OBJ с MTL и создание 144 синих ячеек, чтение скачанных OBJ, XYZ и ZIP, повторный импорт PLY и двух форматов срезов. Повреждённая грань оставляет открытым прежний проект.
-- [Диалог и команды](../src/ui/exchange.ts), [изображения](../src/io/image.ts), [упаковка срезов](../src/io/image-files.ts), [чтение сетки](../src/io/mesh-read.ts), [пересечение и заливка](../src/io/mesh-voxelize.ts), [вывод геометрии](../src/io/mesh-write.ts).
+- `node --test test/exchange.test.js` checks import and export scenarios. Among them are a concave face with negative indices, filling a closed cube, a slice with a black voxel, quantization and both PLY byte orders.
+- `node --test test/browser/exchange.test.js` checks opening OBJ with MTL and creating 144 blue cells, reading downloaded OBJ, XYZ and ZIP, re-importing PLY and the two slice formats. A damaged face leaves the previous project open.
+- [Dialog and commands](../src/ui/exchange.ts), [images](../src/io/image.ts), [slice packing](../src/io/image-files.ts), [mesh reading](../src/io/mesh-read.ts), [intersection and filling](../src/io/mesh-voxelize.ts), [geometry output](../src/io/mesh-write.ts).
 
-## Дополнительные форматы IO-04
+## Additional IO-04 formats
 
-В «Экспорт → Другие форматы…» собраны варианты экспорта изображений, объёмов и геометрии. Можно ограничиться активной моделью, выделенными вокселями текущего слоя, выбранными видимыми объектами с потомками или всей видимой сценой. Опция «В локальных координатах» складывает отдельные файлы выбранных объектов в ZIP. Поворот и сдвиг узлов мира тогда не применяются. Обычная выгрузка сцены объединяет видимые экземпляры текущего кадра. В профиле Voxelbox координаты отмеряются от минимума общей сетки. Профиль MagicaVoxel учитывает положение выбранной области в мире. Скрытые объекты пропускаются.
+"Export → Other formats…" collects options for exporting images, volumes and geometry. You can limit it to the active model, the selected voxels of the current layer, the selected visible objects with descendants or the whole visible scene. The "In local coordinates" option puts separate files of the selected objects into a ZIP. Rotation and offset of World nodes are then not applied. An ordinary scene export merges the visible instances of the current frame. In the Voxelbox profile coordinates are measured from the minimum of the common grid. The MagicaVoxel profile takes into account the position of the chosen area in the world. Hidden objects are skipped.
 
-| Вариант | Возможности и границы |
+| Option | Capabilities and limits |
 | --- | --- |
-| Изометрия · PNG | Растеризация наружных граней в целочисленную проекцию 2:1 с буфером глубины. Четыре ракурса, прозрачный фон, увеличение без размытия. |
-| 2D-спрайт · PNG | Шесть осевых видов с выбором ближней занятой ячейки. Цвет без освещения. |
-| Marching Cubes · PLY | Треугольники на уровне 0,5 и цвет вершин. Используется та же таблица рёбер, что и в рендере. |
-| Отдельные кубы · OBJ | На воксель пишется один объект с шестью четырёхугольниками. Ограничение 150 000 вокселей. |
-| Qubicle Binary | Импорт RGBA и BGRA, обе ориентации, обычные и сжатые по сериям срезы. Матрицы становятся слоями с относительными смещениями. При экспорте создаётся одна несжатая матрица 1.1 с вертикальной осью Y. Альфа или маска видимости используется как признак заполненности. |
-| XRAW | Чтение RGBA8 с индексами 8 или 16 бит и прямого RGBA8 без палитры. Цвета с более чем 255 используемыми значениями сводятся к палитре. Экспорт с восьмибитными индексами, 256 записями RGBA и нулём для пустоты. |
-| SLAB6 | Отдельный двоичный формат с расширением .vox. Определяется по отсутствию сигнатуры MagicaVoxel и строгому совпадению размера. Палитра VGA, по 6 бит на канал, индекс 255 означает пустоту. Запись получает суффикс .slab.vox. |
-| XYZ | Чтение и запись целочисленных координат и RGB. Одна точка на строку. При открытии начало координат переносится в минимум набора. Импорт до миллиона точек. |
+| Isometric · PNG | Rasterization of outer faces into an integer 2:1 projection with a depth buffer. Four viewpoints, transparent background, upscaling without blur. |
+| 2D sprite · PNG | Six axis views picking the nearest occupied cell. Color without lighting. |
+| Marching Cubes · PLY | Triangles at level 0.5 and vertex colors. The same edge table as in render is used. |
+| Individual cubes · OBJ | One object with six quads is written per voxel. Limit of 150,000 voxels. |
+| Qubicle Binary | Import of RGBA and BGRA, both orientations, plain and run-length compressed slices. Matrices become layers with relative offsets. Export creates one uncompressed 1.1 matrix with a vertical Y axis. Alpha or the visibility mask is used as the occupancy flag. |
+| XRAW | Reading RGBA8 with 8 or 16 bit indices and direct RGBA8 without a palette. Colors with more than 255 used values are reduced to a palette. Export with eight-bit indices, 256 RGBA entries and zero for emptiness. |
+| SLAB6 | A separate binary format with the .vox extension. Detected by the absence of the MagicaVoxel signature and an exact size match. VGA palette, 6 bits per channel, index 255 means emptiness. The written file gets the .slab.vox suffix. |
+| XYZ | Reading and writing integer coordinates and RGB. One point per line. On opening, the origin is moved to the minimum of the set. Import of up to a million points. |
 
-Для QB, XRAW, SLAB6 и XYZ действует ограничение модели 256³, в том числе после объединения отдельных матриц. Пустые поля вокруг точек при открытии XYZ не восстанавливаются. Дополнительные форматы не содержат исходную историю, анимацию, свет и все свойства материалов.
+QB, XRAW, SLAB6 and XYZ are subject to the 256³ model limit, including after merging separate matrices. Empty margins around points are not restored when opening XYZ. The additional formats do not contain the source history, animation, light and all material properties.
 
-### Проверки
+### Checks
 
-- `node --test test/exchange.test.js` теперь содержит 10 тестов. Обновлены проверки ошибок длин и RLE, цветов и ориентации, направленности треугольников изоповерхности, буфера глубины и выбора потомков группы.
-- `node test/exchange-fixtures.mjs` требует доступа в сеть и читает независимые файлы в память. Используются [примеры vengi](https://github.com/vengi-voxel/vengi/tree/master/data/tests) и [примеры XRAW](https://github.com/chaojian-zhang/InfiniteVoxelWork/tree/main/examples). Проверено пять QB от 1 до 17 матриц, один SLAB6 и два XRAW. После экспорта совмещённой модели и повторного открытия совпали размеры, позиции и полученные RGB. У пары chr_knight.qb и slab6_vox_test.vox совпали позиции 2612 вокселей. Эти проверки не включают запуск внешних редакторов.
-- `node --test test/browser/exchange.test.js` использует реальный диалог, скачивания и повторную загрузку. Просмотрены размеры окна 1360 × 840, 390 × 760 и 320 × 640 без горизонтального переполнения.
-- Форматы сверялись с [описанием QB и ссылками на спецификацию Minddesk](https://fileformats.org/3d/modelling/qb/), [описанием SLAB6](https://github.com/vuolen/slab6-mirror/blob/master/slab6.txt), [описанием XRAW](https://github.com/chaojian-zhang/InfiniteVoxelWork/blob/main/docs/FileFormats.md) и [ридером vengi](https://github.com/vengi-voxel/vengi/blob/master/src/modules/voxelformat/private/magicavoxel/XRawFormat.cpp).
-- [Области](../src/scene/export.ts), [диалог экспорта](../src/ui/exchange-export.ts), [объёмные кодеки](../src/io/volume-formats.ts), [спрайты](../src/io/image-sprites.ts), [изоповерхность](../src/io/mesh-isosurface.ts).
+- `node --test test/exchange.test.js` now contains 10 tests. Checks of length and RLE errors, colors and orientation, isosurface triangle winding, depth buffer and group descendant selection were updated.
+- `node test/exchange-fixtures.mjs` requires network access and reads independent files into memory. [vengi samples](https://github.com/vengi-voxel/vengi/tree/master/data/tests) and [XRAW samples](https://github.com/chaojian-zhang/InfiniteVoxelWork/tree/main/examples) are used. Five QB with 1 to 17 matrices, one SLAB6 and two XRAW were checked. After exporting the merged model and reopening, sizes, positions and resulting RGB matched. For the pair chr_knight.qb and slab6_vox_test.vox the positions of 2612 voxels matched. These checks do not include launching external editors.
+- `node --test test/browser/exchange.test.js` uses the real dialog, downloads and re-upload. Window sizes 1360 × 840, 390 × 760 and 320 × 640 were reviewed without horizontal overflow.
+- The formats were checked against the [QB description and links to the Minddesk specification](https://fileformats.org/3d/modelling/qb/), the [SLAB6 description](https://github.com/vuolen/slab6-mirror/blob/master/slab6.txt), the [XRAW description](https://github.com/chaojian-zhang/InfiniteVoxelWork/blob/main/docs/FileFormats.md) and the [vengi reader](https://github.com/vengi-voxel/vengi/blob/master/src/modules/voxelformat/private/magicavoxel/XRawFormat.cpp).
+- [Areas](../src/scene/export.ts), [export dialog](../src/ui/exchange-export.ts), [volume codecs](../src/io/volume-formats.ts), [sprites](../src/io/image-sprites.ts), [isosurface](../src/io/mesh-isosurface.ts).
 
-## Профиль MagicaVoxel
+## MagicaVoxel profile
 
-Экспорт → Другие форматы… позволяет выбрать профиль под форматом. В F1 `o obj`, `o ply`, `o mc`, `o pcl`, `o cube`, `o iso` и `o 2d` сразу открывают профиль MagicaVoxel. В обычном меню остаётся профиль Voxelbox. Для локальной модели точка отсчёта совместимого профиля находится посередине основания с округлением до целой ячейки. Для объединённой сцены и выбранных объектов координаты учитывают положение в мире. Отдельные файлы ZIP в локальных координатах обходятся без смещения и поворота объекта.
+Export → Other formats… lets you choose a profile for the format. In F1 `o obj`, `o ply`, `o mc`, `o pcl`, `o cube`, `o iso` and `o 2d` open the MagicaVoxel profile right away. In the ordinary menu the Voxelbox profile remains. For a local model, the origin of the compatible profile is in the middle of the base, rounded to a whole cell. For a merged scene and selected objects, coordinates take the position in the world into account. Separate ZIP files in local coordinates do without the object's offset and rotation.
 
-| Вариант | Предлагаемая настройка |
+| Option | Suggested setting |
 |---|---|
-| OBJ | Масштаб 0,1, Y вверх, XZ−Y. ZIP с model.obj, model.mtl и model.png. Вершины и нормали, треугольники и цвет по UV. Объединение соседних участков одного цвета можно отключить. |
-| PLY | Масштаб 0,1, Z вверх. Наружные четырёхугольники с RGB. |
-| MC | Масштаб 0,1, Z вверх. Треугольная поверхность с делением по границам цветов. |
-| Кубы | PLY, восемь вершин и шесть граней на каждую ячейку. Масштаб 0,1. Зазор 0,1 с двух сторон суммарно. |
-| Цветные точки | PLY со смещением в пределах ячейки. Исходный масштаб 1, вектор смещения нулевой. |
-| Изометрия | PNG из четырёх ракурсов с шагом 90°. Занятый объём обрезается по границам. Настраиваются начальный ракурс, число видов от 1 до 4, размер 1–8, высота 1–24, контур и блики. |
-| 2D | PNG в плоскости XZ по всей сетке. Ближайшая поверхность, размер 1–32, по умолчанию 16 пикселей. Можно отдельно включить тень и контур. |
+| OBJ | Scale 0.1, Y up, XZ−Y. ZIP with model.obj, model.mtl and model.png. Vertices and normals, triangles and color by UV. Merging neighboring areas of one color can be disabled. |
+| PLY | Scale 0.1, Z up. Outer quads with RGB. |
+| MC | Scale 0.1, Z up. Triangle surface split along color boundaries. |
+| Cubes | PLY, eight vertices and six faces per cell. Scale 0.1. Gap of 0.1 on both sides in total. |
+| Color points | PLY with an offset within the cell. Initial scale 1, offset vector zero. |
+| Isometric | PNG from four viewpoints in 90° steps. The occupied volume is cropped to its bounds. The initial viewpoint, number of views from 1 to 4, size 1–8, height 1–24, outline and highlights are configurable. |
+| 2D | PNG in the XZ plane over the whole grid. Nearest surface, size 1–32, 16 pixels by default. Shadow and outline can be enabled separately. |
 
-Для сеток доступны масштаб, преобразование осей и порядок обхода. [Сверка пяти вариантов в Win64](MESH.md) проверяет цвет и ориентированные грани. [Граница материала в OBJ](OBJ-IMPORT.md) проверена с архивами обоих редакторов. [Браузерные тесты](../test/browser/export-profiles.test.js) читают фактически сохранённые файлы, проверяют поля масштаба, ширину от 320 до 1280 и отказ при неверном вводе.
+Scale, axis transformation and winding order are available for meshes. The [comparison of five variants in Win64](MESH.md) checks color and oriented faces. The [material boundary in OBJ](OBJ-IMPORT.md) was checked with archives from both editors. [Browser tests](../test/browser/export-profiles.test.js) read the actually saved files, check the scale fields, widths from 320 to 1280 and rejection of invalid input.
 
-### Контроль спрайтов
+### Sprite control
 
-[Набор маленьких сцен](../test/reference/sprites.mjs) включает отдельные воксели, соседей, пластину с перепадами глубины и ступенчатые формы. В 14 листах изометрии совпали все 357 776 пикселей, в 15 фронтальных PNG — все 472 320. На контрольном маяке для вида спереди совпали все 1 216 512 пикселей. На изометрии размером 1988 × 517 отличался RGB у 93 из 1 027 796 пикселей. Контур и прозрачность совпали. Число отличающихся пикселей у спрайта и среднее отклонение RGB в [рендере](NATIVE.md) измерены раздельно.
+The [set of small scenes](../test/reference/sprites.mjs) includes individual voxels, neighbors, a plate with depth differences and stepped shapes. In 14 isometric sheets all 357,776 pixels matched, in 15 front PNGs all 472,320. On the control lighthouse all 1,216,512 pixels matched for the front view. On a 1988 × 517 isometric image, RGB differed in 93 of 1,027,796 pixels. Outline and transparency matched. The number of differing sprite pixels and the mean RGB deviation in [render](NATIVE.md) are measured separately.
 
-Для повторения создайте входные модели командой `node test/reference/sprites.mjs /временная/директория` в пустой папке. Экспортируйте в MagicaVoxel с настройками поставки соответствующие файлы `Имя-iso.png` и `Имя-planar.png` для всех моделей, кроме Shade. Для Shade нужен только planar. Команда `VOXELBOX_CONTROL_DIR=/временная/директория node --test test/sprite-profile.test.js test/sprite-outline.test.js` читает нативные результаты через FFmpeg. Сравнение с маяком выполнялось отдельно.
+To repeat, create the input models with `node test/reference/sprites.mjs /temporary/directory` in an empty folder. In MagicaVoxel with the distribution settings, export the corresponding files `Name-iso.png` and `Name-planar.png` for all models except Shade. Shade needs only planar. The command `VOXELBOX_CONTROL_DIR=/temporary/directory node --test test/sprite-profile.test.js test/sprite-outline.test.js` reads the native results through FFmpeg. The comparison with the lighthouse was done separately.

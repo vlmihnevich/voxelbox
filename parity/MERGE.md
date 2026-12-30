@@ -1,33 +1,33 @@
-# EDIT-02 · Слияние слоёв с сохранением видимой композиции
+# EDIT-02 · Merging layers while keeping the visible composition
 
-[Журнал](INDEX.md) · [Модель](../src/editor/layers.ts) · [Панель слоёв](../src/ui/layers.ts) · [Команда F1](../src/ui/console-model.ts)
+[Ledger](INDEX.md) · [Model](../src/editor/layers.ts) · [Layer panel](../src/ui/layers.ts) · [F1 command](../src/ui/console-model.ts)
 
-Кнопка «Объединить слои» и команда `layer merge` используют один алгоритм. Один выбранный слой объединяется с нижним соседом. Для группы допускаются пропуски в стеке. Все участвующие в слиянии слои должны быть видимыми и доступными для редактирования.
+The "Merge layers" button and the `layer merge` command use one algorithm. A single selected layer is merged with the neighbor below. For a group, gaps in the stack are allowed. All layers taking part in the merge must be visible and editable.
 
-В результате остаётся верхний занятый индекс выбранных слоёв в каждой ячейке. Новое имя берётся у нижнего выбранного слоя. Содержимое, состояние блокировки, видимость и взаимный порядок остальных слоёв сохраняются.
+The result keeps, in each cell, the topmost occupied index of the selected layers. The new name is taken from the bottom selected layer. The content, lock state, visibility and relative order of the other layers are preserved.
 
-## Как выбирается позиция
+## How the position is chosen
 
-Исходная цель — место верхнего выбранного слоя. Если выбранные слои соседние, объединение сразу занимает это место. При пропусках рассматривается только диапазон от нижнего до верхнего выбранного слоя.
+The initial target is the place of the top selected layer. If the selected layers are adjacent, the merge takes that place right away. With gaps, only the range from the bottom to the top selected layer is considered.
 
-В каждой занятой ячейке результата важен только самый верхний видимый воксель прочих слоёв. Воксели выше всего диапазона закрывают ячейку независимо от места вставки. Совпадающие индексы также не ограничивают порядок. При разных индексах исходная композиция задаёт ограничение.
+In each occupied cell of the result, only the topmost visible voxel of the other layers matters. Voxels above the whole range cover the cell regardless of the insertion place. Matching indices do not constrain the order either. With different indices, the original composition sets a constraint.
 
-- Если до слияния был виден результат выбора, новый слой нужно разместить выше конкурирующего.
-- Если был виден другой слой, новый нужно разместить ниже него.
+- If the selection result was visible before the merge, the new layer must be placed above the competing one.
+- If another layer was visible, the new one must be placed below it.
 
-Алгоритм пересекает эти ограничения и выбирает наиболее высокую допустимую позицию. Сравниваются именно индексы, поскольку одинаковый RGB может обозначать разные материалы. Пустой диапазон означает конфликт. Пользователь получает объяснение в панели или F1. Стек, маска, история, признак сохранения и ветка повтора остаются прежними. Успешное слияние отменяется за один шаг.
+The algorithm intersects these constraints and chooses the highest allowed position. Indices are compared, because identical RGB may denote different materials. An empty range means a conflict. The user gets an explanation in the panel or F1. The stack, mask, history, save flag and redo branch stay as they were. A successful merge is undone in one step.
 
-Проверка запускается по команде. На перерисовку приходится только проверка доступности кнопки и актуальности предупреждения. Временная битовая маска занятых пересечений требует до 2 МиБ при 256³. Проверка только текущей видимой композиции допускает, что позднее скрытие или показ других слоёв выявит иную последовательность перекрытий. Исходное разбиение возвращает Undo.
+The check runs on the command. Redrawing only involves checking button availability and whether the warning is still current. The temporary bit mask of occupied intersections requires up to 2 MiB at 256³. Checking only the current visible composition means that later hiding or showing of other layers may reveal a different overlap sequence. Undo returns the original split.
 
-## Повторение проверки
+## Repeating the check
 
-На пустой модели 8³ задайте через F1 строку
+On an empty 8³ model, set the following line via F1
 
 ```
 voxel 2 2 2 1 | layer new B | voxel 2 2 2 2 | layer lock | layer new C | voxel 4 4 4 3 | layer toggle 1
 ```
 
-Выполните `layer merge`. Объединённый слой окажется ниже B. В точке (2,2,2) виден индекс 2. После отмены восстановятся три слоя. Для проверки отказа добавьте перед `layer lock` команду `voxel 4 4 4 2`. Теперь B должен одновременно лежать выше и ниже объединённого слоя. Слияние отклоняется.
+Run `layer merge`. The merged layer ends up below B. At point (2,2,2) index 2 is visible. After undo, three layers are restored. To check the refusal, add the command `voxel 4 4 4 2` before `layer lock`. Now B must lie both above and below the merged layer. The merge is rejected.
 
-- `node --test test/editor-merge.test.js` прошёл 5 проверок. В 250 воспроизводимых комбинациях результат совпал с независимым перебором всех мест вставки. Проверены скрытые и заблокированные слои, совпадающие RGB, верхние перекрытия, отмена и возврат ошибочного пакета F1.
-- `node --test test/browser/layer-merge.test.js` прошёл 2 сценария Chromium. Проверены кнопка, F1, предупреждение, выбор, Undo, Redo и содержимое скачанного VBOX.
+- `node --test test/editor-merge.test.js` passed 5 checks. In 250 reproducible combinations the result matched an independent enumeration of all insertion places. Hidden and locked layers, identical RGB, top overlaps, undo and rollback of a failed F1 batch were checked.
+- `node --test test/browser/layer-merge.test.js` passed 2 Chromium scenarios. The button, F1, warning, selection, Undo, Redo and the content of the downloaded VBOX were checked.

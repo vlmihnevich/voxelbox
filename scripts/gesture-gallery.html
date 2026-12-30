@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Как вытянуть грань · Voxelbox</title>
+    <title>How to extrude a face · Voxelbox</title>
     <!--font-license-->
     <style>
       @font-face {
@@ -238,12 +238,12 @@
         </svg>
         Voxelbox</a
       >
-      <a href="../Voxelbox.html">Открыть редактор ↗</a>
+      <a href="../Voxelbox.html">Open the editor ↗</a>
     </header>
     <main>
-      <h1>Как вытянуть грань</h1>
+      <h1>How to extrude a face</h1>
       <p>
-        Тяните вдоль стрелки. После поворота камеры направление на экране изменится вместе с гранью.
+        Drag along the arrow. After you rotate the camera, the on-screen direction turns with the face.
       </p>
       <figure>
         <video
@@ -253,32 +253,32 @@
           playsinline
           preload="none"
           poster="Poster.png"
-          aria-label="Флаг вытягивается по X. После отмены и поворота камеры тот же жест направлен влево. Курсор возвращается в начало."
+          aria-label="The flag is extruded along X. After an undo and a camera turn, the same gesture points left. The cursor returns to the start."
         >
           <source src="Extrusion.mp4" type="video/mp4" />
           <source src="Extrusion.webm" type="video/webm" />
         </video>
         <figcaption>
-          <span>CLIP_INFO · без звука</span>
-          <nav aria-label="Скачать запись">
+          <span>CLIP_INFO · no sound</span>
+          <nav aria-label="Download the recording">
             <a download href="Extrusion.mp4">MP4</a><a download href="Extrusion.webm">WebM</a
-            ><a download href="Extrusion.gif">GIF</a><a href="Extrusion.png">Кадр с размерами</a>
+            ><a download href="Extrusion.gif">GIF</a><a href="Extrusion.png">Frame with dimensions</a>
           </nav>
         </figcaption>
       </figure>
-      <section aria-label="Как повторить">
+      <section aria-label="How to reproduce">
         <ol>
           <li>
-            <strong>Выберите грань</strong>На слое «Огонь и галерея» нажмите <kbd>G</kbd> и наведите
-            курсор на торец красного флажка.
+            <strong>Pick a face</strong>On the “Light and gallery” layer, press <kbd>G</kbd> and hover
+            over the end of the red flag.
           </li>
           <li>
-            <strong>Потяните на четыре ячейки</strong>Сверху появятся X +4, Y 0 и Z 0. Высота флага —
-            два вокселя, поэтому к модели прибавится восемь.
+            <strong>Drag four cells</strong>X +4, Y 0 and Z 0 appear at the top. The flag is
+            two voxels tall, so the model gains eight.
           </li>
           <li>
-            <strong>Вернитесь в начало</strong>Отпустите при нулевом смещении или нажмите
-            <kbd>Esc</kbd>. В истории не останется лишнего шага.
+            <strong>Return to the start</strong>Release at zero offset or press
+            <kbd>Esc</kbd>. No extra step is left in the history.
           </li>
         </ol>
       </section>
@@ -290,29 +290,29 @@
           playsinline
           preload="none"
           poster="../Harbor.png"
-          aria-label="Облёт маяка с движущейся лодкой и птицами"
+          aria-label="A flyby of the lighthouse with a moving boat and birds"
         >
           <source src="../Harbor.mp4" type="video/mp4" />
           <source src="../Harbor.webm" type="video/webm" />
         </video>
         <div>
-          <h2>Бухта в движении</h2>
+          <h2>The bay in motion</h2>
           <p>
-            В редакторе маяк отображается сразу. Для этого облёта использован рендер с трассировкой
-            путей и 64 выборками на пиксель.
+            The editor shows the lighthouse right away. This flyby uses a path-traced render
+            with 64 samples per pixel.
           </p>
-          <p>192 кадра · 24 кадра/с · 8 секунд</p>
-          <nav aria-label="Файлы Бухты">
-            <a href="../Harbor.mp4" download>Облёт MP4</a><a href="../Harbor.webm" download>WebM</a
-            ><a href="../Harbor.vbox" download>Проект</a
-            ><a href="../Harbor-24.vox" download>Сцена VOX</a>
+          <p>192 frames · 24 fps · 8 seconds</p>
+          <nav aria-label="Bay files">
+            <a href="../Harbor.mp4" download>Flyby MP4</a><a href="../Harbor.webm" download>WebM</a
+            ><a href="../Harbor.vbox" download>Project</a
+            ><a href="../Harbor-24.vox" download>VOX scene</a>
           </nav>
         </div>
       </aside>
     </main>
     <footer>
-      <a download href="../Beacon.vbox">Маяк с семью слоями</a
-      ><a href="../Comparison.html">Сравнить рендер с MagicaVoxel →</a>
+      <a download href="../Beacon.vbox">Lighthouse with seven layers</a
+      ><a href="../Comparison.html">Compare the render with MagicaVoxel →</a>
     </footer>
   </body>
 </html>

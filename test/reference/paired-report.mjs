@@ -6,61 +6,61 @@ import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { info, suite, difference } from "./paired-data.mjs";
 
 const sections = {
-  QA: "Жесты и связи",
-  QOdd: "Модель · 9 × 7 × 5",
-  QEven: "Модель · 8 × 8 × 8",
-  QGroup: "Мир · сборка",
-  QOverlap: "Мир · пересечение",
+  QA: "Gestures and links",
+  QOdd: "Model · 9 × 7 × 5",
+  QEven: "Model · 8 × 8 × 8",
+  QGroup: "World · assembly",
+  QOverlap: "World · intersection",
 };
 const labels = {
-  Base: "Открыть и сохранить",
-  FlipX: "Отразить по X",
-  LoopX: "Сдвинуть циклически",
-  RotZ: "Повернуть вокруг Z",
-  RotX: "Повернуть вокруг X",
-  MirrorX: "Достроить отражение",
-  DiagZ: "Отразить по диагонали",
-  Angle: "Повернуть на 30°",
-  Shear: "Сдвинуть с наклоном",
-  Scale: "Увеличить вдвое",
-  ScaleX: "Растянуть по X",
-  Repeat: "Повторить по X и Y",
-  Shrink: "Обрезать пустые поля",
-  Double: "Удвоить сетку",
-  Half: "Уменьшить вдвое",
-  Dilate: "Нарастить поверхность",
-  Erode: "Снять внешний слой",
-  Fill: "Перекрасить модель",
-  Full: "Заполнить объём",
-  Reverse: "Обратить заполнение",
-  Ellipsoid: "Эллипсоид",
-  Pyramid: "Пирамида",
-  Cone: "Конус",
-  Cylinder: "Цилиндр",
-  KeyU: "Заполнить клавишей U",
-  ClearCone: "Конус после очистки",
-  ClearPyramid: "Пирамида после очистки",
-  ColorSet: "Задать цвет",
-  ColorShift: "Прибавить красный",
-  Move: "Сдвинуть на две ячейки",
-  Ground: "Поставить на пол",
-  GroundKey: "Опустить сборку клавишей G",
-  Turn: "Повернуть сборку",
-  Flip: "Отразить сборку",
-  AlignLo: "Выровнять по низу",
-  AlignMid: "Совместить центры",
-  AlignHi: "Выровнять по верху",
-  Stack: "Сгруппировать",
-  Link: "Вставить ссылки",
-  Copy: "Вставить копии",
-  Position: "Задать X сборки",
-  Hide: "Скрыть объекты",
-  Union: "Объединить",
-  Intersection: "Пересечь",
-  Subtract: "Вычесть без операнда",
-  Replace: "Заменить без операнда",
-  CutMarked: "Вычесть из двух основ",
-  ReplaceMarked: "Заменить цвет двух основ",
+  Base: "Open and save",
+  FlipX: "Flip along X",
+  LoopX: "Shift cyclically",
+  RotZ: "Rotate around Z",
+  RotX: "Rotate around X",
+  MirrorX: "Complete the mirror image",
+  DiagZ: "Mirror diagonally",
+  Angle: "Rotate by 30°",
+  Shear: "Shear",
+  Scale: "Scale up 2×",
+  ScaleX: "Stretch along X",
+  Repeat: "Repeat along X and Y",
+  Shrink: "Trim empty margins",
+  Double: "Double the grid",
+  Half: "Scale down by half",
+  Dilate: "Dilate the surface",
+  Erode: "Erode the outer layer",
+  Fill: "Recolor the model",
+  Full: "Fill the volume",
+  Reverse: "Invert the fill",
+  Ellipsoid: "Ellipsoid",
+  Pyramid: "Pyramid",
+  Cone: "Cone",
+  Cylinder: "Cylinder",
+  KeyU: "Fill with the U key",
+  ClearCone: "Cone after clearing",
+  ClearPyramid: "Pyramid after clearing",
+  ColorSet: "Set a color",
+  ColorShift: "Add red",
+  Move: "Move by two cells",
+  Ground: "Place on the floor",
+  GroundKey: "Lower the assembly with the G key",
+  Turn: "Rotate the assembly",
+  Flip: "Flip the assembly",
+  AlignLo: "Align to bottom",
+  AlignMid: "Align centers",
+  AlignHi: "Align to top",
+  Stack: "Group",
+  Link: "Paste links",
+  Copy: "Paste copies",
+  Position: "Set the assembly X",
+  Hide: "Hide objects",
+  Union: "Union",
+  Intersection: "Intersect",
+  Subtract: "Subtract without an operand",
+  Replace: "Replace without an operand",
+  CutMarked: "Subtract from two bases",
+  ReplaceMarked: "Replace the color of two bases",
 };
 const gaps = {
   "05": "FlipX RotZ RotX MirrorX DiagZ Angle Shear Shrink",
@@ -72,27 +72,32 @@ const gaps = {
   12: "ColorShift ColorSet",
 };
 const notes = {
-  Ground: "Слева сохраняется перепад высот. Справа нижняя грань каждой детали опускается до нуля.",
+  Ground:
+    "The left keeps the height difference. On the right the bottom face of every part drops to zero.",
   Position:
-    "Слева у всей сборки меняется X на единицу. Справа все три центра получают X = 4 и детали накладываются.",
-  Half: "В обоих файлах размер сетки уменьшен вдвое. В Voxelbox из тридцати исходных вокселей сохранился один.",
+    "On the left the X of the whole assembly changes by one. On the right all three centers get X = 4 and the parts overlap.",
+  Half: "The grid size is halved in both files. Voxelbox kept one of the thirty original voxels.",
   Scale:
-    "MagicaVoxel расширяет сетку до нужного размера. Voxelbox отклоняет преобразование и оставляет исходную форму. Для удвоения всей сетки в обоих редакторах работает x2.",
-  Full: "MagicaVoxel заполняет всё активным цветом. Voxelbox добавляет недостающие ячейки и сохраняет прежнюю окраску.",
+    "MagicaVoxel expands the grid to the required size. Voxelbox rejects the transform and keeps the original shape. To double the whole grid, x2 works in both editors.",
+  Full: "MagicaVoxel fills everything with the active color. Voxelbox adds the missing cells and keeps the existing colors.",
   Dilate:
-    "Наращивание в этих примерах совпадает с расчётом по 26 соседям слева и по шести соседям справа.",
+    "In these examples the dilation matches a 26-neighbor rule on the left and a six-neighbor rule on the right.",
   Erode:
-    "Слева сняты все ячейки. Справа сохранился центральный воксель, у которого заняты соседи по всем шести граням.",
-  CutMarked: "Средняя деталь служит резцом. Слева вырез проходит через обе основы, справа через одну.",
-  ReplaceMarked: "Средняя деталь задаёт цвет. Слева изменились обе основы, справа только одна.",
-  Intersection: "Общие ячейки совпали, цвет всех 32 ячеек и размер итоговой модели различаются.",
+    "All cells were removed on the left. The right keeps the central voxel whose neighbors on all six faces are occupied.",
+  CutMarked:
+    "The middle part acts as the cutter. On the left the cut goes through both bases, on the right through one.",
+  ReplaceMarked:
+    "The middle part supplies the color. Both bases changed on the left, only one on the right.",
+  Intersection:
+    "The same cells are occupied, but the color of all 32 cells and the size of the resulting model differ.",
   Subtract:
-    "Без отмеченного операнда слева сохранились три объекта. Voxelbox использует остальные объекты как операнды и создаёт один результат.",
-  Link: "Слева вставка на месте. Справа каждая копия сдвинута на две ячейки по X и Y.",
-  Shrink: "Локальные ячейки совпадают. В сцене центр модели после обрезки оказался в разных местах.",
+    "With no marked operand, three objects remain on the left. Voxelbox uses the other objects as operands and creates a single result.",
+  Link: "On the left the paste is in place. On the right each copy is offset by two cells along X and Y.",
+  Shrink:
+    "The local cells match. After trimming, the model center ended up in different places in the scene.",
   ColorSet:
-    "Проверяется ячейка палитры 79. Цвет образца изменился только в MagicaVoxel. Геометрия не меняется.",
-  Cone: "MagicaVoxel строит примитив вместо прежней формы. Voxelbox добавляет его к имеющейся модели.",
+    "Palette entry 79 is checked. The swatch color changed only in MagicaVoxel. The geometry does not change.",
+  Cone: "MagicaVoxel builds the primitive in place of the previous shape. Voxelbox adds it to the existing model.",
 };
 const aliases = {
   GroundKey: "Ground",
@@ -108,70 +113,70 @@ const probes = [
   {
     id: "Esc",
     gap: "01",
-    label: "Удаление после Esc",
-    command: "По цвету → Esc → Delete",
+    label: "Deletion after Esc",
+    command: "By color → Esc → Delete",
     left: "esc",
     right: "replay2/esc",
-    note: "В обоих редакторах выбрано 84 из 441. Слева удалены только выбранные ячейки. Справа Esc снял маску и Delete очистил слой. Один шаг отмены возвращает геометрию.",
+    note: "Both editors selected 84 of 441. On the left only the selected cells were deleted. On the right Esc cleared the mask and Delete emptied the layer. One undo step restores the geometry.",
   },
   {
     id: "Copies",
     gap: "02",
-    label: "Независимые копии",
-    command: "Ctrl+C → Ctrl+V → слой 1 → I",
+    label: "Independent copies",
+    command: "Ctrl+C → Ctrl+V → layer 1 → I",
     left: "cpdirect",
     right: "cpback",
     folder: "QA-14",
     layer: 0,
-    note: "Показан второй объект, который не выбирали для правки. После обмена он тоже перекрасился. Слева и справа последнюю правку выполняли в MagicaVoxel.",
+    note: "This is the second object, which was not selected for editing. After the exchange it was recolored too. On both sides the last edit was made in MagicaVoxel.",
   },
   {
     id: "Keys",
     gap: "03",
-    label: "Общий ключ формы",
-    command: "Кадр 1 → Delete → F5",
+    label: "Shared shape key",
+    command: "Frame 1 → Delete → F5",
     left: "oe3",
     right: "rimpedit",
     layer: 0,
     frame: 1,
-    note: "Показан второй экземпляр на кадре 1. После правки в исходном файле очистились оба. После обмена Voxelbox разделил форму и второй экземпляр остался заполненным.",
+    note: "This is the second instance at frame 1. After the edit in the original file both became empty. After the exchange Voxelbox had split the shape and the second instance stayed filled.",
   },
   {
     id: "Record",
     gap: "11",
-    label: "Запись ключа формы",
-    command: "F5 → . → F5 → I → сохранить",
+    label: "Recording a shape key",
+    command: "F5 → . → F5 → I → save",
     left: "mvan1",
     right: "replay2/edited",
     frame: 1,
-    note: "Сравнивается записанный ключ 1. В MagicaVoxel он ещё хранит три цвета. В Voxelbox уже записана перекраска. После дополнительного F5 оба ключа 1 одноцветные. Активные краски редакторов различаются.",
+    note: "Recorded key 1 is compared. In MagicaVoxel it still holds three colors. In Voxelbox the recolor is already recorded. After one more F5 both keys 1 are single-colored. The editors’ active colors differ.",
   },
   {
     id: "Region",
     gap: "04",
-    label: "Начальный режим N",
-    command: "N → левая тумба → Delete",
+    label: "Initial N mode",
+    command: "N → left pedestal → Delete",
     left: "single",
     right: "replay2/region",
-    note: "В исходном профиле MagicaVoxel выбираются обе области одного цвета. В Voxelbox выбирается связная область.",
+    note: "In the default MagicaVoxel profile both areas of the same color are selected. Voxelbox selects the connected area.",
   },
   {
     id: "Drag",
     gap: "04",
-    label: "Перенос через край",
-    command: "По цвету → Ctrl + перетаскивание на 5 по X",
+    label: "Moving across the edge",
+    command: "By color → Ctrl + drag by 5 along X",
     left: "wrap",
     right: "replay2/drag",
-    note: "Слева 24 вокселя перешли через правый край. В Voxelbox перенос вышел за границы и модель не изменилась.",
+    note: "On the left 24 voxels wrapped around the right edge. In Voxelbox the move went out of bounds and the model did not change.",
   },
   {
     id: "Loop",
     gap: "04",
-    label: "Циклический перенос",
-    command: "Ctrl + перенос → сравнение с J · Цикл",
+    label: "Cyclic move",
+    command: "Ctrl + move → compared with J · Cycle",
     left: "wrap",
     right: "replay2/loop",
-    note: "Два разных способа сдвига по X на пять ячеек. Справа цикл ограничен габаритами выделения, слева — всей шириной сетки.",
+    note: "Two different ways to shift by five cells along X. On the right the cycle is limited to the selection bounds, on the left to the full grid width.",
   },
 ];
 function display(state, file) {
@@ -196,14 +201,14 @@ function buildRow(entries, left, right, meta) {
 export function projectPairs(zip, { verified = false } = {}) {
   const entries = unzipSync(zip);
   const outcomes = {
-    Esc: "Из 441 ячейки удалены 84. В обоих редакторах осталось 357. Проверка отмены вернула и геометрию, и исходное выделение.",
+    Esc: "84 of 441 cells were deleted. Both editors were left with 357. The undo check restored both the geometry and the original selection.",
     Copies:
-      "Показан второй объект. При перекраске первого в MagicaVoxel второй сохранил все свои цвета и до, и после обмена с Voxelbox.",
-    Keys: "Кадр 1 второго экземпляра пуст в обоих случаях. Обмен через Voxelbox сохранил общую форму и 441 ячейку кадра 0.",
+      "This is the second object. When the first was recolored in MagicaVoxel, the second kept all its colors both before and after the exchange with Voxelbox.",
+    Keys: "Frame 1 of the second instance is empty in both cases. The exchange through Voxelbox preserved the shared shape and the 441 cells of frame 0.",
     Region:
-      "При первом выборе через N затронуты оба участка цвета 53. После удаления осталось 357 ячеек.",
-    Drag: "Обе программы перенесли через границу 24 вокселя. На другой стороне сетки они сохранили свои координаты по Y и Z.",
-    Loop: "Здесь сравниваются два разных жеста. J → «Цикл» работает внутри маски. Для перехода через край всей модели теперь используется Ctrl и перетаскивание.",
+      "The first selection with N covers both patches of color 53. 357 cells remain after deletion.",
+    Drag: "Both programs carried 24 voxels across the boundary. On the other side of the grid they kept their Y and Z coordinates.",
+    Loop: "Two different gestures are compared here. J → “Cycle” works inside the mask. Wrapping across the edge of the whole model is now done with Ctrl and drag.",
   };
   const rows = probes.map((p) => {
     const path = (s) => (p.folder ?? "QA-13") + "/" + s + ".vox";
@@ -217,7 +222,7 @@ export function projectPairs(zip, { verified = false } = {}) {
       [command]
         .flat()
         .map((s) => (s.startsWith("@") ? s.slice(1).toUpperCase() : s))
-        .join(" → ") || "Без правок";
+        .join(" → ") || "No edits";
     const result = Buffer.from(entries["REF-06/V" + id + ".txt"])
       .toString()
       .trim();
@@ -232,56 +237,56 @@ export function projectPairs(zip, { verified = false } = {}) {
     if (row.delta.same)
       row.note =
         title === "Base"
-          ? "Контроль без правок. Оба сохранения совпали по проверяемым полям."
-          : "Для этой сцены совпали все проверяемые поля.";
+          ? "Unedited control. Both saved files match in the checked fields."
+          : "All checked fields match for this scene.";
     else {
       row.gap = Object.entries(gaps).find(([, s]) => s.split(" ").includes(title))?.[0];
       row.note =
         notes[aliases[title] ?? title] ??
         (row.error
-          ? "Voxelbox отклонил команду. В MagicaVoxel форма изменилась."
+          ? "Voxelbox rejected the command. The shape changed in MagicaVoxel."
           : item.world
-            ? "Расположение деталей отличается. Сравните координаты объектов в таблице."
-            : "Изменились габариты, расположение или окраска ячеек. Сетка показывает локальные координаты.");
+            ? "The part placement differs. Compare the object coordinates in the table."
+            : "The bounds, placement or colors of the cells changed. The grid shows local coordinates.");
       assert.ok(row.gap, id);
     }
     rows.push(row);
   }
   return { sections, rows };
 }
-const dimension = (state) => state.size ?? state.objects + " об. / " + state.groups + " гр.";
+const dimension = (state) => state.size ?? state.objects + " obj. / " + state.groups + " grp.";
 function table({ rows }) {
   const results = rows.filter((r) => r.key !== "QA");
   const count = (condition) => results.filter(condition).length;
   const lines = [
-    "# REF-06 · Сохранения по парам",
+    "# REF-06 · Saved files by pair",
     "",
-    "[Методика и команды](REF-06.md) · [Открыть сравнение](../out/Actions.html) · [Исходные VOX и ответы F1](measurements.zip)",
+    "[Method and commands](REF-06.md) · [Open the comparison](../out/Actions.html) · [Source VOX files and F1 responses](measurements.zip)",
     "",
-    "Ссылка в первом столбце открывает эту пару в просмотре. Сначала идут данные MagicaVoxel, затем Voxelbox. В скобках число занятых ячеек. Для сцены учитываются уникальные занятые позиции после наложения. Δ формы — число координат, занятых лишь с одной стороны. Δ индекса — число общих позиций с разными номерами цвета. Отдельно сравниваются габариты, положение и палитра.",
+    "The link in the first column opens that pair in the viewer. MagicaVoxel data comes first, then Voxelbox. The number of occupied cells is in parentheses. For a scene, unique occupied positions after overlapping are counted. Shape Δ is the number of coordinates occupied on one side only. Index Δ is the number of shared positions with different color numbers. Bounds, position and palette are compared separately.",
     "",
-    "В таблице " +
+    "The table has " +
       results.length +
-      " пар, из них " +
+      " pairs, including " +
       count((r) => r.title === "Base") +
-      " контроля без изменений. Различия найдены в " +
+      " unchanged controls. Differences were found in " +
       count((r) => !r.delta.same) +
-      " парах. Отказ означает сообщение об ошибке в F1 Voxelbox. Одинаковая геометрия сама по себе не устанавливает равенство связей, ключей и настроек.",
+      " pairs. “Rejected” means an error message in the Voxelbox F1 console. Identical geometry alone does not establish that links, keys and settings are equal.",
     "",
   ];
   for (const [key, title] of Object.entries(sections).slice(1)) {
     lines.push(
       "## " + title,
       "",
-      "| Действие | MagicaVoxel | Voxelbox | Δ формы | Δ индекса | Дополнительно | Итог |",
+      "| Action | MagicaVoxel | Voxelbox | Shape Δ | Index Δ | Notes | Result |",
       "|---|---|---|---:|---:|---|---|",
     );
     for (const { id, command, a, b, delta: d, error, gap } of results.filter((r) => r.key === key)) {
       const extra = [
-        error && "Отказ",
-        a.pose !== b.pose && "Центр " + a.pose + " → " + b.pose,
-        d.palette.length && "Палитра " + d.palette.join(","),
-        d.metadata && !a.size && "Структура или поза",
+        error && "Rejected",
+        a.pose !== b.pose && "Center " + a.pose + " → " + b.pose,
+        d.palette.length && "Palette " + d.palette.join(","),
+        d.metadata && !a.size && "Structure or pose",
       ].filter(Boolean);
       const state = (s) => dimension(s) + " (" + s.points.length + ")";
       lines.push(
@@ -300,7 +305,7 @@ function table({ rows }) {
           " | " +
           (extra.join(" · ") || "—") +
           " | " +
-          (d.same ? "Совпало" : "GAP-" + gap) +
+          (d.same ? "Match" : "GAP-" + gap) +
           " |",
       );
     }

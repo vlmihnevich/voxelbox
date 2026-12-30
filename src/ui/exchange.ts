@@ -1,4 +1,4 @@
-import { locale } from "./i18n/locale.ts";
+import { locale, translate } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import { abortReason } from "./controls.ts";
 import type { EditorContext } from "./context.ts";
@@ -36,7 +36,8 @@ import { meshSelection } from "../io/mesh-assets.ts";
 
 const imagePattern = /\.(png|jpg|jpeg|webp|gif|bmp)$/i;
 const meshPattern = /\.(obj|ply)$/i;
-const baseName = (name: string) => name.replace(/\.[^.]+$/, "").replace(/^.*[\\/]/, "") || "Импорт";
+const baseName = (name: string) =>
+  name.replace(/\.[^.]+$/, "").replace(/^.*[\\/]/, "") || translate("Импорт");
 const template = `
 <form>
   <h2 id="exchange-title">Импорт</h2>

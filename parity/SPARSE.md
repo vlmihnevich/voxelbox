@@ -1,32 +1,32 @@
-# RT-12 и RT-14 · Разреженная упаковка в рендере
+# RT-12 and RT-14 · Sparse packing in render
 
-## Включение и отмена
+## Enabling and undo
 
-В рендере откройте «Кадр» → «Трассировка лучей» → «Разреженная упаковка». В консоли F1 команда `set pt_sv 1` включает принудительную упаковку, `set pt_sv 0` возвращает автоматический выбор, `set pt_sv ^` переключает флажок, `set pt_sv` показывает его значение. Значения вне разрешённого набора, например 2, отклоняются.
+In render open "Frame" → "Ray tracing" → "Sparse packing". In the F1 console the command `set pt_sv 1` enables forced packing, `set pt_sv 0` returns automatic choice, `set pt_sv ^` toggles the checkbox, `set pt_sv` shows its value. Values outside the allowed set, for example 2, are rejected.
 
-По умолчанию при размерах до 256 ячеек по каждой оси рендер хранит плотную сетку. Для более протяжённых миров разреженный атлас включается автоматически и при нулевом флажке. Поэтому команда без аргументов сообщает о выборе пользователя, а фактический способ хранения зависит также от размера сцены.
+By default, for sizes up to 256 cells on each axis, render stores a dense grid. For more extended worlds the sparse atlas is enabled automatically even with the checkbox off. So the command without arguments reports the user's choice, while the actual storage method also depends on the scene size.
 
-Флажок сохраняется в проекте VBOX как `render.sparseVolume`. Значение по умолчанию опускается. Смена флажка создаёт один шаг истории настроек и не меняет воксели. Повтор команды с тем же значением сохраняет историю. Действуют отмена и повтор. Дополнительное поле в формат VOX не записывается.
+The checkbox is saved in the VBOX project as `render.sparseVolume`. The default value is omitted. Changing the checkbox creates one settings history step and does not change voxels. Repeating the command with the same value keeps the history. Undo and redo work. No additional field is written to the VOX format.
 
-## Реализация и ограничения
+## Implementation and limits
 
-- [Упаковка сцены](../src/render/scene.ts) и [форма атласа](../src/render/atlas.ts) общие для интерактивного рендера и [фото](../src/render/photo.ts). Данные VoxelVolume собираются за один проход сразу в конечный массив по известному числу занятых блоков. Размер блока 8 × 8 × 8. Таблица адресов R32UI ссылается на блоки, начиная с единицы. Ноль означает пустое пространство.
-- В [режимах Marching Cubes и «Глина»](../src/render/isosurface.ts) есть дополнительная выборка по каждой оси и второй канал для маски углов. Рендер определяет необходимые блоки, включая соседей на границах, и затем заполняет их непосредственно в RG8UI. Полностью внутренние блоки исключаются из обхода лучами. Таблица треугольников общая с [экспортом поверхности](../src/io/mesh-isosurface.ts). Если дополнительная выборка не помещается в плотную текстуру, рендер автоматически переключается на атлас.
-- [Progressive](../src/render/progressive.ts) повторно загружает текстуры при смене раскладки. Входы трассировки остаются эквивалентными, поэтому выборки, сделанные до переключения, сохраняются. Камера, геометрия, материалы и освещение сбрасывают накопление как обычно.
-- В каждой плоскости атласа помещается 128 блоков. Для небольших моделей с числом блоков до 128 выделяется только нужное число строк. При нескольких плоскостях последняя дополняется до полной. На плотных или крошечных сценах принудительная упаковка может потребовать больше памяти из-за таблицы адресов, округления до блоков и дополнения плоскостей. Для больших миров действуют бюджеты RT-14, описанные ниже.
+- [Scene packing](../src/render/scene.ts) and [atlas shape](../src/render/atlas.ts) are shared by the interactive render and [photo](../src/render/photo.ts). VoxelVolume data is assembled in one pass straight into the final array using the known number of occupied chunks. The chunk size is 8 × 8 × 8. The R32UI address table references chunks starting from one. Zero means empty space.
+- [Marching Cubes and "Clay" modes](../src/render/isosurface.ts) have an additional sample along each axis and a second channel for the corner mask. Render determines the needed chunks, including neighbors at the boundaries, and then fills them directly in RG8UI. Fully interior chunks are excluded from ray traversal. The triangle table is shared with [surface export](../src/io/mesh-isosurface.ts). If the additional sample does not fit into a dense texture, render automatically switches to the atlas.
+- [Progressive](../src/render/progressive.ts) reloads textures when the layout changes. The tracing inputs remain equivalent, so samples made before the switch are kept. Camera, geometry, materials and lighting reset accumulation as usual.
+- Each atlas plane holds 128 chunks. For small models with up to 128 chunks only the needed number of rows is allocated. With several planes the last one is padded to full. On dense or tiny scenes forced packing may need more memory because of the address table, rounding to chunks and plane padding. Large worlds are subject to the RT-14 budgets described below.
 
-## Измерения
+## Measurements
 
-[Проверка памяти](../test/render-sparse.test.js) подсчитывает байты двух массивов `cells` и `blocks` для сцены 128³ с пятью вокселями в четырёх блоках. Это размер передаваемых данных сетки, без материалов, таблицы света, буферов кадра и накладных расходов драйвера.
+The [memory check](../test/render-sparse.test.js) counts the bytes of the two arrays `cells` and `blocks` for a 128³ scene with five voxels in four chunks. This is the size of the transferred grid data, without materials, the light table, frame buffers and driver overhead.
 
-| Хранение | Ячейки, байт | Таблица, байт | Сумма, байт |
+| Storage | Cells, bytes | Table, bytes | Total, bytes |
 |---|---:|---:|---:|
-| Плотная сетка | 2 097 152 | 4 096 | 2 101 248 |
-| Принудительный атлас | 2 048 | 16 384 | 18 432 |
+| Dense grid | 2,097,152 | 4,096 | 2,101,248 |
+| Forced atlas | 2,048 | 16,384 | 18,432 |
 
-[Браузерная проверка](../test/browser/render-sparse.test.js) прошла на Chromium со SwiftShader и с аппаратным ANGLE Metal на Apple M5 Pro. На сцене 19 × 18 × 16 сравнивались кадры 105 × 80 и пересечения луча с поверхностью. Кубы, сферы, цилиндры, кирпичики, Marching Cubes и «Глина» дали одинаковые RGBA и координаты выбора в обоих режимах.
+The [browser check](../test/browser/render-sparse.test.js) passed on Chromium with SwiftShader and with hardware ANGLE Metal on Apple M5 Pro. On a 19 × 18 × 16 scene, 105 × 80 frames and ray-surface intersections were compared. Cubes, spheres, cylinders, bricks, Marching Cubes and "Clay" gave identical RGBA and pick coordinates in both modes.
 
-На стартовом проекте с размером кадра 164 × 109 и тремя выборками проверены фактическая загрузка R8UI и R32UI, обе команды F1, переключение в панели и отмена. Счётчик не сбрасывался. После принудительного перезапуска расчёта PNG совпали побайтно. Фото также совпали. Аппаратный прогон дополнительно подтвердил совпадение PNG после OIDN. Проверены восстановление настройки из VBOX, пустой атлас, неполный край сетки, несколько плоскостей атласа, излучатели, маски углов и обязательная упаковка при длине сцены 257.
+On the starting project with a 164 × 109 frame size and three samples, the actual loading of R8UI and R32UI, both F1 commands, switching in the panel and undo were checked. The counter was not reset. After a forced restart of the computation the PNGs matched byte for byte. Photos matched too. The hardware run additionally confirmed that PNGs match after OIDN. Restoring the setting from VBOX, an empty atlas, a partial grid edge, several atlas planes, emitters, corner masks and mandatory packing at a scene length of 257 were checked.
 
 ```sh
 node --test test/render-sparse.test.js test/editor-architecture.test.js
@@ -34,33 +34,33 @@ node --test test/browser/render-sparse.test.js
 VOXELBOX_METAL=1 node --test test/browser/render-sparse.test.js
 ```
 
-## RT-14 · Удалённые группы в одном кадре
+## RT-14 · Distant groups in one frame
 
-Для миров, в которых хотя бы одна ось обычной таблицы адресов длиннее 256 блоков или таблице потребовалось бы больше 32 МиБ, [упаковщик](../src/render/atlas.ts) строит дополнительный уровень. Каждый регион 64³ охватывает 8 × 8 × 8 блоков. На одну запись корневой таблицы приходится четыре байта. Подробные адреса блоков выделяются только для занятых регионов. Корень и дочерние страницы помещаются в одной текстуре R32UI. На границе регионов учитываются все восемь углов Marching Cubes.
+For worlds in which at least one axis of the ordinary address table is longer than 256 chunks, or the table would need more than 32 MiB, the [packer](../src/render/atlas.ts) builds an additional level. Each 64³ region covers 8 × 8 × 8 chunks. One root table entry takes four bytes. Detailed chunk addresses are allocated only for occupied regions. The root and child pages are placed in one R32UI texture. At region boundaries all eight Marching Cubes corners are taken into account.
 
-[Обход луча](../src/render/intersection.ts) пропускает пустой регион целиком. Внутри занятого региона сохраняется шаг по блокам, затем по ячейкам. На длинном луче расстояние до следующей плоскости вычисляется по целочисленной координате. Это ограничивает ошибку накопления при тысячах пересечений.
+[Ray traversal](../src/render/intersection.ts) skips an empty region entirely. Inside an occupied region stepping by chunks and then by cells is kept. On a long ray the distance to the next plane is computed from the integer coordinate. This limits the accumulated error over thousands of intersections.
 
-При трёх вокселях в начале мира, точке (63, 63, 63) и противоположном углу получены следующие размеры массивов. В таблице приведены байты. Память исходной сцены, временного корня, текстур материалов и буферов кадра учитывается отдельно.
+With three voxels at the world origin, at point (63, 63, 63) and at the opposite corner, the following array sizes were obtained. The table gives bytes. The memory of the source scene, the temporary root, material textures and frame buffers is counted separately.
 
-| Мир | Адреса кубов | Ячейки кубов | Адреса Marching Cubes | Ячейки Marching Cubes |
+| World | Cube addresses | Cube cells | Marching Cubes addresses | Marching Cubes cells |
 |---|---:|---:|---:|---:|
-| 2049³ | 149 504 | 1 536 | 163 840 | 10 240 |
-| 8192³ | 8 650 752 | 1 536 | 8 650 752 | 17 408 |
+| 2049³ | 149,504 | 1,536 | 163,840 | 10,240 |
+| 8192³ | 8,650,752 | 1,536 | 8,650,752 | 17,408 |
 
-### Допустимые размеры
+### Allowed sizes
 
-- Проверяется габарит видимой сцены после переноса в локальную сетку. По каждой оси допустимо до 8192 ячеек. У больших координат шаг чисел float32 превышает используемый сдвиг начала вторичного луча 0,0008. Для изоповерхностей добавляется служебная выборка. Границы одной редактируемой модели и ограничения экспорта сетки остаются прежними.
-- До выделения массива ячеек оценивается максимальная длина обхода. В сетке с размерами X, Y, Z луч посещает до X + Y + Z − 2 ячеек. Для сетки блоков действует та же оценка, причём каждый занятый блок может добавить до 21 пересечения внутренних плоскостей. Используется меньшая из двух оценок. При результате больше 8192 расчёт отклоняется. Это консервативная граница, которая может исключить сцену даже при коротких лучах в текущем ракурсе. Шейдер сохраняет три дополнительных шага на округление границ.
-- Для адресов выделяется до 32 МиБ, для атласа до 64 МиБ. Максимум составляет 131 072 блока R8UI для аналитических форм или 65 536 блоков RG8UI для изоповерхностей. Предел также зависит от `MAX_3D_TEXTURE_SIZE` текущего контекста. При значении 256 доступно до 32 768 блоков, поскольку в каждом слое умещается 128. Проверяются обе текстуры. При ошибке или нехватке памяти рендер сообщает причину. Пользователь может скрыть часть объектов или сблизить их.
-- Корневая таблица временно собирается отдельно, до 129³ чисел Uint32. Размер конечных массивов зависит от числа регионов и блоков. Подготовка больших миров использует дополнительные проходы по занятым вокселям. Вся сетка мира в плотном виде не создаётся.
+- The extent of the visible scene is checked after translation into the local grid. Up to 8192 cells are allowed on each axis. At large coordinates the float32 number step exceeds the 0.0008 offset used for the secondary ray origin. A service sample is added for isosurfaces. The bounds of one editable model and the mesh export limits stay the same.
+- Before the cell array is allocated, the maximum traversal length is estimated. In a grid of size X, Y, Z a ray visits up to X + Y + Z − 2 cells. The same estimate applies to the chunk grid, and each occupied chunk may add up to 21 intersections of inner planes. The smaller of the two estimates is used. When the result exceeds 8192, the computation is rejected. This is a conservative bound that may exclude a scene even with short rays in the current view. The shader keeps three additional steps for boundary rounding.
+- Up to 32 MiB is allocated for addresses, up to 64 MiB for the atlas. The maximum is 131,072 R8UI chunks for analytic shapes or 65,536 RG8UI chunks for isosurfaces. The limit also depends on the current context's `MAX_3D_TEXTURE_SIZE`. At a value of 256, up to 32,768 chunks are available, since each slice fits 128. Both textures are checked. On an error or lack of memory render reports the reason. The user can hide some objects or bring them closer.
+- The root table is temporarily assembled separately, up to 129³ Uint32 numbers. The size of the final arrays depends on the number of regions and chunks. Preparing large worlds uses additional passes over the occupied voxels. The whole world grid is not created in dense form.
 
-### Проверка RT-14
+### RT-14 verification
 
-[Тест CPU](../test/large-world.test.js) проверяет угловые выборки до 8192³, разные пределы текстур, ошибки бюджета адресов, объёма атласа и длины обхода. Атлас глубиной 257 отклоняется с пределом устройства 256 и принимается при 512.
+The [CPU test](../test/large-world.test.js) checks corner samples up to 8192³, various texture limits, address budget, atlas volume and traversal length errors. A 257-deep atlas is rejected with a device limit of 256 and accepted at 512.
 
-[Тест браузера](../test/browser/large-world.test.js) запускается на Chromium с программным SwiftShader и с аппаратным ANGLE Metal. В мире 8192 × 4097 × 2049 проведено по восемь лучей для каждой из шести форм, по осям и диагоналям в обоих направлениях. Отдельный луч проходит вдоль коридора длиной 8000 ячеек с занятыми блоками. На Apple M5 Pro максимальное расхождение расстояния до поверхности кубов с обходом CPU составило 0,000093 ячейки.
+The [browser test](../test/browser/large-world.test.js) runs on Chromium with software SwiftShader and with hardware ANGLE Metal. In an 8192 × 4097 × 2049 world, eight rays were cast for each of six shapes, along axes and diagonals in both directions. A separate ray passes along an 8000-cell corridor with occupied chunks. On Apple M5 Pro the maximum difference in distance to the cube surface from CPU traversal was 0.000093 cells.
 
-Для проверки пути на устройствах с небольшими текстурами тест подменяет значение `MAX_3D_TEXTURE_SIZE` с 2048 на 256 в обоих контекстах WebGL2. В каждом проекте два экземпляра одной модели размером 3³ расположены по разные стороны начала координат. Камера направлена на дальний экземпляр. При 257³ проверен Marching Cubes, при 2049³ проверены кубы, Marching Cubes и «Глина». Кадр 1537 × 55 в канале «Цвет» после двух выборок сравнивается с выделенным фрагментом 17³ и с фото, снятым тремя частями. Все RGBA совпали. Выбранные ячейки соответствуют смещению фрагмента, а индексы материала совпадают с отображаемыми цветами. После отказа при размере 8193 рендер следующей допустимой сцены восстановился.
+To check the path on devices with small textures, the test substitutes the `MAX_3D_TEXTURE_SIZE` value from 2048 to 256 in both WebGL2 contexts. In each project two instances of one 3³ model are placed on opposite sides of the origin. The camera is aimed at the far instance. At 257³ Marching Cubes was checked, at 2049³ cubes, Marching Cubes and "Clay" were checked. A 1537 × 55 frame in the "Color" channel after two samples is compared with an isolated 17³ fragment and with a photo taken in three parts. All RGBA matched. The picked cells correspond to the fragment offset, and the material indices match the displayed colors. After a rejection at size 8193, rendering of the next allowed scene recovered.
 
 ```sh
 node --test test/large-world.test.js

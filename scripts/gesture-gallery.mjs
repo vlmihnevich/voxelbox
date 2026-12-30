@@ -25,12 +25,12 @@ export async function writeGallery() {
       await readFile(new URL("../src/ui/fonts/golos-text-" + name + ".woff2", import.meta.url))
     ).toString("base64");
   const license = await readFile(new URL("../src/ui/fonts/OFL.txt", import.meta.url), "utf8");
-  const seconds = video.seconds.toLocaleString("ru", { maximumFractionDigits: 1 });
+  const seconds = video.seconds.toLocaleString("en-US", { maximumFractionDigits: 1 });
   let page = await readFile(new URL("./gesture-gallery.html", import.meta.url), "utf8");
   page = page
     .replace("<!--font-license-->", "<!-- " + license.replaceAll("--", "—") + " -->")
     .replace("FONT-CYRILLIC", await font("cyrillic"))
     .replace("FONT-LATIN", await font("latin"))
-    .replace("CLIP_INFO", video.width + " × " + video.height + " · " + seconds + " с");
+    .replace("CLIP_INFO", video.width + " × " + video.height + " · " + seconds + " s");
   await writeFile(here("index.html"), page);
 }

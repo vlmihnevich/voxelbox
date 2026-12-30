@@ -1,37 +1,37 @@
-# GAP-02 и GAP-03. Копии и анимированные ссылки
+# GAP-02 and GAP-03. Copies and animated references
 
-29 декабря 2026. Проверены файлы из [QA-14](QA-14.md) и [QA-13](QA-13.md) в [архиве измерений](measurements.zip). Контрольные файлы остались неизменными.
+December 29, 2026. The files from [QA-14](QA-14.md) and [QA-13](QA-13.md) in the [measurement archive](measurements.zip) were checked. The control files remained unchanged.
 
-## Что изменилось
+## What changed
 
-В VOX размещение nTRN задаёт слой и позу. Ссылка на один nSHP объединяет редактирование формы и её ключей. Два разных nSHP могут читать одну запись XYZI, при этом каждая форма получает свою редактируемую модель с общими блоками памяти. Внутри одной дорожки несколько ключей могут повторять одну модель. Первая правка такого ключа отделяет его геометрию от других кадров сразу для всех размещений.
+In VOX, an nTRN placement sets the layer and pose. A reference to one nSHP joins editing of the shape and its keys. Two different nSHP nodes may read one XYZI record, in which case each shape gets its own editable model with shared memory blocks. Within one track, several keys may repeat one model. The first edit of such a key separates its geometry from the other frames at once for all placements.
 
-В VBOX сохранён прежний формат. Совместная дорожка определяется базовой моделью, идентификаторами моделей на каждом ключе, номерами кадров и флагом цикла. Старая сцена VBOX может связывать только отдельные модели разных дорожек. При экспорте такой частичной связи Voxelbox записывает служебный атрибут `_vb_shared`. Чтение этого расширения в сторонних редакторах не проверялось. Для обычных копий и ссылок из таблицы ниже достаточно стандартного графа VOX.
+VBOX keeps the previous format. A shared track is determined by the base model, the model identifiers on each key, the frame numbers and the loop flag. An old VBOX scene can link only separate models of different tracks. When exporting such a partial link, Voxelbox writes the service attribute `_vb_shared`. Reading of this extension in third-party editors was not checked. For the regular copies and references in the table below, the standard VOX graph is enough.
 
-Добавление, перенос, копирование, удаление и цикл ключей формы действуют на все её размещения. Первая правка между ключами создаёт один общий ключ и отменяется вместе с ним. Правки позы остаются у конкретного размещения. Повтор F5 на существующем ключе по-прежнему сохраняет историю без дополнительной команды. Отдельная задача GAP-11 о моменте записи остаётся открытой.
+Adding, moving, copying, deleting and looping shape keys act on all of its placements. The first edit between keys creates one shared key and is undone together with it. Pose edits stay with the specific placement. Repeating F5 on an existing key still keeps history without an additional command. The separate task GAP-11 about the moment of recording remains open.
 
-## Наблюдения после правки
+## Observations after the edit
 
-Каждая строка проверена в отдельном профиле Chromium с раскладкой MagicaVoxel. Вход и полные экспорты сцены до правки, после неё и после Undo и Redo читает [независимый разборщик](../test/reference/observed.mjs). Он проходит от nTRN через nSHP к XYZI. Сравнение с исходником и эталоном после правки учитывает связи, слои, номера кадров, координаты и индексы всех ячеек. Объект на слое 1 выбран для правки, числа указаны в порядке слоёв 1 / 0.
+Each row was checked in a separate Chromium profile with the MagicaVoxel layout. The input and full scene exports before the edit, after it and after Undo and Redo are read by an [independent parser](../test/reference/observed.mjs). It goes from nTRN through nSHP to XYZI. Comparison with the source and with the reference after the edit takes into account links, layers, frame numbers, coordinates and indices of all cells. The object on layer 1 is selected for editing, numbers are given in the order of layers 1 / 0.
 
-| Файл в архиве | Действие | Экспорт Voxelbox | Эталон MagicaVoxel |
+| File in the archive | Action | Voxelbox export | MagicaVoxel reference |
 |---|---|---|---|
-| QA-14/cp14.vox | I, индекс 79 | Две формы. Цвет 79 занял 441 / 0 ячеек | cpdirect.vox |
-| QA-14/rf14.vox | I, индекс 79 | Одна форма. Цвет 79 занял 441 / 441 ячеек | rfdirect.vox |
-| QA-13/layer.vox | F5 → точка → F5 → I → F5 | Одна форма. Кадр 0 трёхцветный у обоих, на кадре 1 цвет 79 занял 441 / 441 ячеек | rframe.vox |
-| QA-13/rframe.vox | точка → Delete → F5 | Одна форма. Кадр 0 содержит 441 / 441 исходных ячеек, кадр 1 пуст у обоих | oe3.vox |
+| QA-14/cp14.vox | I, index 79 | Two shapes. Color 79 took 441 / 0 cells | cpdirect.vox |
+| QA-14/rf14.vox | I, index 79 | One shape. Color 79 took 441 / 441 cells | rfdirect.vox |
+| QA-13/layer.vox | F5 → dot → F5 → I → F5 | One shape. Frame 0 is three-colored in both, on frame 1 color 79 took 441 / 441 cells | rframe.vox |
+| QA-13/rframe.vox | dot → Delete → F5 | One shape. Frame 0 contains 441 / 441 original cells, frame 1 is empty in both | oe3.vox |
 
-[Тесты сцены](../test/shape-links.test.js) дополнительно открывают новый VOX и VBOX для следующей правки. Проверены раздельные позы, отмена мазка, цикл, вставка ссылки после создания ключа, отвязка и повтор. В случае 32 независимых форм 256³ с 4096 разреженными блоками каждая импорт и передача на экспорт используют одну копию данных XYZI. После точечной записи изменяется один объект. Для VBOX по-прежнему действует лимит объёма на все отдельно сохраняемые слои.
+[Scene tests](../test/shape-links.test.js) additionally open the new VOX and VBOX for the next edit. Checked: separate poses, stroke undo, loop, pasting a reference after creating a key, unlinking and redo. In the case of 32 independent 256³ shapes with 4096 sparse blocks each, import and hand-off to export use one copy of the XYZI data. After a point write, one object changes. For VBOX, the volume limit on all separately saved layers still applies.
 
-## Контроль исходных файлов и восстановления
+## Control of source files and recovery
 
-В первой реализации повторные ключи разделялись уже при чтении. Поэтому 15 примеров из поставки 0.99.7.2 давали 56 моделей вместо 44. Вся разница приходилась на `anim/Gomez.vox`. Одна форма в нём использует 12 записей XYZI на 24 ключах. Вторая половина анимации повторяет первую в обратном порядке. Теперь обычное открытие и обмен VOX → VBOX → VOX сохраняют все 24 ключа и исходные 12 моделей. Проба каждого кадра по отдельности дала 13 моделей после изменения одной ячейки. Парный кадр остался целым. Undo и Redo побайтно вернули соответствующие экспорты.
+In the first implementation, repeated keys were separated already at read time. So the 15 examples from the 0.99.7.2 distribution gave 56 models instead of 44. The whole difference came from `anim/Gomez.vox`. One shape in it uses 12 XYZI records on 24 keys. The second half of the animation repeats the first in reverse order. Now ordinary opening and the VOX → VBOX → VOX exchange keep all 24 keys and the original 12 models. Probing each frame separately gave 13 models after changing one cell. The paired frame stayed intact. Undo and Redo returned the corresponding exports byte for byte.
 
-На всём комплекте [проверка примеров](../test/qa-reference.test.js) сверила исходные и повторно записанные **44 блока XYZI и 648 267 занятых ячеек**. Сопоставлены размеры, координаты, индексы с учётом IMAP, привязка ключей и размещений, позы и слои. [Восстановление компонентов](../test/components.test.js) независимо вернуло те же 44 модели с исходными индексами и палитрой. Восстановление повреждённых файлов по-прежнему читает целые блоки геометрии без восстановления графа.
+On the whole set, the [example check](../test/qa-reference.test.js) compared the original and re-written **44 XYZI chunks and 648,267 occupied cells**. Sizes, coordinates, indices accounting for IMAP, binding of keys and placements, poses and layers were compared. [Component recovery](../test/components.test.js) independently returned the same 44 models with the original indices and palette. Recovery of damaged files still reads whole geometry chunks without restoring the graph.
 
-В дополнительной серии из 65 локальных контрольных VOX на входе и после обмена через VBOX совпало распределение размещений по формам. Девять файлов содержали ключи формы, пять — размещения одной формы в нескольких узлах nTRN. Отдельная проба на `mvan1.vox` со вторым размещением подтвердила, что правка повторного ключа на кадре 1 очищает оба экземпляра и сохраняет по 441 ячейке на кадре 0.
+In an additional series of 65 local control VOX files, the distribution of placements over shapes matched on input and after exchange through VBOX. Nine files contained shape keys, five contained placements of one shape in several nTRN nodes. A separate probe on `mvan1.vox` with a second placement confirmed that editing a repeated key on frame 1 clears both instances and keeps 441 cells each on frame 0.
 
-Повторный запуск из корня проекта. Для последней команды переменная `VOXELBOX_REFERENCE_09972` должна указывать на распакованную поставку.
+Rerun from the project root. For the last command, the variable `VOXELBOX_REFERENCE_09972` must point to the unpacked distribution.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test test/shape-links.test.js
@@ -39,4 +39,4 @@ node --import ./scripts/ts-register.mjs --test test/browser/shape-links.test.js
 node --import ./scripts/ts-register.mjs --test test/qa-reference.test.js test/components.test.js test/import-scene.test.js
 ```
 
-При интеграции три итоговых экспорта повторно открыли в MagicaVoxel. После изменения цвета обычной копии получено 441 и 0 изменённых ячеек, у ссылки 441 и 441. У анимированной пары после очистки и записи кадра 1 пусты оба экземпляра, кадр 0 остался цел. Исходные и повторно сохранённые файлы лежат в [архиве](verification.zip). Если в старом экспорте связь уже изменилась, восстановить намерение автора по одной геометрии нельзя. Откройте исходный VOX.
+During integration, three final exports were reopened in MagicaVoxel. After changing the color of a regular copy, 441 and 0 changed cells were obtained, for a reference 441 and 441. For the animated pair, after clearing and recording frame 1 both instances are empty, frame 0 stayed intact. The original and re-saved files are in the [archive](verification.zip). If a link has already changed in an old export, the author's intent cannot be restored from geometry alone. Open the source VOX.

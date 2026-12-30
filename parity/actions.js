@@ -14,7 +14,7 @@ function revision(before) {
   archive.href = before ? beforeZip : afterZip;
   archive.download = before ? "Voxelbox-measurements.zip" : "Voxelbox-verification.zip";
   files = unzipSync(Uint8Array.from(atob(archive.href.split(",")[1]), (ch) => ch.charCodeAt(0)));
-  text("revision", before ? "Voxelbox 34731ab" : "Voxelbox после исправлений");
+  text("revision", before ? "Voxelbox 34731ab" : "Voxelbox after fixes");
   el("before").setAttribute("aria-pressed", String(before));
   el("after").setAttribute("aria-pressed", String(!before));
   select(active?.id ?? location.hash.slice(1));
@@ -45,26 +45,26 @@ function select(id) {
     "badge",
     delta.same
       ? item.gap
-        ? "Совпало · GAP-" + item.gap + " →"
-        : "Совпало"
-      : "GAP-" + item.gap + " · в журнале →",
+        ? "Match · GAP-" + item.gap + " →"
+        : "Match"
+      : "GAP-" + item.gap + " · in the log →",
   );
   if (!item.gap) el("badge").removeAttribute("href");
   else el("badge").href = "History.html#GAP-" + item.gap;
   el("badge").toggleAttribute("data-same", delta.same);
-  text("first", via ? "Без обмена" : "MagicaVoxel");
-  text("second", via ? "Через Voxelbox" : "Voxelbox");
+  text("first", via ? "No exchange" : "MagicaVoxel");
+  text("second", via ? "Via Voxelbox" : "Voxelbox");
   text("note", note);
   text("shape", delta.shape);
   text("tint", delta.tint);
   text(
     "status",
     item.error
-      ? "Команда отклонена"
+      ? "Command rejected"
       : delta.palette.length
-        ? "Палитра № 79"
+        ? "Palette color 79"
         : delta.metadata
-          ? "Отличается " + (a.size ? (a.pose !== b.pose ? "центр" : "сетка") : "сцена")
+          ? (a.size ? (a.pose !== b.pose ? "Center" : "Grid") : "Scene") + " differs"
           : "",
   );
   el("records").replaceChildren();
@@ -73,14 +73,8 @@ function select(id) {
     ["b", b],
   ]) {
     const n = state.points.length;
-    const form =
-      n % 10 === 1 && n % 100 !== 11
-        ? "воксель"
-        : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
-          ? "вокселя"
-          : "вокселей";
-    text("count-" + side, n + " " + form);
-    text("size-" + side, state.size ?? "Объектов " + state.objects + " · групп " + state.groups);
+    text("count-" + side, n + (n === 1 ? " voxel" : " voxels"));
+    text("size-" + side, state.size ?? "Objects " + state.objects + " · groups " + state.groups);
     download("file-" + side, state.file);
     const details = document.createElement("pre");
     const contents = state.rows
@@ -89,20 +83,20 @@ function select(id) {
           return (
             name +
             " · " +
-            (layer === "hidden" ? "скрыт" : "слой " + layer) +
+            (layer === "hidden" ? "hidden" : "layer " + layer) +
             " · " +
             size +
             "\nXYZ " +
             pose +
-            " · оси " +
+            " · axes " +
             rotation
           );
         })
-      : ["Сетка " + state.size + " · центр " + state.pose];
+      : ["Grid " + state.size + " · center " + state.pose];
     const counts = {};
     for (const p of state.points) counts[p[3]] = (counts[p[3]] ?? 0) + 1;
     const colors = Object.entries(counts)
-      .map(([n, total]) => "№ " + n + " × " + total)
+      .map(([n, total]) => "#" + n + " × " + total)
       .join(" · ");
     details.textContent = [state.file, ...contents, colors].join("\n");
     el("records").append(details);
@@ -132,7 +126,7 @@ function renderList() {
   let section;
   list.replaceChildren();
   const index = visible.indexOf(active);
-  text("sequence", index < 0 ? "Найдено " + visible.length : index + 1 + " / " + visible.length);
+  text("sequence", index < 0 ? "Found " + visible.length : index + 1 + " / " + visible.length);
   el("prev").disabled = el("next").disabled = !visible.length;
   for (const item of visible) {
     if (section !== item.key) {
@@ -152,7 +146,7 @@ function renderList() {
     };
     list.append(button);
   }
-  if (!visible.length) list.textContent = "Совпадений нет";
+  if (!visible.length) list.textContent = "No matches";
   revealActive();
 }
 function revealActive() {

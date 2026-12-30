@@ -129,13 +129,13 @@ test("standalone HTML works without network access, including workers, rendering
     const value = Number(await page.getAttribute("#percent", "data-value"));
     assert.ok(value >= 0 && value <= 5);
     assert.ok(Math.abs(value - (100 * mae) / 255) < 0.002);
-    assert.match(await page.textContent("#tolerance"), /В пределах допуска 5 %/);
+    assert.match(await page.textContent("#tolerance"), /Within the 5% tolerance/);
   }
   await compareWithinTolerance();
   const initial = await page.textContent("#mae");
   await page.click("button[data-camera=perspective]");
   await page.waitForSelector('#picture[aria-busy="false"]');
-  assert.equal(await page.textContent("#slot"), "Слот 2 · 26°");
+  assert.equal(await page.textContent("#slot"), "Slot 2 · 26°");
   await compareWithinTolerance();
   assert.notEqual(await page.textContent("#mae"), initial);
   await page.click("button[data-camera=ortho]");
@@ -165,7 +165,7 @@ test("standalone HTML works without network access, including workers, rendering
     );
     assert.match(
       await page.textContent("#tolerance"),
-      value > 5 ? /Превышен допуск/ : /В пределах допуска/,
+      value > 5 ? /Exceeds the 5% tolerance/ : /Within the 5% tolerance/,
     );
     measured.push([id, value.toFixed(3)]);
   }

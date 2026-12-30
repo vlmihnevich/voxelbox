@@ -1,16 +1,16 @@
-# TS-15. Независимая проверка после перехода на TypeScript
+# TS-15. Independent check after moving to TypeScript
 
-Проверка относится к началу ревью, событие 1043. Замечания переданы Lead для исправления и повторного прогона. Запускал Node, без браузеров. В пяти существующих наборах прошли 25 тестов.
+The check refers to the start of the review, event 1043. The findings were passed to Lead for fixing and a rerun. Node was run, without browsers. 25 tests passed in five existing sets.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test --test-concurrency=1 test/document-worker.test.js test/editor-filter-messages.test.js test/file-save.test.js test/components.test.js test/project.test.js
 ```
 
-## P1. Файл с сохранённым ракурсом дальней модели перестал открываться
+## P1. A file with a saved camera angle of a distant model stopped opening
 
-В [project.ts](../src/io/project.ts) проверка слота применяла предел координат локальной камеры к мировым координатам. Для допустимого положения модели `[1010000, 0, 0]` получился слот с целью `[1010000, 0, -8]`. При загрузке через [viewpoints](../src/view/viewpoints.ts) это корректная локальная цель `[8, 8, 0]`. Старый декодер JS прочитал те же байты, новый отклонил весь проект. Проверку формы сохранённого ракурса стоит отделить от ограничений текущего вида.
+In [project.ts](../src/io/project.ts), the slot check applied the coordinate limit of the local camera to world coordinates. For an allowed model position `[1010000, 0, 0]`, a slot with target `[1010000, 0, -8]` resulted. When loaded through [viewpoints](../src/view/viewpoints.ts), this is a correct local target `[8, 8, 0]`. The old JS decoder read the same bytes, the new one rejected the whole project. The shape check of a saved camera angle should be separated from the limits of the current view.
 
-Воспроизведение из корня через `node --import ./scripts/ts-register.mjs --input-type=module`. После исправления Lead повторил проверку перед передачей QA. Оба декодера прочитали файл и вернули одинаковые координаты слота.
+Reproduction from the root via `node --import ./scripts/ts-register.mjs --input-type=module`. After the fix, Lead repeated the check before handing off to QA. Both decoders read the file and returned the same slot coordinates.
 
 ```js
 import { VoxelDocument } from "./src/model/document.ts";
@@ -33,24 +33,24 @@ console.log(views.load(scene.cameras[0]), camera.target);
 console.log(decodeWorkspace(encodeWorkspace(scene)).data.cameras[0].target);
 ```
 
-## P2. Проверка JSON пропускала поля с несовместимым типом
+## P2. JSON validation let fields of an incompatible type through
 
-В JSON версии 2 подставил `layers[0].color = {toString: 1}` и `patterns = [{name: "stamp", sourceId: null, model: models[0]}]`. И прямой путь, и `prepareDocument → structuredClone(result, {transfer}) → restoreDocument` оставили объект вместо числа и null вместо необязательной строки. Вызов `layer.color.toString(16)` из [render-layers.ts](../src/ui/render-layers.ts) упал с TypeError. Эта ошибка присутствовала и в JS. Проверка в [graph.ts](../src/scene/graph.ts) должна гарантировать целый RGB от 0 до 0xffffff для заданного цвета. Старые пустые ссылки на штамп можно привести к undefined в декодере.
+Into version 2 JSON I substituted `layers[0].color = {toString: 1}` and `patterns = [{name: "stamp", sourceId: null, model: models[0]}]`. Both the direct path and `prepareDocument → structuredClone(result, {transfer}) → restoreDocument` left an object instead of a number and null instead of an optional string. The `layer.color.toString(16)` call from [render-layers.ts](../src/ui/render-layers.ts) failed with a TypeError. This bug was present in JS too. The check in [graph.ts](../src/scene/graph.ts) must guarantee an integer RGB from 0 to 0xffffff for a given color. Old empty stamp references can be converted to undefined in the decoder.
 
-## P2. Проверка объявлений пропускает типы выражений
+## P2. The declaration check misses expression types
 
-Независимо обошёл через TypeScript API 66 026 узлов доступа к полям и индексам, вызовов, конструкторов, await, тернарных и бинарных выражений и утверждений ненулевого значения. Проверил `TypeFlags.Any` и отдельно строки типов для вложенных коллекций.
+I independently traversed, through the TypeScript API, 66,026 nodes of field and index access, calls, constructors, await, ternary and binary expressions and non-null assertions. I checked `TypeFlags.Any` and, separately, the type strings for nested collections.
 
-- `Array.isArray` давал элементы типа `any` в проверках координат и размеров в model/volume, model/camera-data, scene/transform, io/mesh-profile и в io/animation-rate. Подходит имеющийся `isList`.
-- `instanceof THREE.Mesh` и `THREE.Line` в view/viewport оставляли geometry и material без конкретного типа. В ui/components подсчёт материалов через `Object.values(value ?? {})` попадал в перегрузку с `any[]`. Пять пустых `new Map()` имели неявные параметры `any` до присваивания типизированным полям.
-- Результаты JSON.parse и чтения из IndexedDB поступали в unknown. У браузерных API, включая WebGL и postMessage, стандартная библиотека сама содержит any. Объявления приложения проверяются отдельно от этих сигнатур. Двойных приведений через unknown и операторов утверждения ненулевого значения в проверенных файлах не обнаружил.
+- `Array.isArray` gave elements of type `any` in coordinate and size checks in model/volume, model/camera-data, scene/transform, io/mesh-profile and in io/animation-rate. The existing `isList` is suitable.
+- `instanceof THREE.Mesh` and `THREE.Line` in view/viewport left geometry and material without a concrete type. In ui/components, counting materials via `Object.values(value ?? {})` hit the overload with `any[]`. Five empty `new Map()` had implicit `any` parameters before being assigned to typed fields.
+- Results of JSON.parse and reads from IndexedDB arrived as unknown. In browser APIs, including WebGL and postMessage, the standard library itself contains any. Application declarations are checked separately from these signatures. I found no double casts through unknown and no non-null assertion operators in the checked files.
 
-## P3. Граница передачи компонентов
+## P3. Component transfer boundary
 
-В [component-transfer.ts](../src/io/component-transfer.ts) упаковка обрабатывает models и копирует остальные поля. При `scene.patterns = [{name: "stamp", doc: new VoxelDocument()}]` после `packScene → structuredClone(data, {transfer}) → unpackScene` модель сохраняет класс VoxelDocument, а документ штампа становится обычным объектом. validateScene отклоняет результат. Текущие вызовы для компонентов уже исключают штампы. Достаточно явно исключить patterns из возвращаемого пакета и его типа. Для полных проектов есть отдельный [document-transfer.ts](../src/io/document-transfer.ts).
+In [component-transfer.ts](../src/io/component-transfer.ts), packing processes models and copies the other fields. With `scene.patterns = [{name: "stamp", doc: new VoxelDocument()}]`, after `packScene → structuredClone(data, {transfer}) → unpackScene` the model keeps the VoxelDocument class, while the stamp document becomes a plain object. validateScene rejects the result. Current calls for components already exclude stamps. It is enough to explicitly exclude patterns from the returned package and its type. For full projects there is a separate [document-transfer.ts](../src/io/document-transfer.ts).
 
-Фильтры проверяют вход и выход через [filter-messages.ts](../src/editor/filter-messages.ts). В остальных внутренних worker аннотация `MessageEvent<T>` задаёт ожидание получателя, а вызов `self.postMessage` сам по себе не сверяет его с отправителем. Для согласования хватит общего типа ответа и `satisfies` в месте отправки. Расхождений реально отправляемых полей на штатных путях не обнаружил.
+The filters check input and output through [filter-messages.ts](../src/editor/filter-messages.ts). In the other internal workers, the `MessageEvent<T>` annotation states the receiver's expectation, while the `self.postMessage` call by itself does not check it against the sender. To reconcile them, a shared response type and `satisfies` at the send site are enough. I found no discrepancies in actually sent fields on regular paths.
 
-## Повторная приёмка
+## Repeat acceptance
 
-После аудита исправлены чтение мировой камеры, проверка RGB слоя, нормализация старых ссылок на штампы и типизация данных, пересекающих границы Worker. Упаковка компонентов исключает штампы. Формат VBOX сохраняет их с геометрией. [Регрессии чтения](../test/workspace-validation.test.js) и [удалённая камера](../test/native-camera.test.js) проверяют оба декодера. [Проверка всего дерева](../scripts/check-types.mjs) теперь обходит также выражения и типы создаваемых коллекций. [Окончательная схема](TYPESCRIPT.md).
+After the audit, reading of the world camera, the layer RGB check, normalization of old stamp references and typing of data crossing Worker boundaries were fixed. Component packing excludes stamps. The VBOX format keeps them with geometry. [Reading regressions](../test/workspace-validation.test.js) and the [remote camera](../test/native-camera.test.js) check both decoders. The [whole tree check](../scripts/check-types.mjs) now also traverses expressions and the types of created collections. [Final scheme](TYPESCRIPT.md).

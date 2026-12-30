@@ -1,20 +1,20 @@
-# Сверка в MagicaVoxel 0.99.7.2 Win64
+# Comparison with MagicaVoxel 0.99.7.2 Win64
 
-[Повторная сверка после исправлений](ITERATION.md) · [Пластины из цветного стекла](GAP-13.md)
+[Repeat comparison after fixes](ITERATION.md) · [Colored glass panes](GAP-13.md)
 
-[Дополнительная проверка действий и палитры](REF-06.md) · [Связи и анимация](QA-13.md) · [Статические копии](QA-14.md) · [Новые кадры со стеклом](REF-07.md) · [Что осталось](GAPS.md)
+[Additional check of actions and palette](REF-06.md) · [Links and animation](QA-13.md) · [Static copies](QA-14.md) · [New frames with glass](REF-07.md) · [What remains](GAPS.md)
 
-[Сценарии и границы](COVERAGE.md) · [Выдавливание](EXTRUSION-QA.md) · [Обмен VOX](VOX.md) · [Сравнить кадры](../out/Comparison.html) · [Журнал](INDEX.md)
+[Scenarios and boundaries](COVERAGE.md) · [Extrusion](EXTRUSION-QA.md) · [VOX exchange](VOX.md) · [Compare frames](../out/Comparison.html) · [Ledger](INDEX.md)
 
-Проверки 28–29 декабря 2026 года проводились с [официальным выпуском 0.99.7.2](https://github.com/ephtracy/ephtracy.github.io/releases/tag/0.99.7). В качестве ориентира использовались [журнал версий](https://ephtracy.github.io/mv_main.html), [структура VOX](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt) и [расширения для сцен](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox-extension.txt). Смотрели интерфейс, результаты команд, содержимое экспортированных файлов и PNG. Декомпиляция не применялась. Приложение, его примеры, словари и шейдеры не входят в Voxelbox.
+The checks of December 28–29, 2026 were run with the [official 0.99.7.2 release](https://github.com/ephtracy/ephtracy.github.io/releases/tag/0.99.7). The [version changelog](https://ephtracy.github.io/mv_main.html), the [VOX structure](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt) and the [scene extensions](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox-extension.txt) were used as references. We looked at the interface, command results, the contents of exported files and PNGs. No decompilation was used. The application, its examples, dictionaries and shaders are not part of Voxelbox.
 
-## Где повторить
+## Where to reproduce
 
-Использовался временный контейнер Linux amd64 с Wine, Xvfb 1440 × 900 и Mesa llvmpipe. Он не имеет доступа к сети и дисплею компьютера. Корневая файловая система доступна только для чтения. Запись в контейнере идёт во временные файловые системы. [Dockerfile](../test/reference/Dockerfile) устанавливает системные пакеты. [Сценарий запуска](../test/reference/box.mjs) принимает официальный ZIP локально и сверяет SHA-256 перед запуском. Автоматизация клавиш и координат действует только в тестовом окне.
+A temporary Linux amd64 container with Wine, Xvfb 1440 × 900 and Mesa llvmpipe was used. It has no access to the network or to the computer's display. The root file system is read-only. Writes in the container go to temporary file systems. The [Dockerfile](../test/reference/Dockerfile) installs system packages. The [launch script](../test/reference/box.mjs) takes the official ZIP locally and verifies the SHA-256 before launch. Key and coordinate automation acts only in the test window.
 
-Изображение самого интерфейса в Wine может содержать квадраты на месте кириллицы. Сохранённые строки UTF-8 проверяли отдельно по файлам. Прохождение в этом окружении не гарантирует одинакового управления, кадровой частоты и драйверов на Windows или macOS.
+The image of the interface itself in Wine may contain squares in place of Cyrillic characters. Saved UTF-8 strings were checked separately in the files. Passing in this environment does not guarantee the same controls, frame rate and drivers on Windows or macOS.
 
-Для повтора с нуля нужны Docker, исходный ZIP Win64, Node и подготовленные в каталоге out модели. В терминале в переменных MVZIP и MVROOT задают путь к ZIP и путь к уже распакованной для внешних тестов папке соответственно.
+Repeating from scratch requires Docker, the original Win64 ZIP, Node and the models prepared in the out directory. In the terminal, the variables MVZIP and MVROOT set the path to the ZIP and the path to the already unpacked folder for external tests, respectively.
 
 ```sh
 npm run examples
@@ -25,7 +25,7 @@ node test/reference/box.mjs status
 node test/reference/box.mjs screenshot /private/tmp/voxelbox-check.png
 ```
 
-Перед следующими командами дождитесь окна редактора в снимке виртуального дисплея. Команда saveas требует новое имя. Путь get внутри контейнера ограничен подкаталогами тестовой поставки. Последняя команда удаляет временный контейнер вместе с изменениями в его памяти, поэтому копии стоит извлечь до остановки.
+Before the next commands, wait for the editor window to appear in the virtual display snapshot. The saveas command requires a new name. The get path inside the container is limited to subdirectories of the test distribution. The last command removes the temporary container along with the changes in its memory, so extract copies before stopping.
 
 ```sh
 node test/reference/box.mjs saveas NativeHarbor.vox
@@ -34,112 +34,112 @@ node test/reference/compare.mjs out/Harbor.vox /private/tmp/NativeHarbor.vox
 node test/reference/box.mjs stop
 ```
 
-## Результат обмена
+## Exchange result
 
-Следующие пары уже получены через Save As. Их проверка не требует запуска оригинала.
+The following pairs have already been obtained through Save As. Checking them does not require launching the original.
 
 ```sh
 node test/reference/compare.mjs out/Harbor.vox out/Harbor-Resaved.vox
 node test/reference/compare.mjs out/Harbor-24.vox out/Harbor-24-Resaved.vox
 ```
 
-| Контроль | Что проверяется | Наблюдение |
+| Control | What is checked | Observation |
 |---|---|---|
-| [Маяк](../out/Beacon.vox) → VOX 200 | Размеры, индексная палитра и координаты ячеек | Все 40 129 занятых ячеек совпали |
-| [Бухта](../out/Harbor.vox) → [Save As](../out/Harbor-Resaved.vox) | Локальные формы, ссылки, мировые группы, ключи, метки слоёв и камеры | 11 определений модели с 42 459 ячейками, 10 размещений и 2 группы. 1 920 положений и форм на кадрах 0–191. Два ракурса и девять авторских заметок. После удаления служебных полей Voxelbox принимает 12 кадров/с вместо 24 |
-| [Бухта с темпом](../out/Harbor-24.vox) → [Save As](../out/Harbor-24-Resaved.vox) | Та же сцена, частота записана в свободной заметке 32 | При обратном чтении 24 кадра/с, девять авторских заметок и те же 1 920 положений. [Условия и защита заметок](ANIM-09.md) |
-| Linked из [контрольных сцен](../test/reference/fixtures.mjs) | Два размещения связанной группы, один объект вне её, общая геометрия и локальный цикл | Пять экземпляров одной модели, 170 поз на 34 кадрах |
-| TXT | Рендер, камера, пять вариантов настройки, включая заметки, аргументы и материалы | [Двусторонняя проверка](COMPONENTS.md). Для ACES исходные −0,76 EV после нативного пересохранения прочитаны как −0,75999934 EV |
+| [Beacon](../out/Beacon.vox) → VOX 200 | Sizes, indexed palette and cell coordinates | All 40,129 occupied cells matched |
+| [Harbor](../out/Harbor.vox) → [Save As](../out/Harbor-Resaved.vox) | Local shapes, references, world groups, keys, layer labels and cameras | 11 model definitions with 42,459 cells, 10 placements and 2 groups. 1,920 positions and shapes on frames 0–191. Two camera angles and nine author notes. After Voxelbox service fields are removed, it assumes 12 fps instead of 24 |
+| [Harbor with tempo](../out/Harbor-24.vox) → [Save As](../out/Harbor-24-Resaved.vox) | The same scene, the rate written in free note 32 | On reading back, 24 fps, nine author notes and the same 1,920 positions. [Conditions and note protection](ANIM-09.md) |
+| Linked from the [control scenes](../test/reference/fixtures.mjs) | Two placements of a linked group, one object outside it, shared geometry and a local loop | Five instances of one model, 170 poses on 34 frames |
+| TXT | Render, camera, five setting variants, including notes, arguments and materials | [Two-way check](COMPONENTS.md). For ACES, the original −0.76 EV was read after a native re-save as −0.75999934 EV |
 
-42 459 — сумма по определениям геометрии, включая формы птиц на разных кадрах. Счётчик мира показывает экземпляры, видимые на текущем кадре. Поэтому на первом кадре числа могут различаться. Скрипт сравнивает отдельно соответствие общих ссылок, данные вокселей, порядок, видимость, типы материалов, мощность излучения, трансформации, камеры и ряд полей света. Для округлённых вещественных полей предусмотрен допуск в [коде сравнения](../test/reference/compare.mjs).
+42,459 is the sum over geometry definitions, including the bird shapes on different frames. The world counter shows the instances visible on the current frame. So the numbers may differ on the first frame. The script separately compares the correspondence of shared references, voxel data, order, visibility, material types, emission power, transforms, cameras and a number of light fields. A tolerance for rounded floating-point fields is provided in the [comparison code](../test/reference/compare.mjs).
 
-### Исправления после реального открытия
+### Fixes after opening in the real program
 
-- Сторонний ридер мог успешно открыть экспорт, в котором MagicaVoxel показывал две пустые группы. Порядок записи узлов теперь согласуется с номерами, включая общие поддеревья.
-- Приватные данные исходной формы и трансформации перенесены из полей, которые старый экспорт принимал за нейтральные. Новая запись использует `_vb_t`, `_vb_r` и `_vb_id`. Для обратной совместимости сохранено чтение старых имён.
-- На повторах трансформации одного флага `_loop` оказалось недостаточно. Повторы развёрнуты в ключи на нужном отрезке. Внешний редактор может стереть маркеры таких ключей. Положение в проверенном диапазоне остаётся тем же, редактируемая дорожка после пересохранения может быть длиннее.
-- При передаче камер записываются все десять ячеек, включая пустые. Иначе в оригинале неупомянутые слоты могли сохранить ракурсы другого проекта. В ортографии `_frustum` задаёт половину видимой высоты. Направление взгляда, крен и фокус проверены на конкретных сохранённых значениях в [проверках команд](../test/native-camera.test.js).
+- A third-party reader could successfully open an export in which MagicaVoxel showed two empty groups. The order in which nodes are written now agrees with their numbers, including shared subtrees.
+- Private data of the source shape and transform was moved out of fields that the old export took for neutral ones. The new writer uses `_vb_t`, `_vb_r` and `_vb_id`. For backward compatibility, reading of the old names is kept.
+- On transform repeats, a single `_loop` flag turned out to be insufficient. The repeats are expanded into keys over the needed segment. An external editor may erase the markers of such keys. The position within the checked range stays the same, the editable track may be longer after re-saving.
+- When cameras are transferred, all ten slots are written, including empty ones. Otherwise, unmentioned slots in the original could keep the camera angles of another project. In orthography, `_frustum` sets half the visible height. The view direction, roll and focus are checked on specific saved values in the [command checks](../test/native-camera.test.js).
 
-Расширенные данные VBOX включают локальные слои, привязанные ресурсы и состояния редактора. Для дальнейших правок храните VBOX наряду с файлом обмена.
+Extended VBOX data includes local layers, attached resources and editor states. For further edits, keep the VBOX along with the exchange file.
 
-## Действия в мире
+## Actions in the world
 
-[Сцена Boxes](../test/reference/fixtures.mjs) содержит три куба 8³. West и East находятся на слое Sides, Centre на слое Middle. Камера смотрит от −Y, по высоте видны 32 единицы. В контрольном окне область сцены 610 × 381. [Браузерный тест](../test/browser/world-native.test.js) пересчитывает координаты из размера рабочей области и пользуется обычными событиями мыши.
+The [Boxes scene](../test/reference/fixtures.mjs) contains three 8³ cubes. West and East are on the Sides layer, Centre on the Middle layer. The camera looks from −Y, 32 units are visible in height. In the control window the scene area is 610 × 381. The [browser test](../test/browser/world-native.test.js) recalculates coordinates from the working area size and uses ordinary mouse events.
 
-| Действие | Проверка результата Save As |
+| Action | Check of the Save As result |
 |---|---|
-| Рамка от (382, 301) до (573, 440) и сдвиг по Z на 4 | Поднялся West. У Centre в рамку попал только край |
-| Маленькая рамка от (585, 352) до (620, 388) и сдвиг по Z на 2 | Поднялся Centre, хотя рамка не покрывала весь куб |
-| Выбор слоя Sides, `osel_layer 0`, затем сдвиг по X на 2 | Положения (−11, 0, 8), (0, 0, 6), (15, 0, 4) |
-| Shift и перетаскивание оси Z на новом исходнике | Появился второй West в (−13, 0, 10), его модель совпадает по ссылке с первым |
-| Ctrl и перенос West на Centre, затем Ctrl + Shift и перенос East на West | West стоит в (−1, −8, 3), связанная копия East в (0, −16, 5). Объекты касаются поверхностями. В Voxelbox это настройка профиля MagicaVoxel |
+| Box from (382, 301) to (573, 440) and a shift along Z by 4 | West moved up. Only the edge of Centre fell into the box |
+| Small box from (585, 352) to (620, 388) and a shift along Z by 2 | Centre moved up, although the box did not cover the whole cube |
+| Selecting the Sides layer, `osel_layer 0`, then a shift along X by 2 | Positions (−11, 0, 8), (0, 0, 6), (15, 0, 4) |
+| Shift and dragging the Z axis on a fresh source | A second West appeared at (−13, 0, 10), its model is the same reference as the first |
+| Ctrl and moving West onto Centre, then Ctrl + Shift and moving East onto West | West is at (−1, −8, 3), the linked copy of East at (0, −16, 5). The objects touch surfaces. In Voxelbox this is a setting of the MagicaVoxel profile |
 
-Семь контрольных файлов проверяет [world-check.mjs](../test/reference/world-check.mjs). Для повторения можно создать исходники командой `node test/reference/fixtures.mjs /private/tmp/voxelbox-controls`, перенести их через `box.mjs put`, открыть через `load`, указать вид 1 и пользоваться командами `drag x0 y0 x1 y1 [Shift_L|Control_L|Control_L+Shift_L]` и `command 'omove z 4'`. Имена промежуточных файлов и порядок операций указаны в world-check. Исходный файл заново открывается перед проверкой Shift и перед проверкой Ctrl.
+Seven control files are checked by [world-check.mjs](../test/reference/world-check.mjs). To repeat, create the sources with `node test/reference/fixtures.mjs /private/tmp/voxelbox-controls`, transfer them with `box.mjs put`, open them with `load`, set view 1 and use the commands `drag x0 y0 x1 y1 [Shift_L|Control_L|Control_L+Shift_L]` and `command 'omove z 4'`. The names of the intermediate files and the order of operations are given in world-check. The source file is reopened before the Shift check and before the Ctrl check.
 
-## Шейдеры
+## Shaders
 
-В оригинале перед каждым запуском выполнена очистка стандартной модели 32³. В активной ячейке палитры был индекс 79. Для каждого имени выполнена команда `xs` с явными стандартными значениями, затем Save As в отдельный VOX. Слева в таблице приведены имена файлов для повторной проверки, без расширения .vox.
+In the original, the standard 32³ model was cleared before each run. The active palette cell held index 79. For each name, the `xs` command was run with explicit default values, then Save As to a separate VOX. The left column of the table lists the file names for repeat checks, without the .vox extension.
 
-| Имя | Команда в оригинале | Занятых в оригинале | Несовпадения на Metal | Несовпадения на SwiftShader |
+| Name | Command in the original | Occupied in the original | Mismatches on Metal | Mismatches on SwiftShader |
 |---|---|---:|---:|---:|
-| ShGear | `xs gear 6 0.5` | 11 392 | 0 | 0 |
-| ShMandelbulb | `xs mandelbulb 3` | 6 264 | 0 | 4 |
-| ShPoly | `xs poly 3 0` | 10 624 | 0 | 0 |
-| ShRound | `xs round 5` | 31 000 | 0 | 0 |
-| ShSphere | `xs sphere` | 17 256 | 0 | 0 |
-| ShStair | `xs stair 1 1 1 0` | 1 024 | 0 | 0 |
-| ShTorus | `xs torus 3` | 2 936 | 0 | 0 |
+| ShGear | `xs gear 6 0.5` | 11,392 | 0 | 0 |
+| ShMandelbulb | `xs mandelbulb 3` | 6,264 | 0 | 4 |
+| ShPoly | `xs poly 3 0` | 10,624 | 0 | 0 |
+| ShRound | `xs round 5` | 31,000 | 0 | 0 |
+| ShSphere | `xs sphere` | 17,256 | 0 | 0 |
+| ShStair | `xs stair 1 1 1 0` | 1,024 | 0 | 0 |
+| ShTorus | `xs torus 3` | 2,936 | 0 | 0 |
 
-[Скрипт](../test/reference/shader-diff.mjs) сравнивает все 229 376 индексов, включая нули. В программном WebGL в mandelbulb отсутствовали ячейки (26, 4, 11), (26, 27, 11), (26, 6, 12), (26, 25, 12). Важен выбор реализации GLSL и округление вблизи границы фрактала. Не подменяем программу специальными значениями для этой модели. Папку с полученными файлами задаёт переменная PROBES.
+The [script](../test/reference/shader-diff.mjs) compares all 229,376 indices, including zeros. In software WebGL, mandelbulb was missing cells (26, 4, 11), (26, 27, 11), (26, 6, 12), (26, 25, 12). The choice of GLSL implementation and rounding near the fractal boundary matter. We do not substitute special values for this model into the program. The PROBES variable sets the folder with the obtained files.
 
 ```sh
 node test/reference/shader-diff.mjs "$MVROOT/shader" "$PROBES" 79 --hardware --exact
 node test/reference/shader-diff.mjs "$MVROOT/shader" "$PROBES" 79
 ```
 
-## Свет и изображение
+## Light and image
 
-Оба ракурса сняты в обеих программах с одной нативно сохранённой сцены. Положение лодки и форма крыльев соответствуют нулевому кадру. Размер 960 × 800, по 64 выборки на пиксель, без фильтра шума и коррекции вне редакторов. Команда `npm run capture:comparison` воспроизводит сторону Voxelbox. [Интерактивное сравнение](../out/Comparison.html) показывает шторку, разность с усилением в 4 раза и численные пробы RGB на одном пикселе. Метрики пересчитываются на исходных значениях до усиления.
+Both camera angles were captured in both programs from one natively saved scene. The boat position and wing shape correspond to frame zero. Size 960 × 800, 64 samples per pixel, without a noise filter or correction outside the editors. The `npm run capture:comparison` command reproduces the Voxelbox side. The [interactive comparison](../out/Comparison.html) shows a wipe slider, a difference amplified 4 times and numeric RGB probes at the same pixel. The metrics are computed on the original values before amplification.
 
-| Ракурс | Оригинал | Voxelbox | Средняя абсолютная разность канала, 0–255 | Медиана по пикселям | 95-й процентиль |
+| Angle | Original | Voxelbox | Mean absolute channel difference, 0–255 | Median over pixels | 95th percentile |
 |---|---|---|---:|---:|---:|
-| 1 · ортография | [PNG](../out/Harbor-MagicaVoxel.png) | [PNG](../out/Harbor-Voxelbox.png) | 1,812 | 0,67 | 8,00 |
-| 2 · перспектива, 26° | [PNG](../out/Perspective-MagicaVoxel.png) | [PNG](../out/Perspective-Voxelbox.png) | 1,661 | 0,67 | 7,33 |
+| 1 · orthography | [PNG](../out/Harbor-MagicaVoxel.png) | [PNG](../out/Harbor-Voxelbox.png) | 1.812 | 0.67 | 8.00 |
+| 2 · perspective, 26° | [PNG](../out/Perspective-MagicaVoxel.png) | [PNG](../out/Perspective-Voxelbox.png) | 1.661 | 0.67 | 7.33 |
 
-Для каждой точки сначала усредняются три абсолютные разности каналов. Из этого массива получены медиана и 95-й процентиль. Отдельное измерение среднеквадратичной ошибки всех каналов даёт 4,692 в первом ракурсе и 4,517 во втором.
+For each point, the three absolute channel differences are averaged first. The median and 95th percentile are obtained from this array. A separate measurement of the root-mean-square error over all channels gives 4.692 for the first angle and 4.517 for the second.
 
-Для калибровки использовались ещё три синтетические модели. У стержня сравнивали направление тени и яркость поверхности. На шкале серого при двух значениях гаммы сравнивали центральные пиксели всех 16 ступеней. На равномерной плоскости проверяли спад яркости от центра к краю на десяти точках. [Тесты WebGL](../test/browser/native-light.test.js) используют числа, снятые в оригинале. [Проверка OIDN](OIDN.md) сравнивает фильтр с многовыборочным кадром того же рендера Voxelbox. Это отдельная проверка качества фильтра.
+Three more synthetic models were used for calibration. On a rod, shadow direction and surface brightness were compared. On a gray scale, the central pixels of all 16 steps were compared at two gamma values. On a uniform plane, brightness falloff from center to edge was checked at ten points. The [WebGL tests](../test/browser/native-light.test.js) use numbers measured in the original. The [OIDN check](OIDN.md) compares the filter with a multi-sample frame of the same Voxelbox render. This is a separate check of filter quality.
 
-## Дополнительные проверки тумана и объектива
+## Additional checks of fog and lens
 
-Плоскость 64 × 64 освещена белым небом, собственный цвет #CCCCCC. Гамма 1, экспозиция 0 EV, линейное отображение, без виньетки и ореола. У камеры радиус 100 ячеек, до поверхности 99. В rCAM угол рабочего вида 36°, в блоке объектива rOBJ угол 45°. На PNG 960 × 800 левая граница плоскости расположена между X 167 и 168. Перспективная проекция Voxelbox с углом объектива VOX воспроизводит эту координату. При переключении на ортографическую камеру действует её высота охвата.
+A 64 × 64 plane is lit by a white sky, its own color is #CCCCCC. Gamma 1, exposure 0 EV, linear display, without vignette or bloom. The camera radius is 100 cells, the distance to the surface 99. In rCAM the working view angle is 36°, in the rOBJ lens block the angle is 45°. In a 960 × 800 PNG the left boundary of the plane is between X 167 and 168. The Voxelbox perspective projection with the VOX lens angle reproduces this coordinate. When switching to the orthographic camera, its coverage height applies.
 
-В исходном редакторе после накопления 128 выборок взяты средние области 31 × 31 в центре и вне плоскости. [Браузерный тест](../test/browser/native-fog.test.js) проверяет те же области на уменьшенной контрольной сцене 120 × 100 с 96 выборками. До исправления отражённый луч освещал плоскость напрямую от неба даже в полностью поглощающем тумане. Теперь при положительной плотности свет от неба приходит через рассеяние в среде. Отдельно проверены прозрачность и подложка.
+In the original editor, after accumulating 128 samples, 31 × 31 mean areas were taken at the center and outside the plane. The [browser test](../test/browser/native-fog.test.js) checks the same areas on a reduced 120 × 100 control scene with 96 samples. Before the fix, a reflected ray lit the plane directly from the sky even in fully absorbing fog. Now, with positive density, sky light arrives through scattering in the medium. Transparency and the backdrop were checked separately.
 
-| Туман | Плоскость, оригинал → Metal | Фон, оригинал → Metal |
+| Fog | Plane, original → Metal | Background, original → Metal |
 |---|---|---|
-| Выключен | 204 → 204 | 255 → 255 |
-| Поглощающий, 5 | 0 → 0 | 0 → 0 |
-| #808080, 1 | 101,38 → 101,28 | 126,21 → 126,33 |
-| #808080, 5 | 101,28 → 101,10 | 121,87 → 122,04 |
-| #808080, 20 | 111,28 → 111,12 | 119,50 → 119,33 |
-| #808080, 100 | 123,14 → 123,33 | 123,17 → 123,39 |
-| Белый, 5 | 201,70 → 201,41 | 242,73 → 243,08 |
-| #FF8020, 5 | (201,70 · 101,28 · 25,31) → (201,41 · 101,10 · 25,23) | (242,73 · 121,87 · 30,41) → (243,08 · 122,04 · 30,51) |
+| Off | 204 → 204 | 255 → 255 |
+| Absorbing, 5 | 0 → 0 | 0 → 0 |
+| #808080, 1 | 101.38 → 101.28 | 126.21 → 126.33 |
+| #808080, 5 | 101.28 → 101.10 | 121.87 → 122.04 |
+| #808080, 20 | 111.28 → 111.12 | 119.50 → 119.33 |
+| #808080, 100 | 123.14 → 123.33 | 123.17 → 123.39 |
+| White, 5 | 201.70 → 201.41 | 242.73 → 243.08 |
+| #FF8020, 5 | (201.70 · 101.28 · 25.31) → (201.41 · 101.10 · 25.23) | (242.73 · 121.87 · 30.41) → (243.08 · 122.04 · 30.51) |
 
-Ранний снимок при переключении на цветной туман попал в незавершённую отрисовку. В таблице приведён повтор после завершения накопления. Два ракурса и синтетические образцы не гарантируют равенства алгоритмов во всех сценах. Не установлено попиксельное совпадение сложного стекла, многократного рассеяния, бликов на движущейся камере и разных реализаций GPU.
+An early snapshot taken on switching to colored fog caught an unfinished draw. The table gives the repeat after accumulation finished. Two camera angles and synthetic samples do not guarantee that the algorithms are equal on all scenes. A pixel-level match of complex glass, multiple scattering, highlights on a moving camera and different GPU implementations is not established.
 
-## Условие приёмки изображения
+## Image acceptance condition
 
-По решению пользователя от 29 декабря допускается отклонение рендера до **5%**. Для пары кадров одинакового размера берём среднюю абсолютную разность трёх каналов по всем пикселям и делим на 255. Один пиксель может отличаться сильнее. Размер кадра, направление движения, позиции вокселей, маски и целостность файла проверяются независимо. Допуск к ним не применяется.
+By the user's decision of December 29, a render deviation of up to **5%** is allowed. For a pair of frames of the same size, we take the mean absolute difference of the three channels over all pixels and divide by 255. A single pixel may differ more. Frame size, motion direction, voxel positions, masks and file integrity are checked independently. The tolerance does not apply to them.
 
-| Ракурс Бухты | Разность по шкале 0–255 | Разность в процентах | Результат |
+| Harbor angle | Difference on the 0–255 scale | Difference in percent | Result |
 |---|---:|---:|---|
-| Ортография | 1,81159 | 0,71% | В пределах 5% |
-| Перспектива 26° | 1,66084 | 0,65% | В пределах 5% |
+| Orthography | 1.81159 | 0.71% | Within 5% |
+| Perspective 26° | 1.66084 | 0.65% | Within 5% |
 
-После миграции заново получены оба кадра Voxelbox с тем же результатом. [Сравнение](../out/Comparison.html) считает значение из двух PNG при смене камеры. Ползунок, переключение на кадр одного редактора и отображение разницы ×4 не меняют расчёт. Сравнение описывает две проекции одной сцены при данном числе выборок. Оно не задаёт верхнюю границу ошибки для всех материалов и любого освещения.
+After the migration, both Voxelbox frames were obtained again with the same result. The [comparison](../out/Comparison.html) computes the value from the two PNGs when the camera is switched. The slider, switching to one editor's frame and displaying the ×4 difference do not change the calculation. The comparison describes two projections of one scene at the given sample count. It does not set an upper bound on the error for all materials and any lighting.
 
-## Дополнительные проверки экспорта
+## Additional export checks
 
-После калибровки света работала вторая изолированная копия Win64 с теми же ограничениями. В ней проверены локальные шаги камеры, масштаб анимации, редактирование блока и действие маски. Экспорты собственных моделей сравнивались по [ориентированным граням и индексам](MESH.md), [обратному чтению текстур](OBJ-IMPORT.md) и [пикселям спрайтов](EXCHANGE.md). По окончании проверки контейнер остановлен, временный образ удалён.
+After light calibration, a second isolated Win64 copy was run with the same restrictions. It was used to check local camera steps, animation scale, block editing and mask behavior. Exports of our own models were compared by [oriented faces and indices](MESH.md), [texture read-back](OBJ-IMPORT.md) and [sprite pixels](EXCHANGE.md). After the check, the container was stopped and the temporary image removed.

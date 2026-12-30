@@ -1,49 +1,49 @@
-# Компоненты проекта и восстановление
+# Project components and recovery
 
-[IO-05 и IO-08 в журнале](INDEX.md) · [Сцена](SCENE.md) · [Формат VOX](VOX.md) · [Команды шейдеров](COMMANDS.md) · [Добавление сцены](IMPORT-SCENE.md)
+[IO-05 and IO-08 in the ledger](INDEX.md) · [Scene](SCENE.md) · [VOX format](VOX.md) · [Shader commands](COMMANDS.md) · [Adding a scene](IMPORT-SCENE.md)
 
-## Как перенести настройки между проектами
+## How to transfer settings between projects
 
-1. В исходном проекте откройте «Экспорт → Компоненты проекта… → Экспорт JSON». Оставьте нужные пункты. Можно скачать один компонент, например настройки рендера, или сразу несколько.
-2. Если нужны отдельные цвета, сначала выделите их в палитре. В диалоге включите «Только выбранные цвета». Флажок ограничивает палитру и материалы. Заметки к рядам переносятся целиком.
-3. В другом проекте откройте «Импорт → Компоненты проекта… → Импорт». Выберите или перетащите файл в окно. Можно взять готовый JSON, TXT MagicaVoxel, текстовые строки HEX или RGB, прежний JSON палитры, проект Voxelbox или VOX 150/200. Для VOX доступны только присутствующие блоки. Пустые заглушки rCAM отбрасываются.
-4. Сверьте число записей, первые пары индексов «из файла → в проект» и предупреждения. Снимите лишние флажки. «Применить» изменяет общие ресурсы проекта одной командой. Ctrl/⌘ Z отменяет её даже из другой модели. Индексы самих вокселей сохраняются. Выбор файла, ошибка, отказ и повтор идентичного импорта не добавляют шаг в историю.
+1. In the source project, open "Export → Project components… → JSON Export". Keep the items you need. You can download a single component, for example the render settings, or several at once.
+2. If you need individual colors, first select them in the palette. In the dialog, turn on "Only selected colors". The checkbox limits the palette and materials. Row notes are transferred in full.
+3. In the other project, open "Import → Project components… → Import". Choose a file or drag it onto the window. You can take a ready-made JSON, a MagicaVoxel TXT, HEX or RGB text lines, the old palette JSON, a Voxelbox project or VOX 150/200. For VOX only the chunks present are available. Empty rCAM placeholders are discarded.
+4. Check the number of entries, the first "from file → into project" index pairs and the warnings. Clear the checkboxes you do not need. "Apply" changes the shared project resources in a single command. Ctrl/⌘ Z undoes it even from another model. The voxel indices themselves are preserved. Choosing a file, an error, a cancellation and repeating an identical import add no history step.
 
-### Сопоставление цветов
+### Color matching
 
-Без выделения используются номера из файла. С выделением целями становятся только выбранные индексы от 1 до 255. Сначала сопоставляются одинаковые номера. Если в файле есть только часть палитры и номера не совпадают, равные по размеру наборы переносятся в порядке возрастания. Один исходный цвет можно распространить на всё выделение.
+Without a selection, the numbers from the file are used. With a selection, only the selected indices from 1 to 255 become targets. Matching numbers are paired first. If the file contains only part of a palette and the numbers do not match, sets of equal size are transferred in ascending order. A single source color can be spread over the whole selection.
 
-Флажок «Подобрать по ближайшему RGB» сопоставляет каждому целевому цвету ближайший исходный по сумме квадратов разностей каналов. Расстояния считаются по исходному состоянию палитры. При равенстве предпочтение имеет совпадающий номер, затем меньший номер. Это сохраняет различие материалов у одинаковых RGB. Чтобы приблизительно перенести свечение или стекло без перекраски, оставьте только «Материалы». Пустое значение материала сбрасывает его до обычного диффузного.
+The "Find the closest RGB value" checkbox matches each target color to the nearest source color by the sum of squared channel differences. Distances are computed from the original state of the palette. On a tie, the matching number is preferred, then the lower number. This keeps materials distinct for identical RGB values. To transfer glow or glass approximately without recoloring, keep only "Materials". An empty material value resets it to plain diffuse.
 
-### Камеры и рендер
+### Cameras and rendering
 
-Выберите «Камеры», затем все сохранённые ракурсы, отдельную ячейку или «Текущий ракурс». Для одного вида задайте выходную ячейку. При импорте можно заменить набор целиком, объединить по номерам или поместить ракурс в другую ячейку. Ячейки «Вид 1» — «Вид 10» хранятся под ключами 0–9 в координатах мира. Для перехода к виду служит обычная команда «Вернуть» в настройках камеры.
+Choose "Cameras", then all saved view angles, a single slot or "Current angle". For a single view, set the output slot. On import you can replace the whole set, merge by numbers or put the view angle into another slot. The slots "View 1" through "View 10" are stored under keys 0–9 in world coordinates. To switch to a view, use the regular "Restore" command in the camera settings.
 
-Параметры рендера заменяются целиком. В JSON записаны отличия от значений по умолчанию. Справочник допустимых типов, имён и диапазонов находится в [схемах материалов и рендера](../src/model/materials.ts). Окружение HDR, которое было загружено в текущий сеанс, в текстовую настройку не встраивается. Камеры и свет из VOX приближаются при переводе, см. [границы VOX](VOX.md).
+Render parameters are replaced as a whole. The JSON records the differences from the default values. The reference of allowed types, names and ranges is in the [material and render schemas](../src/model/materials.ts). An HDR environment loaded into the current session is not embedded in the text settings. Cameras and light from VOX are approximated during conversion, see the [VOX limits](VOX.md).
 
-### Аргументы пользовательского шейдера
+### Custom shader arguments
 
-В модели нажмите C для открытия редактора. «Скачать аргументы» сохраняет текущие значения и число повторов. «Запомнить…» добавляет именованный набор в проект. При сохранении `.vbox` эти наборы попадают в `view.shaderPresets`. В «Компонентах» можно перенести библиотеку между проектами. Импорт объединяет наборы, заменяя одноимённые. Добавление, замена и удаление обратимы.
+In the model, press C to open the editor. "Download arguments" saves the current values and the repeat count. "Remember…" adds a named set to the project. When saving `.vbox`, these sets go into `view.shaderPresets`. In "Components" you can move the library between projects. Import merges the sets, replacing those with the same name. Adding, replacing and deleting are reversible.
 
-«Импорт аргументов…» добавляет набор из файла. После выбора нужного шейдера нажмите «Подставить». Редактор проверит число, диапазоны и шаг всех полей до переноса значений. У именованных параметров он также сверит подписи. Код и ячейки модели остаются прежними. Расчёт запускается отдельно кнопкой «Применить». Максимум 64 набора, 16 числовых параметров в каждом, 1–64 повтора. Блок VOX для этих наборов не предусмотрен.
+"Import arguments…" adds a set from a file. After choosing the right shader, click "Insert". The editor checks the number, ranges and step of all fields before transferring the values. For named parameters it also compares the labels. The code and model cells stay the same. The computation is started separately with the "Apply" button. At most 64 sets, 16 numeric parameters in each, 1–64 repeats. There is no VOX chunk for these sets.
 
-### TXT MagicaVoxel
+### MagicaVoxel TXT
 
-Для обмена с MagicaVoxel 0.99.7.2 откройте «Экспорт → Компоненты проекта… → Экспорт TXT», выберите один компонент и нажмите «Скачать TXT». Имя заканчивается на тип настройки, например `Harbor-camera.txt`. При импорте Voxelbox определяет тип по содержимому. Сверьте предупреждения перед нажатием «Применить».
+To exchange with MagicaVoxel 0.99.7.2, open "Export → Project components… → TXT Export", choose one component and click "Download TXT". The name ends with the setting type, for example `Harbor-camera.txt`. On import, Voxelbox determines the type from the content. Check the warnings before clicking "Apply".
 
-| Профиль | Что переносится |
+| Profile | What is transferred |
 | --- | --- |
-| Рендер · `render` | Свет, фон, параметры плёнки, объектива и эффектов. Как в VOX, преобразование приближённое. Отсутствующие параметры рендера получают значения по умолчанию. Путь к HDR пропускается, загрузка по нему не выполняется. |
-| Камеры · `camera` | Десять ячеек в мировых координатах. У импортированных видов сохраняется вертикальный охват кадра. При записи одного ракурса остальные ячейки в файле пусты. При чтении пропускаются перспективные камеры с нулевым радиусом. Если все ячейки пусты, импорт недоступен. Чтобы оставить другие ракурсы в проекте, выберите «Объединить по ячейкам». |
-| Материалы · `mtl` | Все или выбранные индексы 1–255 без RGB. При полном экспорте есть служебная запись 256. При импорте она пропускается. Сопоставление по индексам и перенос на выделение работают без перекраски. Выбор ближайшего RGB недоступен. |
-| Заметки · `note` | До 32 строк. Промежуточные пустые строки сохраняются. При записи список дополняется до 32 строк, при чтении конечные пустые строки удаляются. Для апострофов, многострочного текста или большего числа заметок выберите JSON. |
-| Аргументы · `arg` | От 1 до 16 чисел по порядку полей. В диалоге можно выбрать сохранённый набор, а в редакторе шейдера кнопка «TXT MagicaVoxel» скачивает текущие значения. При импорте задайте имя набора. «Подставить» сохраняет текущее число повторов. |
+| Render · `render` | Light, background, film, lens and effect parameters. As in VOX, the conversion is approximate. Missing render parameters get default values. The HDR path is skipped and nothing is loaded from it. |
+| Cameras · `camera` | Ten slots in world coordinates. Imported views keep the vertical frame coverage. When writing a single view angle, the other slots in the file are empty. Perspective cameras with zero radius are skipped on reading. If all slots are empty, import is unavailable. To keep other view angles in the project, choose "Merge by cells". |
+| Materials · `mtl` | All or selected indices 1–255 without RGB. A full export has a service record 256. It is skipped on import. Matching by index and transfer onto a selection work without recoloring. Closest-RGB selection is not available. |
+| Notes · `note` | Up to 32 lines. Intermediate empty lines are preserved. On writing the list is padded to 32 lines, on reading trailing empty lines are removed. For apostrophes, multiline text or a larger number of notes, choose JSON. |
+| Arguments · `arg` | From 1 to 16 numbers in field order. In the dialog you can choose a saved set, and in the shader editor the "TXT MagicaVoxel" button downloads the current values. On import, give the set a name. "Insert" keeps the current repeat count. |
 
-В файле разрешён один тип блоков. [Чтение](../src/io/native-settings-read.ts) проверяет весь текст до показа результата, включая имена полей, границы чисел, размеры векторов и уникальность записей. Смешанные профили, повторные поля, неизвестные ключи, комментарии и незавершённый текст отклоняются. [Запись](../src/io/native-settings.ts) использует UTF-8 и окончания строк CRLF. Материалы, свет и камеры используют те же преобразования, что и VOX. В TXT отсутствуют служебные поля Voxelbox. Числовые параметры и эффекты с разными диапазонами в двух редакторах могут измениться. Для обмена без потери настроек Voxelbox используйте JSON.
+Only one type of block is allowed in a file. The [reader](../src/io/native-settings-read.ts) checks the whole text before showing the result, including field names, number bounds, vector sizes and record uniqueness. Mixed profiles, repeated fields, unknown keys, comments and unfinished text are rejected. The [writer](../src/io/native-settings.ts) uses UTF-8 and CRLF line endings. Materials, light and cameras use the same conversions as VOX. TXT has no Voxelbox service fields. Numeric parameters and effects with different ranges in the two editors may change. To exchange Voxelbox settings without loss, use JSON.
 
-### Текстовый формат Voxelbox
+### Voxelbox text format
 
-Формат открыт для редактирования. В минимальном примере перенесены две позиции палитры, два материала, настройки света и один набор чисел.
+The format is open for editing. The minimal example transfers two palette entries, two materials, light settings and one set of numbers.
 
 ```json
 {
@@ -53,59 +53,59 @@
   "materials": { "2": { "type": "emit", "emission": 5 }, "17": null },
   "render": { "sunPitch": 36, "ground": false },
   "shaderPresets": [
-    { "name": "Медленная волна", "labels": ["Волны"], "values": [2], "iterations": 1 }
+    { "name": "Slow wave", "labels": ["Waves"], "values": [2], "iterations": 1 }
   ]
 }
 ```
 
-Для файла одних материалов поле `reference` вместо `palette` содержит RGB для сопоставления. В обоих случаях ключи материалов и цветов должны совпадать. Отсутствующий компонент не меняет состояние назначения. Пустые `notes: []`, `render: {}` и `cameras: {}` при явном выборе замены очищают соответствующие настройки. В заметках допускается до 256 строк по 4096 символов. У позиционных аргументов из TXT все подписи в непустом массиве `labels` пустые, а значение `iterations` при подстановке игнорируется. Программный код из файла настроек не исполняется.
+For a file containing only materials, the `reference` field instead of `palette` holds the RGB values for matching. In both cases the material and color keys must match. A missing component does not change the destination state. Empty `notes: []`, `render: {}` and `cameras: {}` clear the corresponding settings when replacement is explicitly chosen. Notes allow up to 256 lines of 4096 characters. For positional arguments from TXT, all labels in the non-empty `labels` array are empty, and the `iterations` value is ignored on insertion. No program code from a settings file is executed.
 
-## Настроить VOX
+## VOX settings
 
-«Экспорт → Настроить VOX…» скачивает отдельный VOX 200. У каждой из пяти групп «Палитра», «Материалы», «Камеры», «Рендер», «Заметки» можно отключить запись соответствующих блоков. Без RGBA в файле остаются прежние индексы, и принимающая программа задаёт свои цвета. Настройки экспорта не затрагивают обычное сохранение проекта.
+"Export → VOX settings…" downloads a separate VOX 200. For each of the five groups "Palette", "Materials", "Cameras", "Render", "Notes", writing of the corresponding chunks can be turned off. Without RGBA the file keeps the same indices and the receiving program assigns its own colors. Export settings do not affect regular project saving.
 
-| Область | Что попадает в файл |
+| Scope | What goes into the file |
 | --- | --- |
-| Вся сцена | Мировые слои, группы, скрытые объекты, модели, ссылки и анимация |
-| Выбранные объекты | Выбранные экземпляры и модели внутри выбранных групп, цепочки родительских преобразований и все формы их ключей. Геометрия связанных экземпляров хранится один раз |
-| Локальная модель | Активная форма текущего кадра без преобразований мира. Координаты камер перенесены в местную систему модели |
-| Выделенные воксели | Ячейки видимого активного слоя внутри маски. Размер берётся по рамке. Камеры учитывают смещение начала рамки |
+| The entire stage | World layers, groups, hidden objects, models, references and animation |
+| Selected Objects | Selected instances and the models inside selected groups, the chains of parent transforms and all their key shapes. The geometry of linked instances is stored once |
+| Local Model | The active shape of the current frame without world transforms. Camera coordinates are moved into the local system of the model |
+| Highlighted Voxels | Cells of the visible active layer inside the mask. The size is taken from the box. Cameras account for the offset of the box origin |
 
-Внутри каждой модели VOX объединяет видимые слои. Для сцены и выбранных объектов «Обычные» сохраняет редактируемые ключи. Вариант «Точные позиции» вызывает `encodeSceneVox(data, {bake:true})`. Промежуточные позиции добавляются лишь на участках, чувствительных к округлению. Voxelbox распознаёт и убирает служебные ключи при чтении.
+Inside each model, VOX merges the visible layers. For the scene and selected objects, "Standard" keeps editable keys. The "Precise positions" variant calls `encodeSceneVox(data, {bake:true})`. Intermediate positions are added only on segments sensitive to rounding. Voxelbox recognizes and removes the service keys on reading.
 
-[Необязательная передача частоты кадров](ANIM-09.md) доступна при включённых заметках для анимированной сцены и выбранных объектов. Она не заменяет авторский текст в строке 32. [Сверка нативных форматов](NATIVE.md) показывает результаты двух режимов на исходной сцене.
+[Optional frame rate transfer](ANIM-09.md) is available with notes turned on for an animated scene and selected objects. It does not replace the author's text in line 32. The [native format comparison](NATIVE.md) shows the results of the two modes on the source scene.
 
-## Восстановить из файла
+## Restore from file
 
-Команда «Файл → Восстановить из файла…» предназначена для частично повреждённых VOX и VBOX. Восстановление из резервной копии браузера остаётся отдельной командой. Перед открытием показаны количество моделей и предупреждения. «Открыть копию» проверяет несохранённые изменения обычным диалогом проекта. Копия получает отдельное имя и признак несохранённой работы. Если сохранилась одна палитра, предлагается только её обратимая замена.
+The "File → Restore from file…" command is intended for partially damaged VOX and VBOX. Recovery from the browser backup remains a separate command. Before opening, the number of models and the warnings are shown. "Open a copy" checks for unsaved changes with the regular project dialog. The copy gets a separate name and an unsaved-work flag. If only a palette survived, only its reversible replacement is offered.
 
-- В VOX проверяются заголовок, допустимые границы блоков, размеры 1–256, число ячеек и каждая координата. Пара SIZE/XYZI с дублем, нулевым цветом, недопустимой координатой или длиной исключается целиком. У повреждённой границы обход прекращается. Сигнатуры внутри содержимого не ищутся. Поддерживаются RGBA и корректная перестановка IMAP.
-- В VBOX каждый слой проходит обычный декодер модели. Сохраняются видимость и блокировки уцелевших слоёв. Если запись файла оборвалась, обработчик допускает только завершённые записи в корректном начальном фрагменте JSON. Всё после обрыва недоступно. При синтаксической ошибке внутри фрагмента или повреждённом заголовке восстановление может быть невозможно.
-- Модели размещаются независимо на сетке. Иерархия, исходные размещения, анимация, библиотека, материалы, камеры и рендер отбрасываются. Если палитра повреждена, используется стандартная палитра VOX с предупреждением.
+- In VOX the header, the valid chunk boundaries, sizes 1–256, the number of cells and every coordinate are checked. A SIZE/XYZI pair with a duplicate, zero color, invalid coordinate or length is excluded entirely. At a damaged boundary the traversal stops. Signatures are not searched for inside content. RGBA and a correct IMAP permutation are supported.
+- In VBOX each layer goes through the regular model decoder. The visibility and locks of surviving layers are preserved. If the file was cut off while being written, the handler accepts only completed records in a valid initial fragment of JSON. Everything after the break is unavailable. With a syntax error inside the fragment or a damaged header, recovery may be impossible.
+- Models are placed independently on a grid. The hierarchy, original placements, animation, library, materials, cameras and render are discarded. If the palette is damaged, the standard VOX palette is used with a warning.
 
-## Реализация и приёмка
+## Implementation and acceptance
 
-[Диалоги](../src/ui/components.ts), [наборы аргументов](../src/ui/component-presets.ts), [проверка схем и команда истории](../src/io/component-settings.ts), [извлечение и восстановление](../src/io/component-read.ts), [профиль VOX](../src/io/component-profile.ts), [рабочий поток](../src/io/component-worker.ts), [передача объёмов](../src/io/component-transfer.ts).
+[Dialogs](../src/ui/components.ts), [argument sets](../src/ui/component-presets.ts), [schema validation and history command](../src/io/component-settings.ts), [extraction and recovery](../src/io/component-read.ts), [VOX profile](../src/io/component-profile.ts), [worker](../src/io/component-worker.ts), [volume transfer](../src/io/component-transfer.ts).
 
-Файлы VOX и VBOX ограничены 128 МиБ, настройки JSON 8 МиБ, текстовые палитры и TXT MagicaVoxel 1 МиБ. Восстановление ограничено 4096 моделями, 16 384 слоями и 262 144 блоками сетки 8³. На передачу массивов геометрии отводится 192 МиБ. Декодирование и запись VOX выполняются в Worker. На стороне интерфейса упаковка и разворачивание больших объёмов разделены на части с возвратом управления браузеру. Закрытие окна отменяет незавершённую операцию.
+VOX and VBOX files are limited to 128 MiB, JSON settings to 8 MiB, text palettes and MagicaVoxel TXT to 1 MiB. Recovery is limited to 4096 models, 16,384 layers and 262,144 blocks of an 8³ grid. 192 MiB is allotted for transferring geometry arrays. VOX decoding and writing run in a Worker. On the interface side, packing and unpacking of large volumes are split into parts that yield control to the browser. Closing the window cancels the unfinished operation.
 
-Сверены определения команд `i_comp`, `o_comp`, `i_pal`, `o_pal`, `save_*`, `import_pal_sel`, `import_match`, `export_sel`, `export_local`, `recover`, `xs` и `xs_load` в `config/ui/file.ui` локальной поставки [MagicaVoxel 0.99.7.2](https://ephtracy.github.io/). В поставке и в Voxelbox доступны до 16 полей аргументов и диапазон повторов 1–64. Оригиналы примеров, шейдеров и контрольных файлов в проект не включены.
+The definitions of the `i_comp`, `o_comp`, `i_pal`, `o_pal`, `save_*`, `import_pal_sel`, `import_match`, `export_sel`, `export_local`, `recover`, `xs` and `xs_load` commands in `config/ui/file.ui` of the local [MagicaVoxel 0.99.7.2](https://ephtracy.github.io/) release were compared. Both the release and Voxelbox offer up to 16 argument fields and a repeat range of 1–64. The original examples, shaders and control files are not included in the project.
 
-### Двусторонняя проверка TXT, IO-08
+### Two-way TXT check, IO-08
 
-28 декабря 2026 года в Chromium через «Компоненты → Импорт» прочитаны пять TXT, выгруженных из MagicaVoxel 0.99.7.2 Win64 под Wine. В сохранённой копии Harbor проверены десять ракурсов, азимут солнца −128°, цвет #FFD69E, эмиссия индекса 51, металл 255, девять заметок и позиционные аргументы 6 и 0,5.
+On December 28, 2026, five TXT files exported from MagicaVoxel 0.99.7.2 Win64 under Wine were read in Chromium via "Components → Import". In the saved copy of Harbor, ten view angles, the sun azimuth of −128°, the color #FFD69E, the emission of index 51, metal 255, nine notes and positional arguments 6 and 0.5 were checked.
 
-Для обратной проверки из Harbor сформированы пять TXT с изменёнными значениями. Координатор загрузил четыре файла в MagicaVoxel и сохранил новый VOX. В нём присутствуют цвет солнца 255 153 85 и углы 48° и 55°, фон 24 34 53, фокус камеры 0 в точке (2, −3, 22), углы (−45°, 30°, 15°), восемь пустых ячеек, свечение 0,73 с показателем 1 у материала 51, металличность 0,82 у индекса 255 и первые строки «Проверка 08» и «Harbor 42». Пятый файл импортирован в выбранный шейдер gear. Повторный экспорт из MagicaVoxel вернул 8 и 0,25. Эта проверка подтверждает обмен указанными значениями. После калибровки ACES новый TXT с `_expo=0.9841605511912753` повторно загружен в оригинал. Его Save As сохранил `_expo=0.984161` и `_aces=1`. Voxelbox прочитал −0,75999934 EV вместо исходных −0,76 EV.
+For the reverse check, five TXT files with modified values were produced from Harbor. The coordinator loaded four files into MagicaVoxel and saved a new VOX. It contains the sun color 255 153 85 and angles 48° and 55°, background 24 34 53, camera focus 0 at point (2, −3, 22), angles (−45°, 30°, 15°), eight empty slots, emission 0.73 with exponent 1 for material 51, metalness 0.82 for index 255 and the first lines "Проверка 08" and "Harbor 42". The fifth file was imported into the selected gear shader. A repeat export from MagicaVoxel returned 8 and 0.25. This check confirms the exchange of the listed values. After ACES calibration, a new TXT with `_expo=0.9841605511912753` was loaded into the original again. Its Save As kept `_expo=0.984161` and `_aces=1`. Voxelbox read −0.75999934 EV instead of the original −0.76 EV.
 
-- `node --test test/native-settings.test.js` прошёл шесть [проверок](../test/native-settings.test.js) на синтетических данных, включая ошибки синтаксиса, дубликаты, границы и отмену.
-- `node --test --test-concurrency=1 test/browser/native-settings.test.js` прошёл три [проверки Chromium](../test/browser/native-settings.test.js). Проверены пять профилей, ширина 320 px, выбор отдельных ячеек и материалов, повторный импорт, отмена и отсутствие запросов по путям из файла. Неверный шаг второго аргумента оставляет оба поля неизменными.
+- `node --test test/native-settings.test.js` passed six [checks](../test/native-settings.test.js) on synthetic data, including syntax errors, duplicates, bounds and undo.
+- `node --test --test-concurrency=1 test/browser/native-settings.test.js` passed three [Chromium checks](../test/browser/native-settings.test.js). Five profiles, a width of 320 px, selection of individual slots and materials, repeated import, undo and the absence of requests to paths from the file were checked. A wrong step in the second argument leaves both fields unchanged.
 
-### Первичная проверка компонентов, IO-05
+### Initial component check, IO-05
 
-Проверки от 28 декабря 2026 года
+Checks of December 28, 2026
 
-- `npm test` прошёл 134 проверки в общей сборке. [Тесты компонентов](../test/components.test.js) проверяют историю, RGB, ограничения, маски, перекрывающиеся имена и обрывы файлов, геометрию и ключи.
-- `VOXELBOX_REFERENCE_09972=/путь/к/распакованной/поставке node --test test/components.test.js` прошёл 13 проверок. Метаданные аргументов семи файлов из каталога `shader` перенесены через JSON без исходного кода. Проверка моделей использует все 15 VOX из каталогов `vox` и `vox/anim`. Для 44 моделей совпали размеры, значения и позиции 648 267 занятых ячеек и палитры. Сопоставление выполнялось с результатом обычного чтения в Voxelbox. Для присутствующих групп настроек сравнивались уже преобразованные значения.
-- `node --test --test-concurrency=1 test/browser/components.test.js` прошёл пять [проверок Chromium](../test/browser/components.test.js). Проверены скачивание и повторное чтение файлов, камера между ячейками, отмена восстановления при наличии правок, отдельная загрузка уцелевшей палитры, отмена чтения и пресеты шейдера. В тестовом GLSL изменение ячеек наступало только на 64-м проходе. Цвет в скачанном проекте подтвердил выполнение последнего прохода. Проверена доступность окон при ширинах 320 и 390 пикселей.
+- `npm test` passed 134 checks in the common build. The [component tests](../test/components.test.js) check history, RGB, limits, masks, overlapping names and truncated files, geometry and keys.
+- `VOXELBOX_REFERENCE_09972=/path/to/unpacked/release node --test test/components.test.js` passed 13 checks. Argument metadata of seven files from the `shader` directory was transferred through JSON without source code. The model check uses all 15 VOX files from the `vox` and `vox/anim` directories. For 44 models, the sizes, the values and positions of 648,267 occupied cells and the palettes matched. The comparison was made with the result of a regular read in Voxelbox. For the setting groups present, the already converted values were compared.
+- `node --test --test-concurrency=1 test/browser/components.test.js` passed five [Chromium checks](../test/browser/components.test.js). Downloading and re-reading files, a camera between slots, cancelling recovery when there are edits, separately loading a surviving palette, cancelling a read and shader presets were checked. In the test GLSL, cells changed only on the 64th pass. The color in the downloaded project confirmed that the last pass ran. Window accessibility was checked at widths of 320 and 390 pixels.
 
-В отдельном однократном прогоне Node.js 26.3.1 на macOS arm64 полностью занятый объём 128³ передан через `packScene`, экспорт VOX, восстановление и `unpackScene`. Совпало число 2 097 152 занятых ячеек. Плотный буфер передачи занимал 2 097 152 байта, VOX — 8 390 040 байт. Упаковка перед экспортом заняла 15,4 мс, разворачивание после восстановления — 38,2 мс. При передаче управления через `setImmediate` после накопления 7 мс максимальные измеренные интервалы составили 7,3 и 8,1 мс соответственно. В эти замеры не входят обработка VOX рабочим потоком, пересылка сообщений и отрисовка интерфейса.
+In a separate single run of Node.js 26.3.1 on macOS arm64, a fully occupied 128³ volume was passed through `packScene`, VOX export, recovery and `unpackScene`. The count of 2,097,152 occupied cells matched. The dense transfer buffer took 2,097,152 bytes, the VOX 8,390,040 bytes. Packing before export took 15.4 ms, unpacking after recovery 38.2 ms. When yielding control via `setImmediate` after accumulating 7 ms, the maximum measured intervals were 7.3 and 8.1 ms respectively. These measurements do not include VOX processing by the worker, message passing or interface drawing.

@@ -1,31 +1,31 @@
-# Спецификация воксельного редактора
+# Voxel editor specification
 
-Статус — предложение для старта нового проекта, 2 декабря 2026 года. Рабочее название продукта пока открыто. MagicaVoxel служит ориентиром для инструментов, терминов и обмена моделями. Требования ниже описывают собственный продукт.
+Status: proposal for starting a new project, December 2, 2026. The working name of the product is still open. MagicaVoxel serves as the reference for tools, terms and model exchange. The requirements below describe our own product.
 
-## Для кого и для чего
+## For whom and why
 
-Первая аудитория — художник, который собирает небольшие статичные объекты для игры или иллюстрации. Первый результат — редактируемая цветная модель, которую можно закрыть, снова открыть и передать другому художнику в MagicaVoxel.
+The first audience is an artist who builds small static objects for a game or an illustration. The first result is an editable colored model that can be closed, reopened and handed to another artist in MagicaVoxel.
 
-Сквозной пример — настольный фонарь. Художник рисует основание и стойку, выделяет и копирует боковину, окрашивает плафон, осматривает фонарь со всех сторон и сохраняет файл. После открытия в другом редакторе форма, ориентация и цвета сохраняются.
+The end-to-end example is a table lantern. The artist draws the base and the stem, selects and copies a side panel, paints the shade, looks at the lantern from all sides and saves the file. After opening it in another editor, the shape, orientation and colors are preserved.
 
-## Состав первой версии
+## Scope of the first version
 
-| Область | Обязательный результат |
+| Area | Required result |
 |---|---|
-| Документ | Одна статичная модель, прямоугольная сетка до 256 вокселей по каждой оси, индексная палитра |
-| Редактирование | Добавление, стирание, покраска, пипетка, объёмная коробка, прямоугольное объёмное выделение, перенос и копирование |
-| Просмотр | Орбитальная камера, панорамирование, масштаб, ортографическая проекция и виды вдоль осей |
-| Надёжность | Отмена и повтор, признак несохранённых изменений, защита при открытии и сохранении |
-| Обмен | Открытие и сохранение документированного подмножества .vox, проверка в обе стороны с MagicaVoxel |
+| Document | One static model, a rectangular grid of up to 256 voxels along each axis, an indexed palette |
+| Editing | Adding, erasing, painting, eyedropper, volume box, rectangular volume selection, moving and copying |
+| Viewing | Orbit camera, panning, zoom, orthographic projection and axis-aligned views |
+| Reliability | Undo and redo, unsaved changes indicator, protection when opening and saving |
+| Exchange | Opening and saving a documented subset of .vox, verified in both directions with MagicaVoxel |
 
-[Требования к редактору и приёмочные сценарии](01-editor-mvp.md) · [Контракт файлового обмена](02-vox.md) · [Этапы и дальнейший охват](03-roadmap.md)
+[Editor requirements and acceptance scenarios](01-editor-mvp.md) · [File exchange contract](02-vox.md) · [Stages and further scope](03-roadmap.md)
 
-## Решения, открытые до начала реализации
+## Decisions open before implementation starts
 
-- Целевая платформа и доставка — браузер, настольное приложение или оба варианта. Выбор определит способ работы с локальными файлами, резервными копиями и графическим API.
-- Устройства для первой поставки. Для спецификации взаимодействия принято рабочее допущение — компьютер с мышью и клавиатурой. Конкретные сочетания клавиш остаются за реализацией.
-- Минимальная конфигурация устройства и целевые показатели отклика кисти, вращения сцены и памяти. Их следует зафиксировать на прототипе с воспроизводимыми моделями до выбора структуры хранения и рендера.
+- Target platform and delivery: browser, desktop application or both. The choice determines how local files, backups and the graphics API are handled.
+- Devices for the first release. The interaction specification assumes, as a working assumption, a computer with a mouse and keyboard. Specific key combinations are left to the implementation.
+- Minimum device configuration and target figures for brush response, scene rotation and memory. They should be fixed on a prototype with reproducible models before choosing the storage and rendering structure.
 
-Ограничения MVP и порядок последующих этапов предложены для обсуждения. Технологический стек и сроки пока открыты.
+The MVP limits and the order of the following stages are proposed for discussion. The technology stack and timeline are still open.
 
-План развития после первого прототипа и порядок проверки редактора со слоями — в [спецификации следующего этапа](04-layered-editor.md).
+The development plan after the first prototype and the verification order for the editor with layers are in the [next stage specification](04-layered-editor.md).

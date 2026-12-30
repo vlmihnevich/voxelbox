@@ -1,43 +1,43 @@
-# CLI-08. Настройки обмена в F1
+# CLI-08. Exchange settings in F1
 
-В текущем проекте пользователь может задать состав VOX, область экспорта и способ подбора цветов для следующего импорта. Кнопки меню и F1 используют одни формы. Значение можно прочитать командой `set имя`, изменить через `0`, `1`, `off`, `on` и переключить через `^`.
+In the current project the user can set the VOX contents, the export scope and the color matching method for the next import. Menu buttons and F1 use the same forms. A value can be read with the `set name` command, changed with `0`, `1`, `off`, `on` and toggled with `^`.
 
-| Параметр | При открытии проекта | Где виден результат |
+| Parameter | When the project opens | Where the result is visible |
 | --- | --- | --- |
-| `save_pal` | 1 | Палитра RGBA в VOX 200 |
-| `save_mtl` | 1 | Материалы MATL |
-| `save_render` | 1 | Параметры света и рендера rOBJ |
-| `save_camera` | 1 | Записанные камеры rCAM |
-| `save_note` | 1 | Заметки NOTE. Без них недоступна необязательная запись частоты в строке 32 |
-| `import_pal_sel` | 0 | «Импорт в выбранные ячейки» на панели палитры и «Только выбранные цвета» при импорте компонентов |
-| `import_match` | 0 | Ближайший RGB при переносе компонентов и ближайшие цвета проекта при добавлении сцены |
-| `export_sel` | 0 | Выбор объектов вместо всей сцены в настройке VOX, других форматах и быстрых OBJ, PLY и срезах |
-| `export_local` | 0 | По одному файлу на видимый непустой объект текущего кадра в ZIP. Учитывается `export_sel` |
+| `save_pal` | 1 | RGBA palette in VOX 200 |
+| `save_mtl` | 1 | MATL materials |
+| `save_render` | 1 | rOBJ light and render parameters |
+| `save_camera` | 1 | Recorded rCAM cameras |
+| `save_note` | 1 | NOTE notes. Without them the optional frame rate record in row 32 is unavailable |
+| `import_pal_sel` | 0 | "Import into selected cells" on the palette panel and "Only selected colors" when importing components |
+| `import_match` | 0 | Nearest RGB when transferring components and nearest project colors when adding a scene |
+| `export_sel` | 0 | Selected objects instead of the whole scene in VOX settings, other formats and the quick OBJ, PLY and slices |
+| `export_local` | 0 | One file per visible non-empty object of the current frame in a ZIP. `export_sel` is taken into account |
 
-Пример для отдельных моделей выбранной группы без камер.
+Example for separate models of the selected group without cameras.
 
 ```text
 set export_sel 1 | set export_local 1 | set save_camera 0
 o vox
 ```
 
-Чтобы снова экспортировать сцену и записанные камеры, выполните `set export_sel 0 | set export_local 0 | set save_camera 1`. Вводите `o vox` отдельной строкой. Смешивать открытие модального окна с изменениями в одной строке нельзя.
+To export the scene and recorded cameras again, run `set export_sel 0 | set export_local 0 | set save_camera 1`. Enter `o vox` as a separate line. Opening a modal window cannot be mixed with changes in one line.
 
-## Границы
+## Boundaries
 
-- Пять настроек записи применяются к «Сцена VOX» и «Настроить VOX…». Быстрая «Сцена VOX» всегда сохраняет всю сцену. «Модель VOX» остаётся плоским VOX 150 с палитрой. VBOX, библиотека, восстановление и резервные копии сохраняют прежний состав. Снимки экрана и явный экспорт компонентов JSON или TXT независимы от флагов записи.
-- При обоих выключенных флагах области другие форматы начинаются с текущего вида. Локальный ZIP содержит отдельные модели видимых объектов без связей, сдвигов, ориентации мира и анимации. Камеры VOX переводятся в координаты соответствующей модели. Файлы с одинаковыми именами различаются номером в порядке сцены. Лимит выгружаемых данных архива составляет 256 МиБ. Для сохранения иерархии и ключей выберите мировую область VOX и выключите локальные координаты.
-- Импорт палитры PNG, TXT или JSON через панель и `i_pal sel` сохраняет порядок цветов или индексы. Подбор по RGB относится к окнам добавления сцены и импорта компонентов. Для TXT материалов без RGB остаётся сопоставление по номеру или порядку, с пояснением в форме. Потери при добавлении сцены требуют прежнего явного согласия. Загрузка проекта целиком, библиотека штампов и вокселизация изображения имеют собственные правила.
-- Изменения F1 публикуются после успеха всей строки. Ошибка, запрос значения или переключение не создают шагов истории и не портят повтор. Для моделей одного проекта предпочтения общие. В другой проект они не переходят. Флажок панели палитры действует сразу. В модальных окнах общие параметры обновляются после применения импорта или передачи результата на скачивание. Отмена не меняет общие параметры. VOX при повторном открытии может показать прежнюю область незавершённой формы. Согласие на запись частоты всегда запрашивается заново.
-- Имена и назначения девяти привязок сверены с `config/ui/file.ui` локальной поставки MagicaVoxel 0.99.7.2 Win64. Начальные значения, применение к форматам Voxelbox, хранение в сеансе проекта и упаковка в ZIP являются решениями Voxelbox. В этом цикле поведение исполняемого файла Win64 не измерялось.
+- The five write settings apply to "VOX scene" and "VOX settings…". The quick "VOX scene" always saves the whole scene. "VOX model" remains a flat VOX 150 with a palette. VBOX, the library, recovery and backups keep their previous contents. Screenshots and explicit JSON or TXT component exports are independent of the write flags.
+- With both scope flags off, other formats start from the current view. The local ZIP contains separate models of visible objects without links, offsets, world orientation and animation. VOX cameras are converted into the coordinates of the corresponding model. Files with identical names are distinguished by a number in scene order. The limit for the archive's exported data is 256 MiB. To preserve the hierarchy and keys, choose the VOX world scope and turn off local coordinates.
+- Importing a PNG, TXT or JSON palette through the panel and `i_pal sel` preserves the color order or indices. RGB matching applies to the add-scene and component import windows. For TXT materials without RGB, matching by number or order remains, with an explanation in the form. Losses when adding a scene require the same explicit consent as before. Loading a whole project, the stamp library and image voxelization have their own rules.
+- F1 changes are published after the whole line succeeds. An error, a value query or a toggle do not create history steps and do not break redo. Preferences are shared by the models of one project. They do not carry over to another project. The palette panel checkbox takes effect immediately. In modal windows, shared parameters are updated after the import is applied or the result is handed off for download. Cancel does not change shared parameters. On reopening, VOX may show the previous scope of an unfinished form. Consent to write the frame rate is always requested again.
+- The names and purposes of the nine bindings were checked against `config/ui/file.ui` of the local MagicaVoxel 0.99.7.2 Win64 distribution. Initial values, application to Voxelbox formats, storage in the project session and ZIP packaging are Voxelbox decisions. The behavior of the Win64 executable was not measured in this cycle.
 
-## Проверка
+## Verification
 
-- [Модуль настроек](../src/ui/file-preferences.ts), [сборка локального архива](../src/ui/file-local.ts), [VOX и компоненты](../src/ui/components.ts), [добавление сцены](../src/ui/import-scene.ts), [панель палитры](../src/ui/palette.ts), [быстрый VOX](../src/ui/files.ts), [прочие форматы](../src/ui/exchange-export.ts).
-- [Node](../test/file-preferences.test.js) проверяет все ключи и операнды, откат ошибки, отложенную публикацию, отсутствие новых шагов и повтор после отмены.
-- [Chromium](../test/browser/file-preferences.test.js) читает скачанные блоки VOX, повторно открывает полный VBOX, распаковывает ZIP с VOX, OBJ и QB, выбирает из двух материалов ближайший по RGB и проверяет отмену импорта палитры. Дополнительный сценарий закрывает экспорт сразу после отправки формы и открывает её заново. Запоздалый результат должен быть отброшен.
+- [Settings module](../src/ui/file-preferences.ts), [local archive building](../src/ui/file-local.ts), [VOX and components](../src/ui/components.ts), [adding a scene](../src/ui/import-scene.ts), [palette panel](../src/ui/palette.ts), [quick VOX](../src/ui/files.ts), [other formats](../src/ui/exchange-export.ts).
+- [Node](../test/file-preferences.test.js) checks all keys and operands, rollback on error, deferred publication, the absence of new steps and redo after undo.
+- [Chromium](../test/browser/file-preferences.test.js) reads the downloaded VOX chunks, reopens the full VBOX, unpacks a ZIP with VOX, OBJ and QB, chooses the closer of two materials by RGB and checks canceling a palette import. An additional scenario closes the export right after the form is submitted and opens it again. The late result must be discarded.
 
-Итоговый локальный прогон 29 декабря 2026 года — 23/23 Node, 28/28 Chromium, включая повторное открытие из IO-11. Стиль изменённых модулей и тестов проверен Prettier.
+The final local run on December 29, 2026: 23/23 Node, 28/28 Chromium, including reopening from IO-11. The style of the changed modules and tests was checked with Prettier.
 
 ```sh
 node --test test/file-preferences.test.js test/components.test.js test/console-extra.test.js

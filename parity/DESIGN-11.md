@@ -1,25 +1,25 @@
-# DESIGN-11. Меню объектов и слоёв мира
+# DESIGN-11. World object and layer menus
 
-29 декабря 2026. Меню открывается кнопкой «…» у заголовка панели и правой кнопкой по строке. Вверху видны имя объекта, число его связанных размещений или название слоя и число объектов на нём. При выборе нескольких объектов показывается их количество. Видимые действия меняются с выбором и состоянием сцены.
+December 29, 2026. The menu opens with the "…" button next to the panel header and by right-clicking a row. At the top you see the object name and the number of its linked placements, or the layer name and the number of objects on it. When several objects are selected, their number is shown. The visible actions change with the selection and scene state.
 
-В [меню мира](../src/ui/world-menus.ts) разделены свойства, буфер обмена, видимость и порядок. Для простой модели скрыты команды раскрытия групп. Обычная копия сохраняет снимок, копирование ссылки использует актуальную форму. Для связанных групп доступны два действия. «Отделить состав» сохраняет ссылки вложенных моделей, «Отвязать» отделяет и модели. При переименовании виден пример результата с префиксом и суффиксом.
+The [world menu](../src/ui/world-menus.ts) separates properties, clipboard, visibility and order. For a simple model, the group expansion commands are hidden. A regular copy keeps a snapshot, copying a reference uses the current shape. Two actions are available for linked groups. "Separate components" keeps the references of nested models, "Unlink" separates the models too. When renaming, an example of the result with prefix and suffix is visible.
 
-В меню слоя можно выбрать его объекты, перенести туда текущее выделение или перекрасить видимые модели. На пустом слое перекраска недоступна. При щелчке правой кнопкой по другой строке команды относятся к этому слою.
+In the layer menu you can select its objects, move the current selection there or recolor visible models. Recoloring is unavailable on an empty layer. On right-clicking another row, the commands apply to that layer.
 
-## Управление
+## Controls
 
-- Стрелки вверх и вниз открывают меню с клавиатуры и перемещают фокус по доступным командам. Home и End переходят к первому и последнему пункту.
-- Буква переводит фокус на следующую подходящую команду. Enter и пробел выполняют её. Esc возвращает фокус на кнопку меню, Tab продолжает переход по панели.
-- Сочетания клавиш отображаются через [общий форматтер](../src/ui/shortcut-label.ts). Их подписи вынесены в одну колонку. Для экранных дикторов установлены роли menu, group и menuitem, а также aria-keyshortcuts.
+- The up and down arrows open the menu from the keyboard and move focus over the available commands. Home and End go to the first and last item.
+- A letter moves focus to the next matching command. Enter and Space execute it. Esc returns focus to the menu button, Tab continues moving through the panel.
+- Keyboard shortcuts are displayed through a [common formatter](../src/ui/shortcut-label.ts). Their labels are placed in one column. For screen readers, the menu, group and menuitem roles are set, as well as aria-keyshortcuts.
 
-Для совместимости с консолью F1 и контекстным вызовом сохранены нативные кнопки и общий обработчик [меню](../src/ui/menus.ts). [Оформление](../src/ui/world-menu.css) использует семантические токены shadcn/ui. Команды набраны шрифтом 14 px, высота строки 33 px на настольном экране и минимум 40 px для сенсорного экрана. Короткое окно ограничивает высоту списка. Прокручивается само меню.
+For compatibility with the F1 console and context invocation, native buttons and a common [menu](../src/ui/menus.ts) handler are kept. The [styling](../src/ui/world-menu.css) uses shadcn/ui semantic tokens. Commands are set in a 14 px font, the row height is 33 px on a desktop screen and at least 40 px on a touch screen. A short window limits the list height. The menu itself scrolls.
 
-## Проверка
+## Checking
 
-В Chromium проверены светлая и тёмная темы при размере окна 1360 × 840, короткое окно 1000 × 476, названия до 120 символов и расположение клавиатурных подсказок. Вариант Ctrl+Shift+C проверен с подменой платформы браузера на Win32 в macOS. Отдельного запуска на Windows не было.
+In Chromium, the light and dark themes were checked at a window size of 1360 × 840, a short window of 1000 × 476, names of up to 120 characters and the placement of keyboard hints. The Ctrl+Shift+C variant was checked by spoofing the browser platform as Win32 on macOS. There was no separate run on Windows.
 
 ```sh
 node --import ./scripts/ts-register.mjs --test --test-concurrency=1 test/browser/world-menu.test.js test/browser/scene-recolor.test.js
 ```
 
-[Проверки меню](../test/browser/world-menu.test.js) охватывают независимую и связанную копии, вставку, отвязку с отменой, переименование, настройки слоя, клавиатурные переходы, прокрутку и отсутствие горизонтального переполнения. [Существующий сценарий мира](../test/browser/world-tools.test.js) дополнительно проверяет переименование нескольких объектов, сворачивание и раскрытие группы, изоляцию слоя и отмену.
+The [menu checks](../test/browser/world-menu.test.js) cover independent and linked copies, pasting, unlinking with undo, renaming, layer settings, keyboard navigation, scrolling and the absence of horizontal overflow. The [existing world scenario](../test/browser/world-tools.test.js) additionally checks renaming several objects, collapsing and expanding a group, layer isolation and undo.

@@ -1,51 +1,51 @@
-# QA-07 · Вытягивание грани
+# QA-07 · Face extrusion
 
-[Два ракурса и возврат к нулю](../out/gestures/index.html) · [Текущий кадр](../out/gestures/Extrusion.png) · [Производительность 256³](FACE-PERF.md)
+[Two view angles and return to zero](../out/gestures/index.html) · [Current frame](../out/gestures/Extrusion.png) · [256³ performance](FACE-PERF.md)
 
-## Итоговая проверка
+## Final check
 
-В Chromium пройдены десять сценариев, включая шесть ориентаций, обе проекции, крен, возвращение к нулю, удаление, маску, препятствие и примерный жест из реального проекта. Стрелка указывает направление до нажатия. Обводка заметна и на поверхности того же цвета. Почти вдоль нормали применяется вертикальный жест. Числа показывают мировое направление в координатах модели и изменение количества ячеек. Удаление имеет отрицательный объём. Изменение цвета считает фактически перекрашенные воксели.
+Ten scenarios passed in Chromium, including six orientations, both projections, roll, return to zero, deletion, mask, obstacle and an example gesture from a real project. The arrow shows the direction before pressing. The outline is visible even on a surface of the same color. Almost along the normal, a vertical gesture is used. The numbers show the world direction in model coordinates and the change in cell count. Deletion has a negative volume. A color change counts the voxels actually repainted.
 
-Для контрольного куба 6³ в MagicaVoxel F + T и протяжка на 4 ячейки добавили 5 рядов. Получилось 396 вокселей. В Voxelbox по умолчанию четыре шага добавляют четыре ряда, всего 360. Включение «Параметры кисти → Включать слой клика» даёт 396. Это осознанное различие в настройке по умолчанию. Без дополнительного ряда возврат в ноль не меняет геометрию и историю.
+For a 6³ control cube in MagicaVoxel, F + T and a 4-cell drag added 5 rows. The result was 396 voxels. In Voxelbox by default four steps add four rows, 360 in total. Turning on "Brush settings → Include clicked layer" gives 396. This is a deliberate difference in the default setting. Without the extra row, returning to zero changes neither geometry nor history.
 
-[Координаты экрана](../src/view/projected-motion.ts) для граней и манипулятора мира используют общий расчёт перспективы. В [проверках граней](../test/face-drag.test.js) более 4 900 обратных проекций на шести направлениях, в [проверках сдвига](../test/world-drag.test.js) ещё 1 152 точных результата при разных кренах, углах и глубинах. Мышь проверена в браузере, касания — в эмуляции.
+[Screen coordinates](../src/view/projected-motion.ts) for faces and the world manipulator use a shared perspective computation. The [face checks](../test/face-drag.test.js) have more than 4,900 back-projections in six directions, and the [move checks](../test/world-drag.test.js) another 1,152 exact results at various rolls, angles and depths. The mouse was checked in the browser, touch in emulation.
 
-## Как воспроизвести на маяке
+## How to reproduce on the lighthouse
 
-1. Открыть стартовый проект при размере окна 1280 × 720. Оставить камеру и слой «Огонь и галерея» как есть.
-2. Нажать «Грань» или G. Взяться за правый торец красного флажка на маяке. У нижней ячейки торца центр поверхности в координатах модели равен (31, 40.5, 64.5).
-3. Потянуть вправо и немного вниз вдоль флажка, по экранному направлению +X. Пока кнопка зажата, дождаться значений X +4, Y 0, Z 0 и отпустить.
-4. Сохранить проект. Два ряда флажка должны вырасти на четыре ячейки каждый. Новые воксели имеют X от 31 до 34, Y 40, Z 64 или 65 и цвет 25. Один шаг отмены возвращает исходный флаг.
+1. Open the starting project at a window size of 1280 × 720. Leave the camera and the "Light and gallery" layer as they are.
+2. Click "Face" or press G. Grab the right end face of the red flag on the lighthouse. For the lower cell of the end face, the surface center in model coordinates is (31, 40.5, 64.5).
+3. Drag right and slightly down along the flag, in the on-screen +X direction. While holding the button, wait for the values X +4, Y 0, Z 0 and release.
+4. Save the project. The two rows of the flag must grow by four cells each. The new voxels have X from 31 to 34, Y 40, Z 64 or 65 and color 25. One undo step returns the original flag.
 
-До исправления перемещение на 20,13 пикселя вправо и 7,32 вниз в исходной компоновке давало только две ячейки с X 31. В файле было 40 131 вместо ожидаемых 40 137 вокселей. На холсте появлялся размер 1 × 1 × 2.
+Before the fix, moving 20.13 pixels right and 7.32 down in the original layout gave only two cells with X 31. The file had 40,131 voxels instead of the expected 40,137. The canvas showed a size of 1 × 1 × 2.
 
-## Контрольная модель
+## Control model
 
-[Сценарии Playwright](../test/browser/extrusion.test.js) запускаются из корня проекта командой `node --test test/browser/extrusion.test.js`. Изолированный Chromium загружает проект через обычное поле открытия файла. Начальная модель — куб из 216 вокселей с координатами от 13 до 18 включительно по каждой оси. У материала куба индекс 1, у кисти 37. Для перспективы заданы наклон, крен камеры и угол обзора 74°. Каждая пара точек мыши получается проекцией двух точек модели с известным смещением. Контрольные координаты и цвета рассчитываются по границам ожидаемого прямоугольного блока.
+The [Playwright scenarios](../test/browser/extrusion.test.js) are run from the project root with `node --test test/browser/extrusion.test.js`. An isolated Chromium loads the project through the regular file open field. The initial model is a cube of 216 voxels with coordinates from 13 to 18 inclusive on each axis. The cube material has index 1, the brush 37. For perspective, camera tilt, roll and a 74° field of view are set. Each pair of mouse points is obtained by projecting two points of the model with a known offset. Control coordinates and colors are computed from the bounds of the expected rectangular block.
 
-До исправления на грани +X при наклонной камере в ортографии были следующие результаты.
+Before the fix, on the +X face with a tilted camera in orthographic projection, the results were as follows.
 
-| Движение от точки (19, 15.25, 16.5) | На холсте | Вокселей в сохранённом файле | Ожидалось |
+| Movement from point (19, 15.25, 16.5) | On canvas | Voxels in the saved file | Expected |
 | --- | --- | ---: | ---: |
-| Вправо-вниз на 4 по X | Размер 1 × 6 × 6 | 252 | 360 |
-| Влево-вверх на −4 по X, инструмент «Добавить» | Размер 2 × 6 × 6 | 288 | 216 |
+| Right and down by 4 along X | Size 1 × 6 × 6 | 252 | 360 |
+| Left and up by −4 along X, "Add" tool | Size 2 × 6 × 6 | 288 | 216 |
 
-Вид строго снизу также выявил лишний слой. При движении на четыре ячейки вверх на холсте появлялся размер 6 × 6 × 5.
+The view strictly from below also revealed an extra layer. When moving up by four cells, the canvas showed a size of 6 × 6 × 5.
 
-## Результаты первой интеграции BR-04 и BR-05
+## Results of the first BR-04 and BR-05 integration
 
-29 декабря 2026 года в Chromium с WebGL через SwiftShader прошли 9 из 9 сценариев. Прогон занял 35 секунд. События 585, 590, 591, 593 и 594 записаны в [журнале](INDEX.md). Проверены видимые значения во время движения и координаты с цветами из скачанных файлов `.vbox`.
+On December 29, 2026, 9 of 9 scenarios passed in Chromium with WebGL via SwiftShader. The run took 35 seconds. Events 585, 590, 591, 593 and 594 are recorded in the [ledger](INDEX.md). Visible values during movement and coordinates with colors from the downloaded `.vbox` files were checked.
 
-| Сценарий | Показания и результат |
+| Scenario | Readings and result |
 | --- | --- |
-| Ортография, грани +X, −Y и +Z | На выбранной оси +4, −4 или +4, на остальных нули. Добавлено по 144 вокселя, итог 360. Один шаг отмены возвращает 216. |
-| Перспектива, грани −X, +Y и −Z | На выбранной оси −4, +4 или −4. При движении вправо по −X знак отрицательный. Итог на каждой грани 360. |
-| Движение поперёк оси, внутрь при добавлении или к началу | Все показания нулевые. Нет шага отмены, файл остаётся чистым. Esc во время вытягивания сохраняет исходные 216 ячеек. Следующий щелчок добавляет заданные три слоя. |
-| Стирание с грани −Y | При движении наружу ноль. Внутрь на девять ячеек показано Y +6 и −216 вокс. При возврате до четырёх ячеек Y +4 и −144 вокс. В файле осталось 72. |
-| Строго снизу | Вверх на четыре ячейки даёт Z −4 и +144 вокс. Вниз при стирании на три ячейки даёт Z +3 и −108 вокс. |
-| Край модели | Запрошено семь слоёв, до края помещаются два. Показано Z +2 и +72 вокс., сохранено 288. |
-| Препятствие на другом слое | Запрошено семь слоёв, до стенки помещаются два. Показано X +2 и +72 вокс., все ячейки заблокированного слоя сохранены. |
-| Выделение кистью | Возврат в начало сохраняет прежнюю маску из 36 ячеек. После удаления пропала только ранее выделенная верхняя грань. |
-| Флаг маяка | Во время жеста X +4, Y 0, Z 0 и +8 вокс. При возврате четыре нуля. После повторного вытягивания и отпускания показания исчезают. В проекте 40 137 вокселей. Проверены все семь слоёв, изменились только восемь указанных ячеек. |
+| Orthographic, faces +X, −Y and +Z | +4, −4 or +4 on the chosen axis, zeros on the others. 144 voxels added each time, total 360. One undo step returns 216. |
+| Perspective, faces −X, +Y and −Z | −4, +4 or −4 on the chosen axis. When moving right along −X the sign is negative. The total on each face is 360. |
+| Movement across the axis, inward when adding or back to the start | All readings are zero. There is no undo step, the file stays clean. Esc during extrusion keeps the original 216 cells. The next click adds the set three layers. |
+| Erasing from face −Y | Zero when moving outward. Nine cells inward shows Y +6 and −216 vox. Returning to four cells gives Y +4 and −144 vox. 72 remained in the file. |
+| Strictly from below | Up by four cells gives Z −4 and +144 vox. Down by three cells when erasing gives Z +3 and −108 vox. |
+| Model edge | Seven layers requested, two fit before the edge. Z +2 and +72 vox shown, 288 saved. |
+| Obstacle on another layer | Seven layers requested, two fit before the wall. X +2 and +72 vox shown, all cells of the locked layer preserved. |
+| Brush selection | Returning to the start keeps the previous mask of 36 cells. After deletion only the previously selected top face disappeared. |
+| Lighthouse flag | During the gesture X +4, Y 0, Z 0 and +8 vox. On return, four zeros. After extruding again and releasing, the readings disappear. 40,137 voxels in the project. All seven layers were checked, only the eight specified cells changed. |
 
-Результаты относятся к рабочему виду первой интеграции на компьютере, до замены компоновки панелей. Для жеста использована мышь.
+The results refer to the working view of the first integration on a computer, before the panel layout was replaced. A mouse was used for the gesture.

@@ -270,3 +270,31 @@ test("only built-in filenames follow language changes, never local project names
   await page.waitForFunction(() => document.getElementById("filename").textContent === "Untitled.vbox");
   assert.deepEqual(errors, []);
 });
+
+test("new layers, groups and copies are saved with names in the interface language", async (t) => {
+  const { page, errors } = await editor(t, { firstRun: true, width: 1360, height: 820 });
+  await page.waitForSelector(".layer-row.active");
+  await ready(page, "en");
+  await page.click("#add-layer");
+  assert.equal(await page.inputValue("#layer-name"), "Layer 8");
+  await page.locator("#viewport").focus();
+  await page.keyboard.press("Tab");
+  await page.waitForSelector("#object-name", { state: "attached" });
+  for (const id of ["clone-object", "group", "add-scene-layer"])
+    await page.locator("#" + id).evaluate((button) => button.click());
+  const { decodeWorkspace } = await import("../../src/io/project.ts");
+  const download = page.waitForEvent("download");
+  await page.evaluate(() => delete window.showSaveFilePicker);
+  await page.click("#save");
+  const { readFile } = await import("node:fs/promises");
+  const { data } = decodeWorkspace(await readFile(await (await download).path()));
+  const [model] = data.models.values();
+  assert.ok(model.layers.some((l) => l.name === "Layer 8"));
+  assert.ok(data.nodes.some((n) => n.name === "Lighthouse · copy"));
+  assert.ok(data.nodes.some((n) => n.name === "Group"));
+  assert.ok(data.layers.some((l) => l.name === "Layer 2"));
+  // The name is now the user's data and does not follow the interface.
+  await choose(page, "ru");
+  assert.ok((await page.locator("#scene-layer-list").textContent()).includes("Layer 2"));
+  assert.deepEqual(errors, []);
+});

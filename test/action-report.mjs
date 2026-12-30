@@ -82,7 +82,7 @@ test("offline action inspector replays each archived pair and downloads the meas
   await page.fill("#search", "GAP-12");
   assert.equal(await page.locator("nav button").count(), 4);
   await page.click('[data-id="QOddColorSet"]');
-  await page.waitForFunction(() => document.querySelector("#status").textContent.includes("отклонена"));
+  await page.waitForFunction(() => document.querySelector("#status").textContent.includes("rejected"));
   await preview("palette");
   await page.fill("#search", "");
   await page.selectOption("#filter", "all");

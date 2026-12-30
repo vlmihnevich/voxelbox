@@ -1,55 +1,55 @@
-# Шесть больших диорам
+# Six large dioramas
 
-[Открыть галерею](http://127.0.0.1:4187/#examples) · [Автономный редактор](../out/Voxelbox.html#examples) · [Скачать шесть VBOX и шесть VOX](../out/Examples.zip) · [Посмотреть интерфейс](../out/ExampleGallery.png)
+[Open the gallery](http://127.0.0.1:4187/#examples) · [Offline editor](../out/Voxelbox.html#examples) · [Download six VBOX and six VOX](../out/Examples.zip) · [View the interface](../out/ExampleGallery.png)
 
-В меню **Файл → Примеры…** выберите «Общий план» или «Крупный план», затем нажмите на сцену. Стрелки перемещают фокус между обложками, Enter открывает выбранный проект. Esc закрывает галерею и может остановить сборку. Пока вы выбираете, текущая работа остаётся на месте. Перед заменой документа с правками редактор предлагает его сохранить.
+In the **File → Examples…** menu, choose "Overview" or "Close-up", then click a scene. The arrow keys move focus between covers, Enter opens the selected project. Esc closes the gallery and can stop the build. While you are choosing, the current work stays in place. Before replacing a document with edits, the editor offers to save it.
 
-[![Общие планы шести работ](../out/Examples.png)](../out/Examples.png)
+[![Overviews of the six works](../out/Examples.png)](../out/Examples.png)
 
-## Как устроены примеры
+## How the examples are built
 
-В каждом VBOX есть рабочие слои, свой набор цветов, заметки палитры, материалы, свет и две камеры. Для переключения ракурса откройте настройки камеры, выберите «Вид 1» или «Вид 2» и нажмите «Вернуть». Клавиша **8** возвращает выбранный ракурс. Клавиша **7** перезаписывает его текущим видом. Вкладка «Модель» использует растровое отображение. **F2** запускает трассировку путей.
+Each VBOX has working layers, its own color set, palette notes, materials, light and two cameras. To switch the view angle, open the camera settings, choose "View 1" or "View 2" and click "Restore". The **8** key returns the selected view angle. The **7** key overwrites it with the current view. The "Model" tab uses raster display. **F2** starts path tracing.
 
-| Диорама | Сетка X × Y × Z | Видимых вокселей | Слоёв | Активный слой | Файлы |
+| Diorama | Grid X × Y × Z | Visible voxels | Layers | Active layer | Files |
 |---|---|---:|---:|---|---|
-| [Крылатый страж](../out/examples/Guardian.png) | 245 × 184 × 222 | 2 112 676 | 10 | Лик стража | [VBOX](../out/examples/Guardian.vbox) · [VOX](../out/examples/Guardian.vox) |
-| [Город за стеной](../out/examples/Citadel.png) | 212 × 188 × 148 | 473 794 | 8 | Собор Святой Розы | [VBOX](../out/examples/Citadel.vbox) · [VOX](../out/examples/Citadel.vox) |
-| [Башня водопада](../out/examples/Falls.png) | 218 × 207 × 206 | 564 865 | 9 | Черепица и флюгер | [VBOX](../out/examples/Falls.vbox) · [VOX](../out/examples/Falls.vox) |
-| [Сердце топи](../out/examples/Obelisk.png) | 208 × 194 × 166 | 312 071 | 9 | Янтарные жилы | [VBOX](../out/examples/Obelisk.vbox) · [VOX](../out/examples/Obelisk.vox) |
-| [Геотермальная станция](../out/examples/Caldera.png) | 248 × 232 × 176 | 599 834 | 10 | Башня реактора | [VBOX](../out/examples/Caldera.vbox) · [VOX](../out/examples/Caldera.vox) |
-| [Орбитальная верфь](../out/examples/Shipyard.png) | 224 × 184 × 224 | 955 403 | 10 | Грузовой челнок | [VBOX](../out/examples/Shipyard.vbox) · [VOX](../out/examples/Shipyard.vox) |
+| [Winged Guardian](../out/examples/Guardian.png) | 245 × 184 × 222 | 2,112,676 | 10 | Guardian’s visage | [VBOX](../out/examples/Guardian.vbox) · [VOX](../out/examples/Guardian.vox) |
+| [Walled City](../out/examples/Citadel.png) | 212 × 188 × 148 | 473,794 | 8 | Cathedral of St. Rose | [VBOX](../out/examples/Citadel.vbox) · [VOX](../out/examples/Citadel.vox) |
+| [Waterfall Tower](../out/examples/Falls.png) | 218 × 207 × 206 | 564,865 | 9 | Tile and weather vane | [VBOX](../out/examples/Falls.vbox) · [VOX](../out/examples/Falls.vox) |
+| [Heart of the Marsh](../out/examples/Obelisk.png) | 208 × 194 × 166 | 312,071 | 9 | Amber veins | [VBOX](../out/examples/Obelisk.vbox) · [VOX](../out/examples/Obelisk.vox) |
+| [Geothermal Station](../out/examples/Caldera.png) | 248 × 232 × 176 | 599,834 | 10 | Reactor tower | [VBOX](../out/examples/Caldera.vbox) · [VOX](../out/examples/Caldera.vox) |
+| [Orbital Shipyard](../out/examples/Shipyard.png) | 224 × 184 × 224 | 955,403 | 10 | Cargo transfer vessel | [VBOX](../out/examples/Shipyard.vbox) · [VOX](../out/examples/Shipyard.vox) |
 
-В архиве VOX 200 каждому слою соответствует отдельный объект с русским именем. Его объём подрезан по занятым ячейкам. При этом [пересчитывается положение опорной точки](../src/scene/example-layers.ts), поэтому при выключении объекта видны скрытые им детали. Для последующих правок с сохранением локальных слоёв используйте VBOX. Обычный экспорт VOX из меню редактора объединяет видимые слои внутри каждой модели.
+In the VOX 200 archive, each layer corresponds to a separate object with a Russian name. Its volume is trimmed to the occupied cells. The [pivot position is recalculated](../src/scene/example-layers.ts) in the process, so turning an object off reveals the details it hid. For further edits that keep local layers, use VBOX. A regular VOX export from the editor menu merges the visible layers inside each model.
 
-## Детали
+## Details
 
-[![Шесть крупных планов](../out/Examples-Detail.png)](../out/Examples-Detail.png)
+[![Six close-ups](../out/Examples-Detail.png)](../out/Examples-Detail.png)
 
-- [Крылья, скулы и барельефы](../out/examples/Guardian-Detail.png). Выключите слой «Крылья и перья», осмотрите композицию ворот и поменяйте цвет маски. [Исходник](../src/model/examples/guardian.ts).
-- [Площадь и собор](../out/examples/Citadel-Detail.png). За повозкой на мосту видна рыночная улица. Рассмотрите часы, витраж и кровлю собора. [Исходник](../src/model/examples/citadel.ts).
-- [Дом на стволе](../out/examples/Falls-Detail.png). Проследите дорожку от берега к винтовой лестнице. На отдельном слое можно менять высоту и ширину каскадов. [Исходник](../src/model/examples/falls.ts).
-- [Обелиск](../out/examples/Obelisk-Detail.png). На активном слое включите или выключите свечение камня, кольца и разломов. Фонарь у мостков и огоньки в воде останутся на месте. [Исходник](../src/model/examples/obelisk.ts).
-- [Турбины и галереи](../out/examples/Caldera-Detail.png). Скрытие слоя «Пар» открывает дальние скалы. При трассировке пар рассеивает свет. Глубина пути 22 позволяет лучам пройти через несколько клубов пара, не оставляя тёмных ободков. [Исходник](../src/model/examples/caldera.ts).
-- [Посадочная площадка](../out/examples/Shipyard-Detail.png). Выделите активный слой целиком, нажмите J и приподнимите челнок над доком. [Исходник](../src/model/examples/shipyard.ts).
+- [Wings, cheekbones and reliefs](../out/examples/Guardian-Detail.png). Turn off the "Wings and feathers" layer, look at the gate composition and change the mask color. [Source](../src/model/examples/guardian.ts).
+- [Square and cathedral](../out/examples/Citadel-Detail.png). Behind the cart on the bridge you can see the market street. Look at the clock, the stained glass and the cathedral roof. [Source](../src/model/examples/citadel.ts).
+- [House on a trunk](../out/examples/Falls-Detail.png). Follow the path from the shore to the spiral staircase. On a separate layer you can change the height and width of the cascades. [Source](../src/model/examples/falls.ts).
+- [Obelisk](../out/examples/Obelisk-Detail.png). On the active layer, turn the glow of the stone, the rings and the cracks on or off. The lantern by the footbridge and the lights in the water stay in place. [Source](../src/model/examples/obelisk.ts).
+- [Turbines and galleries](../out/examples/Caldera-Detail.png). Hiding the "Steam" layer reveals the distant rocks. In path tracing, steam scatters light. A path depth of 22 lets rays pass through several puffs of steam without leaving dark rims. [Source](../src/model/examples/caldera.ts).
+- [Landing pad](../out/examples/Shipyard-Detail.png). Select the whole active layer, press J and lift the shuttle above the dock. [Source](../src/model/examples/shipyard.ts).
 
-| «Янтарные жилы» выключены | «Янтарные жилы» включены |
+| "Amber veins" off | "Amber veins" on |
 |---|---|
-| [![Обесточенный обелиск](../out/examples/Obelisk-Quiet.png)](../out/examples/Obelisk-Quiet.png) | [![Светящийся обелиск](../out/examples/Obelisk.png)](../out/examples/Obelisk.png) |
+| [![Unpowered obelisk](../out/examples/Obelisk-Quiet.png)](../out/examples/Obelisk-Quiet.png) | [![Glowing obelisk](../out/examples/Obelisk.png)](../out/examples/Obelisk.png) |
 
-Все картинки получены через рендер Voxelbox. Для снимков выставлены 1440 × 1080 и 192 выборки на пиксель. Проекты открываются с интерактивным разрешением. В живом режиме время расчёта и зернистость зависят от настроек и видеокарты.
+All pictures were produced by the Voxelbox renderer. The shots are set to 1440 × 1080 and 192 samples per pixel. The projects open at interactive resolution. In live mode, computation time and graininess depend on the settings and the graphics card.
 
-## Сборка и проверка
+## Build and check
 
-[Реестр](../src/scene/examples.ts) объединяет шесть работ, стартовый «Маяк» и «Бухту» с анимацией. [Галерея](../src/ui/example-gallery.ts) показывает подготовленные обложки. [Рабочий поток](../src/io/example-worker.ts) строит только выбранную сцену и передаёт редактору блоки объёма. Оба варианта ракурса используют одну и ту же геометрию. Исходная работа воспроизводится при каждом открытии, локальные правки сохраняются в собственной копии.
+The [registry](../src/scene/examples.ts) combines the six works, the starting "Lighthouse" and "the bay" with animation. The [gallery](../src/ui/example-gallery.ts) shows prepared covers. The [worker](../src/io/example-worker.ts) builds only the selected scene and passes volume blocks to the editor. Both view angle variants use the same geometry. The original work is reproduced on every opening, local edits are saved in your own copy.
 
-- `npm run examples` собирает проекты, модели и архив. `npm run release` в рабочем репозитории заново формирует файлы диорам и включает их в автономный комплект.
-- `npm run capture:examples` создаёт обложки и обзоры в Chromium с аппаратным WebGL 2. Для одной работы можно указать, например, `npm run capture:examples -- Shipyard`. Обзоры из уже готовых файлов собирает `npm run capture:examples -- --sheets`.
-- [Модульные проверки](../test/examples.test.js) сравнивают независимые генерации, чтение VBOX, камеры, перенос данных из рабочего потока и все ячейки VOX. [Браузерные сценарии](../test/browser/examples.test.js) проверяют клавиатуру, узкий экран, отмену, несохранённые изменения, повторное открытие, выбор детали и независимость проектов. [Проверка архива](../test/portable.mjs) сравнивает все двенадцать файлов из двух архивов с результатом новой генерации.
+- `npm run examples` builds the projects, models and archive. `npm run release` in the working repository regenerates the diorama files and includes them in the offline package.
+- `npm run capture:examples` creates covers and overviews in Chromium with hardware WebGL 2. For a single work you can specify, for example, `npm run capture:examples -- Shipyard`. Overviews from already finished files are assembled by `npm run capture:examples -- --sheets`.
+- The [unit checks](../test/examples.test.js) compare independent generations, VBOX reading, cameras, data transfer from the worker and all VOX cells. The [browser scenarios](../test/browser/examples.test.js) check the keyboard, a narrow screen, cancellation, unsaved changes, reopening, detail selection and project independence. The [archive check](../test/portable.mjs) compares all twelve files from the two archives with the result of a new generation.
 
-### Сохранение в MagicaVoxel 0.99.7.2
+### Saving in MagicaVoxel 0.99.7.2
 
-30 декабря 2026 года все шесть VOX из комплекта открыты в MagicaVoxel 0.99.7.2 Win64 на [изолированном стенде](NATIVE.md) и сохранены под другими именами через Save As. Повторно прочитано 5 443 137 ячеек в 56 объектах. С учётом перекрытий во всех шести композициях получилось 5 018 643 видимых вокселя. Положение и индекс цвета совпали у всех ячеек. Сохранились 255 цветов каждой палитры, заметки её рядов, типы материалов и 12 камер. В интерфейсе Wine часть русских букв отображалась квадратами. В файлах названия объектов и слоёв остались целыми.
+On December 30, 2026, all six VOX files from the package were opened in MagicaVoxel 0.99.7.2 Win64 on an [isolated bench](NATIVE.md) and saved under different names via Save As. 5,443,137 cells in 56 objects were re-read. Accounting for overlaps, the six compositions came to 5,018,643 visible voxels. Position and color index matched for all cells. The 255 colors of each palette, its row notes, material types and 12 cameras were preserved. In the Wine interface some Russian letters were displayed as squares. In the files, the object and layer names stayed intact.
 
-Проверка камер сравнивает центр, проекцию, кратчайшую угловую разницу до 0,00001 радиана и отношение масштаба к размеру сетки с допуском 0,0000001. Формат VOX ограничивает точность настроек света и материалов. Проверка обмена не устанавливает совпадение двух трассировщиков на новых сценах.
+The camera check compares the center, projection, the shortest angular difference to within 0.00001 radian and the ratio of zoom to grid size with a tolerance of 0.0000001. The VOX format limits the precision of light and material settings. The exchange check does not establish that the two path tracers match on new scenes.
 
-Для повтора сохраните копии в отдельной папке под именами `ReGuardian.vox`, `ReCitadel.vox`, `ReFalls.vox`, `ReObelisk.vox`, `ReCaldera.vox` и `ReShipyard.vox`. Укажите эту папку в `VOXELBOX_NATIVE_EXAMPLES` и выполните `node --import ./scripts/ts-register.mjs --test test/examples.test.js`. Исходные VBOX для сверки лежат в `out/examples/`.
+To repeat, save the copies in a separate folder under the names `ReGuardian.vox`, `ReCitadel.vox`, `ReFalls.vox`, `ReObelisk.vox`, `ReCaldera.vox` and `ReShipyard.vox`. Point `VOXELBOX_NATIVE_EXAMPLES` to that folder and run `node --import ./scripts/ts-register.mjs --test test/examples.test.js`. The source VBOX files for comparison are in `out/examples/`.

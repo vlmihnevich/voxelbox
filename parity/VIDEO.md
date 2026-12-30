@@ -1,34 +1,34 @@
-# Шесть сцен для съёмки в Voxelbox
+# Six scenes for filming in Voxelbox
 
-[Видеотека в редакторе](http://127.0.0.1:4187/docs/videos) · [Локальный каталог](../out/tutorials/index.html) · [Подбор размера и длительности](http://127.0.0.1:4187/docs/video) · [Снимок экрана](../out/Videos.png)
+[Video library in the editor](http://127.0.0.1:4187/docs/videos) · [Local catalog](../out/tutorials/index.html) · [Choosing size and duration](http://127.0.0.1:4187/docs/video) · [Screenshot](../out/Videos.png)
 
-## Посмотреть и повторить
+## Watch and repeat
 
-1. В руководстве откройте **Видеопримеры**. Выберите клип и нажмите кнопку воспроизведения. При переходе к другому клипу предыдущий останавливается. На узком экране список над плеером заменяет боковую колонку.
-2. Выберите **Открыть с настройками**. Редактор подготовит отдельный экземпляр сцены. Если в текущем проекте остались правки, сначала сохраните их.
-3. Откройте **Экспорт → Видео и анимация…** или нажмите **Видео** рядом с PNG. Проверьте размеры, источник движения и итоговую длительность. Экспорт запускается только после подтверждения.
-4. Для собственного кадра откройте [планировщик](http://127.0.0.1:4187/docs/video?format=classic&seconds=6&fps=24&container=webm). Например, при 24 кадрах/с шесть секунд дают 144 кадра. Поменяйте 4:3 на 1:1 и сравните положение башни с водопадом. Выбор размеров, частоты, длительности и типа файла переносится в редактор.
+1. In the handbook, open **Video examples**. Choose a clip and click the play button. When switching to another clip, the previous one stops. On a narrow screen, a list above the player replaces the side column.
+2. Choose **Open with settings**. The editor prepares a separate instance of the scene. If the current project has unsaved edits, save them first.
+3. Open **Export → Video and animation…** or click **Video** next to PNG. Check the dimensions, motion source and total duration. Export starts only after confirmation.
+4. For your own frame, open the [planner](http://127.0.0.1:4187/docs/video?format=classic&seconds=6&fps=24&container=webm). For example, at 24 frames/s six seconds give 144 frames. Change 4:3 to 1:1 and compare the position of the tower with the waterfall. The choice of dimensions, rate, duration and file type carries over to the editor.
 
-## Материалы
+## Materials
 
-В каждой строке есть урок, два полноразмерных файла и исходная сцена. Все клипы идут с частотой 24 кадра/с без звука. Чтобы открыть VBOX с диска, перетащите файл в окно редактора. В проекте хранятся объекты, камера, анимация и настройки изображения. Для повторения параметров записи перейдите по ссылке на урок.
+Each row has a lesson, two full-size files and the source scene. All clips run at 24 frames/s without sound. To open a VBOX from disk, drag the file onto the editor window. The project stores objects, camera, animation and image settings. To repeat the recording parameters, follow the link to the lesson.
 
-| Урок | Кадр | Длительность | Движение | Файлы |
+| Lesson | Frame | Duration | Motion | Files |
 | --- | --- | --- | --- | --- |
-| [Облёт бухты](http://127.0.0.1:4187/docs/recipes/orbit) | 16:9 · 1920 × 1080 | 8 с · 192 кадра | Полный оборот, парусник и чайки | [MP4](../out/tutorials/orbit.mp4) · [WebM](../out/tutorials/orbit.webm) · [VBOX](../out/tutorials/orbit.vbox) |
-| [Верфь в монохроме](http://127.0.0.1:4187/docs/recipes/monochrome) | 1:1 · 1080 × 1080 | 5 с · 120 кадров | Камера проходит дугу 48° вдоль дока | [MP4](../out/tutorials/monochrome.mp4) · [WebM](../out/tutorials/monochrome.webm) · [VBOX](../out/tutorials/monochrome.vbox) |
-| [Башня у водопада](http://127.0.0.1:4187/docs/recipes/waterfall) | 9:16 · 1080 × 1920 | 5 с · 120 кадров | Поворот на 28° в обратную сторону | [MP4](../out/tutorials/waterfall.mp4) · [WebM](../out/tutorials/waterfall.webm) · [VBOX](../out/tutorials/waterfall.vbox) |
-| [Под аркой моста](http://127.0.0.1:4187/docs/recipes/viaduct) | 2:1 · 2048 × 1024 | 6 с · 144 кадра | Поворот на 36° с низкой точки у воды | [MP4](../out/tutorials/viaduct.mp4) · [WebM](../out/tutorials/viaduct.webm) · [VBOX](../out/tutorials/viaduct.vbox) |
-| [Дирижабль над городом](http://127.0.0.1:4187/docs/recipes/airship) | 4:5 · 1080 × 1350 | 10 с · 240 кадров | Поворот на 20° и пролёт над крышами | [MP4](../out/tutorials/airship.mp4) · [WebM](../out/tutorials/airship.webm) · [VBOX](../out/tutorials/airship.vbox) |
-| [Встреча экспрессов](http://127.0.0.1:4187/docs/recipes/trains) | 4:3 · 1440 × 1080 | 10 с · 240 кадров | Неподвижная камера, движение по ключам | [MP4](../out/tutorials/trains.mp4) · [WebM](../out/tutorials/trains.webm) · [VBOX](../out/tutorials/trains.vbox) |
+| [Orbit of the bay](http://127.0.0.1:4187/docs/recipes/orbit) | 16:9 · 1920 × 1080 | 8 s · 192 frames | Full turn, sailboat and gulls | [MP4](../out/tutorials/orbit.mp4) · [WebM](../out/tutorials/orbit.webm) · [VBOX](../out/tutorials/orbit.vbox) |
+| [Monochrome shipyard](http://127.0.0.1:4187/docs/recipes/monochrome) | 1:1 · 1080 × 1080 | 5 s · 120 frames | The camera travels a 48° arc along the dock | [MP4](../out/tutorials/monochrome.mp4) · [WebM](../out/tutorials/monochrome.webm) · [VBOX](../out/tutorials/monochrome.vbox) |
+| [Tower by the waterfall](http://127.0.0.1:4187/docs/recipes/waterfall) | 9:16 · 1080 × 1920 | 5 s · 120 frames | A 28° turn in the reverse direction | [MP4](../out/tutorials/waterfall.mp4) · [WebM](../out/tutorials/waterfall.webm) · [VBOX](../out/tutorials/waterfall.vbox) |
+| [Under the bridge arch](http://127.0.0.1:4187/docs/recipes/viaduct) | 2:1 · 2048 × 1024 | 6 s · 144 frames | A 36° turn from a low point by the water | [MP4](../out/tutorials/viaduct.mp4) · [WebM](../out/tutorials/viaduct.webm) · [VBOX](../out/tutorials/viaduct.vbox) |
+| [Airship over the city](http://127.0.0.1:4187/docs/recipes/airship) | 4:5 · 1080 × 1350 | 10 s · 240 frames | A 20° turn and a flight over the roofs | [MP4](../out/tutorials/airship.mp4) · [WebM](../out/tutorials/airship.webm) · [VBOX](../out/tutorials/airship.vbox) |
+| [Passing express trains](http://127.0.0.1:4187/docs/recipes/trains) | 4:3 · 1440 × 1080 | 10 s · 240 frames | Static camera, keyframed motion | [MP4](../out/tutorials/trains.mp4) · [WebM](../out/tutorials/trains.webm) · [VBOX](../out/tutorials/trains.vbox) |
 
-Пять облётов записаны с трассировкой путей, 24 выборками на пиксель и углом затвора 90°. Поезда показаны в рабочем растровом режиме. Для сцены с мостом редактор записал WebM с VP9, для остальных — MP4 с H.264. Другой контейнер и уменьшенная копия для справки получены из той же записи при помощи FFmpeg.
+Five orbits were recorded with path tracing, 24 samples per pixel and a 90° shutter angle. The trains are shown in the working raster mode. For the bridge scene the editor recorded WebM with VP9, for the others MP4 with H.264. The other container and the downscaled copy for help were obtained from the same recording using FFmpeg.
 
-Веб-версия предлагает скачать оригиналы, когда рядом с приложением есть полная папка `out/tutorials`. В этой папке можно открыть `index.html` без сети. Кнопки MP4 и WebM переключают локальные файлы прямо на странице. Рядом указано имя проекта. При переносе папки сохраните соседний файл `out/Voxelbox.html`, чтобы открывались ссылки на уроки. В автономной сборке редактора и в архиве исходников для проигрывания используются облегчённые копии.
+The web version offers to download the originals when the full `out/tutorials` folder is next to the application. In that folder you can open `index.html` without a network. The MP4 and WebM buttons switch local files right on the page. The project name is shown next to them. When moving the folder, keep the adjacent `out/Voxelbox.html` file so that the lesson links open. The offline editor build and the source archive use lightweight copies for playback.
 
-## Как поддерживать примеры
+## How to maintain the examples
 
-- [Параметры сцен](../src/model/movie-recipes.ts) общие для редактора, записи и проверки. Размеры задаёт [таблица форматов](../src/model/frame-size.ts). Старые ссылки на два вертикальных урока и старое имя вертикального размера продолжают работать. Монохромный урок теперь открывается в квадрате.
-- Для пробного просчёта выполните `npm run capture:movies -- --proof airship`. Команда проверяет шесть уменьшенных кадров во временной папке. Для полной записи используйте `npm run capture:movies -- airship`. Без названия переснимается вся серия. Нужны аппаратное ускорение Chromium, WebCodecs, FFmpeg, ffprobe и cwebp.
-- Если исходная запись не менялась, `npm run capture:movies -- --from-files airship` обновит производные файлы. После обновления файлов или переводов выполните `npm run gallery:movies` и `npm run build`.
-- `npm run test:movies` проверяет кодеки, количество кадров, длительность, пропорции, размеры, совпадение проектов с настройками и проигрывание с диска. `npm run test:offline` проверяет тот же путь в автономном редакторе без сети. [Браузерные тесты](../test/browser/film-library.test.js) проверяют скачивание и параметры реального окна экспорта.
+- The [scene parameters](../src/model/movie-recipes.ts) are shared by the editor, recording and checks. Dimensions are set by the [format table](../src/model/frame-size.ts). Old links to the two vertical lessons and the old name of the vertical size keep working. The monochrome lesson now opens in a square.
+- For a trial render, run `npm run capture:movies -- --proof airship`. The command checks six downscaled frames in a temporary folder. For a full recording use `npm run capture:movies -- airship`. Without a name the whole series is recaptured. Chromium hardware acceleration, WebCodecs, FFmpeg, ffprobe and cwebp are required.
+- If the source recording has not changed, `npm run capture:movies -- --from-files airship` updates the derived files. After updating files or translations, run `npm run gallery:movies` and `npm run build`.
+- `npm run test:movies` checks codecs, frame count, duration, aspect ratios, dimensions, that projects match the settings, and playback from disk. `npm run test:offline` checks the same path in the offline editor without a network. The [browser tests](../test/browser/film-library.test.js) check downloading and the parameters of the real export window.

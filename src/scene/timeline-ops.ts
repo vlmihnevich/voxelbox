@@ -1,3 +1,4 @@
+import { names } from "../model/names.ts";
 import type { VoxelDocument } from "../model/document.ts";
 import type { Transform } from "./transform.ts";
 import type { Track } from "./animation.ts";
@@ -115,7 +116,7 @@ export function loopChannel(p: Project, track: Track, loop: boolean) {
 // Incoming models already reference one common colour table.
 export function animatedProject(
   frames: AnimationFrame[],
-  { name = "Анимация", fps = 12, step = 1 } = {},
+  { name = names().animation, fps = 12, step = 1 } = {},
 ) {
   check(frames.length > 0, "Не переданы кадры анимации.");
   const data = initialData(frames[0].doc, name);

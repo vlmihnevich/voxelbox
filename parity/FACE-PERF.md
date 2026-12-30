@@ -1,42 +1,42 @@
-# PERF-06 · Вытягивание широкой грани
+# PERF-06 · Extruding a wide face
 
-[Первичный замер ARCH-05](ARCH-05.md) · [Журнал](INDEX.md) · [Сравнение с полным обходом](../test/face-perf.test.js) · [Повтор жеста](../test/face-perf-bench.test.js)
+[Initial ARCH-05 measurement](ARCH-05.md) · [Ledger](INDEX.md) · [Comparison with a full traversal](../test/face-perf.test.js) · [Gesture replay](../test/face-perf-bench.test.js)
 
-29 декабря 2026 года, Node.js 26.3.1. На полу 256³ медиана времени следующего шага с зеркалом X снизилась с 977,48 до **1,77 мс**. При прямоугольном выделении всей модели она снизилась с 428,49 до **1,65 мс**. Это время расчёта жеста. Вывод на экран и работу GPU не измеряли.
+December 29, 2026, Node.js 26.3.1. On a 256³ floor, the median time of the next step with mirror X dropped from 977.48 to **1.77 ms**. With a rectangular selection of the whole model it dropped from 428.49 to **1.65 ms**. This is the gesture computation time. Screen output and GPU work were not measured.
 
-## Что изменилось
+## What changed
 
-[FaceColumns](../src/editor/face.ts) запоминает высоты до препятствий и число остановившихся столбцов. [FaceLayers](../src/editor/face-layers.ts) объединяет проекции в плоскости грани по максимальной высоте. При наращивании новая плоскость проверяется по исходным столбцам, маске и состоянию целевого слоя. После остановки очередного столбца проекции обновляются. При отражении по нормали один физический слой может встречаться дважды. Второе посещение способно увеличить показанную глубину, однако уже учтённые клетки второй раз не прибавляются. Сквозное проецирование по оси сохраняет прежнее правило первого посещения.
+[FaceColumns](../src/editor/face.ts) remembers the heights up to obstacles and the number of stopped columns. [FaceLayers](../src/editor/face-layers.ts) merges projections in the face plane by maximum height. When extruding, a new plane is checked against the source columns, the mask and the state of the target layer. After another column stops, the projections are updated. With reflection along the normal, one physical layer can occur twice. The second visit can increase the displayed depth, but cells already counted are not added a second time. Through projection along the axis keeps the previous first-visit rule.
 
-[FaceDraft](../src/editor/extrusion.ts) хранит сводку по каждой пройденной глубине. При обратном ходе значения XYZ, объём и границы берутся из этой сводки. При отпускании отбрасываются плоскости, впервые достигнутые за текущей глубиной. [Наведение](../src/editor/face-hint.ts) проверяет крайние плоскости и пропускает внутренние, если те уже не могут расширить границы. Для небольших жестов остался показ временной геометрии с прежним пределом в 220 000 посещений.
+[FaceDraft](../src/editor/extrusion.ts) keeps a summary for each depth passed. On the way back, the XYZ values, volume and bounds are taken from this summary. On release, planes first reached beyond the current depth are discarded. [Hover](../src/editor/face-hint.ts) checks the outermost planes and skips inner ones if they can no longer expand the bounds. For small gestures, showing temporary geometry remains, with the previous limit of 220,000 visits.
 
-Для одного цвета [VoxelVolume.patchMask](../src/model/volume.ts) читает битовую маску по строкам блоков 8³. Полностью заполненные новые блоки при ширине, кратной 32, разделяют один неизменяемый образец до первой записи. Команда использует штатный журнал. Пустое изменение не создаёт команду. При сохранении разных исходных цветов запись идёт в исходном порядке посещения, поскольку от него зависит результат перекрытия зеркал.
+For a single color, [VoxelVolume.patchMask](../src/model/volume.ts) reads the bit mask by rows of 8³ blocks. Completely filled new blocks, when the width is a multiple of 32, share one immutable template until the first write. The command uses the standard history. An empty change does not create a command. When preserving different source colors, writing goes in the original visit order, since the result of mirror overlap depends on it.
 
-## Замеры
+## Measurements
 
-Неизменённый [тест ARCH-05](../test/arch05-face.test.js) поднимает пол по +Z до середины модели. В таблице медианы трёх следующих шагов в миллисекундах. На 64³ без зеркала создаётся временная геометрия. На 256³ тысяча повторных наведений на эту же грань заняла 0,54 мс.
+The unchanged [ARCH-05 test](../test/arch05-face.test.js) raises the floor along +Z up to the middle of the model. The table gives the medians of the next three steps in milliseconds. At 64³ without a mirror, temporary geometry is created. At 256³, a thousand repeated hovers over the same face took 0.54 ms.
 
-| Сетка | Обычный жест | Зеркало X | Маска |
+| Grid | Regular gesture | Mirror X | Mask |
 |---|---:|---:|---:|
-| 64³ | 7,25 | 0,12 | 11,22 |
-| 128³ | 0,67 | 0,37 | 0,47 |
-| 256³ | 2,74 | 1,77 | 1,65 |
+| 64³ | 7.25 | 0.12 | 11.22 |
+| 128³ | 0.67 | 0.37 | 0.47 |
+| 256³ | 2.74 | 1.77 | 1.65 |
 
-Отдельный прогон на 256³ проверяет отмену, затем создаёт новый жест, сразу переходит к глубине 128, проходит 129 и 130, возвращается на 129 и фиксирует. Третий режим оставляет за маской семь клеток с каждого края по X и Y. Время указано в миллисекундах. На глубине 129 первые два режима добавляют ровно 8 454 144 клетки.
+A separate run at 256³ checks undo, then creates a new gesture, goes straight to depth 128, passes 129 and 130, returns to 129 and commits. The third mode leaves seven cells outside the mask at each edge along X and Y. Time is given in milliseconds. At depth 129 the first two modes add exactly 8,454,144 cells.
 
-| Режим | Первое наведение | Новый жест | Сразу до 128 | Возврат к 129 | Отпускание | Undo |
+| Mode | First hover | New gesture | Straight to 128 | Return to 129 | Release | Undo |
 |---|---:|---:|---:|---:|---:|---:|
-| Зеркало X | 24,19 | 9,59 | 63,45 | <0,01 | 19,16 | 1,82 |
-| Прямоугольная маска | 16,27 | 8,00 | 77,20 | <0,01 | 19,19 | 1,63 |
-| Зеркало X и частичная маска | 20,36 | 7,42 | 68,76 | <0,01 | 24,52 | 1,67 |
+| Mirror X | 24.19 | 9.59 | 63.45 | <0.01 | 19.16 | 1.82 |
+| Rectangular mask | 16.27 | 8.00 | 77.20 | <0.01 | 19.19 | 1.63 |
+| Mirror X and partial mask | 20.36 | 7.42 | 68.76 | <0.01 | 24.52 | 1.67 |
 
-Битовая маска на максимальной модели занимает 2 МиБ. Две таблицы высот занимают суммарно 256 КиБ, таблица глубин плоскостей ещё 512 байт. Сводок не более 257. При отпускании после возврата может понадобиться копия маски. Измеренный пик RSS всего процесса Node за три режима составил 180 МиБ, включая раннер, исходную модель, столбцы, временные объекты и историю. В конце замера зеркала все ArrayBuffer процесса занимали 5,63 МиБ до записи и 8,63 МиБ после.
+The bit mask on the maximum model takes 2 MiB. The two height tables take 256 KiB in total, the plane depth table another 512 bytes. There are no more than 257 summaries. On release after returning, a copy of the mask may be needed. The measured peak RSS of the whole Node process over the three modes was 180 MiB, including the runner, the source model, columns, temporary objects and history. At the end of the mirror measurement all ArrayBuffers of the process took 5.63 MiB before writing and 8.63 MiB after.
 
-Первый большой скачок курсора по-прежнему требует проверки всех новых слоёв. Сквозное проецирование по нормали может затронуть весь объём за первый шаг. При создании выделения после обратного хода копируется и обрезается маска. Для многоцветного сохранения граней ускорение одноцветной записи неприменимо. Замеры одной машины не задают гарантированное время кадра.
+The first big cursor jump still requires checking all new layers. Through projection along the normal can affect the whole volume on the first step. When creating a selection after a backward pass, the mask is copied and trimmed. The single-color write speedup does not apply to multicolor face preservation. Measurements from one machine do not set a guaranteed frame time.
 
-## Проверка и воспроизведение
+## Verification and reproduction
 
-В 384 воспроизводимых сценах проверены восемь позиций жеста на сцену. Контрольный обход собирает каждую запись в отдельную маску. Сравниваются все биты, расстояние, объём и границы жеста и наведения. Проверены оба знака каждой оси, препятствия на двух слоях, маски внутри и снаружи, отражения, сквозные проекции, добавление, удаление, окраска и выделение. Дополнительные проверки покрывают смену знака движения, сохранение оттенков, заблокированный слой при выделении, отмену, Undo/Redo, обновление подсказки после сброса выделения, неполные блоки и независимость копий после записи. Профильный набор прошёл 58 из 58 проверок.
+In 384 reproducible scenes, eight gesture positions per scene were checked. The control traversal collects each record into a separate mask. All bits, distance, volume and bounds of the gesture and hover are compared. Checked: both signs of each axis, obstacles on two layers, masks inside and outside, reflections, through projections, adding, removing, painting and selecting. Additional checks cover reversing the movement direction, preserving shades, a locked layer during selection, cancel, Undo/Redo, updating the hint after clearing the selection, partial blocks and independence of copies after writing. The focused set passed 58 of 58 checks.
 
 ```sh
 node --test test/{face-perf,face-perf-bench,face-drag,arch05-face,editor-architecture,brushes,editor,core,project,layers,integrity}.test.js
@@ -44,37 +44,37 @@ ARCH05_BENCH=1 node --test test/arch05-face.test.js
 FACE_PERF_BENCH=1 node --expose-gc --test test/face-perf-bench.test.js
 ```
 
-## PERF-07 · Видимая поверхность и отпускание в браузере
+## PERF-07 · Visible surface and release in the browser
 
-[Бенчмарк жеста](../test/face-gesture.bench.mjs) открывает проект с полом 256³ в Chromium 153.0.8010.12 на Apple M5 Pro с ANGLE Metal. Размер холста 1010 × 696. Кисть идёт до глубины 108, проходит 40 шагов вперёд и 40 назад, затем добавляет 7 077 888 клеток. Счётчики проверяются при удержании и после отпускания. Один Undo возвращает исходное число вокселей и чистое состояние документа.
+The [gesture benchmark](../test/face-gesture.bench.mjs) opens a project with a 256³ floor in Chromium 153.0.8010.12 on an Apple M5 Pro with ANGLE Metal. Canvas size 1010 × 696. The brush goes to depth 108, makes 40 steps forward and 40 back, then adds 7,077,888 cells. The counters are checked while holding and after release. One Undo restores the original voxel count and the clean document state.
 
-В таблице приведён исходный замер Lead и повтор после изменений в миллисекундах. Для движения использована медиана, для отпускания и скачка в каждом режиме было по одному событию. Полное время включает ожидание кадра и чтение из WebGL.
+The table gives Lead's original measurement and a repeat after the changes, in milliseconds. For movement the median was used; for release and the jump there was one event in each mode. Full time includes waiting for the frame and reading from WebGL.
 
-| Этап | Обычный до | Обычный после | Зеркало X до | Зеркало X после |
+| Stage | Regular before | Regular after | Mirror X before | Mirror X after |
 |---|---:|---:|---:|---:|
-| Нажатие, полный кадр | 45,8 | 23,5 | 48,5 | 22,9 |
-| Шаги 2–4, отрисовка | 32,4 | 5,9 | 3,8 | 3,6 |
-| Скачок с 4 до 108, полный кадр | 22,2 | 22,7 | 34,0 | 37,1 |
-| Движение вперёд, полный кадр | 5,2 | 4,0 | 5,6 | 3,0 |
-| Движение назад, полный кадр | 4,8 | 2,1 | 1,6 | 1,8 |
-| Отпускание, обработчик | 303,4 | 20,5 | 23,2 | 19,9 |
-| Отпускание, отрисовка | 119,3 | 33,3 | 110,8 | 26,7 |
-| Отпускание, полный кадр | 427,4 | **58,4** | 138,2 | **50,3** |
+| Press, full frame | 45.8 | 23.5 | 48.5 | 22.9 |
+| Steps 2–4, drawing | 32.4 | 5.9 | 3.8 | 3.6 |
+| Jump from 4 to 108, full frame | 22.2 | 22.7 | 34.0 | 37.1 |
+| Forward movement, full frame | 5.2 | 4.0 | 5.6 | 3.0 |
+| Backward movement, full frame | 4.8 | 2.1 | 1.6 | 1.8 |
+| Release, handler | 303.4 | 20.5 | 23.2 | 19.9 |
+| Release, drawing | 119.3 | 33.3 | 110.8 | 26.7 |
+| Release, full frame | 427.4 | **58.4** | 138.2 | **50.3** |
 
-При движении вперёд 95-й процентиль полного времени составил 4,4 мс без зеркала и 3,4 мс с зеркалом. Массовая запись и первый большой скачок с зеркалом по-прежнему могут занять несколько кадров. Отдельный штатный прогон `npm run bench:latency` дал медианы 2,3 мс при наведении, 4,5 при рисовании, 2,2 при вращении, 18,0 при нажатии и 17,8 при отпускании. В пяти группах по 40 замеров не было событий дольше 33,3 мс. Проверки быстрых щелчков и 24 отмен прошли.
+On forward movement, the 95th percentile of full time was 4.4 ms without a mirror and 3.4 ms with a mirror. The bulk write and the first big jump with a mirror can still take several frames. A separate standard `npm run bench:latency` run gave medians of 2.3 ms on hover, 4.5 on drawing, 2.2 on rotation, 18.0 on press and 17.8 on release. In five groups of 40 measurements there were no events longer than 33.3 ms. The checks of fast clicks and 24 undos passed.
 
-### Как проверяется форма
+### How the shape is checked
 
-- [Запись по столбцам](../src/editor/face-bits.ts) использует уже измеренные высоты для крупных простых добавлений и удалений одного цвета. При равенстве объёма рамки и числа уникальных изменений заполняются целые строки. Полные блоки при удалении можно снять одной операцией. Журнал получает прежнюю единую команду.
-- [Временная поверхность](../src/view/guides.ts) состоит из шести плоскостей и использует материал модели с её палитрой, размером клетки, освещением и тенями. [Черновик](../src/editor/extrusion.ts) разрешает её для доказанного одноцветного прямоугольного добавления без действующей маски и сквозных проекций. Для простой грани порог равен 16 384 клеткам. Для широкой зеркальной грани учитывается и площадь основания. [Проверка отражений](../src/editor/face-layers.ts) исключает пересечение с другими видимыми слоями. Скрытые слои не мешают. После обратного хода до свободной глубины поверхность появляется снова.
-- [Viewport](../src/view/viewport.ts) обновляет карту теней при изменении и исчезновении поверхности, включая чистый экспорт и переход в режим мира. Во время жеста исходная геометрия остаётся на месте. Локальное угловое затенение у стыков с внешними объектами и контакт с полом окончательно пересчитываются при записи. Для отверстий, смешанных цветов и других неподходящих форм сохраняются временная геометрия в пределах бюджета или точная рамка и счётчики.
-- [Построение плиток](../src/view/surface.ts) обходит у полностью заполненной плитки только наружные плоскости с соседними клетками для углового затенения. После изменения как минимум 2048 блоков плотного объёма [растровая сетка](../src/view/mesh.ts) проверяет совпадение объёма габаритов всей модели с числом клеток. Если проверка прошла, можно сразу построить внешние стены, включая частичные плитки. Цвет остаётся индивидуальным для каждой клетки. Малые правки и разреженные модели не требуют глобального поиска границ.
+- [Column writing](../src/editor/face-bits.ts) uses the already measured heights for large simple single-color additions and removals. When the box volume equals the number of unique changes, whole rows are filled. Full blocks can be removed in one operation on deletion. The history receives the same single command as before.
+- The [temporary surface](../src/view/guides.ts) consists of six planes and uses the model material with its palette, cell size, lighting and shadows. The [draft](../src/editor/extrusion.ts) allows it for a proven single-color rectangular addition with no active mask and no through projections. For a simple face the threshold is 16,384 cells. For a wide mirrored face the base area is also taken into account. The [reflection check](../src/editor/face-layers.ts) rules out intersection with other visible layers. Hidden layers do not interfere. After a backward pass to a free depth the surface appears again.
+- The [Viewport](../src/view/viewport.ts) updates the shadow map when the surface changes or disappears, including clean export and switching to world mode. During the gesture the source geometry stays in place. Local corner occlusion at junctions with external objects and contact with the floor are finally recomputed on write. For holes, mixed colors and other unsuitable shapes, temporary geometry within the budget, or the exact box and counters, are kept.
+- [Tile building](../src/view/surface.ts) traverses, for a completely filled tile, only the outer planes with neighboring cells for corner occlusion. After a change of at least 2048 blocks of a dense volume, the [raster mesh](../src/view/mesh.ts) checks whether the volume of the whole model's bounding box matches the cell count. If the check passed, the outer walls can be built immediately, including partial tiles. Color stays individual for each cell. Small edits and sparse models do not require a global bounds search.
 
-### Точность и воспроизведение
+### Accuracy and reproduction
 
-[Пять новых проверок](../test/face-perf-solid.test.js) охватывают шесть направлений, обе операции, неровные препятствия, неполные строки, перекрытия слоёв, исходные цвета, копии, отмену и сравнение упакованной геометрии с обычным обходом вплоть до углового затенения. Суммарно в профильном наборе прошла 71 проверка.
+[Five new checks](../test/face-perf-solid.test.js) cover six directions, both operations, uneven obstacles, partial rows, layer overlaps, source colors, copies, cancel and comparison of the packed geometry with a regular traversal down to corner occlusion. In total, 71 checks passed in the focused set.
 
-[Сравнение в браузере](../test/face-perf.browser.mjs) в Chromium с Metal и SwiftShader дало одинаковый результат. На глубине 2 совпали 24 из 24 контрольных точек поверхности. При зеркале на глубине 52 совпали 23 из 24. Допуск равен четырём уровням на канал RGB. Сравнение охватывает верх и обе видимые стороны, без требования побайтового совпадения всей картинки с подсказками. Чистый PNG во время удержания дважды совпал побайтно с исходным, включая тени. Сравнение после Escape и после Undo также прошло.
+The [comparison in the browser](../test/face-perf.browser.mjs) in Chromium with Metal and SwiftShader gave the same result. At depth 2, 24 of 24 surface control points matched. With a mirror at depth 52, 23 of 24 matched. The tolerance is four levels per RGB channel. The comparison covers the top and both visible sides, without requiring a byte-for-byte match of the whole picture with hints. A clean PNG taken while holding matched the original byte for byte twice, including shadows. The comparison after Escape and after Undo also passed.
 
 ```sh
 node --test test/{face-perf,face-perf-bench,face-perf-solid,face-drag,arch05-face,surface,graphics,editor-architecture,brushes,editor,core,project,layers,integrity}.test.js

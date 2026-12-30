@@ -1,3 +1,4 @@
+import { names } from "../model/names.ts";
 import { mapVec3, type Point, type Vec3 } from "../model/volume.ts";
 import type { MeshVolume } from "./mesh-profile.ts";
 export type PixelMode = "sprite" | "upright" | "slices" | "height" | "sheet";
@@ -149,7 +150,7 @@ export function indexedDocument({ size, indices, palette }: IndexedImage, name?:
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++, offset++) if (indices[offset]) volume.set(x, y, z, indices[offset]);
   const doc = new VoxelDocument(volume, palette);
-  doc.layers[0].name = name || "Импорт";
+  doc.layers[0].name = name || names().import;
   return doc;
 }
 

@@ -1,69 +1,69 @@
-# TS-05. Растер и трассировка
+# TS-05. Raster and path tracing
 
-Растровый вид читает модель и общие ресурсы проекта. Видимые копии используют общую геометрию. Рендер получает отдельный снимок камеры, объёма и материалов. Отмена HDR сохраняет в истории байты источника. Прерывание фото и сброс фильтра освобождают временные ресурсы. Загрузка OIDN по запросу сохранена.
+The raster view reads the model and shared project resources. Visible copies use shared geometry. The render receives a separate snapshot of camera, volume and materials. Undoing an HDR keeps the source bytes in history. Interrupting a photo and resetting a filter release temporary resources. Loading OIDN on demand is kept.
 
-## Сравнение до и после переноса
+## Before and after comparison of the port
 
-Пока соседние исходные JS ещё присутствовали, локальный сервер поочерёдно отдал JS и TS двум страницам Chromium с SwiftShader. Для JS задано окружение `VOXELBOX_JS=1`, для TS — `VOXELBOX_JS=0`. Одинаковая камера смотрела на модель 19 × 18 × 16. Для x от 1 до 17, y от 1 до 16 высота равна 16 при x < 8 и 10 иначе. Индекс ячейки равен 1 + (x + y + z) % 5. Второй материал — стекло с пропусканием 0,65 и IOR 1,42, четвёртый — металл с металличностью 0,85 и шероховатостью 0,17.
+While the neighboring source JS files were still present, a local server served JS and TS in turn to two Chromium pages with SwiftShader. The environment `VOXELBOX_JS=1` was set for JS, `VOXELBOX_JS=0` for TS. The same camera looked at a 19 × 18 × 16 model. For x from 1 to 17 and y from 1 to 16, the height is 16 when x < 8 and 10 otherwise. The cell index is 1 + (x + y + z) % 5. The second material is glass with transmission 0.65 and IOR 1.42, the fourth is metal with metalness 0.85 and roughness 0.17.
 
-Кадр 105 × 80, в растровом виде активна кисть покраски с наведением на (2, 1, 1). Для каждой из шести форм запущены два прохода трассировки с глубиной два и разреженной упаковкой. После отображения кадра считаны RGBA8 через `gl.readPixels`, затем отдельно сверены каналы RGB.
+The frame is 105 × 80, in the raster view the paint brush is active with hover at (2, 1, 1). For each of the six shapes, two path-tracing passes with depth two and sparse packing were run. After the frame was displayed, RGBA8 was read through `gl.readPixels`, then the RGB channels were compared separately.
 
-| Кадры | Проверено каналов RGB | Различия | Максимум по каналу |
+| Frames | RGB channels checked | Differences | Maximum per channel |
 | --- | ---: | ---: | ---: |
-| Растровый вид | 25 200 | 0 | 0 |
-| cube, sphere, brick, cylinder, marching, clay | 151 200 | 0 | 0 |
+| Raster view | 25,200 | 0 | 0 |
+| cube, sphere, brick, cylinder, marching, clay | 151,200 | 0 | 0 |
 
-Проверка выбрана для сравнения версий на одном устройстве. Она не оценивает различия между драйверами. Встроенное ПО шумоподавления OIDN на Metal в этот прогон не входило.
+The check was chosen to compare versions on one device. It does not assess differences between drivers. The OIDN denoising software on Metal was not part of this run.
 
-## Проверки
+## Checks
 
-- `node scripts/check-types.mjs view/ render/` — 1 980 объявлений без замечаний. В диагностике `npm run typecheck` нет ошибок этих двух каталогов.
-- `node --import ./scripts/ts-register.mjs --test test/{graphics,surface,workplane,face-drag,face-perf-solid,projects,world-drag,render,render-environment,render-profile,render-sparse,render-state}.test.js` — 55 из 55. Покрыты жесты, миниатюры, границы тайлов, отмена, фильтрация изменений, HDR и линзы.
-- `node --test --test-concurrency=1 test/browser/{graphics,render,render-sparse,large-world}.test.js` — 13 из 13. Пройдены проверки отложенной загрузки, остановки накопления, потери и восстановления WebGL, прозрачного PNG, фото по частям и больших миров.
-- SHA-256 от JSON экспортов `render/shaders` одинаков для JS и TS. Значение `44baf766e1b97b996d0433868d1f74eb354e3c27d88cf596e2e1c728caaee292`.
+- `node scripts/check-types.mjs view/ render/` — 1,980 declarations with no findings. The `npm run typecheck` diagnostics contain no errors from these two directories.
+- `node --import ./scripts/ts-register.mjs --test test/{graphics,surface,workplane,face-drag,face-perf-solid,projects,world-drag,render,render-environment,render-profile,render-sparse,render-state}.test.js` — 55 of 55. Gestures, thumbnails, tile boundaries, undo, change filtering, HDR and lenses are covered.
+- `node --test --test-concurrency=1 test/browser/{graphics,render,render-sparse,large-world}.test.js` — 13 of 13. Passed checks of lazy loading, stopping accumulation, WebGL loss and restoration, transparent PNG, tiled photo and large worlds.
+- SHA-256 of the JSON of `render/shaders` exports is the same for JS and TS. The value is `44baf766e1b97b996d0433868d1f74eb354e3c27d88cf596e2e1c728caaee292`.
 
-Команда `node --expose-gc --import ./scripts/ts-register.mjs test/graphics.bench.mjs sparse128 world` измеряет подготовку на CPU, без задержки дисплея. После 8 разогревающих событий выполнено по 128 измерений, Apple M5 Pro, Node 26.3.1.
+The command `node --expose-gc --import ./scripts/ts-register.mjs test/graphics.bench.mjs sparse128 world` measures CPU preparation, without display latency. After 8 warm-up events, 128 measurements each were taken, Apple M5 Pro, Node 26.3.1.
 
-| Сцена | Наведение p95, мс | Вращение p95, мс | Изменение цвета p95, мс | Изменение формы p95, мс |
+| Scene | Hover p95, ms | Rotation p95, ms | Color change p95, ms | Shape change p95, ms |
 | --- | ---: | ---: | ---: | ---: |
-| sparse128 | 0,0713 | 0,0090 | 0,0981 | 0,0941 |
-| world | 0,1788 | 0,0309 | 0,2173 | 0,1974 |
+| sparse128 | 0.0713 | 0.0090 | 0.0981 | 0.0941 |
+| world | 0.1788 | 0.0309 | 0.2173 | 0.1974 |
 
-## TS-10. Панели рендера
+## TS-10. Render panels
 
-Форма и экспорт обращаются к типам настроек, прогресса и данных HDR. Шаг истории создаётся только при подтверждении изменений. Черновик принадлежит палитре и выбранному индексу. Настройки съёмки хранятся отдельно по владельцу сессии.
+The form and export use types of settings, progress and HDR data. A history step is created only when changes are confirmed. The draft belongs to the palette and the selected index. Capture settings are stored separately by session owner.
 
-- `node scripts/check-types.mjs ui/render ui/material-scope ui/capture-settings ui/color-strip` — 656 объявлений без замечаний.
-- `node --import ./scripts/ts-register.mjs --test test/{colors,command-capture,render-state,render-profile,render-environment,console-extra,console-actions}.test.js` — 36 из 36.
-- `node --test --test-concurrency=1 test/browser/{render-panel,render-profile,render-environment,command-capture,material-layout}.test.js` — 8 из 8. В том числе отмена и повторный запуск фото, автоприменение фильтра, локальный HDR с сохранением в VBOX, сравнение консоли и инспектора после отмены.
+- `node scripts/check-types.mjs ui/render ui/material-scope ui/capture-settings ui/color-strip` — 656 declarations with no findings.
+- `node --import ./scripts/ts-register.mjs --test test/{colors,command-capture,render-state,render-profile,render-environment,console-extra,console-actions}.test.js` — 36 of 36.
+- `node --test --test-concurrency=1 test/browser/{render-panel,render-profile,render-environment,command-capture,material-layout}.test.js` — 8 of 8. Including canceling and restarting a photo, auto-applying the filter, local HDR with saving to VBOX, comparing console and inspector after undo.
 
-## TS-13. Палитра
+## TS-13. Palette
 
-Редактор хранит отдельно выделение и временную палитру. Жест и отмена действуют на видимые изменения, подтверждение передаёт одну команду истории. Импорт перепроверяет текущую сессию и ревизию. Экспорт палитры для текстуры OBJ принимает объект с полем `palette`.
+The editor keeps the selection and the temporary palette separately. The gesture and cancel act on visible changes, confirmation passes one command to history. Import rechecks the current session and revision. Palette export for an OBJ texture accepts an object with a `palette` field.
 
-- `node scripts/check-types.mjs ui/palette ui/quick-colors ui/color-adjust` — 409 объявлений без замечаний.
-- `node --import ./scripts/ts-register.mjs --test test/colors.test.js test/mesh-profile.test.js` — 9 пройдены, 2 внешних эталона Win64 пропущены набором тестов.
-- `node --test --test-concurrency=1 test/browser/{palette,palette-notes,color-preview,scene-recolor,export-profiles}.test.js` — 14 из 14. Проверены отмена жеста, групповые материалы, градиенты, заметки, временная окраска и экспорт текстуры OBJ.
+- `node scripts/check-types.mjs ui/palette ui/quick-colors ui/color-adjust` — 409 declarations with no findings.
+- `node --import ./scripts/ts-register.mjs --test test/colors.test.js test/mesh-profile.test.js` — 9 passed, 2 external Win64 references skipped by the test set.
+- `node --test --test-concurrency=1 test/browser/{palette,palette-notes,color-preview,scene-recolor,export-profiles}.test.js` — 14 of 14. Checked: gesture cancel, group materials, gradients, notes, temporary coloring and OBJ texture export.
 
-## TS-14. Каталог и анимация
+## TS-14. Catalog and animation
 
-Записи библиотеки и автокопии различаются по наличию байтов. Миниатюры связаны с DOM через WeakMap. Ключи движения и модели, границы диапазона и перетаскивание на шкале имеют отдельные типы. При экспорте запоминаются исходные режим, кадр и камера.
+Library and autosave records are distinguished by the presence of bytes. Thumbnails are linked to the DOM through a WeakMap. Motion and model keys, range bounds and dragging on the timeline have separate types. On export, the original mode, frame and camera are remembered.
 
-- `node scripts/check-types.mjs ui/projects ui/sequence ui/timeline` — 620 объявлений без замечаний.
-- `node --import ./scripts/ts-register.mjs --test test/{project,projects,animation-keys,animation-rate,timeline-commands,timeline-ops,sequence}.test.js` — 29 из 29.
-- `node --test --test-concurrency=1 test/browser/{timeline,timeline-commands,animation-keys,animation-rate}.test.js` — 12 из 12. Проверены отмена черновика, дробная скорость, групповые правки, ключи, импорт листов и последовательностей VOX.
-- Первая проверка одновременной записи из двух вкладок обнаружила несовместимость валидации IndexedDB. Запись без `size` и `models` ранее считалась допустимой. В `src/io/catalog.ts` восстановлена проверка этих полей только при наличии. В панели для таких проектов остаются название, размер файла и дата.
-- После исправления повторный запуск `node --test --test-concurrency=1 test/browser/{projects,qa-project,scene}.test.js` прошёл 10 из 10. В том числе восстановление после неудачной записи IndexedDB, устаревшая вкладка, сохранение изменений при отмене, ZIP и лист кадров PNG.
+- `node scripts/check-types.mjs ui/projects ui/sequence ui/timeline` — 620 declarations with no findings.
+- `node --import ./scripts/ts-register.mjs --test test/{project,projects,animation-keys,animation-rate,timeline-commands,timeline-ops,sequence}.test.js` — 29 of 29.
+- `node --test --test-concurrency=1 test/browser/{timeline,timeline-commands,animation-keys,animation-rate}.test.js` — 12 of 12. Checked: canceling a draft, fractional speed, group edits, keys, import of sheets and VOX sequences.
+- The first check of simultaneous writes from two tabs found an incompatibility in IndexedDB validation. A record without `size` and `models` was previously considered valid. In `src/io/catalog.ts`, checking these fields only when present was restored. In the panel, such projects keep the name, file size and date.
+- After the fix, a rerun of `node --test --test-concurrency=1 test/browser/{projects,qa-project,scene}.test.js` passed 10 of 10. Including recovery after a failed IndexedDB write, a stale tab, keeping changes on cancel, ZIP and PNG frame sheet.
 
-## Сводка проверок миграции
+## Summary of migration checks
 
-Во всех четырёх группах проверено 3 673 объявления. Прошло 57 разных браузерных сценариев Chromium с SwiftShader. Числа модульных проверок отдельных групп пересекаются. Запуски с `ts-register.mjs` относятся к этапу сосуществования TS и JS. Финальную приёмку после удаления JS проводит QA.
+3,673 declarations were checked in all four groups. 57 different Chromium browser scenarios with SwiftShader passed. The numbers of module checks of the individual groups overlap. The runs with `ts-register.mjs` belong to the stage when TS and JS coexisted. Final acceptance after removing JS is carried out by QA.
 
-## TS-19. Проверка строгих необязательных полей
+## TS-19. Check of strict optional fields
 
-После перехода на явные импорты TS включены `exactOptionalPropertyTypes`, `noUnusedLocals` и `noUnusedParameters`. Для геометрии и экземпляров Three.js используются предикаты типов, кэш тайлов создаёт типизированные коллекции, к шейдеру привязываются конкретные параметры материала. Внутреннее состояние захвата кадра и OIDN допускает явный сброс. При снятии фиксации фокусировки прежняя глубина заменяется значением схемы и удаляется при нормализации.
+After moving to explicit TS imports, `exactOptionalPropertyTypes`, `noUnusedLocals` and `noUnusedParameters` were enabled. Type predicates are used for Three.js geometry and instances, the tile cache creates typed collections, concrete material parameters are bound to the shader. The internal state of frame capture and OIDN allows explicit reset. When focus lock is released, the former depth is replaced with the schema value and removed during normalization.
 
-- `npm run typecheck` прошла. Отдельно `node scripts/check-types.mjs view/ render/ ui/render ui/material-scope ui/capture-settings ui/color-strip ui/palette ui/quick-colors ui/color-adjust ui/projects ui/sequence ui/timeline` проверила 3 683 объявления и 15 070 выражений без замечаний.
-- `node --import ./scripts/ts-register.mjs --test test/{graphics,surface,workplane,face-drag,face-perf-solid,projects,world-drag,render,render-environment,render-profile,render-sparse,render-state,colors,command-capture,console-extra,console-actions,project,animation-keys,animation-rate,timeline-commands,timeline-ops,sequence}.test.js` — 105 из 105.
-- Дополнительная проверка в Node подтвердила снятие фиксации фокуса с undo и redo, отмену захвата с сигналом и без него, отсутствие необязательных полей прогресса до инициализации GPU, одноуровневый атлас и применение палитры в двух вариантах шейдера Three.js.
-- Эти проверки выполнялись без запуска браузера. Результаты Chromium в предыдущих разделах относятся к более ранней сборке.
+- `npm run typecheck` passed. Separately, `node scripts/check-types.mjs view/ render/ ui/render ui/material-scope ui/capture-settings ui/color-strip ui/palette ui/quick-colors ui/color-adjust ui/projects ui/sequence ui/timeline` checked 3,683 declarations and 15,070 expressions with no findings.
+- `node --import ./scripts/ts-register.mjs --test test/{graphics,surface,workplane,face-drag,face-perf-solid,projects,world-drag,render,render-environment,render-profile,render-sparse,render-state,colors,command-capture,console-extra,console-actions,project,animation-keys,animation-rate,timeline-commands,timeline-ops,sequence}.test.js` — 105 of 105.
+- An additional check in Node confirmed releasing focus lock with undo and redo, canceling capture with and without a signal, the absence of optional progress fields before GPU initialization, a single-level atlas and palette application in the two Three.js shader variants.
+- These checks were run without launching a browser. The Chromium results in the previous sections refer to an earlier build.
