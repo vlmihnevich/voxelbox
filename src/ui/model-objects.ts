@@ -1,4 +1,4 @@
-import { exampleLabel } from "./i18n/examples.ts";
+import { displayName, exampleLabel } from "./i18n/examples.ts";
 import type { EditorContext } from "./context.ts";
 import type { SceneGraph, SceneEntry } from "../scene/graph.ts";
 import type { Project } from "../scene/project.ts";
@@ -64,11 +64,12 @@ export function modelObjects({ getProject, status, refresh, openModel, setMode }
   $("model-tree-remove").onclick = () => applyToActive((o) => o.remove());
   name.onchange = () => {
     const text = name.value.trim();
+    if (text === displayName(getProject().active.node)) return;
     if (text) run((o, p) => o.change(p.active.node.id, { name: text }));
-    else name.value = getProject().active.node.name;
+    else name.value = displayName(getProject().active.node);
   };
   name.onkeydown = (e) => {
-    if (e.key === "Escape") name.value = getProject().active.node.name;
+    if (e.key === "Escape") name.value = displayName(getProject().active.node);
     if (["Enter", "Escape"].includes(e.key)) {
       e.stopPropagation();
       e.preventDefault();
@@ -145,7 +146,7 @@ export function modelObjects({ getProject, status, refresh, openModel, setMode }
       previous = undefined;
     }
     if (root.hidden) return;
-    if (document.activeElement !== name) name.value = p.active.node.name;
+    if (document.activeElement !== name) name.value = displayName(p.active.node);
     name.disabled = p.active.locked;
     $("model-tree-remove", "button").disabled = p.active.locked || graph.items.length === 1;
     $("model-tree-copy", "button").disabled = p.active.locked;

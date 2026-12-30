@@ -22,6 +22,8 @@ import { paletteFiles } from "./palette-io.ts";
 import { filePreferences, rememberFilePreferences } from "./file-preferences.ts";
 import { adjustments } from "./color-adjust.ts";
 import { paletteNotes } from "./palette-notes.ts";
+import { displayNote } from "./i18n/examples.ts";
+import { locale, translate } from "./i18n/locale.ts";
 import { colorStrip } from "./color-strip.ts";
 import { quickColors } from "./quick-colors.ts";
 
@@ -311,7 +313,9 @@ export function palettePanel(options: PaletteOptions) {
     b.className = "chip";
     b.value = String(i);
     b.tabIndex = -1;
-    b.setAttribute("aria-label", "Цвет " + i);
+    // A tooltip may contain a user note. Localize the accessible label
+    // explicitly so that the DOM translator never changes a custom note.
+    b.translate = false;
     b.onclick = (e) => {
       if (suppressClick && e.detail) {
         suppressClick = false;
@@ -429,6 +433,7 @@ export function palettePanel(options: PaletteOptions) {
   };
   const last = new Int32Array(256).fill(-1);
   let lastNotes: string[] | undefined,
+    lastLocale = locale(),
     lastRevisions: [VoxelDocument, number][] = [],
     lastActive = 0,
     lastSet: ReadonlySet<number> | undefined,
@@ -477,13 +482,15 @@ export function palettePanel(options: PaletteOptions) {
       ? "Вставить в выбранные ячейки"
       : "Вставить с текущего индекса";
     renderNotes(s.doc, active);
+    const language = locale();
     const selectionChanged = lastActive !== active || lastSet !== selected || lastUsage !== usage;
     for (const [offset, b] of buttons.entries()) {
       const i = offset + 1;
-      if (last[i] !== palette[i] || notes !== lastNotes) {
+      if (last[i] !== palette[i] || notes !== lastNotes || lastLocale !== language) {
         const color = hex(palette[i]);
         if (last[i] !== palette[i]) b.style.backgroundColor = color;
-        b.title = [i, color.toUpperCase(), notes?.[row(i)]].filter(Boolean).join(" · ");
+        b.setAttribute("aria-label", translate("Цвет") + " " + i);
+        b.title = [i, color.toUpperCase(), displayNote(s.doc, row(i))].filter(Boolean).join(" · ");
         last[i] = palette[i];
       }
       if (!selectionChanged) continue;
@@ -496,6 +503,7 @@ export function palettePanel(options: PaletteOptions) {
       b.classList.toggle("pal-grouped", many && selected.has(i));
     }
     lastNotes = notes;
+    lastLocale = language;
     lastActive = active;
     lastSet = selected;
     lastUsage = usage;

@@ -1,4 +1,4 @@
-import { exampleLabel } from "./i18n/examples.ts";
+import { displayName, exampleLabel, markDefaultName } from "./i18n/examples.ts";
 import type { EditorContext } from "./context.ts";
 import type { WorldAction } from "./world-menus.ts";
 import type { Vec3 } from "../model/volume.ts";
@@ -375,6 +375,7 @@ export function worldPanel({
   $("gizmo-mode").onclick = changeGizmo;
   input("object-name").onchange = () => {
     const value = input("object-name").value.trim();
+    if (value === displayName(getProject().active.node)) return;
     if (value) run((o) => o.assign({ name: value }));
     else refresh();
   };
@@ -446,7 +447,12 @@ export function worldPanel({
     );
   for (const side of ["min", "center", "max"] as const)
     bind("align-" + side, (o) => o.align(+dropdown("align-axis").value, side), "Объекты уже выровнены");
-  bind("add-scene-layer", (o) => o.addLayer());
+  bind("add-scene-layer", (o, p) => {
+    const changed = o.addLayer();
+    const layer = p.state.layers.find((l) => l.id === p.layerId);
+    if (changed && layer) markDefaultName(layer);
+    return changed;
+  });
   bind("delete-scene-layer", (o, p) => o.removeLayer(p.layerId));
   bind("scene-sort", (_, p) => {
     const layers = p.state.layers.toSorted((a, b) =>
@@ -629,7 +635,7 @@ export function worldPanel({
       }
       [...p.levelItems].reverse().forEach(visit);
       $("leave-group").hidden = !p.scopeEntry;
-      query($("leave-group"), "span").textContent = p.scopeEntry?.node.name ?? "";
+      query($("leave-group"), "span").textContent = p.scopeEntry ? displayName(p.scopeEntry.node) : "";
       objectRows(rows, single ? obj.node.id : null);
       layerRows(
         p.state.layers.map((l) =>
@@ -645,7 +651,11 @@ export function worldPanel({
         p.layerId,
       );
       dropdown("object-layer").replaceChildren(
-        ...p.state.layers.map((l) => new Option(l.name, String(l.id))),
+        ...p.state.layers.map((l) => {
+          const option = new Option(l.name, String(l.id));
+          option.translate = exampleLabel(l);
+          return option;
+        }),
       );
       if (selected.some((it) => it.node.layer !== obj.node.layer)) {
         const mixed = new Option("Разные слои", "");
@@ -670,9 +680,9 @@ export function worldPanel({
       for (const b of menu.querySelectorAll("button"))
         b.disabled = ["collapse", "expand"].includes(b.dataset.worldAction ?? "") && !obj;
     if (document.activeElement !== input("object-name"))
-      input("object-name").value = single ? obj.node.name : "";
+      input("object-name").value = single ? displayName(obj.node) : "";
     if (document.activeElement !== input("scene-layer-name"))
-      input("scene-layer-name").value = activeLayer?.name ?? "";
+      input("scene-layer-name").value = activeLayer ? displayName(activeLayer) : "";
     dropdown("object-layer").value = $("object-layer", "select").options[0]?.disabled
       ? ""
       : String(obj?.node.layer ?? "");

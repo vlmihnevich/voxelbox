@@ -2,6 +2,7 @@ import type { VoxelDocument } from "../model/document.ts";
 import type { PaletteContext } from "./palette.ts";
 import { rowNotes } from "../editor/colors.ts";
 import { $, input } from "./controls.ts";
+import { displayNote } from "./i18n/examples.ts";
 
 const visibleRows = 16;
 const lastIndex = 255;
@@ -32,13 +33,19 @@ export function paletteNotes(
   function render(doc: VoxelDocument, active: number) {
     const index = row(active);
     const note = doc.notes?.[index] ?? "";
-    if (displayed?.doc !== doc || displayed.index !== index || displayed.note !== note) {
-      field.value = note;
+    const text = displayNote(doc, index);
+    if (
+      displayed?.doc !== doc ||
+      displayed.index !== index ||
+      displayed.note !== note ||
+      annotation.textContent !== text
+    ) {
+      field.value = text;
       // A text input strips line breaks. Keep both the document and input values.
       displayed = { doc, index, note, value: field.value };
       label.textContent = "Заметка к ряду " + (index + 1) + " из " + visibleRows;
       annotation.hidden = !note;
-      annotation.textContent = note;
+      annotation.textContent = text;
     }
     clear.disabled = !doc.notes?.some(Boolean);
     return displayed;

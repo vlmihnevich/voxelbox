@@ -180,6 +180,7 @@ export function fileActions({
     handle = null;
     nameSource = name;
     localized = builtIn;
+    if (builtIn) markExample(project);
     replace(project, view);
     if (recovered) project.saved = Symbol();
     refresh();
@@ -381,7 +382,7 @@ export function fileActions({
       }
       guard();
       return await openProject(
-        markExample(new Project(sample.data)),
+        new Project(sample.data),
         sample.name + ".vbox",
         sample.view,
         [],

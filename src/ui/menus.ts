@@ -239,6 +239,12 @@ export function menus(options: PaletteActions) {
     if (!active) return;
     const { current, trigger } = active;
     const box = trigger.getBoundingClientRect();
+    if (current.id === "view-options") {
+      // An expanded <details> must still fit when anchored below the cube.
+      // On very short screens the panel can extend upwards over the trigger.
+      const below = innerHeight - box.bottom - 13;
+      current.style.maxHeight = Math.min(innerHeight - 16, Math.max(245, below)) + "px";
+    }
     const { width: w, height: h } = current.getBoundingClientRect();
     const zoom = w / Math.max(1, current.offsetWidth);
     // Viewport menus align to the inner edge of their own toolbar. This

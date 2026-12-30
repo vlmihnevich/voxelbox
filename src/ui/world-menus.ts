@@ -1,4 +1,5 @@
 import type { Objects } from "../scene/objects.ts";
+import { displayName } from "./i18n/examples.ts";
 import type { Project } from "../scene/project.ts";
 import type { SceneEntry } from "../scene/graph.ts";
 export type WorldAction = (objects: Objects, project: Project) => boolean | void;
@@ -44,11 +45,11 @@ async function names(items: SceneEntry[]) {
       const name = field("name", single ? "Имя" : "Общее имя");
       const prefix = field("prefix", "Префикс"),
         suffix = field("suffix", "Суффикс");
-      name.placeholder = single ? items[0].node.name : "Оставить прежние";
+      name.placeholder = single ? displayName(items[0].node) : "Оставить прежние";
       const example = document.createElement("output");
       example.setAttribute("aria-label", "Пример имени");
       const preview = () => {
-        example.textContent = prefix.value + (name.value || items[0].node.name) + suffix.value;
+        example.textContent = prefix.value + (name.value || displayName(items[0].node)) + suffix.value;
       };
       form.oninput = preview;
       preview();
@@ -309,7 +310,7 @@ export function worldMenus({ getProject, refresh, run, paint }: Menus) {
       return {
         name:
           chosen.length === 1
-            ? first.node.name
+            ? displayName(first.node)
             : chosen.length
               ? "Выбрано объектов · " + chosen.length
               : "Объекты сцены",
@@ -364,7 +365,7 @@ export function worldMenus({ getProject, refresh, run, paint }: Menus) {
       if (!count || !layer?.visible || layer.locked) disable.push("paint");
       if (p.selected.every((it) => it.node.layer === p.layerId)) disable.push("move");
       return {
-        name: layer?.name ?? "Слой сцены",
+        name: layer ? displayName(layer) : "Слой сцены",
         glyph: "layers",
         info: "Объектов · " + count,
         hide: [layer?.visible ? "show" : "hide"],
