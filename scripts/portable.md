@@ -33,16 +33,16 @@ The top bar contains "File", "Import", "Export" and "View". Press F10 to go to t
 
 In the MagicaVoxel profile, Esc cancels a gesture and keeps the finished mask. Ctrl/⌘ + D clears it. If you press Delete without a mask, the active layer is cleared.
 
-| File                                 | Contents                                                                                                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Lighthouse](Beacon.vbox)            | Source document with seven layers                                                                                                                           |
-| [Harbor](Harbor.vbox)                | Groups, boat and seagull animation, light and two cameras. Drag the file onto the editor. The 8 key restores the first camera, Shift + Space starts playback |
-| [Demonstrations](gestures/index.html) | The extrusion gesture from two camera angles and an eight-second orbit. MP4, WebM and GIF are included                                                     |
-| [Final frame](Harbor.png)            | 1800 × 1800, 1024 samples per pixel                                                                                                                         |
-| [Render panels](Inspector.png)       | Light, optics, effects, frame and glass editing in a 1280 × 720 window                                                                                      |
-| [Action comparison](Actions.html)    | 86 examples before and after fixes with synchronized rotation, difference display and download of real VOX files                                            |
-| [Render comparison](Comparison.html) | Nine pairs in MagicaVoxel 0.99.7.2 and Voxelbox, a wipe slider, difference and RGB probes. All nine comparisons are within the 5% tolerance                |
-| [Development history](History.html)  | Sequence of events, roles, handoffs, returns, filters and JSON export of the history                                                                        |
+| File                                  | Contents                                                                                                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Lighthouse](Beacon.vbox)             | Source document with seven layers                                                                                                                            |
+| [Harbor](Harbor.vbox)                 | Groups, boat and seagull animation, light and two cameras. Drag the file onto the editor. The 8 key restores the first camera, Shift + Space starts playback |
+| [Demonstrations](gestures/index.html) | The extrusion gesture from two camera angles and an eight-second orbit. MP4, WebM and GIF are included                                                       |
+| [Final frame](Harbor.png)             | 1800 × 1800, 1024 samples per pixel                                                                                                                          |
+| [Render panels](Inspector.png)        | Light, optics, effects, frame and glass editing in a 1280 × 720 window                                                                                       |
+| [Action comparison](Actions.html)     | 86 examples before and after fixes with synchronized rotation, difference display and download of real VOX files                                             |
+| [Render comparison](Comparison.html)  | Nine pairs in MagicaVoxel 0.99.7.2 and Voxelbox, a wipe slider, difference and RGB probes. All nine comparisons are within the 5% tolerance                  |
+| [Development history](History.html)   | Sequence of events, roles, handoffs, returns, filters and JSON export of the history                                                                         |
 
 ## Graphics and exchange
 

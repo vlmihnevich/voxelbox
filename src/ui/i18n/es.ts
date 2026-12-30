@@ -1769,7 +1769,7 @@ const messages: Catalog = {
   "Достигнута граница модели": "Se ha alcanzado el límite del modelo",
   "За пределами выделения ·": "Más allá de la identificación ·",
   "Внутри исключённой области ·": "Dentro del área excluida ·",
-  "Жест не начат · активный слой «": "El sistema no ha comenzado · la capa activa «",
+  "Жест не начат · активный слой «": "Gesto no iniciado · capa activa «",
   "Тяните вверх, чтобы выдавить грань": "Tira hacia arriba para presionar el borde",
   "Тяните вниз, чтобы пройти вглубь модели": "Desciende para explorar el modelo",
   Светлая: "Claro",

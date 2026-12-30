@@ -1735,7 +1735,7 @@ const messages: Catalog = {
   "Достигнута граница модели": "Model boundary reached",
   "За пределами выделения ·": "Beyond identification ·",
   "Внутри исключённой области ·": "Within the excluded area ·",
-  "Жест не начат · активный слой «": "The layer hasn't started. Active layer «",
+  "Жест не начат · активный слой «": "Gesture not started · active layer «",
   "Тяните вверх, чтобы выдавить грань": "Pull up to push through the boundary",
   "Тяните вниз, чтобы пройти вглубь модели": "Pull down to go deeper into the model",
   Светлая: "Light",

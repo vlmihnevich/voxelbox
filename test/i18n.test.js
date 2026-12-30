@@ -100,6 +100,8 @@ test("unknown locale ids and unknown text stay safe, longer messages take preced
   const t = translator({ Сохранить: "Save", "Сохранить проект": "Save project", Имя: "Name" });
   assert.equal(t(" Сохранить проект (⌘S) "), " Save project (⌘S) ");
   assert.equal(t("Именование"), "Именование");
+  const quoted = translator({ "Скрыт слой «": "Hidden layer «" });
+  assert.equal(quoted("Скрыт слой «Вода»"), "Hidden layer «Вода»");
   assert.equal(t("file.vbox"), "file.vbox");
 });
 

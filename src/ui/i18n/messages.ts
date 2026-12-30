@@ -61,8 +61,10 @@ export function translator(catalog: Catalog): Translate {
       for (const phrase of phrases.get(match[0]) ?? []) {
         const start = at - phrase.indexOf(match[0]);
         const end = start + phrase.length;
-        if (start < offset || !source.startsWith(phrase, start) || word.test(source[end] ?? ""))
-          continue;
+        if (start < offset || !source.startsWith(phrase, start)) continue;
+        // An inserted name may follow an opening quote. Only a phrase that
+        // itself ends in a letter can stop in the middle of a word.
+        if (word.test(phrase.at(-1) ?? "") && word.test(source[end] ?? "")) continue;
         result += source.slice(offset, start) + catalog[phrase];
         offset = end;
         break;

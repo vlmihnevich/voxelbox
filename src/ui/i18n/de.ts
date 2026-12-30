@@ -1805,7 +1805,7 @@ const messages: Catalog = {
   "Достигнута граница модели": "Das Modell hat seinen Grenzwert erreicht",
   "За пределами выделения ·": "Außerhalb der Markierung ·",
   "Внутри исключённой области ·": "Innerhalb des ausgeschlossenen Bereichs ·",
-  "Жест не начат · активный слой «": "Der Widerstand sollte nicht zu einer aktiven Schicht führen «",
+  "Жест не начат · активный слой «": "Geste nicht gestartet · aktive Ebene «",
   "Тяните вверх, чтобы выдавить грань": "Ziehen Sie nach oben, um die Linie zu drücken",
   "Тяните вниз, чтобы пройти вглубь модели":
     "Ziehen Sie nach unten, um tiefer in das Modell einzutauchen",

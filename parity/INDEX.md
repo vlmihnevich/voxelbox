@@ -6,7 +6,7 @@ The goal is a verifiable match across modeling, scene, exchange, animation and r
 
 [Editor](http://127.0.0.1:4187/) · [Extrusion gesture](../out/gestures/index.html) · [Comparison with the original](NATIVE.md) · [Image comparison](../out/Comparison.html) · [Interface audit](DESIGN-06.md) · [TypeScript migration](TYPESCRIPT.md) · [Type audit](TS-REVIEW.md)
 
-The [matrix](COVERAGE.md) collects the criteria. The [first audit](AUDIT.md) and the [artist workflow check](PRODUCT.md) record the state at the time of each run. The [acceptance of the new composition](ARTIST.md), [performance measurements](PERFORMANCE.md) and [three-browser check](BROWSERS.md) are listed separately. To read the chain that starts with a user's comment, open [DESIGN-01](http://127.0.0.1:4187/parity/#DESIGN-01) and choose "button id="scope" aria-pressed="false" title="Step only through events of the selected task"".
+The [matrix](COVERAGE.md) collects the criteria. The [first audit](AUDIT.md) and the [artist workflow check](PRODUCT.md) record the state at the time of each run. The [acceptance of the new composition](ARTIST.md), [performance measurements](PERFORMANCE.md) and [three-browser check](BROWSERS.md) are listed separately. To read the chain that starts with a user's comment, open [DESIGN-01](http://127.0.0.1:4187/parity/#DESIGN-01) and choose "This task only".
 
 ## Video examples and languages · December 30, 2026
 
@@ -259,9 +259,9 @@ At event [1153](http://127.0.0.1:4187/parity/#OPS-06), all 159 of 159 tasks in t
 | DOCS-06 | Lead | Showing a command on the live interface and hints without losing the project or reading position | Verified | Lead | 1463 |
 | I18N-01 | Lead | Localization of the editor and guide into seven languages | Verified | Lead | 1478 |
 | VIDEO-02 | Product | Make a selection of videos of different aspect ratios and formats not tied to a platform. Update the menu, tutorial projects and materials | Verified | Lead | 1476 |
-| OPS-08 | Product | Опубликовать проект в открытом репозитории vlmihnevich/voxelbox, дать прямой вход в редактор на GitHub Pages и ручной запуск сборки из Actions | Handed off | QA | 1487 |
-| I18N-02 | Product | Английский при первом запуске, флаги рядом с языками и локализованные имена встроенных файлов без изменения пользовательских имён | Handed off | QA | 1486 |
-| UX-14 | Product | Куб навигации справа сверху с переключателем проекции и списком ракурсов прямо под ним | Handed off | QA | 1485 |
+| OPS-08 | Product | Publish the project in the public repository vlmihnevich/voxelbox, provide a direct entry to the editor on GitHub Pages and a manual build trigger in Actions | Handed off | QA | 1487 |
+| I18N-02 | Product | English on first launch, flags next to the languages, and localized names for built-in files without changing the user's own names | Handed off | QA | 1486 |
+| UX-14 | Product | Navigation cube at the top right with the projection switch and the list of views directly below it | Handed off | QA | 1485 |
 <!-- /state -->
 
 ## Event log
@@ -1748,12 +1748,12 @@ Add to the history with `node scripts/flow.mjs ID EVENT FROM TO "description"`. 
 | 1476 | 2026-12-30T14:08:23.666Z | VIDEO-02 | done | QA | Lead | 1475 | Six aspect ratios are available in /docs/videos and the standalone catalog out/tutorials. Settings and playback are described in VIDEO.md. Step-by-step lessons contain 27 routes and 261 steps. |
 | 1477 | 2026-12-30T14:08:23.725Z | I18N-01 | test | QA | QA | 1474 | Checked completeness of all 36 chapters, example names, keys, codecs, width and height order, language storage, return to the editor without losing edits and 42 new screenshots. Tutorial video, language change and reload passed in WebKit, Firefox and Chromium. |
 | 1478 | 2026-12-30T14:08:23.784Z | I18N-01 | done | QA | Lead | 1477 | A globe in the application and the guide, a setting in appearance and offline operation of seven languages. Video lessons were proofread after machine translation. Acceptance of a separate build with 513 unit and 273 browser checks. |
-| 1479 | 2026-12-30T16:54:37.825Z | OPS-08 | create | Product | Lead | — | Опубликовать проект в открытом репозитории vlmihnevich/voxelbox, дать прямой вход в редактор на GitHub Pages и ручной запуск сборки из Actions |
-| 1480 | 2026-12-30T16:54:37.883Z | OPS-08 | take | Lead | Developer | 1479 | Упаковать веб-версию с отдельной загрузкой редактора, справки, языков и рендера. Сохранить работу автономного HTML, ссылок на уроки и открытия файлов из подкаталога проекта. |
-| 1481 | 2026-12-30T16:59:15.418Z | I18N-02 | create | Product | Lead | — | Английский при первом запуске, флаги рядом с языками и локализованные имена встроенных файлов без изменения пользовательских имён |
-| 1482 | 2026-12-30T16:59:15.476Z | I18N-02 | take | Lead | UI | 1481 | Обновляю названия проектов, индикатор языка в редакторе, руководстве и оформлении. Проверю первый запуск и восстановление настроек. |
-| 1483 | 2026-12-30T16:59:15.534Z | UX-14 | create | Product | Lead | — | Куб навигации справа сверху с переключателем проекции и списком ракурсов прямо под ним |
-| 1484 | 2026-12-30T16:59:15.591Z | UX-14 | take | Lead | UI | 1483 | Сгруппировать куб, проекцию и ракурсы. Разнести команды отображения и проверить компоновку на узких экранах. |
-| 1485 | 2026-12-30T17:09:19.086Z | UX-14 | pass | UI | QA | 1484 | Камера, проекция и меню ракурсов находятся под кубом. Кнопки вида слева. Исправлена коллизия со скрытием панелей на низком холсте. Обновлены инструкции на семи языках. |
-| 1486 | 2026-12-30T17:09:19.164Z | I18N-02 | pass | UI | QA | 1482 | Флаги из flag-icons добавлены в поставку. Перевод применён к примерам и новым проектам. Имя, заданное пользователем, сохраняется при смене языка. |
-| 1487 | 2026-12-30T17:09:19.239Z | OPS-08 | pass | Developer | QA | 1480 | Отдельный каталог dist/pages. Связанные модули, стили, шрифты, рабочие потоки и медиаданные грузятся из подкаталога приложения. Запуск для main автоматически и вручную, до публикации проходит проверка в Chromium. |
+| 1479 | 2026-12-30T16:54:37.825Z | OPS-08 | create | Product | Lead | — | Publish the project in the public repository vlmihnevich/voxelbox, provide a direct entry to the editor on GitHub Pages and a manual build trigger in Actions |
+| 1480 | 2026-12-30T16:54:37.883Z | OPS-08 | take | Lead | Developer | 1479 | Package a web version that loads the editor, guide, languages and renderer separately. Keep the offline HTML, lesson links and opening files from the project subdirectory working. |
+| 1481 | 2026-12-30T16:59:15.418Z | I18N-02 | create | Product | Lead | — | English on first launch, flags next to the languages, and localized names for built-in files without changing the user's own names |
+| 1482 | 2026-12-30T16:59:15.476Z | I18N-02 | take | Lead | UI | 1481 | Updating project names and the language indicator in the editor, guide and appearance settings. Will check first launch and settings recovery. |
+| 1483 | 2026-12-30T16:59:15.534Z | UX-14 | create | Product | Lead | — | Navigation cube at the top right with the projection switch and the list of views directly below it |
+| 1484 | 2026-12-30T16:59:15.591Z | UX-14 | take | Lead | UI | 1483 | Group the cube, projection and views. Separate the display commands and check the layout on narrow screens. |
+| 1485 | 2026-12-30T17:09:19.086Z | UX-14 | pass | UI | QA | 1484 | The camera, projection and views menu are below the cube. The view buttons are on the left. Fixed a collision with hiding panels on a short canvas. Instructions updated in seven languages. |
+| 1486 | 2026-12-30T17:09:19.164Z | I18N-02 | pass | UI | QA | 1482 | Flags from flag-icons added to the distribution. Translation applied to examples and new projects. A name set by the user is kept when the language changes. |
+| 1487 | 2026-12-30T17:09:19.239Z | OPS-08 | pass | Developer | QA | 1480 | Separate dist/pages directory. Linked modules, styles, fonts, workers and media load from the application's subdirectory. Runs for main automatically and manually, with a Chromium check before publishing. |
