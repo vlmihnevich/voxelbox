@@ -119,6 +119,7 @@ test("large VOX and VBOX use a module worker, retain warnings, allow cancellatio
   await hold(page, () => input(large));
   await page.click("#file-button");
   await page.click("#demo");
+  await page.click('[data-example="Beacon"]');
   await title(page, "Маяк.vbox");
   await release(page);
   await idle(page);

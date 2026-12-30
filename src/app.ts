@@ -22,7 +22,7 @@ import { newBrush } from "./editor/brushes.ts";
 import { OrbitCamera, occupiedBounds } from "./view/camera.ts";
 import { viewpoints } from "./view/viewpoints.ts";
 import { Viewport } from "./view/viewport.ts";
-import { bindFileAction } from "./ui/file-commands.ts";
+import { bindFileAction, runFileAction } from "./ui/file-commands.ts";
 import { $, press, button, eventElement } from "./ui/controls.ts";
 import { navigation } from "./ui/navigation.ts";
 import { syncBrush } from "./ui/console-brush.ts";
@@ -640,3 +640,9 @@ new ResizeObserver(redraw).observe(canvas);
 viewport.options.frame = false;
 resetView();
 refresh();
+
+function openLinkedGallery() {
+  if (location.hash === "#examples" && !document.querySelector("dialog[open]")) runFileAction("demo");
+}
+window.addEventListener("hashchange", openLinkedGallery);
+openLinkedGallery();

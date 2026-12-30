@@ -9,17 +9,19 @@ import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { launch } from "./browser/launch.js";
-import { decodeWorkspace } from "../src/io/project.ts";
+import { decodeWorkspace, encodeWorkspace } from "../src/io/project.ts";
 import { decodeSceneVox, encodeSceneVox } from "../src/io/vox-scene.ts";
 import { observe } from "./reference/observed.mjs";
 import { eventsFrom } from "../parity/ledger.js";
+import { dioramas } from "../src/scene/examples.ts";
+import { exampleLayers } from "../src/scene/example-layers.ts";
 
-test("the actual portable archive opens two editable projects, videos, comparison and history offline", async (t) => {
+test("the portable archive opens the eight editable projects, videos, comparison and history offline", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "voxelbox-portable-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const files = unzipSync(await readFile(new URL("../out/Voxelbox.zip", import.meta.url)));
   for (const [key, bytes] of Object.entries(files)) {
-    assert.match(key, /^Voxelbox\/(?:licenses\/|gestures\/)?[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/);
+    assert.match(key, /^Voxelbox\/(?:licenses\/|gestures\/|examples\/)?[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/);
     const path = join(root, key);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, bytes);
@@ -35,6 +37,19 @@ test("the actual portable archive opens two editable projects, videos, compariso
   }
   const history = eventsFrom(await readFile(new URL("../parity/INDEX.md", import.meta.url), "utf8"));
   assert.equal(manifest.events, history.length);
+  const examples = unzipSync(await readFile(new URL("../out/Examples.zip", import.meta.url)));
+  assert.equal(Object.keys(examples).length, dioramas.length * 2 + 1);
+  for (const entry of dioramas) {
+    const { data, view } = entry.create();
+    for (const [extension, bytes] of [
+      ["vbox", encodeWorkspace(data, view)],
+      ["vox", encodeSceneVox(exampleLayers(data))],
+    ]) {
+      const key = "examples/" + entry.id + "." + extension;
+      assert.ok(Buffer.from(bytes).equals(examples[key]), key);
+      assert.ok(Buffer.from(bytes).equals(files["Voxelbox/" + key]), key);
+    }
+  }
   for (const path of ["Harbor.vbox", "Beacon.vbox"]) {
     const { data } = decodeWorkspace(await readFile(name(path)));
     assert.equal(data.nodes.length, path === "Harbor.vbox" ? 12 : 1);
@@ -77,9 +92,39 @@ test("the actual portable archive opens two editable projects, videos, compariso
     if (/^https?:/.test(r.url())) errors.push(r.url());
   });
   const open = async (path) => page.goto(pathToFileURL(name(path)).href);
-  await open("Voxelbox.html");
+  await page.goto(pathToFileURL(name("Voxelbox.html")).href + "#examples");
+  await page.waitForSelector("#example-gallery [data-example=Guardian]");
+  const covers = await page.locator("#example-gallery .example-cover").evaluateAll((tiles) =>
+    Promise.all(
+      tiles.map(async (tile) => {
+        const image = new Image();
+        image.src = getComputedStyle(tile).backgroundImage.slice(5, -2);
+        await image.decode();
+        return (
+          image.src.startsWith("data:image/webp") &&
+          image.naturalWidth === 512 &&
+          image.naturalHeight === 768
+        );
+      }),
+    ),
+  );
+  assert.equal(covers.length, 8);
+  assert.ok(covers.every(Boolean), "gallery cover not embedded in the standalone editor");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#example-gallery", { state: "detached" });
   await page.waitForSelector(".layer-row.active");
   assert.equal(await page.locator(".layer-row").count(), 7);
+  for (const example of dioramas) {
+    await page.click("#file-button");
+    await page.click("#demo");
+    await page.click('[data-example="' + example.id + '"]');
+    await page.waitForFunction(
+      (n) => document.querySelector("#filename").textContent === n,
+      example.name + ".vbox",
+    );
+    assert.equal(await page.textContent("#dirty"), "");
+    assert.ok((await page.locator(".layer-row").count()) > 1);
+  }
   await page.setInputFiles("#input", name("Harbor.vbox"));
   await page.waitForSelector("body[data-mode=world]");
   await page.waitForFunction(() => document.querySelector("#filename").textContent === "Harbor.vbox");

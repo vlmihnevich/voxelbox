@@ -1,0 +1,213 @@
+/* The gallery shares the editor's dialog, focus and theme tokens. */
+#example-gallery {
+  --pad: 20px;
+  padding: 0;
+  width: min(1060px, calc(100vw - 40px));
+  max-width: calc(100vw - 16px);
+  max-height: min(94dvh, calc(100dvh - 16px));
+  overflow: hidden;
+}
+#example-gallery[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#example-gallery header,
+#example-gallery .example-views,
+#example-gallery .example-caption {
+  display: flex;
+  align-items: center;
+}
+#example-gallery header {
+  padding: 16px var(--pad);
+  gap: 12px;
+}
+#example-gallery h2 {
+  margin-right: auto;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+#example-gallery .example-views button {
+  min-height: 26px;
+  padding: 4px 12px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+#example-gallery .example-views button:hover {
+  color: var(--foreground);
+}
+#example-gallery .example-views button[aria-pressed="true"] {
+  color: var(--foreground);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+}
+#example-gallery header .flat {
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+}
+#example-gallery p {
+  color: var(--muted-foreground);
+  margin: 0 var(--pad) var(--pad);
+}
+#example-gallery p:empty {
+  display: none;
+}
+#example-gallery p[role="alert"] {
+  color: var(--destructive);
+}
+.examples-grid {
+  display: grid;
+  padding: 4px var(--pad) var(--pad);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 5px;
+}
+.examples-grid:empty {
+  display: none;
+}
+.examples-grid button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius);
+}
+.examples-grid button:enabled:hover,
+.examples-grid button:focus-visible {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.examples-grid button:focus-visible {
+  outline-offset: 2px;
+}
+.example-cover {
+  display: block;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: var(--field);
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px #80808028;
+}
+.examples-grid[data-plan="detail"] .example-cover {
+  background-position: center bottom;
+}
+.example-caption {
+  flex: none;
+  gap: 4px;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 530;
+  padding: 10px 7px 8px;
+  overflow-wrap: anywhere;
+}
+.example-caption .icon {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+}
+.example-caption [data-glyph="film"] {
+  opacity: 1;
+  color: var(--muted-foreground);
+}
+.examples-grid button:is(:hover, :focus-visible) .icon {
+  opacity: 1;
+}
+#example-gallery[aria-busy] .examples-grid button {
+  cursor: progress;
+}
+.examples-grid button[aria-busy] .example-cover {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+@media (max-width: 950px) {
+  #example-gallery {
+    --pad: 16px;
+  }
+  .examples-grid {
+    gap: 12px;
+  }
+  .example-caption {
+    font-size: 13px;
+  }
+}
+@media (max-width: 759px) {
+  .examples-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  #example-gallery {
+    --pad: 12px;
+    width: calc(100vw - 20px);
+  }
+  #example-gallery header {
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .examples-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .example-caption {
+    padding: 8px 3px 7px;
+  }
+  .example-caption .icon {
+    display: none;
+  }
+}
+@media (max-width: 490px) {
+  #example-gallery header {
+    flex-wrap: wrap;
+  }
+  #example-gallery .example-views {
+    order: 1;
+    width: 100%;
+  }
+  #example-gallery .example-views button {
+    flex: 1;
+    min-height: 31px;
+    padding-inline: 2px;
+  }
+}
+
+/* Both camera views share one image so switching plans requires no fetch. */
+[data-example="Guardian"] .example-cover {
+  background-image: url("./examples/Guardian.webp");
+}
+[data-example="Citadel"] .example-cover {
+  background-image: url("./examples/Citadel.webp");
+}
+[data-example="Falls"] .example-cover {
+  background-image: url("./examples/Falls.webp");
+}
+[data-example="Obelisk"] .example-cover {
+  background-image: url("./examples/Obelisk.webp");
+}
+[data-example="Caldera"] .example-cover {
+  background-image: url("./examples/Caldera.webp");
+}
+[data-example="Shipyard"] .example-cover {
+  background-image: url("./examples/Shipyard.webp");
+}
+[data-example="Beacon"] .example-cover {
+  background-image: url("./examples/Beacon.webp");
+}
+[data-example="Harbor"] .example-cover {
+  background-image: url("./examples/Harbor.webp");
+}

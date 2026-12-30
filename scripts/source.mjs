@@ -33,7 +33,7 @@ async function visit(folder, allowed) {
     if (entry.isFile() && allowed.test(entry.name)) paths.push(path);
   }
 }
-await visit("src", /\.(tsx?|css|tza|woff2|png|txt)$/);
+await visit("src", /\.(tsx?|css|tza|woff2|png|webp|txt)$/);
 await visit("test", /\.(js|mjs|cpp)$|^Dockerfile$/);
 await visit("scripts", /\.(mjs|html|md|txt)$/);
 await visit("parity", /\.(md|js|html|css)$/);

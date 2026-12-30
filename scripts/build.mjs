@@ -68,7 +68,7 @@ async function css(path) {
   let source = await read(path);
   // WOFF2 resources are included in the standalone edition as well.
   const resources = new Set();
-  source.replace(/url\(\s*["']?([^"'()]+?\.(?:woff2|png))["']?\s*\)/g, (match, url) => {
+  source.replace(/url\(\s*["']?([^"'()]+?\.(?:woff2|png|webp))["']?\s*\)/g, (match, url) => {
     resources.add(url);
     return match;
   });
@@ -76,7 +76,11 @@ async function css(path) {
     const file = resolve(dirname(path), url);
     if (!file.startsWith(resolve("src/ui") + sep)) throw Error("Unexpected asset path " + url);
     const bytes = await readFile(file);
-    const mime = url.endsWith(".png") ? "image/png" : "font/woff2";
+    const mime = url.endsWith(".woff2")
+      ? "font/woff2"
+      : url.endsWith(".webp")
+        ? "image/webp"
+        : "image/png";
     source = source.replaceAll(url, "data:" + mime + ";base64," + bytes.toString("base64"));
   }
   return (await transform(source, { loader: "css", minify: true })).code;

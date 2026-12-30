@@ -49,6 +49,12 @@ export function prepareDocument(
 ): { result: DocumentPacket | Slab; transfer: ArrayBuffer[] } {
   const result = decodeDocument(bytes, format);
   if ("slab" in result) return { result, transfer: [] };
+  return packDocument(result);
+}
+
+// Consumes a freshly decoded or generated workspace. In particular, the
+// palette is transferred and the model map is drained as layers are packed.
+export function packDocument(result: Workspace): { result: DocumentPacket; transfer: ArrayBuffer[] } {
   const { data } = result;
   const transfer: ArrayBuffer[] = [];
   if (data.palette.buffer instanceof ArrayBuffer) transfer.push(data.palette.buffer);

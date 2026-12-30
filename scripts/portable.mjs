@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { zipSync, unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { eventsFrom, replay } from "../parity/ledger.js";
 import { archiveDate } from "./archive-date.mjs";
+import { writeDioramas } from "./dioramas.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -55,6 +56,7 @@ for (const name of [
   "gestures/manifest.json",
 ])
   await add(name);
+for (const name of await writeDioramas()) await add(name);
 await add("README.md", "scripts/portable.md");
 for (const [name, path] of Object.entries({
   "three.txt": "node_modules/three/LICENSE",

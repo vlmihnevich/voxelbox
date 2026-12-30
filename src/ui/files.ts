@@ -28,7 +28,7 @@ import { filePreferences, resourceSettings } from "./file-preferences.ts";
 import { VoxelDocument } from "../model/document.ts";
 import { VoxelVolume } from "../model/volume.ts";
 import { artistPalette } from "../model/palette.ts";
-import { beacon } from "../model/beacon.ts";
+import { chooseExample } from "./example-gallery.ts";
 import { Project } from "../scene/project.ts";
 import { saveBackup, backups } from "../io/recovery.ts";
 import { askSize, promptDialog } from "./dialogs.ts";
@@ -179,20 +179,14 @@ export function fileActions({
       return failure(e);
     }
   }
-  async function loadDocument(
-    read: ReadStored | (() => File),
-    format: DocumentFormat,
-    name: string,
-    recovered = false,
-    beforeReplace?: BeforeReplace,
-  ) {
+  function replacementGuard() {
     const owner = getProject(),
       revision = owner.doc.revision,
       entry = owner.current,
       host = document.querySelector("dialog[open]");
-    // Loading is nonmodal. Even an edit followed by Undo invalidates the
-    // request. Never apply an old discard decision to a different document.
-    function guard() {
+    // Even an edit followed by Undo invalidates the original request.
+    // Never apply an old discard decision to a different document.
+    return function guard() {
       if (
         owner !== getProject() ||
         owner.doc.revision !== revision ||
@@ -200,8 +194,17 @@ export function fileActions({
         owner.journal.strokeOwner ||
         document.querySelector("dialog[open]") !== host
       )
-        throw Error("Проект изменился. Повторите открытие файла.");
-    }
+        throw Error("Проект изменился. Повторите открытие.");
+    };
+  }
+  async function loadDocument(
+    read: ReadStored | (() => File),
+    format: DocumentFormat,
+    name: string,
+    recovered = false,
+    beforeReplace?: BeforeReplace,
+  ) {
+    const guard = replacementGuard();
     const source = await read();
     guard();
     const result = await readDocument(
@@ -339,7 +342,19 @@ export function fileActions({
         "Без названия.vbox",
       );
   });
-  bindFileAction("demo", () => openProject(new Project(beacon(), "Маяк"), initialName, { demo: true }));
+  bindFileAction("demo", async () => {
+    const guard = replacementGuard();
+    try {
+      const sample = await chooseExample();
+      if (!sample) return;
+      guard();
+      await openProject(new Project(sample.data), sample.name + ".vbox", sample.view, [], false, {
+        guard,
+      });
+    } catch (error) {
+      failure(error);
+    }
+  });
   bindFileAction("recover", recover);
   input("input").accept =
     ".vox,.vbox,.qb,.xraw,.slab,.xyz,.obj,.ply,.mtl,.png,.jpg,.jpeg,.webp,.bmp,.gif,.zip";

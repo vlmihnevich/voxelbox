@@ -165,6 +165,7 @@ test("an older autosave cannot overwrite a newer edit or a different session", a
   await held(page);
   await page.click("#file-button");
   await page.click("#demo");
+  await page.click('[data-example="Beacon"]');
   await page.click("button[value=discard]");
   await page.waitForFunction(() => document.querySelector("#filename").textContent === "Маяк.vbox");
   await release(page);

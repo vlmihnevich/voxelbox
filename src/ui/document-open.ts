@@ -69,6 +69,31 @@ async function parse(
   }
 }
 
+// A chain of microtasks can still block paint and input. Allow cancellation
+// while rebuilding large imported files and procedural examples alike.
+export function restoreCheckpoint(signal: AbortSignal, guard: () => void = () => {}) {
+  let last = performance.now();
+  return async () => {
+    signal.throwIfAborted();
+    if (performance.now() - last < 5) return;
+    const scheduler:
+      | {
+          postTask(
+            callback: () => void,
+            options: { priority: "background"; signal: AbortSignal },
+          ): Promise<unknown>;
+        }
+      | undefined = globalThis.scheduler;
+    if (scheduler?.postTask) await scheduler.postTask(guard, { priority: "background", signal });
+    else {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      signal.throwIfAborted();
+      guard();
+    }
+    last = performance.now();
+  };
+}
+
 export async function readDocument(
   source: Source,
   format: DocumentFormat,
@@ -91,30 +116,7 @@ export async function readDocument(
     const result = await parse(source, format, controller.signal, heading);
     check();
     heading.textContent = "Сборка моделей…";
-    let last = performance.now();
-    const restored = await restoreDocument(result, async () => {
-      if (performance.now() - last < 5) return;
-      // A chain of boosted scheduler.yield() continuations can still delay
-      // timers. Leave the next slice behind input, paint and ordinary tasks.
-      const scheduler:
-        | {
-            postTask(
-              callback: () => void,
-              options: { priority: "background"; signal: AbortSignal },
-            ): Promise<unknown>;
-          }
-        | undefined = globalThis.scheduler;
-      if (scheduler?.postTask)
-        await scheduler.postTask(check, {
-          priority: "background",
-          signal: controller.signal,
-        });
-      else {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        check();
-      }
-      last = performance.now();
-    });
+    const restored = await restoreDocument(result, restoreCheckpoint(controller.signal, check));
     check();
     return restored;
   } finally {

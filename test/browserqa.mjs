@@ -223,6 +223,23 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     assert.ok(await page.isHidden("#render-canvas"));
     await page.mouse.click(...cell(28));
     await count(21);
+    phase = "example gallery";
+    await page.click("#file-button");
+    await page.click("#demo");
+    await page.waitForSelector("#example-gallery .example-cover");
+    assert.equal(await page.locator("#example-gallery [data-example]").count(), 8);
+    await page.getByRole("button", { name: "Крупный план" }).click();
+    await page.click('[data-example="Obelisk"]');
+    await page.click('dialog.vb-dialog button[value="discard"]');
+    await page.waitForFunction(
+      () => document.getElementById("filename").textContent === "Сердце топи.vbox",
+    );
+    assert.equal(await page.textContent(".layer-row.active .name"), "Янтарные жилы");
+    const lit = await page.textContent("#count");
+    await page.click(".layer-row.active .eye");
+    assert.notEqual(await page.textContent("#count"), lit);
+    await page.click("#undo");
+    assert.equal(await page.textContent("#count"), lit);
     assert.deepEqual(errors, []);
   });
 }

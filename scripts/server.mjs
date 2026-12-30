@@ -17,6 +17,7 @@ const types = {
   ".json": "application/json",
   ".css": "text/css",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".jpg": "image/jpeg",
   ".gif": "image/gif",
   ".mp4": "video/mp4",
