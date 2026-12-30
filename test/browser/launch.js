@@ -36,7 +36,11 @@ export async function preferRussian(page) {
   await page.addInitScript(() => {
     if (window.top !== window) return;
     const key = "voxelbox.locale.v1";
-    if (!localStorage.getItem(key)) localStorage.setItem(key, "ru");
+    try {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, "ru");
+    } catch (e) {
+      if (e.name !== "SecurityError") throw e;
+    }
   });
 }
 export async function editor(

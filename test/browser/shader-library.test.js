@@ -215,11 +215,7 @@ test("unavailable browser storage keeps a labelled session library on small scre
     });
   });
   await page.reload();
-  // With storage blocked the app starts in English. Select the language
-  // used by this scenario through the same control as a visitor.
-  assert.equal(await page.getAttribute("html","lang"),"en");
-  await page.click("#language-toggle");
-  await page.click('#language-menu button[lang="ru"]');
+  assert.equal(await page.getAttribute("html", "lang"), "en");
   await emptyScene(page);
   await page.keyboard.press("c");
   await page.fill("#fx-code", shader);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { settingsSchema } from "../../src/model/materials.ts";
-import { editor } from "./launch.js";
+import { editor, preferRussian } from "./launch.js";
 
 const hardware = process.env.VOXELBOX_METAL === "1";
 const button = (page, name) => page.locator("#render-panel").getByRole("button", { name, exact: true });
@@ -270,6 +270,7 @@ test("touch dragging the sphere and opening lower sections never scroll the scen
     .newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  await preferRussian(page);
   await page.goto(source.url());
   await page.waitForSelector("#layer-list .active", { state: "attached" });
   await page.tap("#modes [data-mode=render]");

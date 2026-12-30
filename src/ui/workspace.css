@@ -997,8 +997,19 @@ main[data-panel="tools"] #transform-axes .row:first-child {
   #guide-info {
     top: 54px;
   }
+  #guide-info[data-refusal] {
+    top: auto;
+    bottom: 50px;
+  }
   #guide-info[data-extrusion] {
     top: 10px;
+  }
+}
+@container view (max-width:760px) and (max-height:260px) {
+  #guide-info[data-refusal] {
+    inset: 52px auto auto 7px;
+    transform: none;
+    max-width: calc(100% - 174px);
   }
 }
 @container view (max-width:715px) {
