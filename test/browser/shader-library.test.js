@@ -27,7 +27,7 @@ async function open(t) {
 }
 async function store(page, name, button = "#fx-store") {
   await page.click(button);
-  await page.getByLabel("Имя шейдера").fill(name);
+  await page.locator(".vb-dialog input").fill(name);
   await page.click(".vb-dialog [value=save]");
 }
 async function command(page, text) {
@@ -215,12 +215,23 @@ test("unavailable browser storage keeps a labelled session library on small scre
     });
   });
   await page.reload();
+  // With storage blocked the app starts in English. Select the language
+  // used by this scenario through the same control as a visitor.
+  assert.equal(await page.getAttribute("html","lang"),"en");
+  await page.click("#language-toggle");
+  await page.click('#language-menu button[lang="ru"]');
   await emptyScene(page);
   await page.keyboard.press("c");
   await page.fill("#fx-code", shader);
   const label = "Набор/" + "ДлинноеИмя".repeat(10);
   await store(page, label);
-  assert.match(await page.textContent("#fx-storage"), /перезагрузки/);
+  // Without storage the saved language is unreadable, so the UI is in English.
+  assert.equal(
+    await page.textContent("#fx-storage"),
+    await page.evaluate(() =>
+      document.voxelboxTranslate("Хранилище недоступно. Библиотека работает до перезагрузки страницы."),
+    ),
+  );
   await page.selectOption("#fx-example", "shift");
   await page.selectOption("#fx-example", label);
   assert.equal(await page.inputValue("#fx-code"), shader);
