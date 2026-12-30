@@ -1,20 +1,26 @@
 # Voxelbox
 
-A voxel editor with local projects, animation and a separate path tracer. It runs in any browser with WebGL 2.
+Build voxel models, animate a scene and export images and videos in a WebGL 2 browser. Work in the interactive viewport and switch to path tracing with **F2**. Projects stay on your device.
 
-**[Open the editor](https://vlmihnevich.github.io/voxelbox/)** · **[User guide](https://vlmihnevich.github.io/voxelbox/#/docs)** · [Example gallery](https://vlmihnevich.github.io/voxelbox/#examples)
+**[Open the editor](https://vlmihnevich.github.io/voxelbox/)** · **[User guide](https://vlmihnevich.github.io/voxelbox/#/docs)** · [Example gallery](https://vlmihnevich.github.io/voxelbox/#examples) · [По-русски](README.ru.md)
 
-Downloads: [offline bundle](out/Voxelbox.zip) · [TypeScript sources](out/Voxelbox-source.zip) · [animated bay project](out/Harbor.vbox)
+[Download the offline editor](https://github.com/vlmihnevich/voxelbox/raw/refs/heads/main/out/Voxelbox.zip) · [TypeScript sources](https://github.com/vlmihnevich/voxelbox/raw/refs/heads/main/out/Voxelbox-source.zip) · [Animated bay](out/Harbor.vbox) · [Run a build](https://github.com/vlmihnevich/voxelbox/actions/workflows/pages.yml)
 
-Development: [task ledger](parity/INDEX.md) · [comparison results and remaining differences](parity/ITERATION.md) · [material and light checks](parity/GAP-13.md)
+[Task ledger](parity/INDEX.md) · [comparison results and remaining differences](parity/ITERATION.md) · [material and light checks](parity/GAP-13.md)
 
-Some reports are standalone HTML pages: [MagicaVoxel comparison](out/Comparison.html), [actions on saved models](out/Actions.html), [ledger playback](out/History.html), [extrusion on video](out/gestures/index.html), [contextual help demo](out/guide/index.html) and [video catalog](out/tutorials/index.html). GitHub shows their source code, so clone the repository and open them from disk.
+Open the following reports from a local checkout. The [MagicaVoxel comparison](out/Comparison.html), [actions on saved models](out/Actions.html), [ledger playback](out/History.html), [extrusion on video](out/gestures/index.html), [contextual help demo](out/guide/index.html) and [video catalog](out/tutorials/index.html) are interactive HTML files.
+
+[![Modeling mode](out/Editor.png)](https://vlmihnevich.github.io/voxelbox/)
 
 ## Editor and guide language
 
-Click the language button in the top bar of the editor or the guide. You can also change the language in the **Appearance** window. English, Russian, Spanish, French, German, Simplified Chinese and Korean are available. The first launch is in English.
+Click the [flag in the top bar](out/Languages.png) of the editor or guide. You can also change the language in the **Appearance** window. English, Russian, Spanish, French, German, Simplified Chinese and Korean are available. The first launch is in English.
 
-The language changes immediately. The open scene, edits, file names and your own layer names are kept. If the browser allows local storage, it remembers your choice. Dictionaries and illustrations are included in the offline HTML. The translations were prepared with a language model and partly proofread by hand.
+Language changes take effect immediately. Suggested filenames for built-in examples follow the language. Files opened from disk and custom layer names retain their spelling. The browser remembers your choice when local storage is available. The offline edition includes the dictionaries and a companion media folder. The translations were prepared with a language model and partly proofread by hand.
+
+## Camera controls
+
+Drag the [view cube](out/Camera.png) at the top right to orbit. Click a face, an edge or a corner to snap to a view. Below the cube, click the camera icon for settings, click **Orthographic** to switch projection or open the arrow menu for **Top**, **Bottom**, **Isometric** and the other views.
 
 ## Learn on a live scene
 
@@ -39,7 +45,7 @@ In the renderer, click the [resolution](out/Formats.png) to choose a frame. Clic
 | [Airship over the city](out/tutorials/airship.mp4) | 4:5 | 1080 × 1350 | 10 s |
 | [Passing express trains](out/tutorials/trains.mp4) | 4:3 | 1440 × 1080 | 10 s |
 
-In the [video planner](https://vlmihnevich.github.io/voxelbox/#/docs/video?format=full-hd&container=webm&seconds=6&fps=24), frame size, container and duration are chosen independently. The offline HTML embeds lightweight copies. The originals and projects are stored separately in `out/tutorials/`. Open `index.html` there to switch between MP4 and WebM without a server. To edit a scene, choose **File → Open…** and select the VBOX file next to the video. **Open with settings** in the guide also carries the recording settings into the editor.
+In the [video planner](https://vlmihnevich.github.io/voxelbox/#/docs/video?format=full-hd&container=webm&seconds=6&fps=24), frame size, container and duration are chosen independently. The offline guide uses preview copies in its adjacent `media/` folder. The originals and projects are stored separately in `out/tutorials/`. Open `index.html` there to switch between MP4 and WebM without a server. To edit a scene, choose **File → Open…** and select the VBOX file next to the video. **Open with settings** in the guide also carries the recording settings into the editor.
 
 ## Ten editable examples
 
@@ -59,11 +65,17 @@ The gallery also has "Lighthouse", "Bay" and six dioramas with separate layers a
 
 In the MagicaVoxel profile, Esc cancels a gesture but keeps a finished selection. Ctrl/⌘ + D clears the mask. **Delete with no selection clears the active layer.** One undo step restores both the voxels and the mask. In the Voxelbox profile, Esc still clears the selection.
 
-[![Modeling mode](out/Editor.png)](https://vlmihnevich.github.io/voxelbox/)
+## GitHub Pages
+
+Open [Deploy Voxelbox to GitHub Pages](https://github.com/vlmihnevich/voxelbox/actions/workflows/pages.yml), click **Run workflow**, select **main** and start the build. The workflow runs the type checks, unit tests and a Chromium smoke test before deploying.
+
+Leave **Publish the verified gh-pages snapshot** unchecked for a fresh build. Select it only to publish the prebuilt copy in the `gh-pages` branch. That option uses a separate queue and skips compilation.
+
+To test the site locally, run `npm run build:pages`, install Chromium with `npx playwright install chromium --only-shell` and run `npm run test:pages`. The static build lives in `dist/pages/`. Direct links such as [Video examples](https://vlmihnevich.github.io/voxelbox/#/docs/videos) work in a project subdirectory.
 
 ## Running locally
 
-The prebuilt `out/Voxelbox.html` opens from disk with no dependencies to install. Some browsers restrict storage and file access for local pages. Use a server there. The project library and automatic backups are tied to the address and browser profile, so save important work to an external file.
+For offline use, extract the entire ZIP and open `Voxelbox.html`. Keep the `media/` folder next to the HTML file. Some browsers restrict storage and file access for local pages. Use a server there. The project library and automatic backups are tied to the address and browser profile, so save important work to an external file.
 
 To run from source, you need npm and a recent Node.js. This build was tested on Node.js 26.3.1. The npm commands use Node's built-in TypeScript support, or an esbuild loader on Node.js versions with `module.register`.
 
@@ -154,3 +166,5 @@ To use your own Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. The page te
 - [Acceptance results](parity/QA.md), [scenario matrix](parity/COVERAGE.md) and [product recheck](parity/QA-11.md). The reference is [MagicaVoxel 0.99.7.2](https://ephtracy.github.io/mv_main.html). Acceptance applies to specific actions and measurements. A full match in every configuration has not been established.
 
 The [original prototype specifications](specs/README.md) are kept as a record of the previous stage.
+
+Flag artwork comes from [flag-icons](https://github.com/lipis/flag-icons) under the [MIT license](scripts/licenses/flag-icons.txt).

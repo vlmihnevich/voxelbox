@@ -42,7 +42,7 @@ In [Adobe Photoshop Discover](https://helpx.adobe.com/uk/photoshop/desktop/get-s
 
 ## Language and interface screenshots
 
-There is a globe on the editor toolbar and in the handbook header. Changing the language changes labels, commands, search and hints. Try opening the [render article](http://127.0.0.1:4187/docs/render) and choosing English. The illustration will show the same menu with names from the English editor. Videos demonstrating gestures and key presses show the original Russian interface labels.
+The flag in the editor toolbar and handbook header shows the selected language. Changing the language changes labels, commands, search and hints. Try opening the [render article](http://127.0.0.1:4187/docs/render) and choosing English. The illustration will show the same menu with names from the English editor. Videos demonstrating gestures and key presses show the original Russian interface labels.
 
 When changing a source article, update the [dictionaries](../src/ui/i18n/) and check the whole paragraph. A link, bold emphasis and code split a sentence into fragments. Read the sentence together with the button label and the assigned key. Console commands, codecs, size order and file paths keep their original spelling.
 

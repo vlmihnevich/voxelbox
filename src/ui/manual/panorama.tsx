@@ -3,6 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import { picture } from "./content.ts";
 
+// Under file:// the browser treats a sibling WebP as cross-origin. Load
+// its data URL on demand so getImageData works with default permissions.
+async function textureImage(image: HTMLImageElement) {
+  if (location.protocol === "file:") {
+    const script = document.createElement("script");
+    script.src = "./media/panorama.js";
+    try {
+      await new Promise<void>((resolve, reject: (error: Error) => void) => {
+        script.onload = () => resolve();
+        script.onerror = () => reject(Error("Cannot load panorama texture"));
+        document.head.append(script);
+      });
+      if (!script.dataset.src) throw Error("Missing panorama texture");
+      image = new Image();
+      image.src = script.dataset.src;
+    } finally {
+      script.remove();
+    }
+  }
+  await image.decode();
+  return image;
+}
+
 function projector(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const texture = document.createElement("canvas");
   const w = (texture.width = image.naturalWidth),
@@ -72,11 +95,10 @@ export function Panorama() {
     const img = source.current;
     let current = true;
     if (img)
-      void img
-        .decode()
-        .then(() => {
+      void textureImage(img)
+        .then((texture) => {
           if (!canvas.current || !current) return;
-          paint.current = projector(canvas.current, img);
+          paint.current = projector(canvas.current, texture);
           enable(true);
         })
         .catch(() => {

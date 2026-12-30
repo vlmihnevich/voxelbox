@@ -10,6 +10,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
 const paths = [
   "README.md",
+  "README.ru.md",
+  ".github/workflows/pages.yml",
   "package.json",
   "package-lock.json",
   "index.html",

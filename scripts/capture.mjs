@@ -10,7 +10,12 @@ const options = process.argv.slice(2),
 const path = (name) => fileURLToPath(new URL("../out/" + name, import.meta.url));
 const { page, errors } = await editor(
   { after: (fn) => contexts.unshift(fn) },
-  { width: 1600, height: 1000, hardware: !options.includes("--software") },
+  {
+    width: 1600,
+    height: 1000,
+    hardware: !options.includes("--software"),
+    firstRun: options.includes("--ui"),
+  },
 );
 const start = performance.now();
 const elapsed = () => ((performance.now() - start) / 1000).toFixed(1) + " s";
@@ -43,8 +48,14 @@ async function showMenus() {
   await screenshot("Export.png");
   await close();
   await page.click("#help");
-  await page.locator("#key-categories button").filter({ hasText: "Файл и история" }).click();
+  await page.click('#key-categories button[value="Файл и история"]');
   await page.locator("#hotkeys").screenshot({ path: path("Shortcuts.png") });
+  await close();
+  await page.click("#language-toggle");
+  await screenshot("Languages.png");
+  await close();
+  await page.click("#views");
+  await screenshot("Camera.png");
   await close();
   await page.click("#theme-toggle");
   await page.click('#appearance [value="light"]');
@@ -128,20 +139,29 @@ try {
   const side = quick ? 640 : orbit || ui ? 960 : 1800;
   // Load a temporary print-resolution copy. The working example keeps its
   // regular quality settings and opens cleanly, including on slower hardware.
-  const { data, view } = decodeWorkspace(await readFile(path("Harbor.vbox")));
-  data.render = { ...data.render, sizeMode: "custom", width: side, height: side, samples };
-  await page.setInputFiles("#input", {
-    name: "Harbor.vbox",
-    mimeType: "application/octet-stream",
-    buffer: Buffer.from(encodeWorkspace(data, view)),
-  });
-  await page.waitForFunction(() => document.querySelector("#filename").textContent === "Harbor.vbox");
+  if (ui) {
+    await page.click("#file-button");
+    await page.click("#demo");
+    await page.click('[data-example="Harbor"]');
+    await page.waitForSelector("#example-gallery", { state: "detached" });
+  } else {
+    const { data, view } = decodeWorkspace(await readFile(path("Harbor.vbox")));
+    data.render = { ...data.render, sizeMode: "custom", width: side, height: side, samples };
+    await page.setInputFiles("#input", {
+      name: "Harbor.vbox",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from(encodeWorkspace(data, view)),
+    });
+    await page.waitForFunction(() => document.querySelector("#filename").textContent === "Harbor.vbox");
+  }
   await page.waitForSelector("#objects .object-row");
   if (!orbit) await screenshot("World.png");
   if (!options.includes("--workspace")) {
     await page.keyboard.press("8");
     await page.waitForFunction(
-      () => document.querySelector("#message")?.textContent === "Ракурс восстановлен",
+      () =>
+        document.querySelector("#message")?.textContent ===
+        document.voxelboxTranslate("Ракурс восстановлен"),
     );
     await render();
     if (!orbit) {

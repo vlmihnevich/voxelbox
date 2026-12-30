@@ -1,10 +1,10 @@
 # Voxelbox · standalone package
 
-Unpack the whole archive and open **[Voxelbox.html](Voxelbox.html)** in a modern browser with WebGL 2. The editor and examples work locally. The additional OIDN denoising in render requires WebGPU. This mode is enabled manually. The browser projects folder and settings belong to the current address and profile. Save your work as a separate VBOX file.
+Unpack the whole archive and open **[Voxelbox.html](Voxelbox.html)** in a modern browser with WebGL 2. Keep the `media/` folder next to the HTML file for the illustrations, panorama and video examples. The editor and examples work locally. The additional OIDN denoising in render requires WebGPU. This mode is enabled manually. The browser projects folder and settings belong to the current address and profile. Save your work as a separate VBOX file.
 
 ## Built-in handbook
 
-Click the globe icon in the editor or the help. After choosing a language you can continue working with the same scene. Translations and interface screenshots work without a network. If the browser allows local storage, the language is kept between launches.
+Click the flag in the top bar of the editor or the guide. The default language is English. After choosing a language you can continue working with the same scene. Translations and interface screenshots work without a network. If the browser allows local storage, the language is kept between launches.
 
 [Contents](Voxelbox.html#/docs) · [Render lessons](Voxelbox.html#/docs/recipes) · [Choosing a format](Voxelbox.html#/docs/video) · [Large worlds](Voxelbox.html#/docs/worlds)
 

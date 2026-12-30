@@ -1,6 +1,6 @@
-import { manualPlugin } from "./manual.mjs";
+import { manualMedia, manualPlugin } from "./manual.mjs";
 import { build } from "esbuild";
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { copyFile, readFile, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { base, css, editorAssets, safe } from "./editor-assets.mjs";
 import { eventsFrom, replay } from "../parity/ledger.js";
@@ -45,6 +45,15 @@ ${notices.join("\n").replaceAll("--", "—")}
       await import(voxelboxResource("src/start.ts"));
     </script>`,
   );
+await mkdir("out/media", { recursive: true });
+for (const file of await manualMedia()) await copyFile("docs/media/" + file, "out/media/" + file);
+// A file:// image can be displayed, but its pixels cannot be read back from
+// canvas. Only the interactive 360° viewer needs this local script.
+const panorama = await readFile("out/media/panorama.webp", "base64");
+await save(
+  "media/panorama.js",
+  `document.currentScript.dataset.src="data:image/webp;base64,${panorama}";\n`,
+);
 await save("Voxelbox.html", html);
 
 // The portable timeline is a snapshot. The live version reads INDEX.md.

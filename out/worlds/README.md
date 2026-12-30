@@ -1,16 +1,16 @@
-# Voxelbox · Большие миры
+# Voxelbox · Large worlds
 
-Откройте **Файл → Открыть…** и выберите файл VBOX. В редакторе эти же работы доступны через **Файл → Примеры…**. Две версии каждого мира отличаются форматом. VBOX сохраняет исходный проект Voxelbox, VOX 200 передаёт сцену с группами, экземплярами и камерами для обмена с MagicaVoxel.
+Open **File → Open…** and choose a VBOX file. In the editor the same works are available through **File → Examples…**. The two versions of each world differ in format. VBOX keeps the original Voxelbox project, VOX 200 carries the scene with groups, instances and cameras for exchange with MagicaVoxel.
 
-- **Highlands.vbox** — «Цитадель облаков». Скалы, дворец, нижний порт и дирижабль. 348 объектов, 35 700 502 занятые позиции. Попробуйте отключить слой «Облака».
-- **Metropolis.vbox** — «Неоновый меридиан». Башня, вокзал, два экспресса и воздушный порт. 587 объектов, 44 866 117 занятых позиций. Нажмите Shift + Пробел. В десятисекундной петле 240 кадров с частотой 24 кадра/с. В VOX промежуточные положения записаны по кадрам, частота дублируется в заметке палитры.
+- **Highlands.vbox** — "Citadel of Clouds". Rocks, a palace, a lower harbor and an airship. 348 objects, 35,700,502 occupied positions. Try turning off the "Clouds" layer.
+- **Metropolis.vbox** — "Neon Meridian". A tower, a station, two express trains and an air port. 587 objects, 44,866,117 occupied positions. Press Shift + Space. The ten-second loop has 240 frames at 24 fps. In VOX, intermediate positions are recorded per frame, the frame rate is duplicated in a palette note.
 
-У каждой сцены размер 1024 × 1024 × 1024 с учётом воздуха. Занятые позиции посчитаны на кадре 0 после наложения объектов.
+Each scene measures 1024 × 1024 × 1024 including air. Occupied positions are counted on frame 0 after objects are overlaid.
 
-## Попробуйте четыре камеры
+## Try the four cameras
 
-В режиме «Мир» нажмите значок фотоаппарата над холстом. В **Камера → Ракурсы** выберите «Вид 1» и нажмите **Вернуть**. Сравните с «Вид 2» для крупного плана. «Вид 3» и «Вид 4» дают перспективу у воды и в воздухе.
+In "World" mode, press the camera icon above the canvas. In **Camera → Angles**, choose "View 1" and press **Restore**. Compare with "View 2" for a close-up. "View 3" and "View 4" give perspective at the water and in the air.
 
-Для редактирования выберите объект и нажмите **В модель**. Для трассировки нажмите F2. Полный мир требует поддержки 3D-текстур глубиной до 971. Если видеокарта сообщает о превышении лимита, отключите часть слоёв сцены.
+To edit, select an object and press **Into the model**. For path tracing, press F2. The full world requires support for 3D textures up to 971 deep. If the video card reports that the limit is exceeded, turn off some of the scene layers.
 
-Встроенный урок с примером съёмки поездов находится в **Вид → Руководство… → Большие миры 1024³**.
+The built-in lesson with an example of shooting the trains is in **View → User guide… → Large 1024³ worlds**.

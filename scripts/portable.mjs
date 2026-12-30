@@ -6,6 +6,7 @@ import { zipSync, unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { eventsFrom, replay } from "../parity/ledger.js";
 import { archiveDate } from "./archive-date.mjs";
 import { writeDioramas } from "./dioramas.mjs";
+import { manualMedia } from "./manual.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -23,12 +24,14 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 async function add(name, source = "out/" + name) {
   const data = await readFile(source);
   assert.ok(data.length > 0, name);
-  const level = /\.(gif|png|mp4|webm)$/.test(name) ? 0 : 6;
+  const level = /\.(gif|png|webp|mp4|webm)$/.test(name) ? 0 : 6;
   entries["Voxelbox/" + name] = [data, { level }];
   manifest.files[name] = { bytes: data.length, sha256: sha(data) };
 }
 for (const name of [
   "Voxelbox.html",
+  "media/panorama.js",
+  ...(await manualMedia()).map((file) => "media/" + file),
   "Comparison.html",
   "Actions.html",
   "History.html",

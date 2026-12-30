@@ -2,7 +2,7 @@
 // neither a running app server nor a project tree in the portable folder.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -17,11 +17,14 @@ import { dioramas, gallery } from "../src/scene/examples.ts";
 import { exampleLayers } from "../src/scene/example-layers.ts";
 
 test("the portable archive opens the sample projects and handbook, videos, comparison and history offline", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "voxelbox-portable-"));
+  const root = await mkdtemp(join(tmpdir(), "Voxelbox без сети "));
   t.after(() => rm(root, { recursive: true, force: true }));
   const files = unzipSync(await readFile(new URL("../out/Voxelbox.zip", import.meta.url)));
   for (const [key, bytes] of Object.entries(files)) {
-    assert.match(key, /^Voxelbox\/(?:licenses\/|gestures\/|examples\/)?[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/);
+    assert.match(
+      key,
+      /^Voxelbox\/(?:licenses\/|gestures\/|examples\/|media\/)?[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/,
+    );
     const path = join(root, key);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, bytes);
@@ -34,6 +37,12 @@ test("the portable archive opens the sample projects and handbook, videos, compa
     const data = await readFile(name(key));
     assert.equal(data.length, file.bytes);
     assert.equal(createHash("sha256").update(data).digest("hex"), file.sha256);
+  }
+  const media = new URL("../docs/media/", import.meta.url);
+  for (const file of await readdir(media)) {
+    if (!/\.(webp|mp4|webm)$/.test(file)) continue;
+    const source = await readFile(new URL(file, media));
+    assert.ok(source.equals(files["Voxelbox/media/" + file]), file);
   }
   const history = eventsFrom(await readFile(new URL("../parity/INDEX.md", import.meta.url), "utf8"));
   assert.equal(manifest.events, history.length);
@@ -93,7 +102,8 @@ test("the portable archive opens the sample projects and handbook, videos, compa
   });
   const open = async (path) => page.goto(pathToFileURL(name(path)).href);
   await preferRussian(page);
-  await page.goto(pathToFileURL(name("Voxelbox.html")).href + "#examples");
+  const editor = pathToFileURL(name("Voxelbox.html")).href;
+  await page.goto(editor + "#examples");
   await page.waitForSelector("#example-gallery [data-example=Guardian]");
   const covers = await page.locator("#example-gallery .example-cover").evaluateAll((tiles) =>
     Promise.all(
@@ -173,6 +183,42 @@ test("the portable archive opens the sample projects and handbook, videos, compa
   await page.click("#export");
   const data = JSON.parse(await readFile(await (await download).path(), "utf8"));
   assert.deepEqual(data, history);
+  await page.goto(editor);
+  await page.waitForSelector(".layer-row.active");
+  assert.ok(await page.isVisible("#viewport"));
+  await page.goto(editor + "#/docs/recipes/airship");
+  const video = page.locator(".figure-airship video");
+  const clip = await video.evaluate(async (v) => {
+    const poster = new Image();
+    poster.src = v.poster;
+    await poster.decode();
+    await v.play();
+    await new Promise((done) => v.requestVideoFrameCallback(done));
+    v.pause();
+    return [v.currentSrc, v.poster];
+  });
+  assert.deepEqual(
+    clip,
+    ["mp4", "webp"].map((ext) => new URL("./media/airship." + ext, editor).href),
+  );
+  await page.goto(editor + "#/docs/recipes/panorama");
+  const panorama = page.locator(".manual-panorama canvas");
+  await panorama.waitFor();
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector(".manual-panorama canvas");
+    return canvas.getContext("2d").getImageData(120, 112, 1, 1).data[3] === 255;
+  });
+  const initial = await panorama.evaluate((c) => [
+    ...c.getContext("2d").getImageData(120, 112, 4, 1).data,
+  ]);
+  await panorama.press("ArrowRight");
+  await page.waitForFunction((before) => {
+    const canvas = document.querySelector(".manual-panorama canvas");
+    return canvas
+      .getContext("2d")
+      .getImageData(120, 112, 4, 1)
+      .data.some((v, i) => before[i] !== v);
+  }, initial);
   assert.deepEqual(errors, []);
   t.diagnostic(Object.keys(files).length + " files, " + history.length + " events");
 });

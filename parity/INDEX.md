@@ -14,7 +14,7 @@ The [matrix](COVERAGE.md) collects the criteria. The [first audit](AUDIT.md) and
 
 Videos can be chosen by aspect ratio. The collection has six pieces in 16:9, 1:1, 9:16, 2:1, 4:5 and 4:3. Going from the shooting plan to the editor carries over the size, file type, frame rate and frame count. The recording and check history is collected in VIDEO-02.
 
-The globe icon switches the language of the editor and the guide. The Russian version and six translations are available offline. Task I18N-01 covers the development, proofreading, frame size checks and localization of the [illustrations](HANDBOOK.md#language-and-interface-screenshots).
+The flag in the top bar switches the language of the editor and handbook. The first visit uses English. The Russian version and six translations are available offline. Task I18N-01 covers the development, proofreading, frame size checks and localization of the [illustrations](HANDBOOK.md#language-and-interface-screenshots).
 
 ## Guide, capture and 1024³ worlds · December 30, 2026
 
@@ -259,9 +259,9 @@ At event [1153](http://127.0.0.1:4187/parity/#OPS-06), all 159 of 159 tasks in t
 | DOCS-06 | Lead | Showing a command on the live interface and hints without losing the project or reading position | Verified | Lead | 1463 |
 | I18N-01 | Lead | Localization of the editor and guide into seven languages | Verified | Lead | 1478 |
 | VIDEO-02 | Product | Make a selection of videos of different aspect ratios and formats not tied to a platform. Update the menu, tutorial projects and materials | Verified | Lead | 1476 |
-| OPS-08 | Product | Publish the project in the public repository vlmihnevich/voxelbox, provide a direct entry to the editor on GitHub Pages and a manual build trigger in Actions | Handed off | QA | 1487 |
-| I18N-02 | Product | English on first launch, flags next to the languages, and localized names for built-in files without changing the user's own names | Handed off | QA | 1486 |
-| UX-14 | Product | Navigation cube at the top right with the projection switch and the list of views directly below it | Handed off | QA | 1485 |
+| OPS-08 | Product | Publish the project in the public repository vlmihnevich/voxelbox, provide a direct entry to the editor on GitHub Pages and a manual build trigger in Actions | Handed off | QA | 1488 |
+| I18N-02 | Product | English on first launch, flags next to the languages, and localized names for built-in files without changing the user's own names | Verified | Lead | 1494 |
+| UX-14 | Product | Navigation cube at the top right with the projection switch and the list of views directly below it | Verified | Lead | 1492 |
 <!-- /state -->
 
 ## Event log
@@ -1757,3 +1757,10 @@ Add to the history with `node scripts/flow.mjs ID EVENT FROM TO "description"`. 
 | 1485 | 2026-12-30T17:09:19.086Z | UX-14 | pass | UI | QA | 1484 | The camera, projection and views menu are below the cube. The view buttons are on the left. Fixed a collision with hiding panels on a short canvas. Instructions updated in seven languages. |
 | 1486 | 2026-12-30T17:09:19.164Z | I18N-02 | pass | UI | QA | 1482 | Flags from flag-icons added to the distribution. Translation applied to examples and new projects. A name set by the user is kept when the language changes. |
 | 1487 | 2026-12-30T17:09:19.239Z | OPS-08 | pass | Developer | QA | 1480 | Separate dist/pages directory. Linked modules, styles, fonts, workers and media load from the application's subdirectory. Runs for main automatically and manually, with a Chromium check before publishing. |
+| 1488 | 2026-12-30T17:40:15.207Z | OPS-08 | note | QA | Lead | 1487 | The initial source upload passed the GitHub size check. The new workflow queues runs without canceling them. An independent Pages build from gh-pages is pending allocation of a GitHub runner. |
+| 1489 | 2026-12-30T17:40:15.269Z | UX-14 | note | QA | UI | 1485 | View settings, projection and viewpoints share the row below the cube. Checked six viewport sizes, including a 111 px tall canvas, and verified mouse and touch input. |
+| 1490 | 2026-12-30T17:40:15.333Z | I18N-02 | note | QA | UI | 1486 | Checked the English names of ten sample files and the translated object, layer and palette fields. A file opened from disk kept its name after a language change. |
+| 1491 | 2026-12-30T17:45:07.849Z | UX-14 | test | QA | QA | 1489 | Verified camera placement on desktop, tablet and phone. Six screen sizes cover the menu, touch interaction, a very short canvas, cube dragging, roll, Escape and reduced motion. |
+| 1492 | 2026-12-30T17:45:07.910Z | UX-14 | done | QA | Lead | 1491 | Camera settings, projection and viewpoints now share one row below the top-right cube. Updated camera and first-model lessons, screenshots and references. |
+| 1493 | 2026-12-30T17:45:07.975Z | I18N-02 | test | QA | QA | 1490 | Verified English first launch, persisted languages, blocked storage, all ten sample filenames, native notes, editable names and user files. The merged suite passes 517 unit tests, including coverage of Russian source strings. |
+| 1494 | 2026-12-30T17:45:08.047Z | I18N-02 | done | QA | Lead | 1493 | Flags identify all seven languages. English is the initial choice. Example names follow the interface, while imported names are preserved. |

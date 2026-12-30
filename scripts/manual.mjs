@@ -105,6 +105,12 @@ export async function readChapters(strict = true) {
   }
   return articles;
 }
+export async function manualMedia() {
+  return (await readdir(new URL("media/", root)))
+    .filter((file) => /^[a-z0-9-]+\.(webp|mp4|webm)$/.test(file))
+    .sort();
+}
+
 export function manualPlugin({ portable = false, publish } = {}) {
   // Development serves files from the origin. On a static host, keep
   // links relative to the project directory and copy only linked assets.
@@ -124,7 +130,7 @@ export function manualPlugin({ portable = false, publish } = {}) {
         const chapters = await readChapters(portable || Boolean(publish));
         const media = {};
         // Full-resolution files are optional for a source checkout. The
-        // single-file editor uses only the smaller embedded recordings.
+        // portable editor ships only the smaller recordings in ./media/.
         const originals = {};
         if (!portable) {
           const files = await readdir(new URL("../out/tutorials/", root), {
@@ -144,20 +150,8 @@ export function manualPlugin({ portable = false, publish } = {}) {
             }
           }
         }
-        for (const file of await readdir(new URL("media/", root))) {
-          if (!/^[a-z0-9-]+\.(webp|mp4|webm)$/.test(file)) continue;
-          const mime = file.endsWith(".webp")
-            ? "image/webp"
-            : file.endsWith(".mp4")
-              ? "video/mp4"
-              : "video/webm";
-          media[file] = portable
-            ? "data:" +
-              mime +
-              ";base64," +
-              (await readFile(new URL("media/" + file, root))).toString("base64")
-            : link("docs/media/" + file);
-        }
+        for (const file of await manualMedia())
+          media[file] = portable ? "./media/" + file : link("docs/media/" + file);
         const layout = await readFile(new URL("../src/ui/manual/manual.css", import.meta.url), "utf8");
         return {
           contents:

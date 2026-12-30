@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -402,7 +402,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="info">4:3 · 1440 × 1080 · 24 fps · 0:10</div>
   <nav><a download href="trains.mp4" title="trains.mp4 · 3.5 MB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 16v5h18v-5"/></svg>MP4</a><a download href="trains.webm" title="trains.webm · 2.6 MB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 16v5h18v-5"/></svg>WebM</a><a download href="trains.vbox" title="trains.vbox · 15.7 MB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 16v5h18v-5"/></svg>VBOX</a></nav></article></main>
     <script type="module">
-      const translations = {"ru":{"name":"Русский","title":"Видеопримеры","guide":"Рендер и видео","names":{"orbit":"Плавный облёт сцены","monochrome":"Верфь в монохроме","waterfall":"Башня у водопада","viaduct":"Под аркой моста","airship":"Дирижабль над городом","trains":"Встреча экспрессов"}},"en":{"name":"English","title":"Video examples","guide":"Rendering and video","names":{"orbit":"Smooth camera orbit","monochrome":"Monochrome shipyard","waterfall":"Tower by the waterfall","viaduct":"Under the bridge arch","airship":"Airship over the city","trains":"Passing express trains"}},"es":{"name":"Español","title":"Ejemplos de vídeo","guide":"Renderizado y vídeo","names":{"orbit":"Órbita suave de cámara","monochrome":"Astillero en monocromo","waterfall":"Torre junto a la cascada","viaduct":"Bajo el arco del puente","airship":"Dirigible sobre la ciudad","trains":"Cruce de expresos"}},"fr":{"name":"Français","title":"Exemples vidéo","guide":"Rendu et vidéo","names":{"orbit":"Orbite fluide de la caméra","monochrome":"Chantier naval monochrome","waterfall":"Tour près de la cascade","viaduct":"Sous l’arche du pont","airship":"Dirigeable au-dessus de la ville","trains":"Croisement de trains express"}},"de":{"name":"Deutsch","title":"Videobeispiele","guide":"Rendering und Video","names":{"orbit":"Sanfter Kameraumlauf","monochrome":"Werft in Schwarz-Weiß","waterfall":"Turm am Wasserfall","viaduct":"Unter dem Brückenbogen","airship":"Luftschiff über der Stadt","trains":"Begegnung der Schnellzüge"}},"zh-CN":{"name":"简体中文","title":"视频示例","guide":"渲染与视频","names":{"orbit":"平稳环绕场景","monochrome":"黑白造船厂","waterfall":"瀑布旁的塔","viaduct":"桥拱之下","airship":"城市上空的飞艇","trains":"列车交会"}},"ko":{"name":"한국어","title":"동영상 예제","guide":"렌더링 및 동영상","names":{"orbit":"부드러운 카메라 회전","monochrome":"흑백 조선소","waterfall":"폭포 옆의 탑","viaduct":"다리 아치 아래","airship":"도시 위의 비행선","trains":"교차하는 급행열차"}}};
+      const translations = {"ru":{"name":"🇷🇺 Русский","title":"Видеопримеры","guide":"Рендер и видео","names":{"orbit":"Плавный облёт сцены","monochrome":"Верфь в монохроме","waterfall":"Башня у водопада","viaduct":"Под аркой моста","airship":"Дирижабль над городом","trains":"Встреча экспрессов"}},"en":{"name":"🇺🇸 English","title":"Video examples","guide":"Rendering and video","names":{"orbit":"Smooth camera orbit","monochrome":"Monochrome shipyard","waterfall":"Tower by the waterfall","viaduct":"Under the bridge arch","airship":"Airship over the city","trains":"Passing express trains"}},"es":{"name":"🇪🇸 Español","title":"Ejemplos de vídeo","guide":"Renderizado y vídeo","names":{"orbit":"Órbita suave de cámara","monochrome":"Astillero en monocromo","waterfall":"Torre junto a la cascada","viaduct":"Bajo el arco del puente","airship":"Dirigible sobre la ciudad","trains":"Cruce de expresos"}},"fr":{"name":"🇫🇷 Français","title":"Exemples vidéo","guide":"Rendu et vidéo","names":{"orbit":"Orbite fluide de la caméra","monochrome":"Chantier naval monochrome","waterfall":"Tour près de la cascade","viaduct":"Sous l’arche du pont","airship":"Dirigeable au-dessus de la ville","trains":"Croisement de trains express"}},"de":{"name":"🇩🇪 Deutsch","title":"Videobeispiele","guide":"Rendering und Video","names":{"orbit":"Sanfter Kameraumlauf","monochrome":"Werft in Schwarz-Weiß","waterfall":"Turm am Wasserfall","viaduct":"Unter dem Brückenbogen","airship":"Luftschiff über der Stadt","trains":"Begegnung der Schnellzüge"}},"zh-CN":{"name":"🇨🇳 简体中文","title":"视频示例","guide":"渲染与视频","names":{"orbit":"平稳环绕场景","monochrome":"黑白造船厂","waterfall":"瀑布旁的塔","viaduct":"桥拱之下","airship":"城市上空的飞艇","trains":"列车交会"}},"ko":{"name":"🇰🇷 한국어","title":"동영상 예제","guide":"렌더링 및 동영상","names":{"orbit":"부드러운 카메라 회전","monochrome":"흑백 조선소","waterfall":"폭포 옆의 탑","viaduct":"다리 아치 아래","airship":"도시 위의 비행선","trains":"교차하는 급행열차"}}};
       const menu = document.getElementById("languages");
       for (const [lang, pack] of Object.entries(translations)) menu.add(new Option(pack.name, lang));
       function language(code) {
@@ -418,11 +418,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             item.setAttribute("aria-label", names[card.id]);
         }
       }
-      let code = "ru";
+      let code = "en";
       try {
         code = localStorage.getItem("voxelbox.locale.v1") || code;
       } catch {}
-      language(Object.hasOwn(translations, code) ? code : "ru");
+      language(Object.hasOwn(translations, code) ? code : "en");
       menu.onchange = () => {
         language(menu.value);
         try {

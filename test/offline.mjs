@@ -204,7 +204,7 @@ test("standalone HTML works without network access, including workers, rendering
   assert.deepEqual(network, []);
 });
 
-test("local handbook deep links, examples and a short movie run offline in the single HTML file", async (t) => {
+test("local handbook deep links, examples and a short movie run offline from disk", async (t) => {
   const browser = await launch(process.env.VOXELBOX_TEST_HARDWARE === "1");
   t.after(() => browser.close());
   const errors = [];
@@ -267,7 +267,8 @@ test("local handbook deep links, examples and a short movie run offline in the s
   await p.click('.manual-card[href="#/docs/worlds"]');
   await p.locator(".manual-shot").evaluate((img) => img.decode());
   await p.locator(".manual-angles button").last().click();
-  assert.match(await p.getAttribute(".manual-shot", "src"), /^data:image\/webp/);
+  await p.waitForSelector('.manual-shot[src="./media/highlands-4.webp"]');
+  await p.locator(".manual-shot").evaluate((img) => img.decode());
   await p.click(".manual-world .manual-primary");
   await p.waitForFunction(
     () => document.getElementById("filename").textContent === "Цитадель облаков.vbox",
@@ -287,7 +288,7 @@ test("local handbook deep links, examples and a short movie run offline in the s
   assert.deepEqual(errors, []);
 });
 
-test("single-file video library plays every embedded clip and switches languages offline", async (t) => {
+test("portable video library plays every local clip and switches languages offline", async (t) => {
   const browser = await launch(process.env.VOXELBOX_TEST_HARDWARE === "1");
   t.after(() => browser.close());
   const p = await browser.newPage({ offline: true, viewport: { width: 384, height: 812 } });
@@ -311,15 +312,15 @@ test("single-file video library plays every embedded clip and switches languages
     await p.selectOption(".film-picker", id);
     await p.waitForURL(new RegExp("clip=" + id));
     const result = await p.locator(".film-screen video").evaluate(async (v) => {
-      const local = v.src.startsWith("data:video/mp4;base64,");
       const paused = v.paused;
       await v.play();
       await new Promise((done) => v.requestVideoFrameCallback(done));
       v.pause();
-      return [local, paused, v.duration, v.videoWidth / v.videoHeight];
+      return [v.currentSrc, paused, v.duration, v.videoWidth / v.videoHeight];
     });
     const [w, h] = ratio(movie).split(":").map(Number);
-    assert.deepEqual(result, [true, true, movie.frames / movie.fps, w / h], id);
+    const url = new URL("./media/" + id + ".mp4", path);
+    assert.deepEqual(result, [url.href, true, movie.frames / movie.fps, w / h], id);
   }
   await p.setViewportSize({ width: 1300, height: 840 });
   await p.click('[data-film="airship"]');
