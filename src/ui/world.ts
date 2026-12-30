@@ -495,8 +495,16 @@ export function worldEditor(context: EditorContext) {
         if (entry.parent === p.scopeEntry) p.select(entry.node.id, action);
       }
     } else if (g?.kind === "move" && preview?.matrix?.t.some(Boolean)) {
-      if (g.copy) getObjects().duplicate(g.copy === "link", preview.matrix.t);
-      else getObjects().move(preview.matrix.t, e.altKey);
+      const { t } = preview.matrix,
+        o = getObjects();
+      p.linkError = null;
+      try {
+        const done = g.copy ? o.duplicate(g.copy === "link", t) : o.move(t, e.altKey);
+        // The preview snaps back, so explain why the drop was refused.
+        if (!done) status(p.linkError ?? "Проверьте границы координат и блокировки.");
+      } catch (error) {
+        status(errorText(error));
+      }
     }
     g = undefined;
     preview = undefined;

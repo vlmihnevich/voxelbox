@@ -212,3 +212,34 @@ test("Закреплённый операнд доступен после сме
   assert.deepEqual(data.nodes.at(-1).t, [2, 2, 2]);
   assert.equal(data.nodes[0].id, "n1");
 });
+
+test("a refused drag in the world explains itself and leaves the object and history intact", async (t) => {
+  const page = await start(t);
+  const v = new VoxelVolume([8, 6, 4]);
+  for (let x = 0; x < 8; x++) for (let y = 0; y < 6; y++) v.set(x, y, 0, 1);
+  const data = initialData(new VoxelDocument(v), "Плита");
+  const limit = 1048576;
+  data.nodes[0].t = [limit, limit, limit];
+  await page.setInputFiles("#input", {
+    name: "край.vbox",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(encodeWorkspace(data, { mode: "world" })),
+  });
+  await page.waitForFunction(() => document.querySelector("#filename").textContent === "край.vbox");
+  await frame(page);
+  const from = await center(page.locator("#viewport"));
+  for (const modifiers of [[], ["Shift"]]) {
+    await page.evaluate(() => (document.querySelector("#message").textContent = ""));
+    // In the default view, right is +X +Y, i.e. beyond the coordinate limit.
+    await drag(page, from, [from[0] + 160, from[1]], modifiers);
+    await frame(page);
+    assert.equal(
+      await page.textContent("#message"),
+      "Проверьте границы координат и блокировки.",
+      modifiers.join() || "move",
+    );
+  }
+  assert.equal(await rows(page).count(), 1);
+  assert.equal(await page.textContent("#dirty"), "");
+  assert.deepEqual((await save(page)).nodes[0].t, [limit, limit, limit]);
+});
