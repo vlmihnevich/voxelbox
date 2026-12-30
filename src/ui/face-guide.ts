@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import { parent } from "./controls.ts";
 import type { FaceMeasure } from "../editor/extrusion.ts";
 import type { Vec2 } from "../view/projected-motion.ts";
@@ -52,5 +53,5 @@ export function faceGuide(canvas: HTMLCanvasElement) {
 export function faceSummary({ delta, tool, count }: FaceMeasure) {
   const label = { add: "Выдавлено", erase: "Убрано", paint: "Окрашено", select: "Выделено" }[tool];
   const offsets = delta.map((n, i) => "XYZ"[i] + " " + (n > 0 ? "+" : "") + n).join("  ");
-  return label + " · " + offsets + " · " + count.toLocaleString("ru") + " вокс.";
+  return label + " · " + offsets + " · " + count.toLocaleString(locale()) + " вокс.";
 }

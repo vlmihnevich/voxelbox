@@ -297,8 +297,9 @@ export function menus(options: PaletteActions) {
       if (popup === $("color-menu")) editColor();
       else {
         const first =
-          popup.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
-          popup.querySelector<HTMLElement>("button:enabled, input, select");
+          popup.querySelector<HTMLElement>(
+            '[role="tab"][aria-selected="true"], [role="menuitemradio"][aria-checked="true"]',
+          ) ?? popup.querySelector<HTMLElement>("button:enabled, input, select");
         first?.focus({ preventScroll: true });
       }
     });

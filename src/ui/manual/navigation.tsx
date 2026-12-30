@@ -26,6 +26,10 @@ export function Chapters({ open, close }: { open: boolean; close: () => void }) 
         <Glyph name="book" />
         Обзор
       </NavLink>
+      <NavLink to="/docs/videos" end>
+        <Glyph name="play" />
+        Видеопримеры
+      </NavLink>
       {groups.map(({ name, pages }) => (
         <div key={name}>
           <h2>

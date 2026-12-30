@@ -1,3 +1,4 @@
+import { locale, translate, type Locale } from "../i18n/locale.ts";
 import { useLocation, useSearchParams, type Path } from "react-router";
 import { chapters, media, type Chapter } from "voxelbox:manual";
 import { recipeModel } from "./lessons.ts";
@@ -24,21 +25,22 @@ export const groups = [...new Set(chapters.map((ch) => ch.section))].map((name) 
 }));
 export const pathTo = (ch: Chapter) => "/docs/" + (ch.recipe ? "recipes/" : "") + ch.slug;
 export const picture = (name: string) => media[name + ".webp"];
-export const cover = (slug: string) =>
-  picture(slug) ??
-  picture(
-    {
-      "first-model": "desk-done",
-      brushes: "beacon",
-      exchange: "example-gallery",
-      layers: "shipyard",
-      transform: "shipyard",
-      world: "harbor",
-      worlds: "highlands",
-      animation: "shipyard",
-      lighting: "shadows",
-    }[slug] ?? slug,
-  );
+export function cover(slug: string, lang: Locale = "ru") {
+  const name = picture(slug)
+    ? slug
+    : ({
+        "first-model": "desk-done",
+        brushes: "beacon",
+        exchange: "example-gallery",
+        layers: "shipyard",
+        transform: "shipyard",
+        world: "harbor",
+        worlds: "highlands",
+        animation: "shipyard",
+        lighting: "shadows",
+      }[slug] ?? slug);
+  return (lang !== "ru" && picture(name + "-" + lang.toLowerCase())) || picture(name);
+}
 
 export function lesson(slug: string): { label: string; action: EditorAction } | undefined {
   const preset = recipeModel(slug);
@@ -75,23 +77,54 @@ export function lesson(slug: string): { label: string; action: EditorAction } | 
   return undefined;
 }
 
+// Index the same text runs as the reader. The original command examples
+// are also searchable, including quoted identifiers in console snippets.
 const plain = (html: string) =>
   html
-    .replace(/<[^>]+>/g, " ")
+    .split(/<[^>]+>/g)
+    .map(translate)
+    .join(" ")
     .replace(/\s+/g, " ")
     .trim();
-const fold = (s: string) => s.toLocaleLowerCase("ru").replaceAll("ё", "е");
-const index = chapters.flatMap((page) =>
-  [
-    { section: "", heading: page.title, body: plain(page.lead) },
-    ...page.paragraphs.map(({ id, title, text }) => ({ section: id, heading: title, body: text })),
-  ].map((part) => ({
-    ...part,
-    page,
-    haystack: fold([page.title, page.slug, page.section, part.heading, part.body].join(" ")),
-  })),
-);
+const fold = (s: string) => s.toLocaleLowerCase(locale()).replaceAll("ё", "е");
+function buildIndex() {
+  return chapters.flatMap((page) => {
+    const title = fold(translate(page.title));
+    const group = translate(page.section);
+    return [
+      { section: "", heading: page.title, html: page.lead },
+      ...page.paragraphs.map(({ id, title, html }) => ({ section: id, heading: title, html })),
+    ].map(({ section, heading, html }) => {
+      const label = fold(translate(heading));
+      return {
+        page,
+        section,
+        heading,
+        title,
+        label,
+        haystack: fold(
+          [
+            title,
+            page.slug,
+            group,
+            label,
+            plain(html),
+            ...Array.from(html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g), (m) =>
+              m[1].replace(/<[^>]+>/g, " "),
+            ),
+          ].join(" "),
+        ),
+      };
+    });
+  });
+}
+let indexedLocale = "";
+let index: ReturnType<typeof buildIndex> = [];
 export function search(query: string) {
+  if (indexedLocale !== locale()) {
+    index = buildIndex();
+    indexedLocale = locale();
+  }
   const tokens = fold(query).trim().split(/\s+/);
   const seen = new Set<string>();
   return index
@@ -101,8 +134,8 @@ export function search(query: string) {
       score: tokens.reduce(
         (n, word) =>
           n +
-          (fold(item.heading).includes(word) ? 5 : 0) +
-          (fold(item.page.title).includes(word) ? 3 : 0) +
+          (item.label.includes(word) ? 5 : 0) +
+          (item.title.includes(word) ? 3 : 0) +
           (item.page.slug.includes(word) ? 1 : 0),
         0,
       ),

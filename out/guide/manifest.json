@@ -5,37 +5,37 @@
       "codec_name": "h264",
       "width": 1440,
       "height": 900,
-      "seconds": 16.44
+      "seconds": 16.36
     },
     "Dark.webm": {
       "codec_name": "vp9",
       "width": 1440,
       "height": 900,
-      "seconds": 16.48
+      "seconds": 16.4
     },
     "Dark.gif": {
       "codec_name": "gif",
       "width": 832,
       "height": 520,
-      "seconds": 16.5
+      "seconds": 16.4
     },
     "Light.mp4": {
       "codec_name": "h264",
       "width": 1440,
       "height": 900,
-      "seconds": 16.44
+      "seconds": 16.32
     },
     "Light.webm": {
       "codec_name": "vp9",
       "width": 1440,
       "height": 900,
-      "seconds": 16.48
+      "seconds": 16.36
     },
     "Light.gif": {
       "codec_name": "gif",
       "width": 832,
       "height": 520,
-      "seconds": 16.5
+      "seconds": 16.3
     }
   }
 }

@@ -1,3 +1,4 @@
+import { exampleLabel } from "./i18n/examples.ts";
 import type { SceneLayer, SceneNode } from "../scene/graph.ts";
 import type { EditorContext } from "./context.ts";
 import { Objects } from "../scene/objects.ts";
@@ -35,6 +36,7 @@ export function renderLayers({
     const mark = icon("layers");
     if (layer.color != null) mark.style.color = "#" + layer.color.toString(16).padStart(6, "0");
     label.textContent = layer.name;
+    label.translate = exampleLabel(layer);
     tag.textContent = String(count);
     b.append(icon(layer.visible ? "eye" : "hidden"), mark, label, tag);
     if (layer.locked) b.append(icon("lock"));

@@ -10,11 +10,6 @@ const direct: Readonly<Record<string, string>> = {
   "rt-photo": "rt-photo",
   "rt-quick-format": "rt-formats",
 };
-const menus: Readonly<Record<string, string>> = {
-  "Размеры кадра": "rt-formats",
-  "Световые схемы": "rt-schemes",
-  "Обработка кадра": "rt-presets",
-};
 export function identify(element: Element | null): string {
   if (!element || element.closest("#manual,#coach-indicator")) return "";
   const el = element.closest<HTMLElement>(
@@ -38,7 +33,6 @@ export function identify(element: Element | null): string {
       ] ?? ""
     );
   if (el.matches("#sequence-dialog [value=start]")) return "seq-submit";
-  if (el.matches(".rt-menu-trigger")) return menus[el.getAttribute("aria-label") ?? ""] ?? "";
   const field = el.closest(".rt-field")?.querySelector("[id^=rt-]");
   return direct[el.id] || field?.id || el.id;
 }

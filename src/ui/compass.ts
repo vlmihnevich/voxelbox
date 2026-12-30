@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import type { CubeContext } from "./cube-widget.ts";
 import type { OrbitCamera } from "../view/camera.ts";
 type CompassContext = CubeContext & { camera: OrbitCamera };
@@ -30,7 +31,7 @@ function rulerWidget({ camera, canvas }: CompassContext) {
     const n = drag ? Math.abs(drag.current - drag.start) / camera.scale : size;
     label.value =
       (camera.projection === "ortho" ? "" : "≈ ") +
-      n.toLocaleString("ru", { maximumFractionDigits: 2 }) +
+      n.toLocaleString(locale(), { maximumFractionDigits: 2 }) +
       " вокс.";
   }
   root.onpointerdown = (e) => {

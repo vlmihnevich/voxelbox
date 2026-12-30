@@ -398,3 +398,116 @@ kbd[data-slot="menubar-shortcut"][data-apple="true"] {
   color: var(--muted-foreground);
   white-space: nowrap;
 }
+
+#language-toggle[aria-expanded="true"],
+#language-menu button[aria-checked="true"] {
+  color: var(--primary);
+  background: var(--accent);
+}
+#language-menu {
+  width: 194px;
+}
+#language-menu button {
+  min-height: 35px;
+  padding-inline: 12px;
+  font-size: 14px;
+}
+#language-menu button[aria-checked="true"]::after {
+  content: "✓";
+  margin-left: auto;
+}
+.language-setting,
+.manual-settings,
+.language-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.language-setting {
+  font-size: 13px;
+  font-weight: 520;
+  justify-content: space-between;
+}
+.language-setting select {
+  width: 134px;
+}
+.manual-settings {
+  justify-self: end;
+}
+.language-icon {
+  position: relative;
+  justify-content: center;
+  width: 34px;
+  height: 36px;
+  border-radius: var(--radius);
+}
+.language-icon:hover,
+.language-icon:focus-within {
+  background: var(--accent);
+}
+.language-icon:focus-within {
+  outline: 2px solid var(--ring);
+}
+.language-icon select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 1150px) {
+  .actions #redo {
+    margin-right: 4px;
+  }
+  .actions #timeline-toggle::before {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+  }
+  #modes {
+    justify-self: center;
+  }
+  .topbar .file {
+    display: none;
+  }
+}
+@media (max-width: 710px) {
+  .actions {
+    gap: 0;
+  }
+  .actions #redo {
+    margin: 0;
+  }
+}
+@media (max-width: 460px) {
+  .topbar h1 {
+    display: none;
+  }
+  #modes button {
+    font-size: 0;
+    gap: 0;
+    min-width: 30px;
+  }
+  #modes .icon {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+  #modes [aria-pressed="true"] .icon {
+    color: var(--primary);
+  }
+}
+@media (max-width: 375px) {
+  #manual .manual-exit {
+    font-size: 0;
+    padding: 6px;
+    gap: 0;
+  }
+  #manual .manual-exit svg.icon {
+    display: inline;
+  }
+}

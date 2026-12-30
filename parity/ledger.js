@@ -58,7 +58,7 @@ export function applyEvent(state, event, expected) {
   const old = state.get(task);
   if (
     id !== expected ||
-    !/^[A-Z]+-\d+$/.test(task) ||
+    !/^[A-Z][A-Z0-9]*-\d+$/.test(task) ||
     !Object.hasOwn(statusLabels, type) ||
     !from ||
     !to ||

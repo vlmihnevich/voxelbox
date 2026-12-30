@@ -28,7 +28,7 @@ async function find(p, term) {
 
 test("deep links work without initializing WebGL, chapter search, copy, missing and mobile navigation", async (t) => {
   const page = await open(t);
-  await visit(page, "/recipes/shorts-color");
+  await visit(page, "/recipes/waterfall");
   assert.equal(await page.locator(".layer-row").count(), 0);
   assert.equal(await page.locator("#manual video").count(), 1);
   assert.ok(
@@ -44,16 +44,16 @@ test("deep links work without initializing WebGL, chapter search, copy, missing 
     await new Promise((done) => v.requestVideoFrameCallback(done));
     v.pause();
   });
-  assert.match(await page.title(), /Цветной Shorts/);
+  assert.match(await page.title(), /Башня у водопада/);
   await page.locator(".manual-outline a").last().click();
   await page.waitForURL(/section=part-3$/);
   await page.reload();
   await ready(page);
   await page.waitForFunction(() => document.getElementById("manual-scroll").scrollTop > 500);
-  await page.locator(".manual-markdown a[href*='shorts-mono']").click();
-  await page.waitForURL(/shorts-mono$/);
+  await page.locator(".manual-markdown a[href*='monochrome']").click();
+  await page.waitForURL(/monochrome$/);
   await page.goBack();
-  await page.waitForSelector("#manual .figure-shorts-color");
+  await page.waitForSelector("#manual .figure-waterfall");
   await find(page, "Сигнальный огонь");
   await page.waitForURL(/docs\/console\?section=/);
   await page.waitForSelector("button[data-copy-code]");
@@ -72,7 +72,7 @@ test("deep links work without initializing WebGL, chapter search, copy, missing 
   await page.click(".manual-toggle");
   await page.click("#manual-chapters a[href='/docs/recipes']");
   await page.waitForSelector(".manual-card");
-  assert.equal(await page.locator(".manual-card").count(), 12);
+  assert.equal(await page.locator(".manual-card").count(), 14);
   await page.click(".manual-search");
   await page.locator(".manual-query input").fill("несуществующийаргумент");
   assert.ok(await page.isVisible(".manual-results [role=status]"));
@@ -81,9 +81,10 @@ test("deep links work without initializing WebGL, chapter search, copy, missing 
   await page.keyboard.press("/");
   await page.locator(".manual-query input").fill("9:16");
   await page.keyboard.press("ArrowDown");
+  const expectedChoice = await page.locator("#doc-hit-1").evaluate((el) => el.href);
   assert.equal(await page.getAttribute(".manual-query input", "aria-activedescendant"), "doc-hit-1");
   await page.keyboard.press("Enter");
-  await page.waitForURL(/shorts-/);
+  await page.waitForURL(expectedChoice);
   await visit(page, "/missing");
   assert.match(await page.textContent("#manual h1"), /Такой главы нет/);
   await page.click("#manual .manual-primary");
@@ -96,7 +97,7 @@ test("returning to a draft keeps history, resumes the lesson, and a demo still a
   await p.focus("#viewport");
   await p.keyboard.press("Shift+F1");
   await ready(p);
-  await p.click('.manual-card[href="/docs/recipes/shorts-mono"]');
+  await p.click('.manual-card[href="/docs/recipes/monochrome"]');
   await p.waitForSelector("#manual .manual-article");
   await p.keyboard.press("Control+z");
   await p.keyboard.press("F2");
@@ -112,7 +113,7 @@ test("returning to a draft keeps history, resumes the lesson, and a demo still a
   assert.equal(await p.textContent("#dirty"), "●");
   assert.equal(await p.locator(".layer-row").count(), 8);
   await p.click("#read-guide");
-  await p.waitForSelector("#manual .figure-shorts-mono");
+  await p.waitForSelector("#manual .figure-monochrome");
   await p.waitForFunction((y) => document.getElementById("manual-scroll").scrollTop === y, position);
   await p.click("#manual .manual-primary");
   await p.click('dialog.vb-dialog button[value="cancel"]');
@@ -126,8 +127,10 @@ test("returning to a draft keeps history, resumes the lesson, and a demo still a
   await p.click("#manual .manual-primary");
   await p.waitForSelector("body[data-mode=render] #rt-video");
   assert.equal(await p.textContent("#filename"), "Орбитальная верфь.vbox");
+  // The lazy panel mounts before its first draw populates the fields.
+  await p.waitForFunction(() => Boolean(document.querySelector("#rt-saturation")?.value));
   assert.equal(await p.inputValue("#rt-saturation"), "0");
-  assert.equal(await p.inputValue("#rt-sizeMode"), "shorts");
+  assert.equal(await p.inputValue("#rt-sizeMode"), "square");
   assert.equal(await p.textContent("#dirty"), "");
   await p.click("#rt-video");
   for (const [key, val] of Object.entries({
@@ -148,7 +151,7 @@ test("returning to a draft keeps history, resumes the lesson, and a demo still a
   await p.getByRole("menuitem", { name: "Уроки рендера" }).click();
   await p.waitForSelector(".manual-card");
   assert.match(p.url(), /\/docs\/recipes$/);
-  await p.click('.manual-card[href="/docs/recipes/shorts-color"]');
+  await p.click('.manual-card[href="/docs/recipes/waterfall"]');
   await p.click("#manual .manual-primary");
   await p.waitForFunction(
     () => document.getElementById("filename").textContent === "Башня водопада.vbox",

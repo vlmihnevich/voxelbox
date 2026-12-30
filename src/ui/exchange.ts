@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import { abortReason } from "./controls.ts";
 import type { EditorContext } from "./context.ts";
@@ -312,7 +313,7 @@ export function exchange({
       refresh();
       status(
         "Импортировано " +
-          result.doc.visibleVolume.count.toLocaleString("ru") +
+          result.doc.visibleVolume.count.toLocaleString(locale()) +
           " вокселей" +
           (result.quantized ? " · Цвета сведены к 255 оттенкам" : ""),
       );

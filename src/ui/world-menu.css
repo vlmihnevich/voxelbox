@@ -108,7 +108,7 @@
   line-height: 1.5;
 }
 .world-rename-form output::before {
-  content: "Пример";
+  content: var(--example-label, "Пример");
   margin-right: 12px;
   color: var(--muted-foreground);
 }

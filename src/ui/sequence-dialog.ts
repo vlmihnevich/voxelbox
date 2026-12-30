@@ -1,3 +1,4 @@
+import { locale, translate } from "./i18n/locale.ts";
 import type { Project } from "../scene/project.ts";
 import { defaultSettings } from "../model/materials.ts";
 import { frameFormats, resolution, type FrameSize } from "../model/frame-size.ts";
@@ -94,7 +95,7 @@ export function sequenceDialog(p: Project, trace: boolean, video: boolean) {
         (video && !p.state.nodes.some((node) => node.keys.length || node.shapes.length)
           ? "orbit"
           : "frames");
-      type.value = video ? "mp4" : "zip";
+      type.value = video ? (last?.format ?? "mp4") : "zip";
       engine.value = trace ? "trace" : "raster";
       field("fps").valueAsNumber =
         last?.fps ?? (source.value === "orbit" ? 24 : playbackFps(p.state.timeline));
@@ -153,14 +154,23 @@ export function sequenceDialog(p: Project, trace: boolean, video: boolean) {
           parent(el).hidden = hidden;
           el.disabled = hidden;
         }
-        field("end").setCustomValidity(v.end < v.start ? "Конец не может быть меньше начала." : "");
+        field("end").setCustomValidity(
+          v.end < v.start ? translate("Конец не может быть меньше начала.") : "",
+        );
         const count = orbit ? v.count : Math.max(0, v.end - v.start + 1);
         const { width, height } = v.size;
         const duration = Number.isFinite(count / v.fps)
-          ? (count / v.fps).toLocaleString("ru", { maximumFractionDigits: 2 })
+          ? (count / v.fps)
+              .toLocaleString(locale(), {
+                style: "unit",
+                unit: "second",
+                unitDisplay: "short",
+                maximumFractionDigits: 2,
+              })
+              .replace(/[\u00a0\u202f]/g, " ")
           : "—";
         const details = [
-          ...(movie ? [width + " × " + height, duration + " с"] : []),
+          ...(movie ? [width + " × " + height, duration] : []),
           formatFrames(count || 0),
           ...(movie ? [] : [rt ? "Размер из настроек рендера" : "Размер рабочей области"]),
           ...(orbit && rt && field("shutter").validity.valid

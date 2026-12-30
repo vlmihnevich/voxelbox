@@ -1,3 +1,5 @@
+import { exampleLabel } from "./i18n/examples.ts";
+import { locale } from "./i18n/locale.ts";
 import type { EditorContext, Status, Refresh } from "./context.ts";
 import type { EditorSession } from "../editor/session.ts";
 import type { Layer } from "../model/document.ts";
@@ -6,9 +8,8 @@ import { $, press, input, button, parent, required } from "./controls.ts";
 import { icon } from "./icons.ts";
 import { layerPreviews } from "./layer-previews.ts";
 
-const plural = new Intl.PluralRules("ru");
 function layerUnit(n: number) {
-  const form = plural.select(n);
+  const form = new Intl.PluralRules(locale()).select(n);
   return form === "one" ? "слой" : form === "few" ? "слоя" : "слоёв";
 }
 function actionName(button: HTMLElement, label: string) {
@@ -233,6 +234,7 @@ export function layerPanel(
       name.select();
     };
     draggableRow(row, select, layer);
+    let lastLocale = "";
     let revision: number | undefined;
     function update(s: EditorSession) {
       const picked = s.selectedLayers.has(layer);
@@ -240,18 +242,20 @@ export function layerPanel(
       row.classList.toggle("selected", picked);
       row.classList.toggle("invisible", !layer.visible);
       press(select, picked);
-      if (revision === s.doc.revision) return;
+      if (revision === s.doc.revision && lastLocale === locale()) return;
+      lastLocale = locale();
+      label.translate = select.translate = exampleLabel(layer);
       revision = s.doc.revision;
       label.textContent = layer.name;
       select.title =
         layer.name +
         " · " +
-        layer.volume.count.toLocaleString("ru") +
+        layer.volume.count.toLocaleString(locale()) +
         " вокс. · Двойной щелчок для переименования";
       select.setAttribute("aria-label", layer.name);
       select.draggable = !layer.locked;
       const count = layer.volume.count;
-      size.textContent = count.toLocaleString("ru");
+      size.textContent = count.toLocaleString(locale());
       size.title = "Вокселей на слое";
       // A representative colour, independent of the visibility of other layers.
       const first = layer.volume.occupied().next().value;

@@ -1,3 +1,4 @@
+import type { VideoFormat } from "../io/video.ts";
 import type { EditorSession } from "../editor/session.ts";
 import type { Project } from "../scene/project.ts";
 import type { EditorContext } from "./context.ts";
@@ -30,7 +31,10 @@ const defaults = {
 };
 export type CapturePreferences = typeof defaults & { pt_anim_f0?: number; pt_anim_f1?: number };
 export type CaptureName = keyof CapturePreferences;
-type MovieSettings = Pick<SequenceSettings, "source" | "animate" | "reverse"> & { fps: number };
+type MovieSettings = Pick<SequenceSettings, "source" | "animate" | "reverse"> & {
+  fps: number;
+  format: VideoFormat;
+};
 const videos = new WeakMap<Project, MovieSettings>();
 export function movieSetup(project: Project, settings?: MovieSettings) {
   if (settings) videos.set(project, settings);

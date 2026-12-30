@@ -1,3 +1,4 @@
+import { translate } from "./i18n/locale.ts";
 import type { EditorContext } from "./context.ts";
 import type { WorkspaceView } from "../io/project.ts";
 import { errorText } from "../model/values.ts";
@@ -72,7 +73,7 @@ export async function sequence(
     if (opts.stream && window.showSaveFilePicker && window.top === window.self) {
       const handle = await window.showSaveFilePicker({
         suggestedName: name + ".zip",
-        types: [{ description: "Архив PNG", accept: { "application/zip": [".zip"] } }],
+        types: [{ description: translate("Архив PNG"), accept: { "application/zip": [".zip"] } }],
       });
       stream = await handle.createWritable();
     }
@@ -169,8 +170,9 @@ export async function sequence(
     refresh();
     if (!dialog.dataset.error) {
       rememberSequence(p, opts);
-      if (video)
+      if (video && (opts.type === "webm" || opts.type === "mp4"))
         movieSetup(p, {
+          format: opts.type,
           source: opts.source,
           animate: opts.animate,
           reverse: opts.reverse,

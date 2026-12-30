@@ -1,3 +1,4 @@
+import { exampleLabel } from "./i18n/examples.ts";
 import type { EditorContext } from "./context.ts";
 import type { WorldAction } from "./world-menus.ts";
 import type { Vec3 } from "../model/volume.ts";
@@ -208,6 +209,7 @@ function rowFor(
   row.dataset.id = String(record.id);
   const select = smallButton(symbol, record.name, choose);
   select.className = "object-title";
+  select.translate = exampleLabel(record);
   if ("color" in record && record.color != null)
     query<SVGSVGElement>(select, "svg").style.color = "#" + record.color.toString(16).padStart(6, "0");
   if (level) row.style.setProperty("--indent", Math.min(48, level * 16) + "px");
@@ -523,7 +525,12 @@ export function worldPanel({
         ? []
         : leaves.filter((it) => it !== base);
     const title = (it: SceneEntry) => it.node.name + " · " + it.node.id;
-    dropdown("bool-base").replaceChildren(...bases.map((it) => new Option(title(it), it.node.id)));
+    function objectOption(it: SceneEntry) {
+      const option = new Option(title(it), it.node.id);
+      option.translate = exampleLabel(it.node);
+      return option;
+    }
+    dropdown("bool-base").replaceChildren(...bases.map(objectOption));
     dropdown("bool-base").disabled = !base;
     if (base) dropdown("bool-base").value = base.node.id;
     if (magic && bases.length > 1) {
@@ -651,10 +658,7 @@ export function worldPanel({
       );
       const parent = dropdown("object-parent"),
         previous = parent.value;
-      parent.replaceChildren(
-        new Option("Корень сцены", ""),
-        ...destinations.map((it) => new Option(title(it), it.node.id)),
-      );
+      parent.replaceChildren(new Option("Корень сцены", ""), ...destinations.map(objectOption));
       if (destinations.some((it) => it.node.id === previous)) parent.value = previous;
       else if (destinations.length && roots.every((it) => !it.parent)) parent.selectedIndex = 1;
       prev = marker;

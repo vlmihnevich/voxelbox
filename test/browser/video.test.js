@@ -32,10 +32,10 @@ test("the live resolution opens formats from lighting and one undo restores both
   await size.click();
   await p.waitForSelector(".action-menu [role=menuitem]");
   assert.equal(await p.locator(".action-menu [role=menuitem] svg").count(), frameFormats.length);
-  await p.getByRole("menuitem", { name: /Shorts/ }).click();
+  await p.getByRole("menuitem", { name: /Вертикальный · 9:16/ }).click();
   await p.waitForFunction(() => document.querySelector("#rt-height").value === "1920");
   assert.equal(await p.inputValue("#rt-width"), "1080");
-  assert.equal(await p.inputValue("#rt-sizeMode"), "shorts");
+  assert.equal(await p.inputValue("#rt-sizeMode"), "vertical");
   await p.click("#undo");
   await p.waitForFunction(() => document.querySelector("#rt-sizeMode").value === "view");
   assert.equal(await p.textContent("#dirty"), "");

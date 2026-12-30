@@ -242,7 +242,7 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     assert.equal(await page.textContent("#count"), lit);
     phase = "handbook";
     await page.click("#read-guide");
-    await page.click('.manual-card[href="/docs/recipes/shorts-color"]');
+    await page.click('.manual-card[href="/docs/recipes/waterfall"]');
     await page.waitForSelector(".manual-article video, .manual-outline video");
     const canPlay = await page.locator("#manual video").evaluate((el) => el.canPlayType("video/mp4"));
     t.diagnostic("MP4 player: " + (canPlay || "unavailable"));
@@ -252,11 +252,11 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     await page.locator('[data-doc-command="export-video"]').first().click();
     await page.waitForSelector('#export-video[data-guide-target="export-video"]');
     await page.click('#coach-indicator [data-action="return"]');
-    await page.waitForSelector(".figure-shorts-color");
+    await page.waitForSelector(".figure-waterfall");
     await page.locator('[data-doc-command="rt-saturation"]').first().click();
     await page.waitForSelector('#rt-saturation[data-guide-target="rt-saturation"]');
     await page.click('#coach-indicator [data-action="return"]');
-    await page.waitForSelector(".figure-shorts-color");
+    await page.waitForSelector(".figure-waterfall");
     await page.keyboard.press("Control+k");
     await page.locator(".manual-query input").fill("Видео и форматы");
     await page.keyboard.press("Enter");
@@ -280,6 +280,29 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     await page.goto("http://127.0.0.1:4187/docs/recipes/panorama");
     await page.waitForSelector(".manual-panorama canvas");
     assert.equal(await page.locator(".layer-row").count(), 0);
+    phase = "localized video library";
+    await page.selectOption("#manual .language-icon select", "en");
+    await page.waitForFunction(() => document.documentElement.lang === "en");
+    await page.click('.manual-chapters a[href="/docs/videos"]');
+    await page.click('[data-film="airship"]');
+    await page.waitForSelector('[data-film="airship"][aria-pressed=true]');
+    assert.equal(await page.textContent(".film-caption h2"), "Airship over the city");
+    if (canPlay) {
+      await page.click(".film-play");
+      await page.waitForFunction(() => {
+        const v = document.querySelector(".film-screen video");
+        return v.controls && !v.paused && v.currentTime > 0;
+      });
+    }
+    await page.click(".film-tools a");
+    await page.waitForSelector(".figure-airship");
+    await page.reload();
+    await page.waitForFunction(() => document.documentElement.lang === "en");
+    await page.waitForSelector(".manual-article h1");
+    assert.equal(await page.textContent(".manual-article h1"), "Airship over the city");
+    await page.selectOption("#manual .language-icon select", "ru");
+    await page.waitForFunction(() => document.documentElement.lang === "ru");
+    assert.equal(await page.textContent(".manual-article h1"), "Дирижабль над городом");
     assert.deepEqual(errors, []);
   });
 }

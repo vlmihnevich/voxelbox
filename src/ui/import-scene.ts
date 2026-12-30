@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { Objects } from "../scene/objects.ts";
@@ -66,7 +67,7 @@ function mappings(plan: SceneImport["plans"]["extend"]) {
       cell.title = hex(color);
       cell.append(swatch, String(index));
     }
-    tr.insertCell().textContent = count.toLocaleString("ru");
+    tr.insertCell().textContent = count.toLocaleString(locale());
     tr.insertCell().textContent = material ? "Другой" : "Совпадает";
     return tr;
   });

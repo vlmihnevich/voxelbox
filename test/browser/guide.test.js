@@ -91,7 +91,7 @@ test("a rebound physical key links the real binding editor, the command search a
 
 test("phone and desktop reveal the real menu, camera, render tabs and export fields with return to text", async (t) => {
   const p = await app(t);
-  await chapter(p, "recipes/shorts-mono");
+  await chapter(p, "recipes/monochrome");
   for (const width of [1330, 390]) {
     await p.setViewportSize({ width, height: 768 });
     for (const id of ["demo", "azimuth", "rt-saturation", "rt-presets", "seq-fps", "export-video"]) {
@@ -117,13 +117,13 @@ test("phone and desktop reveal the real menu, camera, render tabs and export fie
         id + " at " + width,
       );
       await back(p);
-      assert.match(p.url(), /shorts-mono/);
+      assert.match(p.url(), /monochrome/);
       assert.equal(await p.textContent("#dirty"), "");
     }
   }
 });
 
-for (const slug of ["shorts-mono", "shorts-color"])
+for (const slug of ["monochrome", "waterfall"])
   test("follow every prepared " + slug + " step without starting an export", async (t) => {
     const p = await app(t);
     await chapter(p, "recipes/" + slug);
@@ -138,7 +138,7 @@ for (const slug of ["shorts-mono", "shorts-color"])
       else if (i < steps.length - 1) await p.click('#coach-indicator [data-action="next"]');
     }
     assert.equal(await p.inputValue("#seq-count"), "120");
-    assert.equal(await p.inputValue("#seq-angle"), slug === "shorts-mono" ? "48" : "28");
+    assert.equal(await p.inputValue("#seq-angle"), slug === "monochrome" ? "48" : "28");
     await p.keyboard.press("Control+Shift+Enter");
     await target(p, "seq-shutter").waitFor();
     await back(p);
@@ -153,7 +153,7 @@ test("a hidden dimension points to its prerequisite first and follows the user's
   await p.waitForSelector("#rt-sizeMode[data-guide-target=rt-width]");
   assert.equal(await p.textContent("#dirty"), "");
   assert.match(await p.textContent("#coach-description"), /Свой размер/);
-  await p.selectOption("#rt-sizeMode", "shorts");
+  await p.selectOption("#rt-sizeMode", "vertical");
   await p.waitForSelector("#rt-width[data-guide-target=rt-width]");
   assert.equal(await p.inputValue("#rt-width"), "1080");
   assert.equal(await p.textContent("#dirty"), "●");

@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import type { EditorContext } from "./context.ts";
 import type { fileActions } from "./files.ts";
@@ -116,20 +117,20 @@ const empty = {
   ],
   trash: ["Корзина пуста", "Здесь появятся удалённые из библиотеки проекты."],
 };
-const dates = new Intl.DateTimeFormat("ru", {
+const dates: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
-});
-const shortDates = new Intl.DateTimeFormat("ru", {
+};
+const shortDates: Intl.DateTimeFormatOptions = {
   day: "2-digit",
   month: "2-digit",
   year: "2-digit",
   hour: "2-digit",
   minute: "2-digit",
-});
+};
 const pageSize = 60;
 const nameOf = (filename: string) => filename.replace(/\.(vbox|vox)$/i, "").trim() || "Без названия";
 const fileName = (name: string) => name.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_");
@@ -325,7 +326,7 @@ export function projects({ files, getProject, getView, download, status }: Proje
       item?.size?.join(" × "),
       item?.models && item.models > 1 ? "Моделей " + item.models : "",
       sizeOf(selected.length),
-      dates.format(dateOf(selected)),
+      new Date(dateOf(selected)).toLocaleString(locale(), dates),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -337,7 +338,8 @@ export function projects({ files, getProject, getView, download, status }: Proje
     $("pr-previous").hidden = !active() || !item?.previous;
     if (item?.previous)
       $("pr-previous").title =
-        "Создать отдельный проект из версии от " + dates.format(item.previous.date);
+        "Создать отдельный проект из версии от " +
+        new Date(item.previous.date).toLocaleString(locale(), dates);
   }
 
   // The recovery store predates catalog thumbnails. Decode its six snapshots
@@ -378,7 +380,7 @@ export function projects({ files, getProject, getView, download, status }: Proje
       label = document.createElement("strong"),
       time = document.createElement("small");
     label.textContent = item.name;
-    time.textContent = shortDates.format(dateOf(item));
+    time.textContent = new Date(dateOf(item)).toLocaleString(locale(), shortDates);
     el.append(pic, label, time);
     observer.observe(el);
     return el;

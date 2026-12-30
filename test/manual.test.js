@@ -1,3 +1,4 @@
+import { movies, dimensions, videoRecipe } from "../src/model/movie-recipes.ts";
 import { defaultSettings } from "../src/model/materials.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -29,7 +30,7 @@ test("all chapters are linked, route-safe and structured for search", async () =
     [...slugs].filter((slug) => !inbound.has(slug)),
     [],
   );
-  assert.deepEqual(chapters.filter((c) => c.recipe).length, 12);
+  assert.deepEqual(chapters.filter((c) => c.recipe).length, 14);
 });
 
 test("every lesson offers a fresh reproducible example with a real image, valid materials, a supported frame and the promised style", async () => {
@@ -49,9 +50,13 @@ test("every lesson offers a fresh reproducible example with a real image, valid 
     assert.ok(materialTable(loaded.data).every(Number.isFinite));
     if (page.slug === "alpha") assert.equal(loaded.data.render.transparent, true);
     if (page.slug === "panorama") assert.equal(loaded.data.render.projection, "panorama");
-    if (page.slug.startsWith("shorts-")) {
-      assert.deepEqual([width, height], [1080, 1920]);
-      assert.equal(options.saturation, page.slug === "shorts-mono" ? 0 : 1.04);
+    const movie = videoRecipe(page.slug);
+    if (movie) {
+      const target = dimensions(movie);
+      assert.deepEqual([width, height], [target.width, target.height]);
+      assert.ok(movie.frames % movie.fps === 0);
+      if (page.slug === "monochrome") assert.equal(options.saturation, 0);
+      if (page.slug === "waterfall") assert.equal(options.saturation, 1.04);
     }
   }
   for (const { width, height } of frameFormats) {
@@ -80,4 +85,14 @@ test("inline references cover the live menu and bindings, and every guided step 
     [...menuCommands.keys(), ...Object.keys(bindingLabels)].filter((id) => !ids.has(id)),
     [],
   );
+});
+
+test("movie examples cover six ratios with horizontal, vertical and square shots", () => {
+  const pairs = Object.values(movies).map((recipe) => dimensions(recipe));
+  assert.equal(pairs.length, 6);
+  assert.deepEqual(
+    new Set(pairs.map((f) => f.width / f.height)),
+    new Set([16 / 9, 1, 9 / 16, 2, 4 / 5, 4 / 3]),
+  );
+  assert.equal(frameFormats[0].id, "full-hd");
 });

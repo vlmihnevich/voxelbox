@@ -1,3 +1,4 @@
+import { exampleLabel } from "./i18n/examples.ts";
 import type { EditorContext } from "./context.ts";
 import type { SceneGraph, SceneEntry } from "../scene/graph.ts";
 import type { Project } from "../scene/project.ts";
@@ -117,6 +118,7 @@ export function modelObjects({ getProject, status, refresh, openModel, setMode }
       else status("Покажите объект и снимите блокировку в мире.");
     });
     select.className = "object-title";
+    select.translate = exampleLabel(n);
     press(select, n.id === p.activeId);
     if (group) select.setAttribute("aria-expanded", String(!collapsed.has(n.id)));
     const title = document.createElement("span");

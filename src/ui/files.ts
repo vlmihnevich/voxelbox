@@ -1,3 +1,5 @@
+import { markExample } from "./i18n/examples.ts";
+import { locale, translate } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import type { WorkspaceView } from "../io/project.ts";
 import type { DocumentFormat } from "../io/document-transfer.ts";
@@ -53,7 +55,12 @@ async function write(encode: EncodeWorkspace, filename: string, handle: FileSyst
     }
     target = await window.showSaveFilePicker({
       suggestedName: filename,
-      types: [{ description: "Проект Voxelbox", accept: { "application/octet-stream": [".vbox"] } }],
+      types: [
+        {
+          description: translate("Проект Voxelbox"),
+          accept: { "application/octet-stream": [".vbox"] },
+        },
+      ],
     });
   }
   const bytes = await encode();
@@ -83,6 +90,7 @@ export function fileActions({
   importFiles,
   importSprites,
 }: FileContext) {
+  markExample(getProject());
   let filename = initialName,
     handle: FileSystemFileHandle | null = null,
     saving = false,
@@ -291,7 +299,9 @@ export function fileActions({
           select.style.width = "100%";
           select.setAttribute("aria-label", "Резервная копия");
           entries.forEach(({ date, name }, i) =>
-            select.append(new Option(name + " · " + new Date(date).toLocaleString("ru"), String(i))),
+            select.append(
+              new Option(name + " · " + new Date(date).toLocaleString(locale()), String(i)),
+            ),
           );
           form.append(select);
           return () => entries[+select.value];
@@ -358,7 +368,7 @@ export function fileActions({
       }
       guard();
       return await openProject(
-        new Project(sample.data),
+        markExample(new Project(sample.data)),
         sample.name + ".vbox",
         sample.view,
         [],

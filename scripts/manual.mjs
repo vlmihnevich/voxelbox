@@ -9,16 +9,18 @@ const groups = [
   ["Рендер", "materials", "lighting", "render", "video"],
   [
     "Уроки рендера",
-    "shorts-mono",
-    "shorts-color",
     "orbit",
+    "monochrome",
+    "waterfall",
+    "viaduct",
+    "airship",
+    "trains",
     "studio",
     "night",
     "shadows",
     "macro",
     "alpha",
     "panorama",
-    "trains",
     "relief",
     "denoise",
   ],
@@ -114,6 +116,24 @@ export function manualPlugin(portable = false) {
       build.onLoad({ filter: /.*/, namespace: "handbook" }, async () => {
         const chapters = await readChapters(portable);
         const media = {};
+        // Full-resolution files are optional for a source checkout. The
+        // single-file editor uses only the smaller embedded recordings.
+        const originals = {};
+        if (!portable) {
+          const files = await readdir(new URL("../out/tutorials/", root), {
+            withFileTypes: true,
+          }).catch((error) => {
+            if (error.code === "ENOENT") return [];
+            throw error;
+          });
+          const names = new Set(files.filter((item) => item.isFile()).map((item) => item.name));
+          for (const { slug, recipe } of chapters) {
+            if (!recipe) continue;
+            const types = ["mp4", "webm", "vbox"];
+            if (types.every((ext) => names.has(slug + "." + ext)))
+              originals[slug] = "/out/tutorials/" + slug;
+          }
+        }
         for (const file of await readdir(new URL("media/", root))) {
           if (!/^[a-z0-9-]+\.(webp|mp4|webm)$/.test(file)) continue;
           const mime = file.endsWith(".webp")
@@ -135,6 +155,8 @@ export function manualPlugin(portable = false) {
             JSON.stringify(chapters) +
             ";export const media=" +
             JSON.stringify(media) +
+            ";export const originals=" +
+            JSON.stringify(originals) +
             ";export const layout=" +
             JSON.stringify(layout),
           loader: "js",

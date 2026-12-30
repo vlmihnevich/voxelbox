@@ -351,10 +351,10 @@
   height: 12px;
   fill: currentColor;
 }
-.manual-cover.cover-shorts-mono img {
+.manual-cover.cover-monochrome img {
   object-position: 50% 36%;
 }
-.manual-cover.cover-shorts-color img {
+.manual-cover.cover-waterfall img {
   object-position: 50% 35%;
 }
 .manual-card-info {
@@ -598,7 +598,7 @@
   max-height: 440px;
   object-fit: contain;
 }
-.manual-figure[class*="figure-shorts"] video {
+.manual-figure.figure-waterfall video {
   aspect-ratio: 9/16;
   max-height: min(50dvh, 480px);
   background: #08090a;
@@ -997,8 +997,10 @@
   border-color: transparent transparent var(--primary);
   box-shadow: none;
 }
-.manual-figure.figure-orbit video,
 .manual-figure.figure-trains video {
+  aspect-ratio: 4/3;
+}
+.manual-figure.figure-orbit video {
   aspect-ratio: 16/9;
 }
 #manual .manual-query input {
@@ -1062,8 +1064,8 @@
   max-width: 490px;
   margin-inline: auto;
 }
-#manual .manual-compare.compare-shorts-mono {
-  max-width: 330px;
+#manual .manual-compare.compare-monochrome {
+  max-width: 490px;
   margin-inline: auto;
 }
 #manual .manual-reveal input[type="range"] {
@@ -1349,8 +1351,8 @@
 :is(.compare-studio, .compare-denoise) .manual-reveal img {
   aspect-ratio: auto 1/1;
 }
-.compare-shorts-mono .manual-reveal img {
-  aspect-ratio: auto 9 / 16;
+.compare-monochrome .manual-reveal img {
+  aspect-ratio: auto 1 / 1;
 }
 .compare-macro .manual-reveal img {
   aspect-ratio: auto 3 / 2;
@@ -1374,4 +1376,252 @@
   line-height: 1.5;
   color: var(--muted-foreground);
   margin-top: 8px;
+}
+
+/* Keep the frame visible in the viewer. The list is made of stills and a
+   single decoder follows the selected clip. */
+.manual-figure.figure-monochrome video {
+  aspect-ratio: 1;
+}
+.manual-figure.figure-airship video {
+  aspect-ratio: 4/5;
+}
+.manual-figure.figure-viaduct video {
+  aspect-ratio: 2/1;
+}
+.manual-cover.cover-airship img {
+  object-position: center 57%;
+}
+#manual .film-library {
+  max-width: 1380px;
+}
+#manual .film-library > h1 {
+  margin: 10px 0 26px;
+}
+.film-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(244px, 23vw, 320px);
+  gap: clamp(18px, 2.5vw, 38px);
+  align-items: start;
+}
+.film-main {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.film-screen {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  background: #0c0e12;
+  border-radius: 10px;
+  max-height: clamp(306px, 51dvh, 610px);
+}
+.film-screen :is(video, img) {
+  grid-area: 1/1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  max-height: clamp(306px, 51dvh, 610px);
+}
+#manual .film-play {
+  grid-area: 1/1;
+  place-self: stretch;
+  position: relative;
+  display: grid;
+  place-content: end start;
+  padding: clamp(10px, 1.2vw, 18px);
+  outline-offset: -3px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+#manual .film-play .icon {
+  width: clamp(40px, 3.4vw, 54px);
+  height: auto;
+  padding: 12px;
+  border-radius: 50%;
+  background: #11171fd9;
+  box-shadow: 0 0 0 1px #ffffff4d;
+  color: white;
+  fill: currentColor;
+}
+#manual .film-play:is(:hover, :focus-visible) .icon {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.film-caption {
+  display: grid;
+  gap: 6px;
+  margin-block: 20px 18px;
+  line-height: 1.4;
+}
+.film-caption span,
+.film-list small {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.film-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}
+#manual .film-tools a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--primary);
+  font-weight: 500;
+}
+.film-list {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+#manual .film-list button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 28% minmax(0, 1fr) auto;
+  padding: 9px;
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+  gap: 11px;
+  border-radius: 8px;
+}
+#manual .film-list button[aria-pressed="true"] {
+  background: var(--selected);
+  box-shadow: none;
+  border-color: transparent;
+}
+.film-list img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  display: block;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.film-list span {
+  display: grid;
+  gap: 6px;
+  line-height: 1.33;
+  min-width: 0;
+}
+.film-list strong {
+  font-weight: 535;
+  overflow-wrap: anywhere;
+}
+.film-list small {
+  font-size: 13px;
+}
+#manual .film-list .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--primary);
+  fill: currentColor;
+}
+@media (max-width: 1130px) {
+  .film-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .film-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .film-screen,
+  .film-screen :is(video, img) {
+    max-height: 45dvh;
+  }
+}
+@media (max-width: 580px) {
+  #manual .film-library > h1 {
+    margin: 8px 0 16px;
+  }
+  .film-list {
+    grid-template-columns: 1fr;
+  }
+  #manual .film-list button {
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    padding: 6px 9px;
+  }
+  .film-caption {
+    margin-block: 15px;
+  }
+  #manual .film-caption h2 {
+    font-size: 21px;
+  }
+  .film-caption span {
+    font-size: 13px;
+  }
+  #manual .film-tools a {
+    min-height: 34px;
+  }
+}
+.film-screen,
+.film-tools {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.film-downloads {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+#manual .film-downloads .icon {
+  color: var(--muted-foreground);
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+#manual .film-downloads a {
+  padding: 6px 9px;
+  font-weight: 500;
+  border: var(--rule);
+  border-radius: 6px;
+}
+#manual .film-downloads a:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+@media (min-width: 1131px) and (max-width: 1320px), (max-width: 620px) {
+  .film-main {
+    grid-template-columns: 1fr;
+  }
+  .film-downloads {
+    margin: 0 0 15px;
+  }
+}
+.film-picker {
+  display: none;
+}
+@media (max-width: 620px) {
+  #manual .film-picker {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    margin: 0 0 14px;
+    font-size: 14px;
+  }
+  .film-list {
+    display: none;
+  }
+  .film-screen,
+  .film-screen :is(video, img) {
+    max-height: min(46dvh, 480px);
+  }
+  .film-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

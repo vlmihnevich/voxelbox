@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import type { EditorContext, Mode } from "./context.ts";
 import { parseJson, isRecord } from "../model/values.ts";
 type Size = { scale?: number; right?: number };
@@ -63,7 +64,7 @@ export function panelLayout({ getMode, status, refresh, resetView, canvas }: Edi
     if (desktop()) main.style.setProperty("--right", Math.round(right * scale) + "px");
     else main.style.removeProperty("--right");
     document.body.style.setProperty("--vb-scale", String(scale));
-    $("ui-scale", "output").value = (scale * 100).toLocaleString("ru") + " %";
+    $("ui-scale", "output").value = (scale * 100).toLocaleString(locale()) + " %";
     button("ui-smaller").disabled = !desktop() || scale <= 0.75;
     button("ui-larger").disabled = !desktop() || scale >= largest;
     $("ui-size-info").textContent = desktop()

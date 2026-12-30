@@ -2,13 +2,13 @@
 // a full-resolution PNG download and explicitly selected recipe settings.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { editor } from "../test/browser/launch.js";
 import { applyLesson, recipeModel, photos } from "../src/ui/manual/lessons.ts";
-import { shorts } from "../src/model/shorts.ts";
+import { movies } from "../src/model/movie-recipes.ts";
 import { encodeWorkspace } from "../src/io/project.ts";
 import { gallery } from "../src/scene/examples.ts";
 import { defaultSettings } from "../src/model/materials.ts";
@@ -16,7 +16,7 @@ import { defaultSettings } from "../src/model/materials.ts";
 const directory = await mkdtemp(join(tmpdir(), "voxelbox-stills-"));
 const wanted = process.argv.slice(2);
 const include = (key) => !wanted.length || wanted.includes(key);
-const cleanup = [];
+const cleanup = [() => rm(directory, { recursive: true, force: true })];
 const { page, errors } = await editor(
   { after: (f) => cleanup.unshift(f) },
   { hardware: true, width: 1200, height: 765 },
@@ -73,33 +73,37 @@ const before = {
   denoise: { denoise: 0, guided: false },
   night: "original",
   studio: "original",
-  "shorts-mono": "original",
+  monochrome: "original",
   relief: "original",
 };
 try {
   for (const key of [
     "denoise",
     "macro",
-    "shorts-mono",
+    "monochrome",
     "shadows",
     "night",
     "studio",
     "alpha",
     "panorama",
-    "shorts-color",
+    "waterfall",
     "orbit",
+    "airship",
+    "viaduct",
     "relief",
   ]) {
     if (!include(key)) continue;
-    const { id, recipe } = recipeModel(key);
-    const result = gallery.find((item) => item.id === id).create();
+    const { id, recipe, plan } = recipeModel(key);
+    const result = gallery.find((item) => item.id === id).create(plan);
     const original = { ...result.data.render };
     applyLesson(result, recipe);
     const width =
       key === "panorama"
         ? 2048
-        : key in shorts
-          ? 540
+        : key in movies
+          ? key === "waterfall"
+            ? 540
+            : 1080
           : key === "denoise"
             ? 1080
             : key in photos
@@ -117,9 +121,10 @@ try {
   }
   if (include("framing")) {
     const result = gallery.find((item) => item.id === "Falls").create();
-    applyLesson(result, "shorts-color");
+    applyLesson(result, "waterfall");
     for (const [id, width, height] of [
       ["wide", 864, 486],
+      ["classic", 720, 540],
       ["square", 540, 540],
       ["portrait", 480, 600],
       ["pano", 904, 452],

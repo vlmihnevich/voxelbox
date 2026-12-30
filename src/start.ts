@@ -6,10 +6,12 @@ import { helpAtFocus, watchIntent } from "./ui/coach/context.ts";
 import { currentKeys } from "./ui/coach/commands.ts";
 import { isRecord } from "./model/values.ts";
 import { applyAppearance } from "./ui/appearance.ts";
+import { installLanguages } from "./ui/i18n/index.ts";
 
 const portable = isPortable();
 watchIntent();
 const originalTitle = document.title;
+installLanguages();
 const handbook = document.createElement("dialog");
 handbook.id = "manual";
 handbook.setAttribute("aria-label", "Руководство Voxelbox");
@@ -54,7 +56,7 @@ async function syncRoute(restore = 0, control = "", fallback = "") {
         const dest = new URL(path, location.href);
         const here = new URL(portable ? bookmark.slice(1) : bookmark, location.href);
         if (dest.pathname === here.pathname) {
-          for (const key of ["format", "fps", "seconds", "view", "scene"]) {
+          for (const key of ["format", "container", "fps", "seconds", "view", "scene"]) {
             const value = here.searchParams.get(key);
             if (value) dest.searchParams.set(key, value);
           }

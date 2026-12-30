@@ -43,12 +43,14 @@
     "materials": "node --import ./scripts/ts-register.mjs scripts/materials.mjs",
     "bench:worlds": "node --import ./scripts/ts-register.mjs test/worlds.bench.mjs",
     "worlds": "node --import ./scripts/ts-register.mjs scripts/worlds.mjs",
-    "capture:shorts": "node --import ./scripts/ts-register.mjs scripts/shorts.mjs",
-    "capture:lessons": "node --import ./scripts/ts-register.mjs scripts/lessons.mjs",
+    "capture:lessons": "node --import ./scripts/ts-register.mjs scripts/movies.mjs",
     "capture:stills": "node --import ./scripts/ts-register.mjs scripts/lesson-stills.mjs",
     "capture:guide": "node --import ./scripts/ts-register.mjs scripts/context-demo.mjs && node scripts/context-media.mjs",
     "capture:manual": "node --import ./scripts/ts-register.mjs scripts/capture-manual.mjs",
-    "test:guides": "node --import ./scripts/ts-register.mjs --test test/guide-tour.mjs"
+    "test:guides": "node --import ./scripts/ts-register.mjs --test test/guide-tour.mjs",
+    "capture:movies": "node --import ./scripts/ts-register.mjs scripts/movies.mjs",
+    "gallery:movies": "node --import ./scripts/ts-register.mjs scripts/video-gallery.mjs",
+    "test:movies": "node --import ./scripts/ts-register.mjs --test test/video-files.mjs"
   },
   "dependencies": {
     "@radix-ui/react-menu": "2.3.3",

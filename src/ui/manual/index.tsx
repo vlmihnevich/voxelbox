@@ -1,3 +1,5 @@
+import { LanguageSelect } from "../i18n/language-select.tsx";
+import { locale, subscribeLocale } from "../i18n/locale.ts";
 import { createRoot } from "react-dom/client";
 import {
   useState,
@@ -9,7 +11,16 @@ import {
   useSyncExternalStore,
   type MouseEvent,
 } from "react";
-import { BrowserRouter, HashRouter, Routes, Route, Link, useNavigate, useParams } from "react-router";
+import {
+  BrowserRouter,
+  HashRouter,
+  Routes,
+  Route,
+  Link,
+  Navigate,
+  useNavigate,
+  useParams,
+} from "react-router";
 import { chapters, media, layout, type Chapter } from "voxelbox:manual";
 import { useManualLocation, cover, picture, pathTo, contents, lesson, type Launch } from "./content.ts";
 import { Brand, Glyph } from "./icons.tsx";
@@ -17,6 +28,8 @@ import { Chapters, Finder } from "./navigation.tsx";
 import { appleKeys } from "../shortcut-label.ts";
 import { WorldStudy } from "./world-study.tsx";
 import { Comparison, FilmPlanner } from "./film.tsx";
+import { Player, VideoLibrary } from "./videos.tsx";
+import { videoRecipe, ratio, runtime } from "../../model/movie-recipes.ts";
 import { Panorama } from "./panorama.tsx";
 import { currentKeys, type KeyHints } from "../coach/commands.ts";
 import { decorate, tourFor } from "./links.ts";
@@ -32,7 +45,18 @@ function subscribeResize(change: () => void) {
   return () => wide.removeEventListener("change", change);
 }
 
+function ClipLabel({ slug }: { slug: string }) {
+  const film = videoRecipe(slug);
+  if (!film && slug !== "extrude") return null;
+  return (
+    <b>
+      <Glyph name="play" />
+      {film ? ratio(film) + " · " + runtime(film) : "0:12"}
+    </b>
+  );
+}
 function Cards({ list }: { list: (Chapter | undefined)[] }) {
+  const lang = useSyncExternalStore(subscribeLocale, locale);
   return (
     <div className="manual-cards">
       {list.map(
@@ -48,22 +72,11 @@ function Cards({ list }: { list: (Chapter | undefined)[] }) {
                         ? picture("citadel")
                         : page.slug === "extrude"
                           ? picture("flag")
-                          : cover(page.slug)
+                          : cover(page.slug, lang)
                     }
                     loading="lazy"
                   />
-                  {media[page.slug + ".mp4"] && (
-                    <b>
-                      <Glyph name="play" />
-                      {page.slug === "orbit"
-                        ? "0:08"
-                        : page.slug === "trains"
-                          ? "0:10"
-                          : page.slug === "extrude"
-                            ? "0:12"
-                            : "0:05"}
-                    </b>
-                  )}
+                  <ClipLabel slug={page.slug} />
                 </div>
               )}
               <div className="manual-card-info">
@@ -98,7 +111,7 @@ function Home() {
           Все уроки <Glyph name="arrow" />
         </Link>
       </div>
-      <Cards list={["shorts-mono", "shorts-color", "night"].map((key) => contents.get(key))} />
+      <Cards list={["monochrome", "waterfall", "orbit"].map((key) => contents.get(key))} />
       <h2>Работа со сценой</h2>
       <Cards list={["world", "worlds", "animation"].map((key) => contents.get(key))} />
       <div className="manual-tail">
@@ -132,7 +145,15 @@ function Recipes() {
         </Link>
         .
       </p>
-      <Cards list={recipes} />
+      <div className="manual-group-title">
+        <h2>Видеопримеры</h2>
+        <Link to="/docs/videos">
+          Смотреть подборку <Glyph name="play" />
+        </Link>
+      </div>
+      <Cards list={recipes.filter((page) => videoRecipe(page.slug))} />
+      <h2>Изображения</h2>
+      <Cards list={recipes.filter((page) => !videoRecipe(page.slug))} />
     </div>
   );
 }
@@ -222,9 +243,10 @@ async function copyExample(button: HTMLButtonElement, source: string) {
 }
 
 function Illustration({ slug }: { slug: string }) {
+  const lang = useSyncExternalStore(subscribeLocale, locale);
   if (slug === "panorama") return <Panorama />;
   if (slug === "shortcuts") return <KeyDemo />;
-  const img = cover(slug),
+  const img = cover(slug, lang),
     video = media[slug + ".mp4"];
   if (slug === "first-model")
     return (
@@ -246,7 +268,7 @@ function Illustration({ slug }: { slug: string }) {
   return (
     <figure className={"manual-figure figure-" + slug}>
       {video ? (
-        <Player poster={img} src={video} alt={alt} metadata={slug.startsWith("shorts-")} />
+        <Player poster={img} src={video} alt={alt} metadata={!!videoRecipe(slug)} />
       ) : (
         <img src={img} alt={alt} />
       )}
@@ -254,42 +276,6 @@ function Illustration({ slug }: { slug: string }) {
   );
 }
 
-function Player({
-  poster,
-  src,
-  alt,
-  metadata = false,
-}: {
-  poster: string | undefined;
-  src: string;
-  alt: string;
-  metadata?: boolean;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const watch = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) el.pause();
-    });
-    watch.observe(el);
-    return () => {
-      watch.disconnect();
-      el.pause();
-    };
-  }, [src]);
-  return (
-    <video
-      ref={ref}
-      controls
-      preload={metadata ? "metadata" : "none"}
-      playsInline
-      poster={poster}
-      src={src}
-      aria-label={alt}
-    />
-  );
-}
 function themeChanged(update: () => void) {
   const observer = new MutationObserver(update);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -338,7 +324,8 @@ function Topic({ page, portable, launch }: { page: Chapter; portable: boolean; l
     if (!action || typeof action.action === "string" || !article.current) return;
     launch({ ...action.action, tour: tourFor(article.current, page.slug) });
   }
-  const video = page.slug.startsWith("shorts-");
+  const movie = videoRecipe(page.slug);
+  const video = movie && ["portrait", "vertical", "square"].includes(movie.size);
   const desktop = useSyncExternalStore(subscribeResize, () => wide.matches);
   const [active, setActive] = useState(part ?? "");
   useEffect(() => {
@@ -415,7 +402,7 @@ function Topic({ page, portable, launch }: { page: Chapter; portable: boolean; l
             <h2>{para.title}</h2>
             <Markdown html={para.html} portable={portable} />
             {page.slug === "worlds" && para.id === "part-3" && <Illustration slug="trains" />}
-            {page.slug === "shorts-mono" && para.id === "part-2" && <Comparison slug={page.slug} />}
+            {page.slug === "monochrome" && para.id === "part-2" && <Comparison slug={page.slug} />}
           </section>
         ))}
         <nav className="manual-pages" aria-label="По порядку">
@@ -456,6 +443,15 @@ function Topic({ page, portable, launch }: { page: Chapter; portable: boolean; l
 type Props = { portable: boolean; launch: Launch; restore: number; hints: KeyHints };
 function Reader(props: Props) {
   const { slug } = useParams();
+  const { search } = useManualLocation();
+  if (slug === "shorts-mono" || slug === "shorts-color") {
+    return (
+      <Navigate
+        replace
+        to={recipeRoot + "/" + (slug === "shorts-mono" ? "monochrome" : "waterfall") + search}
+      />
+    );
+  }
   const page = contents.get(slug ?? "");
   return page ? <Topic key={page.slug} page={page} {...props} /> : <Missing />;
 }
@@ -493,7 +489,11 @@ function Handbook(props: Props) {
   useEffect(() => {
     document.title =
       (contents.get(pathname.split("/").at(-1) ?? "")?.title ??
-        (pathname === recipeRoot ? "Рендер и видео" : "Руководство")) + " · Voxelbox";
+        (pathname === recipeRoot
+          ? "Рендер и видео"
+          : pathname === "/docs/videos"
+            ? "Видеопримеры"
+            : "Руководство")) + " · Voxelbox";
     const heading =
       section && /^part-\d+$/.test(section) ? document.getElementById(section) : undefined;
     const link = command
@@ -562,13 +562,16 @@ function Handbook(props: Props) {
             <span>Найти команду или урок</span>
             <kbd>{appleKeys ? "⌘ K" : "Ctrl K"}</kbd>
           </button>
-          <button
-            className="manual-exit"
-            onClick={() => props.launch()}
-            title="Вернуться в редактор (Esc)"
-          >
-            <Glyph name="back" />В редактор
-          </button>
+          <div className="manual-settings">
+            <LanguageSelect compact />
+            <button
+              className="manual-exit"
+              onClick={() => props.launch()}
+              title="Вернуться в редактор (Esc)"
+            >
+              <Glyph name="back" />В редактор
+            </button>
+          </div>
         </header>
         <div className="manual-work">
           {nav && <div className="manual-dim" onClick={() => setNav(false)} />}
@@ -577,6 +580,7 @@ function Handbook(props: Props) {
             <Routes>
               <Route path="/docs" element={<Home />} />
               <Route path="/docs/recipes" element={<Recipes />} />
+              <Route path="/docs/videos" element={<VideoLibrary launch={props.launch} />} />
               <Route path="/docs/recipes/:slug" element={<Reader {...props} />} />
               <Route path="/docs/:slug" element={<Reader {...props} />} />
               <Route path="*" element={<Missing />} />

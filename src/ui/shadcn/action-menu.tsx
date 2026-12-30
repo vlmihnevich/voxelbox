@@ -1,3 +1,4 @@
+import { translate } from "../i18n/locale.ts";
 // Same Radix primitives and shadcn slots as the menu bar, anchored to an
 // existing inspector button. The parent form owns its DOM and focus order.
 import * as Menu from "@radix-ui/react-menu";
@@ -59,7 +60,7 @@ export function showActions(
               {item.separate && <Menu.Separator data-slot="menubar-separator" />}
               <Menu.Item
                 data-slot="menubar-item"
-                textValue={item.label}
+                textValue={translate(item.label)}
                 onSelect={() => {
                   close();
                   restore();

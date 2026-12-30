@@ -5,7 +5,7 @@ import { picture, useChoices, type Launch } from "./content.ts";
 import { Glyph } from "./icons.tsx";
 
 const comparisons: Readonly<Partial<Record<string, [string, string]>>> = {
-  "shorts-mono": ["Исходные цвета", "Монохром"],
+  monochrome: ["Исходные цвета", "Монохром"],
   studio: ["Обычный свет", "Студия"],
   night: ["Дневной свет", "Ночь и неон"],
   shadows: ["Солнце 60°", "Солнце 16°"],
@@ -51,8 +51,9 @@ export function Comparison({ slug }: { slug: string }) {
   );
 }
 const preview = {
-  shorts: "shorts-color",
-  "portrait-hd": "shorts-color",
+  vertical: "waterfall",
+  "portrait-hd": "waterfall",
+  classic: "framing-classic",
   square: "framing-square",
   portrait: "framing-portrait",
   hd: "framing-wide",
@@ -65,7 +66,11 @@ export function FilmPlanner({ launch }: { launch: Launch }) {
   const rates = [12, 24, 25, 30, 50, 60];
   const fps = rates.find((n) => n === Number(params.get("fps"))) ?? 24;
   const duration = params.get("seconds") ?? "5";
-  const size = frameFormats.find((f) => f.id === params.get("format")) ?? frameFormats[0];
+  const requested = params.get("format");
+  const size =
+    frameFormats.find((f) => f.id === (requested === "shorts" ? "vertical" : requested)) ??
+    frameFormats[0];
+  const format = params.get("container") === "webm" ? "webm" : "mp4";
   const seconds = Number(duration);
   const valid = Number.isInteger(seconds) && seconds >= 1 && seconds <= 60;
   const frames = seconds * fps;
@@ -79,8 +84,8 @@ export function FilmPlanner({ launch }: { launch: Launch }) {
           launch({
             id: "Falls",
             plan: "overview",
-            recipe: "shorts-color",
-            movie: { size, fps, frames },
+            recipe: "waterfall",
+            movie: { size, fps, frames, format },
           });
       }}
     >
@@ -96,6 +101,13 @@ export function FilmPlanner({ launch }: { launch: Launch }) {
                 {fmt.label}
               </option>
             ))}
+          </select>
+        </label>
+        <label>
+          Формат файла
+          <select value={format} onChange={(e) => choose("container", e.currentTarget.value)}>
+            <option value="mp4">MP4 · H.264</option>
+            <option value="webm">WebM · VP9</option>
           </select>
         </label>
         <div>

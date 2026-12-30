@@ -11,5 +11,6 @@ declare module "voxelbox:manual" {
   };
   export const chapters: Chapter[];
   export const media: Readonly<Partial<Record<string, string>>>;
+  export const originals: Readonly<Partial<Record<string, string>>>;
   export const layout: string;
 }

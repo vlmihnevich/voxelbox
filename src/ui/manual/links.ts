@@ -1,3 +1,4 @@
+import { translate } from "../i18n/locale.ts";
 // References are compiled from the same trusted Markdown as the guide.
 // A URL can only select an existing reference. It cannot run a command.
 import { chapters, type Chapter } from "voxelbox:manual";
@@ -35,7 +36,7 @@ const primary: Readonly<Partial<Record<string, string>>> = {
   demo: "worlds",
   "export-video": "video",
   "rt-video": "video",
-  "rt-tab-effects": "shorts-mono",
+  "rt-tab-effects": "monochrome",
   "mode-render": "render",
   "mode-model": "start",
   "mode-world": "world",
@@ -122,7 +123,7 @@ export function matchingCommands(term: string, hints: KeyHints) {
     const item = target(id);
     if (!item) continue;
     const keys = shortcut(id, hints),
-      text = normalize(item.label);
+      text = normalize(translate(item.label));
     const combo = keys.split(" / ").some((value) => normalize(value) === q);
     if (!combo && !(q.length >= 2 && text.includes(q))) continue;
     hits.push({ ...item, combo, keys, rank: combo ? 0 : text === q ? 1 : text.startsWith(q) ? 2 : 3 });

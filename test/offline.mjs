@@ -7,6 +7,8 @@ import { initialData } from "../src/scene/graph.ts";
 import { VoxelDocument } from "../src/model/document.ts";
 import { VoxelVolume } from "../src/model/volume.ts";
 import { launch } from "./browser/launch.js";
+import { languages } from "../src/ui/i18n/locale.ts";
+import { movies, ratio } from "../src/model/movie-recipes.ts";
 import { decodeSceneVox } from "../src/io/vox-scene.ts";
 
 test("standalone HTML works without network access, including workers, rendering, downloads and ledger", async (t) => {
@@ -214,20 +216,20 @@ test("local handbook deep links, examples and a short movie run offline in the s
   const path = new URL("../out/Voxelbox.html", import.meta.url).href;
   await p.goto(path + "#/docs/recipes/shorts-mono");
   await p.waitForSelector(".manual-article h1");
-  assert.match(await p.title(), /Чёрно-белый/);
+  assert.match(await p.title(), /Верфь в монохроме/);
   assert.equal(await p.locator(".layer-row").count(), 0);
   await p.locator("#manual video").evaluate(async (v) => {
     await v.play();
     await new Promise((done) => v.requestVideoFrameCallback(done));
     v.pause();
   });
-  await p.locator('.manual-markdown a[href="#/docs/recipes/shorts-color"]').click();
-  await p.waitForSelector(".figure-shorts-color");
-  assert.ok(p.url().endsWith("#/docs/recipes/shorts-color"));
+  await p.locator('.manual-markdown a[href="#/docs/recipes/waterfall"]').click();
+  await p.waitForSelector(".figure-waterfall");
+  assert.ok(p.url().endsWith("#/docs/recipes/waterfall"));
   await p.goBack();
-  await p.waitForSelector(".figure-shorts-mono");
+  await p.waitForSelector(".figure-monochrome");
   await p.goForward();
-  await p.waitForSelector(".figure-shorts-color");
+  await p.waitForSelector(".figure-waterfall");
   await p.click("#manual .manual-primary");
   await p.waitForSelector("#rt-video");
   assert.equal(await p.textContent("#filename"), "Башня водопада.vbox");
@@ -254,11 +256,11 @@ test("local handbook deep links, examples and a short movie run offline in the s
   }
   await p.waitForSelector("body[data-mode=render]");
   await p.click("#read-guide");
-  await p.waitForSelector(".figure-shorts-color");
+  await p.waitForSelector(".figure-waterfall");
   await p.locator('[data-doc-command="rt-saturation"]').first().click();
   await p.waitForSelector('#rt-saturation[data-guide-target="rt-saturation"]');
   await p.click("#coach-indicator [data-action=return]");
-  await p.waitForSelector(".figure-shorts-color");
+  await p.waitForSelector(".figure-waterfall");
   await p.click(".manual-brand");
   await p.click('.manual-card[href="#/docs/worlds"]');
   await p.locator(".manual-shot").evaluate((img) => img.decode());
@@ -281,6 +283,58 @@ test("local handbook deep links, examples and a short movie run offline in the s
   await p.waitForSelector(".manual-article");
   assert.equal(await p.locator("[data-shortcut=face]").first().textContent(), "Y");
   assert.deepEqual(errors, []);
+});
+
+test("single-file video library plays every embedded clip and switches languages offline", async (t) => {
+  const browser = await launch(process.env.VOXELBOX_TEST_HARDWARE === "1");
+  t.after(() => browser.close());
+  const p = await browser.newPage({ offline: true, viewport: { width: 384, height: 812 } });
+  p.setDefaultTimeout(20000);
+  const issues = [];
+  p.on("pageerror", (error) => issues.push(error.message));
+  p.on("request", (r) => {
+    if (/^https?:/.test(r.url())) issues.push(r.url());
+  });
+  const path = new URL("../out/Voxelbox.html", import.meta.url).href;
+  await p.goto(path + "#/docs/videos");
+  await p.waitForSelector(".film-picker");
+  assert.equal(await p.locator(".film-downloads").count(), 0);
+  assert.equal(await p.locator(".film-picker option").count(), Object.keys(movies).length);
+  for (const lang of Object.keys(languages)) {
+    await p.selectOption("#manual .language-icon select", lang);
+    await p.waitForFunction((code) => document.documentElement.lang === code, lang);
+    if (lang !== "ru") assert.doesNotMatch(await p.textContent(".film-library"), /[а-яё]/iu);
+  }
+  for (const [id, movie] of Object.entries(movies)) {
+    await p.selectOption(".film-picker", id);
+    await p.waitForURL(new RegExp("clip=" + id));
+    const result = await p.locator(".film-screen video").evaluate(async (v) => {
+      const local = v.src.startsWith("data:video/mp4;base64,");
+      const paused = v.paused;
+      await v.play();
+      await new Promise((done) => v.requestVideoFrameCallback(done));
+      v.pause();
+      return [local, paused, v.duration, v.videoWidth / v.videoHeight];
+    });
+    const [w, h] = ratio(movie).split(":").map(Number);
+    assert.deepEqual(result, [true, true, movie.frames / movie.fps, w / h], id);
+  }
+  await p.setViewportSize({ width: 1300, height: 840 });
+  await p.click('[data-film="airship"]');
+  await p.selectOption("#manual .language-icon select", "en");
+  await p.waitForFunction(() => document.documentElement.lang === "en");
+  await p.click(".film-tools a");
+  await p.waitForSelector(".figure-airship");
+  assert.equal(await p.textContent(".manual-article h1"), "Airship over the city");
+  await p.click("#manual .manual-primary");
+  await p.waitForSelector("#rt-video");
+  assert.deepEqual(await p.locator(".rt-dimensions label").allTextContents(), ["W", "H"]);
+  await p.click("#rt-video");
+  await p.waitForSelector("#seq-count");
+  assert.equal(await p.inputValue("#seq-count"), String(movies.airship.frames));
+  assert.equal(await p.inputValue("#seq-angle"), String(movies.airship.arc));
+  assert.equal(await p.textContent('#seq-source option[value="orbit"]'), "Camera orbit");
+  assert.deepEqual(issues, []);
 });
 
 test("context help recordings are local, change theme without autoplay and fit a phone", async (t) => {

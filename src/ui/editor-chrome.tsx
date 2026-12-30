@@ -1,3 +1,5 @@
+import { translate } from "./i18n/locale.ts";
+import { LanguageSelect } from "./i18n/language-select.tsx";
 import { Fragment, useState, useSyncExternalStore, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { createPortal, flushSync } from "react-dom";
@@ -66,7 +68,7 @@ function Choice({
     <MenubarItem
       id={id}
       disabled={disabled}
-      textValue={label}
+      textValue={translate(label)}
       title={hint}
       aria-keyshortcuts={shortcut ? shortcutAria(shortcut) : undefined}
       onSelect={() => select(id)}
@@ -299,6 +301,8 @@ function ThemePicker({ initial, settings, change }: Header) {
             <RadioGroupItem key={id} value={id} aria-label={label} title={label} />
           ))}
         </RadioGroup>
+        <Separator />
+        <LanguageSelect />
       </PopoverContent>
     </Popover>
   );

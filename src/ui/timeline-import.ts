@@ -1,3 +1,4 @@
+import { translate } from "./i18n/locale.ts";
 import { bindFileAction } from "./file-commands.ts";
 import type { VoxelDocument } from "../model/document.ts";
 import type { Material } from "../model/materials.ts";
@@ -61,7 +62,7 @@ function options(files: readonly File[], models: boolean) {
           : end > 360
             ? "Последний ключ должен быть не больше 360"
             : "";
-      field("step").setCustomValidity(shortage);
+      field("step").setCustomValidity(translate(shortage));
       query(settings, "p").textContent = shortage || "Ключей — " + n + ". Диапазон 0–" + end + ".";
     }
     settings.oninput = check;

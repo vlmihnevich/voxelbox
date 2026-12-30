@@ -5,7 +5,7 @@ import type { CameraSnapshot } from "../../model/document.ts";
 import type { RenderSettings } from "../../model/materials.ts";
 import { fixedSize, type FrameSize } from "../../model/frame-size.ts";
 import { hasKey } from "../../model/values.ts";
-import { prepareShort, shorts } from "../../model/shorts.ts";
+import { movies, prepareMovie, type MovieId } from "../../model/movie-recipes.ts";
 import { lighting } from "../render-presets.ts";
 
 const degrees = (x: number) => (x * Math.PI) / 180;
@@ -70,12 +70,6 @@ export const photos = {
     dimensions: [1080, 1080],
     settings: { transparent: true, bloomEnabled: false, samples: 96 },
   },
-  orbit: {
-    example: "Harbor",
-    dimensions: [1920, 1080],
-    camera: { zoom: 0.88 },
-    settings: { samples: 48 },
-  },
   panorama: {
     example: "Citadel",
     dimensions: [2048, 1024],
@@ -104,30 +98,25 @@ export const photos = {
       samples: 96,
     },
   },
-  trains: {
-    example: "Metropolis",
-    dimensions: [1280, 720],
-    settings: {},
-  },
 } satisfies Record<string, SceneRecipe>;
 
-export type RecipeId = keyof typeof photos | keyof typeof shorts;
+export type RecipeId = keyof typeof photos | MovieId;
 export function recipeModel(slug: string) {
-  if (hasKey(shorts, slug))
-    return { id: shorts[slug].example, recipe: slug, plan: "overview" as const };
+  if (hasKey(movies, slug)) return { id: movies[slug].example, recipe: slug, plan: movies[slug].plan };
   if (hasKey(photos, slug))
     return {
       id: photos[slug].example,
       recipe: slug,
-      plan: slug === "trains" ? ("detail" as const) : ("overview" as const),
+      plan: "overview" as const,
     };
   return undefined;
 }
 export function applyLesson({ data, view }: Workspace, id: RecipeId, size?: FrameSize) {
   if (!view.camera) throw Error("У этого проекта нет камеры.");
-  if (hasKey(shorts, id)) {
-    prepareShort(shorts[id], view.camera, data.render);
-    if (size) Object.assign(data.render, fixedSize(size));
+  // A world camera may also be referenced by one of its saved views.
+  view.camera = { ...view.camera };
+  if (hasKey(movies, id)) {
+    prepareMovie(movies[id], view.camera, data.render, size);
     return;
   }
   const {

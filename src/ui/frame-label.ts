@@ -1,5 +1,6 @@
-const forms = new Intl.PluralRules("ru");
+import { locale } from "./i18n/locale.ts";
+
 export function formatFrames(count: number) {
-  const n = forms.select(count);
-  return count.toLocaleString("ru") + (n === "one" ? " кадр" : n === "few" ? " кадра" : " кадров");
+  const n = new Intl.PluralRules(locale()).select(count);
+  return count.toLocaleString(locale()) + (n === "one" ? " кадр" : n === "few" ? " кадра" : " кадров");
 }

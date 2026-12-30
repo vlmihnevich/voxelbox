@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import { mapVec3, type Point, type Vec3, type Bounds } from "../model/volume.ts";
 import type { Vec2 } from "../view/projected-motion.ts";
 import type { Guide } from "../view/guides.ts";
@@ -204,7 +205,7 @@ export function shaderBrush(context: Context) {
               message(
                 (rendered.changed ? "Готово" : "Без изменений") +
                   " · " +
-                  required(rendered.result).count.toLocaleString("ru") +
+                  required(rendered.result).count.toLocaleString(locale()) +
                   " ячеек · Потяните за маркер или нарисуйте область",
               );
               redraw();

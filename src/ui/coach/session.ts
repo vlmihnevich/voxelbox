@@ -1,3 +1,4 @@
+import { translate } from "../i18n/locale.ts";
 import { hasKey, errorText } from "../../model/values.ts";
 import { bindingLabels } from "../bindings.ts";
 import { button, input, query } from "../controls.ts";
@@ -19,7 +20,7 @@ export function showKeys(id: string, label: string) {
   const row = [...dialog.querySelectorAll<HTMLElement>("#key-list [data-guide]")].find(
     (el) => el.dataset.guide === (id === "select-move" ? "manipulate" : id),
   );
-  search.value = binding ? bindingLabels[id] : (name ?? row?.textContent ?? label);
+  search.value = translate(binding ? bindingLabels[id] : (name ?? row?.textContent ?? label));
   search.dispatchEvent(new Event("input"));
   if (
     !document.querySelector(
@@ -38,18 +39,21 @@ function tip(tour: Tour, step: Tour["steps"][number]) {
     return "Потяните за правый торец флага по стрелке. Дождитесь ΔX +4 и прибавки 8 вокселей, затем отпустите кнопку.";
   if (tour.chapter === "start" && step.id === "diagonal")
     return "Оставьте этот флажок выключенным. Щёлкните по красному флагу. Выделятся 8 вокселей.";
-  if (!tour.chapter.startsWith("shorts-")) return step.description;
-  const mono = tour.chapter === "shorts-mono";
+  if (tour.chapter !== "monochrome" && tour.chapter !== "waterfall") return step.description;
+  const mono = tour.chapter === "monochrome";
   const notes: Record<string, string> = {
     "camera-target": mono
-      ? "Ось вращения проходит через док. Проверьте центр камеры X 111, Y 58, Z 105."
+      ? "Ось вращения проходит через док. Проверьте центр камеры X 111, Y 86, Z 106."
       : "Центр X 122, Y 107, Z 84 находится между стволом и водопадом. Это точка вращения камеры.",
     azimuth: mono
       ? "Начинаем с −112°. В верхней части кадра должен оставаться виден весь челнок."
       : "Начинаем с −82°. Проверьте, что крыша находится слева, а водопад справа.",
-    "zoom-value": "Масштаб 1,95 приближает главный объект к границе вертикального кадра.",
-    "rt-sizeMode":
-      "Выбран Shorts · 9:16. Выходной размер 1080 × 1920 пикселей. Проверьте верх и низ кадра.",
+    "zoom-value": mono
+      ? "При масштабе 1,12 в кадре помещаются весь док и стрела крана."
+      : "Масштаб 1,95 приближает главный объект к границе вертикального кадра.",
+    "rt-sizeMode": mono
+      ? "Квадрат 1080 × 1080. Проверьте, что все углы верфи помещаются в кадр."
+      : "Вертикальный кадр 1080 × 1920. Проверьте верх и низ кадра.",
     "rt-pass": "Используйте «Полный рендер», чтобы сохранить освещение и отражения.",
     "rt-presets": "Здесь находится «Монохром». Мы уже применили его к копии верфи.",
     "rt-saturation": mono

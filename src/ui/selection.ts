@@ -1,3 +1,5 @@
+import { locale } from "./i18n/locale.ts";
+import { translate } from "./i18n/locale.ts";
 import type { EditorSession } from "../editor/session.ts";
 import type { BrushTool } from "../editor/brushes.ts";
 import type { Point, Vec3 } from "../model/volume.ts";
@@ -126,7 +128,7 @@ function transformationTools(
     const size: Vec3 = [fields[0].valueAsNumber, fields[1].valueAsNumber, fields[2].valueAsNumber];
     if (size.every((n, i) => n === s.doc.size[i])) return;
     let changed = s.resize(size);
-    if (!changed && confirm("Новый размер обрежет воксели. Обрезать все слои?")) {
+    if (!changed && confirm(translate("Новый размер обрежет воксели. Обрезать все слои?"))) {
       changed = s.resize(size, true);
       if (!changed) status("Нельзя обрезать заблокированный слой");
     }
@@ -277,7 +279,7 @@ export function selectionPanel(
         if (ok && s.clipboard)
           status(
             (name === "copy" ? "Скопировано " : "Вырезано ") +
-              s.clipboard.cells.length.toLocaleString("ru") +
+              s.clipboard.cells.length.toLocaleString(locale()) +
               " вокс.",
           );
         break;
@@ -368,7 +370,7 @@ export function selectionPanel(
         : s.anchor
           ? "Укажите противоположный угол"
           : box
-            ? dimensions(extent(box)) + " · " + count.toLocaleString("ru") + " вокс."
+            ? dimensions(extent(box)) + " · " + count.toLocaleString(locale()) + " вокс."
             : "Выделите воксели на активном слое";
       $("z-range").hidden = !box || !!p || !!box?.mask;
       if (box && !$("z-range").hidden) {
@@ -403,7 +405,7 @@ export function selectionPanel(
           ? invalid
             ? "Вне границ"
             : p.origin.join(" · ")
-          : count.toLocaleString("ru") + " вокс.";
+          : count.toLocaleString(locale()) + " вокс.";
         strip.dataset.invalid = String(invalid);
         for (const item of quickActions) {
           item.button.hidden = item.placement !== !!p;

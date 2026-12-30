@@ -56,9 +56,9 @@
         <span class="file"><i data-icon="document"></i><strong id="filename">untitled.vbox</strong><span id="dirty"></span></span>
       </div>
       <nav id="modes" data-slot="toggle-group" data-variant="segmented" aria-label="Режим работы">
-        <button data-mode="model" aria-pressed="true"><i data-icon="cube"></i>Модель</button>
-        <button data-mode="world" aria-pressed="false"><i data-icon="world"></i>Мир</button>
-        <button data-mode="render" aria-pressed="false"><i data-icon="render"></i>Рендер</button>
+        <button data-mode="model" title="Модель" aria-pressed="true"><i data-icon="cube"></i>Модель</button>
+        <button data-mode="world" title="Мир" aria-pressed="false"><i data-icon="world"></i>Мир</button>
+        <button data-mode="render" title="Рендер" aria-pressed="false"><i data-icon="render"></i>Рендер</button>
       </nav>
       <div class="actions">
         <button id="undo" class="flat" aria-label="Отменить" title="Отменить (Ctrl/⌘ Z)"><i data-icon="undo"></i></button>
@@ -66,10 +66,12 @@
         <button id="timeline-toggle" class="flat" aria-label="Шкала времени" title="Шкала времени" aria-controls="timeline" aria-pressed="false"><i data-icon="film"></i></button>
         <button id="read-guide" class="flat" aria-label="Руководство" title="Руководство · Shift+F1 над инструментом открывает его описание"><i data-icon="book"></i></button>
         <button id="help" class="flat" aria-label="Сочетания клавиш" title="Сочетания клавиш (?)"><i data-icon="help"></i></button>
+        <button id="language-toggle" type="button" class="flat" title="Язык" aria-label="Язык" aria-haspopup="menu" aria-controls="language-menu" aria-expanded="false"><i data-icon="globe"></i></button>
         <span id="appearance-control"><button id="theme-toggle" type="button" class="flat" aria-label="Оформление" title="Оформление"><i data-icon="sun"></i></button></span>
         <button id="save" data-slot="button" data-variant="default" data-size="sm" aria-label="Сохранить проект" title="Сохранить проект (Ctrl/⌘ S)"><i data-icon="save"></i><span>Сохранить</span></button>
       </div>
     </header>
+    <div id="language-menu" class="popup menu" role="menu" aria-label="Язык" hidden></div>
     <main data-panel="tools">
       <nav id="tool-rail" aria-label="Панель инструментов">
         <div id="rail-geometry" data-slot="toggle-group" role="group" aria-label="Преобразования"></div>

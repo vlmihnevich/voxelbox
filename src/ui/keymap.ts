@@ -1,3 +1,4 @@
+import { sourceAttribute } from "./i18n/locale.ts";
 import { hasKey } from "../model/values.ts";
 import type { Binding } from "./bindings.ts";
 export type KeyRows = Record<string, readonly (readonly [string, string])[]>;
@@ -129,7 +130,7 @@ function hints() {
       label.hidden = !code;
       label.textContent = codeLabel(code);
     }
-    el.dataset.baseTitle ??= el.title.replace(/\s*\([^)]+\)$/, "");
+    el.dataset.baseTitle ??= sourceAttribute(el, "title").replace(/\s*\([^)]+\)$/, "");
     const display = binding(name);
     el.title = el.dataset.baseTitle + (display ? " (" + display + ")" : "");
     if (code) el.setAttribute("aria-keyshortcuts", codeLabel(code));
@@ -145,7 +146,7 @@ function hints() {
   tool(document.querySelector('[data-select="connected"]'), "connected");
   const clear = keys.profile === "magic" ? "Mod D" : "Escape";
   for (const target of document.querySelectorAll<HTMLElement>(
-    '[data-quick="clear"], #selection-actions [data-action="clear"], button[data-action="clear"][aria-label="Снять выделение"]',
+    '[data-quick="clear"], #selection-actions [data-action="clear"], button[data-action="clear"]',
   )) {
     target.title = "Снять выделение (" + shortcutLabel(clear) + ")";
     target.setAttribute("aria-keyshortcuts", shortcutAria(clear));
@@ -156,7 +157,7 @@ function hints() {
     ["save", "Mod S"],
   ]) {
     const target = $(id);
-    target.title = target.getAttribute("aria-label") + " (" + shortcutLabel(keys) + ")";
+    target.title = sourceAttribute(target, "aria-label") + " (" + shortcutLabel(keys) + ")";
     target.setAttribute("aria-keyshortcuts", shortcutAria(keys));
   }
 }
@@ -182,7 +183,10 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
     let count = 0;
     const body = edit.hidden ? list : edit;
     for (const row of body.querySelectorAll("p")) {
-      const text = (row.dataset.search ?? row.textContent).toLowerCase().replace(/\s*\+\s*/g, " ");
+      const text = [row.dataset.search, row.textContent]
+        .join(" ")
+        .toLowerCase()
+        .replace(/\s*\+\s*/g, " ");
       // Match a chord as whole keys. "Ctrl S" must not also match "Ctrl Shift".
       row.hidden = /^(ctrl|⌘|alt|shift) /.test(term)
         ? !(" " + text + " ").includes(" " + term + " ")
@@ -338,6 +342,7 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
     tab(false);
   });
   window.addEventListener("voxelbox-bindings", update);
+  window.addEventListener("voxelbox-localized", filter);
   window.addEventListener(
     "keydown",
     (e) => {

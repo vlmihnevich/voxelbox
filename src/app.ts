@@ -1,10 +1,10 @@
+import { locale } from "./ui/i18n/locale.ts";
 import type { EditorAction } from "./ui/manual/request.ts";
 import type { Tour } from "./ui/coach/commands.ts";
 export { currentKeys } from "./ui/coach/commands.ts";
 import { inspectControl } from "./ui/coach/context.ts";
-import { shorts, shotTiming } from "./model/shorts.ts";
+import { videoRecipe } from "./model/movie-recipes.ts";
 import { captureSession, movieSetup } from "./ui/capture-settings.ts";
-import { hasKey } from "./model/values.ts";
 import type { EditorContext, EditMode, Mode, RenderPanel } from "./ui/context.ts";
 import type { BrushTool } from "./editor/brushes.ts";
 import type { WorkspaceView } from "./io/project.ts";
@@ -624,7 +624,7 @@ function refresh() {
   const count = inWorld
     ? project.graph.visible.reduce((n, it) => n + it.doc.visibleVolume.count, 0)
     : session.doc.visibleVolume.count;
-  $("count").textContent = count.toLocaleString("ru");
+  $("count").textContent = count.toLocaleString(locale());
   $("count").title = inWorld ? "Воксели видимых экземпляров" : "Видимые воксели";
   $("size").textContent = (inWorld ? project.doc : session.doc).size.join(" × ");
   button("undo").disabled = manip.active ? !manip.canUndo : !session.undoStack.length;
@@ -654,6 +654,7 @@ function historyStep(direction: "undo" | "redo") {
 $("undo").onclick = () => historyStep("undo");
 $("redo").onclick = () => historyStep("redo");
 new ResizeObserver(redraw).observe(canvas);
+window.addEventListener("voxelbox-localized", refresh);
 viewport.options.frame = false;
 resetView();
 refresh();
@@ -687,23 +688,22 @@ export async function lessonAction(action: EditorAction) {
   time.stop();
   if (document.querySelector("dialog[open]") || !(await files.openExample(action))) return;
   if (!action.recipe) return action.tour ? guided(action.tour) : undefined;
-  if (action.recipe === "orbit" || hasKey(shorts, action.recipe)) {
-    const loop = action.recipe === "orbit";
-    const arc = action.recipe === "orbit" ? 360 : shorts[action.recipe].arc;
-    const timeline = project.state.timeline;
-    Object.assign(captureSession(project), {
-      pt_spin_frames:
-        action.movie?.frames ?? (loop ? timeline.end - timeline.start + 1 : shotTiming.frames),
-      pt_spin_angle: Math.abs(arc),
-      pt_spin_blur: shotTiming.shutter / 360,
-    });
+  const movie = videoRecipe(action.recipe);
+  if (movie) {
+    if (movie.source === "orbit")
+      Object.assign(captureSession(project), {
+        pt_spin_frames: action.movie?.frames ?? movie.frames,
+        pt_spin_angle: Math.abs(movie.arc),
+        pt_spin_blur: movie.shutter / 360,
+      });
     movieSetup(project, {
-      source: "orbit",
-      animate: loop,
-      reverse: arc < 0,
-      fps: action.movie?.fps ?? shotTiming.fps,
+      source: movie.source,
+      animate: movie.animate,
+      reverse: movie.arc < 0,
+      fps: action.movie?.fps ?? movie.fps,
+      format: action.movie?.format ?? movie.format,
     });
   }
-  if (action.recipe !== "trains") await setMode("render");
+  if (movie?.source !== "frames") await setMode("render");
   if (action.tour) await guided(action.tour);
 }

@@ -6,6 +6,7 @@ const corners = "M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5";
 const paths = {
   cube,
   eye,
+  globe: "M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M2 12h20M12 2C6 7 6 17 12 22C18 17 18 7 12 2Z",
   book: "M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1Zm0 0v15",
   terminal: "M4 5l7 7-7 7m8 0h8",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",

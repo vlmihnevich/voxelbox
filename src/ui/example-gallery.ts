@@ -1,3 +1,4 @@
+import { locale } from "./i18n/locale.ts";
 import type { Workspace } from "../io/project.ts";
 import type { ExampleReply, ExampleItem, ExampleRequest } from "../io/example-worker.ts";
 import { restoreDocument } from "../io/document-transfer.ts";
@@ -122,8 +123,9 @@ export function chooseExample(request?: ExampleRequest) {
           details.id = "scale-" + id;
           const cells = document.createElement("span");
           cells.textContent =
-            (scale.occupied / 1e6).toLocaleString("ru", { maximumFractionDigits: 1 }) + " млн вокселей";
-          cells.title = scale.occupied.toLocaleString("ru") + " занятых ячеек";
+            (scale.occupied / 1e6).toLocaleString(locale(), { maximumFractionDigits: 1 }) +
+            " млн вокселей";
+          cells.title = scale.occupied.toLocaleString(locale()) + " занятых ячеек";
           const objects = document.createElement("span");
           objects.textContent = scale.objects + " объектов";
           details.append(cells, objects);

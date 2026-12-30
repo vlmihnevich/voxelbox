@@ -144,7 +144,7 @@ export function settingsFields(root: HTMLElement, actions: RenderActions) {
     label: string,
     options: Readonly<Record<string, RenderPreset>>,
   ) {
-    return addMenu(
+    const trigger = addMenu(
       parent,
       title,
       label,
@@ -160,6 +160,13 @@ export function settingsFields(root: HTMLElement, actions: RenderActions) {
           : item;
       }),
     );
+    trigger.dataset.guide =
+      title === "Обработка кадра"
+        ? "rt-presets"
+        : title === "Световые схемы"
+          ? "rt-schemes"
+          : "rt-formats";
+    return trigger;
   }
 
   const animation = document.getElementById("frame-render");

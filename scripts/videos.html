@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voxelbox</title>
+    <style>
+      @font-face {
+        font-family: Golos;
+        src: url("data:font/woff2;base64,GOLOS-CYRILLIC");
+        font-weight: 400 900;
+        unicode-range: U+0400-052F;
+      }
+      @font-face {
+        font-family: Golos;
+        src: url("data:font/woff2;base64,GOLOS-LATIN");
+        font-weight: 400 900;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #f3f6fb;
+        --paper: #191c21;
+        --line: #383e47;
+        --muted: #b2bbca;
+        --strong: #75ecda;
+      }
+      body {
+        margin: 0 auto;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          400 15px/1.5 Golos,
+          system-ui,
+          sans-serif;
+        max-width: 1760px;
+        padding: 0 clamp(18px, 3.75vw, 64px) 50px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--strong);
+        outline-offset: 4px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 74px;
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        width: 30px;
+        height: 30px;
+      }
+      .wordmark {
+        letter-spacing: -0.04em;
+        font-size: 20px;
+        font-weight: 630;
+      }
+      header a {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      select {
+        appearance: none;
+        cursor: pointer;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        padding: 7px 21px 7px 12px;
+        min-height: 38px;
+      }
+      label {
+        position: relative;
+      }
+      label:after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border: solid var(--muted);
+        border-width: 0 1.4px 1.4px 0;
+        position: absolute;
+        right: 6px;
+        top: 43%;
+        transform: translateY(-50%) rotate(45deg);
+        pointer-events: none;
+      }
+      h1 {
+        font-size: clamp(28px, 3.1vw, 43px);
+        line-height: 1.15;
+        margin: clamp(23px, 2.5vw, 41px) 0 clamp(20px, 2vw, 33px);
+        font-weight: 610;
+        letter-spacing: -0.04em;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 36px clamp(14px, 1.6vw, 28px);
+      }
+      article {
+        min-width: 0;
+      }
+      article:target {
+        outline: 2px solid var(--strong);
+        outline-offset: 8px;
+        border-radius: 10px;
+      }
+      figure {
+        margin: 0;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        aspect-ratio: 16/11;
+        background: #0c0e12;
+        border-radius: 9px;
+      }
+      figure video,
+      figure button,
+      figure img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      figure button {
+        padding: 0;
+        background: #0c0e12;
+        border: 0;
+        cursor: pointer;
+      }
+      figure button:hover .play {
+        background: var(--strong);
+        color: #161b23;
+      }
+      figure button:focus-visible {
+        outline-offset: -3px;
+        border-radius: 9px;
+      }
+      figure .play {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #121821e0;
+        color: #fff;
+        box-shadow: 0 0 0 1px #ffffff40;
+      }
+      .play svg {
+        width: 17px;
+        height: 17px;
+        margin-left: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h2 {
+        font-weight: 550;
+        font-size: clamp(17px, 1.35vw, 21px);
+        margin: 14px 0 5px;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+      .info {
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 13px;
+      }
+      nav :is(a, button) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 5px 10px;
+        min-height: 32px;
+        cursor: pointer;
+        font: inherit;
+        background: transparent;
+        color: inherit;
+        font-weight: 500;
+        font-size: 13px;
+      }
+      nav code {
+        color: var(--muted);
+        font-size: 12px;
+        user-select: all;
+        overflow-wrap: anywhere;
+      }
+      nav a:first-child,
+      nav button[aria-pressed="true"] {
+        color: var(--strong);
+      }
+      nav button[aria-pressed="true"] {
+        border-color: currentColor;
+      }
+      nav svg {
+        width: 14px;
+        height: 14px;
+      }
+      nav :is(a, button):hover {
+        background: #363e48;
+        color: #fff;
+        border-color: #566272;
+      }
+      header a:hover,
+      h2 a:hover {
+        color: var(--strong);
+      }
+      @media (max-width: 1100px) {
+        main {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 675px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 28px;
+        }
+        header {
+          min-height: 60px;
+        }
+        header a {
+          display: none;
+        }
+        label {
+          margin-left: auto;
+        }
+        nav :is(a, button) {
+          min-height: 38px;
+          flex: 1;
+        }
+        .wordmark {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <!--voxel-symbol--><span class="wordmark">Voxelbox</span>
+      <a id="lessons" href="../Voxelbox.html#/docs/recipes"></a>
+      <label><select aria-label="Language" id="languages"></select></label>
+    </header>
+    <h1></h1>
+    <main><!--movies--></main>
+    <script type="module">
+      const translations = LANGUAGE_DATA;
+      const menu = document.getElementById("languages");
+      for (const [lang, pack] of Object.entries(translations)) menu.add(new Option(pack.name, lang));
+      function language(code) {
+        const { title, guide, names } = translations[code];
+        menu.value = code;
+        document.documentElement.lang = code;
+        document.title = title + " · Voxelbox";
+        document.querySelector("h1").textContent = title;
+        document.getElementById("lessons").textContent = guide + " ↗";
+        for (const card of document.querySelectorAll("article")) {
+          card.querySelector("h2 a").textContent = names[card.id];
+          for (const item of card.querySelectorAll("figure button,video"))
+            item.setAttribute("aria-label", names[card.id]);
+        }
+      }
+      let code = "ru";
+      try {
+        code = localStorage.getItem("voxelbox.locale.v1") || code;
+      } catch {}
+      language(Object.hasOwn(translations, code) ? code : "ru");
+      menu.onchange = () => {
+        language(menu.value);
+        try {
+          localStorage.setItem("voxelbox.locale.v1", menu.value);
+        } catch {}
+      };
+      const players = Array.from(document.querySelectorAll("video"));
+      const visibility = new IntersectionObserver((entries) => {
+        for (const entry of entries) if (!entry.isIntersecting) entry.target.pause();
+      });
+      for (const player of players) {
+        visibility.observe(player);
+        const trigger = player.nextElementSibling;
+        const card = player.closest("article");
+        const play = async () => {
+          trigger.hidden = true;
+          player.hidden = false;
+          player.focus({ preventScroll: true });
+          try {
+            await player.play();
+          } catch {
+            player.hidden = true;
+            trigger.hidden = false;
+          }
+        };
+        trigger.onclick = play;
+        // Files already sit next to this page. Browsers can ignore download
+        // between opaque file origins, so play either file in the same card.
+        if (location.protocol === "file:") {
+          const controls = [];
+          for (const link of card.querySelectorAll("a[download]")) {
+            const file = link.getAttribute("href");
+            if (file.endsWith(".vbox")) {
+              const name = document.createElement("code");
+              name.textContent = file;
+              name.title = link.title;
+              link.replaceWith(name);
+              continue;
+            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.title = link.title;
+            button.textContent = link.textContent;
+            button.setAttribute("aria-pressed", "false");
+            button.onclick = () => {
+              card.querySelector("figure").scrollIntoView({ block: "nearest" });
+              if (player.currentSrc !== link.href) player.src = link.href;
+              void play();
+            };
+            controls.push({ button, link });
+            link.replaceWith(button);
+          }
+          player.onloadedmetadata = () => {
+            for (const { button, link } of controls)
+              button.setAttribute("aria-pressed", String(link.href === player.currentSrc));
+          };
+        }
+        player.onplay = () => {
+          for (const other of players) if (player !== other) other.pause();
+        };
+      }
+    </script>
+  </body>
+</html>

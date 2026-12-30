@@ -1,3 +1,5 @@
+import { bindingLabels } from "./bindings.ts";
+import { locale } from "./i18n/locale.ts";
 import type { EditorContext, Mode } from "./context.ts";
 import type { OrbitCamera } from "../view/camera.ts";
 import type { Guide } from "../view/guides.ts";
@@ -85,12 +87,6 @@ function brushControls({ getSession, brush, refresh }: EditorContext) {
   const toggles = { "same-color": "sameColor", diagonal: "diagonal", hollow: "hollow" } as const;
   type ChoiceKey = "shape" | "tip" | "select" | "combine";
   const choices: { button: HTMLButtonElement; key: ChoiceKey; value: string }[] = [];
-  const verbs = Object.fromEntries(
-    [...$("tools").querySelectorAll("button")].map((button) => [
-      required(button.dataset.tool),
-      query(button, "span").textContent,
-    ]),
-  );
   // Check every literal once when attaching the event. A misspelled panel
   // identifier cannot leak an invalid brush state into the next stroke.
   function bindChoices<K extends ChoiceKey>(attribute: string, key: K, allowed: readonly Brush[K][]) {
@@ -185,7 +181,7 @@ function brushControls({ getSession, brush, refresh }: EditorContext) {
         choices.find((choice) => choice.key === "select" && choice.value === brush.select)?.button
           .textContent ?? "";
     }
-    $("brush-verb").textContent = $("active-verb").textContent = verbs[tool];
+    $("brush-verb").textContent = $("active-verb").textContent = bindingLabels[tool];
     const face = draw && brush.shape === "face";
     $("depth-label").textContent = face ? "Глубина клика" : "Глубина";
     $("face-hint").hidden = !face;
@@ -281,7 +277,7 @@ function guideReadout() {
     volume.hidden = !face;
     if (face) {
       const sign = face.count ? (face.tool === "add" ? "+" : face.tool === "erase" ? "−" : "") : "";
-      volume.textContent = sign + face.count.toLocaleString("ru") + " вокс.";
+      volume.textContent = sign + face.count.toLocaleString(locale()) + " вокс.";
     }
     label.textContent = valid
       ? title + (face?.headOn ? (face.tool === "add" ? " ↑" : " ↓") : "")

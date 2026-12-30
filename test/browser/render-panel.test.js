@@ -5,10 +5,18 @@ import { editor } from "./launch.js";
 
 test("standalone Render loads photo on demand, stops an in-flight photo and can shoot again", async (t) => {
   const { page, errors } = await editor(t);
-  const resources = () =>
-    page.evaluate(() => performance.getEntriesByType("resource").map((r) => new URL(r.name).pathname));
+  // Resource Timing drops requests once its buffer fills. Observe late
+  // module loads directly and include what the initial navigation loaded.
+  const resources = new Set();
+  page.on("response", (r) => {
+    if (r.ok()) resources.add(new URL(r.url()).pathname);
+  });
+  for (const path of await page.evaluate(() =>
+    performance.getEntriesByType("resource").map((r) => new URL(r.name).pathname),
+  ))
+    resources.add(path);
   await page.click('#modes [data-mode="world"]');
-  const eager = (await resources()).filter(
+  const eager = [...resources].filter(
     (path) => path.startsWith("/src/ui/render-") && path !== "/src/ui/render-layers.ts",
   );
   assert.deepEqual(eager, []);
@@ -36,7 +44,7 @@ test("standalone Render loads photo on demand, stops an in-flight photo and can 
     return { panel, root, messages };
   });
   const photo = "/src/render/photo.ts";
-  assert.ok(!(await resources()).includes(photo));
+  assert.ok(!resources.has(photo));
   const dialog = page.locator("dialog.rt-photo-status");
   const downloads = [];
   page.on("download", (item) => downloads.push(item));
@@ -45,7 +53,7 @@ test("standalone Render loads photo on demand, stops an in-flight photo and can 
     panel.stop();
   });
   await dialog.waitFor({ state: "detached" });
-  assert.ok((await resources()).includes(photo));
+  assert.ok(resources.has(photo));
   assert.deepEqual(await instance.evaluate(({ messages }) => messages), ["Съёмка отменена"]);
   assert.equal(downloads.length, 0);
 

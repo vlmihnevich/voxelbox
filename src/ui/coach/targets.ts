@@ -85,8 +85,8 @@ const aliases: Readonly<Record<string, string>> = {
   "select-move": '[data-quick="move"],#manipulate',
   "select-clear": '[data-quick="clear"],#selection-actions [data-action="clear"]',
   "seq-submit": '#sequence-dialog [value="start"]',
-  "rt-presets": '.rt-menu-trigger[aria-label="Обработка кадра"]',
-  "rt-schemes": '.rt-menu-trigger[aria-label="Световые схемы"]',
+  "rt-presets": '[data-guide="rt-presets"]',
+  "rt-schemes": '[data-guide="rt-schemes"]',
   "rt-formats": ".rt-quick-format,.rt-small-format",
 };
 function element(id: string) {
