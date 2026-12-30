@@ -54,6 +54,8 @@ export async function saveBackup(backup: Backup) {
 export async function backups() {
   const projects = await store("readonly");
   const all: unknown = await requestValue<unknown[]>(projects.getAll());
-  if (!isList(all) || !all.every(isBackup)) throw Error("Повреждены данные резервной копии.");
-  return all.sort((a, b) => b.date - a.date);
+  const valid = isList(all) ? all.filter(isBackup) : [];
+  // One damaged record must not hide the intact copies next to it.
+  if (!valid.length && (!isList(all) || all.length)) throw Error("Повреждены данные резервной копии.");
+  return valid.sort((a, b) => b.date - a.date);
 }

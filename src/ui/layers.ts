@@ -1,4 +1,4 @@
-import { exampleLabel } from "./i18n/examples.ts";
+import { displayName, exampleLabel, markDefaultName } from "./i18n/examples.ts";
 import { locale } from "./i18n/locale.ts";
 import type { EditorContext, Status, Refresh } from "./context.ts";
 import type { EditorSession } from "../editor/session.ts";
@@ -104,7 +104,12 @@ export function layerPanel(
     refresh();
     return result;
   }
-  $("add-layer").onclick = () => run((s) => s.addLayer());
+  $("add-layer").onclick = () =>
+    run((s) => {
+      if (!s.addLayer()) return false;
+      markDefaultName(s.active);
+      return true;
+    });
   $("clone-layer").onclick = () => run((s) => s.addLayer(true));
   $("remove-layer").onclick = () => run((s) => s.removeLayer());
   $("raise").onclick = () => run((s) => s.reorder(1));
@@ -136,15 +141,15 @@ export function layerPanel(
     status("Выбраны воксели слоя «" + getSession().active.name + "»");
   };
   name.onchange = () => {
-    run((s) => s.rename(name.value));
-    name.value = getSession().active.name;
+    if (name.value !== displayName(getSession().active)) run((s) => s.rename(name.value));
+    name.value = displayName(getSession().active);
   };
   // Popup Escape runs in the capture phase, before the input's own listener.
   $("layer-menu").addEventListener("panelcancel", () => {
-    name.value = getSession().active.name;
+    name.value = displayName(getSession().active);
   });
   name.onkeydown = (e) => {
-    if (e.key === "Escape") name.value = getSession().active.name;
+    if (e.key === "Escape") name.value = displayName(getSession().active);
     if (e.key === "Enter" || e.key === "Escape") {
       e.stopPropagation();
       name.blur();
@@ -296,7 +301,7 @@ export function layerPanel(
       lastOrder = layers;
     }
     const reveal = previous !== s.active || orderChanged;
-    if (previous !== s.active || document.activeElement !== name) name.value = s.active.name;
+    if (previous !== s.active || document.activeElement !== name) name.value = displayName(s.active);
     previous = s.active;
     if (orderChanged) fitRows();
     else if (reveal) revealActive();

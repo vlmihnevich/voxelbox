@@ -171,30 +171,34 @@ test("hovering a cube corner or edge highlights every visible part of that direc
 test("camera cube transitions animate, yield to new input and respect reduced motion", async (t) => {
   const { page, errors } = await editor(t);
   await page.waitForSelector("#view-cube polygon");
+  // Sample the transition at deterministic frame times. Under software
+  // rendering a real-time delay can elapse before the first animation frame.
+  const now = Date.now();
+  await page.clock.install({ time: new Date(now) });
+  await page.clock.pauseAt(new Date(now + 5000));
   const cube = () => page.locator("#view-cube").innerHTML();
   const before = await cube();
   await page.click('[data-direction="right"]');
-  await page.waitForTimeout(140);
+  await page.clock.runFor(144);
   const during = await cube();
   assert.notEqual(during, before);
-  await page.waitForTimeout(400);
+  await page.clock.runFor(400);
   const after = await cube();
   assert.notEqual(after, during);
   await page.click('[data-direction="left"]');
-  await page.waitForTimeout(120);
+  await page.clock.runFor(128);
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(80);
+  await page.clock.runFor(80);
   const stopped = await cube();
-  await page.waitForTimeout(400);
+  assert.notEqual(stopped, after);
+  await page.clock.runFor(400);
   assert.equal(await cube(), stopped);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.click('[data-direction="roll-right"]');
-  await page.waitForFunction(
-    (previous) => document.querySelector("#view-cube").innerHTML !== previous,
-    stopped,
-  );
+  await page.clock.runFor(32);
   const reduced = await cube();
-  await page.waitForTimeout(400);
+  assert.notEqual(reduced, stopped);
+  await page.clock.runFor(400);
   assert.equal(await cube(), reduced);
   assert.deepEqual(errors, []);
 });

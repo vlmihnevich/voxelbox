@@ -226,3 +226,37 @@ test("library and download produce identical VBOX, autosave leaves a purged cata
   await page.click("#undo");
   assert.equal(await page.textContent("#dirty"), "");
 });
+
+test("a damaged recovery record is skipped, and only a fully damaged store reports an error", async (t) => {
+  const page = await start(t);
+  const result = await page.evaluate(async () => {
+    const { backups, saveBackup } = await import("/src/io/recovery.ts");
+    const put = (record) =>
+      new Promise((resolve, reject) => {
+        const request = indexedDB.open("voxelbox.recovery", 1);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result,
+            tx = db.transaction("projects", "readwrite");
+          tx.objectStore("projects").put(record);
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onabort = () => reject(tx.error);
+        };
+      });
+    const empty = await backups();
+    await put({ id: "1-bad", name: "bad.vbox", date: 1 });
+    const error = await backups().catch((e) => e.message);
+    const bytes = new Uint8Array([1]);
+    await saveBackup({ id: "2-old", name: "old.vbox", date: 2, bytes });
+    await saveBackup({ id: "3-new", name: "new.vbox", date: 3, bytes });
+    return { empty, error, names: (await backups()).map(({ name }) => name) };
+  });
+  assert.deepEqual(result, {
+    empty: [],
+    error: "Повреждены данные резервной копии.",
+    names: ["new.vbox", "old.vbox"],
+  });
+});

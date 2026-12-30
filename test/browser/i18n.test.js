@@ -239,6 +239,10 @@ test("only built-in filenames follow language changes, never local project names
   const filename = page.locator("#filename");
   assert.equal(await filename.textContent(), "Lighthouse.vbox");
   assert.equal(await filename.getAttribute("title"), "Lighthouse.vbox");
+  await layerOptions(page);
+  assert.equal(await page.inputValue("#layer-name"), "Light and gallery");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.textContent("#dirty"), "");
   const visibleFlag = async () =>
     page
       .locator("#language-toggle .language-flag")
@@ -268,6 +272,29 @@ test("only built-in filenames follow language changes, never local project names
   await page.click("#new");
   await page.click('dialog.vb-dialog button[value="create"]');
   await page.waitForFunction(() => document.getElementById("filename").textContent === "Untitled.vbox");
+  await page.click("#add-layer");
+  assert.equal(await page.textContent(".layer-row.active .name"), "Layer 2");
+  assert.deepEqual(errors, []);
+});
+
+test("built-in world labels and palette notes are localized in editable fields", async (t) => {
+  const { page, errors } = await editor(t, { firstRun: true });
+  page.setDefaultTimeout(20000);
+  await page.waitForSelector(".layer-row.active");
+  await page.click('#modes [data-mode="world"]');
+  assert.equal(await page.inputValue("#object-name"), "Lighthouse");
+  await openMenu(page, "file");
+  await page.click("#demo");
+  await page.click('[data-example="Guardian"]');
+  await page.waitForSelector("#example-gallery", { state: "detached" });
+  await page.click("#material-tab");
+  await page.waitForSelector("#pal-annotation");
+  assert.equal(await page.textContent("#pal-annotation"), "Limestone and bronze");
+  assert.doesNotMatch(await page.getAttribute("#swatches button", "aria-label"), /[а-яё]/iu);
+  assert.equal(await page.inputValue("#pal-note"), "Limestone and bronze");
+  await choose(page, "ru");
+  assert.equal(await page.inputValue("#pal-note"), "Известняк и бронза");
+  assert.equal(await page.textContent("#dirty"), "");
   assert.deepEqual(errors, []);
 });
 
