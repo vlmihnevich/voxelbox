@@ -12,6 +12,7 @@ import type { EditorSession } from "../editor/session.ts";
 import type { FaceMeasure } from "../editor/extrusion.ts";
 import * as THREE from "three";
 import { bounds, fits, visitFragment, type Fragment } from "../editor/region.ts";
+import { previewInstances } from "./preview-cells.ts";
 import { TiledMesh, updatePalette, voxelMaterial } from "./mesh.ts";
 
 export type ViewSession = Pick<EditorSession, "doc" | "active"> &
@@ -57,6 +58,13 @@ export function setBox(wire: THREE.Object3D, box?: Bounds | null) {
   wire.position.set(...mapVec3(box.min, (n, i) => n + size[i] / 2));
 }
 
+function previewMesh(material: THREE.MeshBasicMaterial, capacity: number) {
+  const mesh = new THREE.InstancedMesh(cube, material, capacity);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 6;
+  return mesh;
+}
+
 function disableShadow(group: THREE.Group) {
   for (const mesh of group.children) {
     mesh.castShadow = false;
@@ -72,7 +80,7 @@ export class Guides extends THREE.Group {
   readonly cursor;
   readonly highlight;
   readonly ghost;
-  readonly preview;
+  preview: ReturnType<typeof previewMesh>;
   private solidRange?: Bounds | null;
   private fragment: Fragment | undefined;
   private mask: VoxelVolume | null = null;
@@ -114,9 +122,7 @@ export class Guides extends THREE.Group {
       depthWrite: false,
       depthTest: false,
     });
-    this.preview = new THREE.InstancedMesh(cube, previewMaterial, 4096);
-    this.preview.frustumCulled = false;
-    this.preview.renderOrder = 6;
+    this.preview = previewMesh(previewMaterial, 4096);
     this.add(this.frame, this.box, this.cursor, this.ghost, this.highlight, this.preview);
   }
   // The voxel material computes grid edges in model space. Updating the
@@ -191,8 +197,16 @@ export class Guides extends THREE.Group {
     this.cursor.material.color.setHex(tint);
     setBox(this.cursor, cursor ? (guide.range ?? bounds(cursor, cursor)) : null);
     const points: readonly Voxel[] = guide.cells ?? (cursor ? [[...cursor, index]] : []);
+    const count = Math.min(previewInstances, points.length);
+    if (count > this.preview.instanceMatrix.count) {
+      const old = this.preview;
+      this.preview = previewMesh(old.material, 2 ** Math.ceil(Math.log2(count)));
+      this.remove(old);
+      this.add(this.preview);
+      old.dispose();
+    }
     const mesh = this.preview;
-    mesh.count = Math.min(4096, points.length);
+    mesh.count = count;
     mesh.visible = mesh.count > 0;
     if (guide.faceHover && this.face === guide) return;
     this.face = guide.faceHover ? guide : undefined;

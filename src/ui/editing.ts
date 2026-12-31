@@ -25,6 +25,7 @@ import { fits, bounds, wrapPlacement } from "../editor/region.ts";
 import { cost } from "../editor/sweep.ts";
 import { screenSelection } from "../editor/screen.ts";
 import { FaceDraft } from "../editor/extrusion.ts";
+import { previewCells, previewShell } from "../view/preview-cells.ts";
 import { faceHint } from "../editor/face-hint.ts";
 import { faceGuide, faceSummary } from "./face-guide.ts";
 
@@ -121,6 +122,8 @@ export function modeling({
     mode?: CombineMode;
     tool: Tool;
     brush: Brush;
+    // Shift that began a selection means "add" until it is released once.
+    heldShift?: boolean;
     last?: Vec3;
     boxTarget: BoxTarget | undefined;
   };
@@ -305,8 +308,23 @@ export function modeling({
     const draft = new FaceDraft(stroke(hit, hit.cell, hit.cell, tool));
     g = { kind: "face", p, hit, projector, draft, mode };
   }
-  function move(p: Vec2) {
+  // Follow Shift during the gesture, including presses without pointer motion.
+  function constrain(shift: boolean) {
+    if ((g?.kind !== "shape" && g?.kind !== "maskShape") || !["box", "ellipse"].includes(g.brush.shape))
+      return;
+    if (!shift) g.heldShift = false;
+    const equalSides = brush.equalSides || (shift && !g.heldShift);
+    if (g.brush.equalSides === equalSides) return;
+    g.brush.equalSides = equalSides;
+    redraw();
+  }
+  for (const type of ["keydown", "keyup"] as const)
+    window.addEventListener(type, (e) => {
+      if (e.key === "Shift") constrain(type === "keydown");
+    });
+  function move(p: Vec2, e?: PointerEvent) {
     if (!g) return;
+    if (e) constrain(e.shiftKey);
     const s = getSession();
     if (g.kind === "face") {
       g.draft.move(g.projector.steps(p));
@@ -496,6 +514,7 @@ export function modeling({
             end: hit.cell,
             outward: false,
             mode,
+            heldShift: e.shiftKey,
             brush: { ...brush },
             axis: hit.normal.findIndex(Boolean),
             tool: "select",
@@ -731,6 +750,8 @@ export function modeling({
     let hover = g?.kind === "shift" ? s.placement?.origin : g && "end" in g ? g.end : hit?.cell;
     if (g?.kind === "area") guide.box = bounds(g.start, g.end);
     if (g?.kind === "stroke") hover = g.last;
+    if ((g?.kind === "shape" || g?.kind === "maskShape") && ["box", "ellipse"].includes(g.brush.shape))
+      guide.directionHint = "Shift — равные стороны · Esc — отмена";
     if (g?.kind === "mask") guide.box = g.mask.selection();
     const selecting = tool === "select" && brush.select === "brush";
     if (
@@ -762,9 +783,16 @@ export function modeling({
       const min: Vec3 = [Infinity, Infinity, Infinity],
         max: Vec3 = [-Infinity, -Infinity, -Infinity];
       const [from, to] = geometryEnds(b, editing.start, editing.end, editing.normal);
-      const depth = brushDepth(editing.brush, from, to);
+      const depth = brushDepth(editing.brush);
       const volume = from.reduce((n, v, i) => n * (Math.abs(v - to[i]) + 1), depth);
-      if ((b.shape === "line" || b.shape === "voxel") && cost(b, editing.start, editing.end) > 12000) {
+      // A cubic tip is exactly its frame. A single ball is not, so always draw it.
+      const ball =
+        b.shape === "voxel" && b.tip === "round" && editing.start.every((n, i) => n === editing.end[i]);
+      if (
+        !ball &&
+        (b.shape === "line" || b.shape === "voxel") &&
+        cost(b, editing.start, editing.end) > 12000
+      ) {
         const box = bounds(editing.start, editing.end);
         const normal = hit.normal.findIndex(Boolean);
         for (let i = 0; i < 3; i++) {
@@ -789,7 +817,7 @@ export function modeling({
           min: mapVec3(box.min, (n, i) => (b.axes[i] ? 0 : n)),
           max: mapVec3(box.max, (n, i) => (b.axes[i] ? s.doc.size[i] - 1 : n)),
         };
-      } else if (volume > 128000 && ["box", "sphere", "cylinder", "ellipse"].includes(b.shape)) {
+      } else if (volume > 128000 && ["box", "ellipse"].includes(b.shape)) {
         const last = mapVec3(
           to,
           (n, i) => n + editing.normal[i] * (depth - 1) * (tool === "add" ? 1 : -1),
@@ -798,7 +826,7 @@ export function modeling({
         guide.range = bounds(inside(from), inside(last));
       } else if (b.shape !== "fill" || g) {
         (selecting ? visitBrushSelection : visitWrites)(editing, (x, y, z, c) => {
-          if (cells.length < 4096) cells.push([x, y, z, c]);
+          if (cells.length <= previewCells) cells.push([x, y, z, c]);
           if (x < min[0]) min[0] = x;
           if (x > max[0]) max[0] = x;
           if (y < min[1]) min[1] = y;
@@ -807,6 +835,8 @@ export function modeling({
           if (z > max[2]) max[2] = z;
         });
         if (cells.length) guide.range = { min, max };
+        // Never show a part of the shape: it would look like the final result.
+        guide.cells = previewShell(cells, { min, max });
       }
     }
     if (g?.kind === "shift") {

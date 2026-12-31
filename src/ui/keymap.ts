@@ -269,9 +269,7 @@ export function keymap(dialog: HTMLDialogElement, fixed: KeyRows) {
       "line",
       "box",
       "face",
-      "sphere",
       "ellipse",
-      "cylinder",
       "stamp",
       "fill",
     ];

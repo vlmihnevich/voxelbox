@@ -77,7 +77,7 @@ test("F1 and existing controls share brush, mask, diameter and distinct connecti
   await pressed("[data-tip=round]");
   await run("set b_mode geo | set b_geo circle | set b_center_fill 0 | set b_center_even 1");
   await pressed("[data-brush=ellipse]");
-  for (const id of ["hollow", "equalSides", "centerShape", "evenShape"])
+  for (const id of ["hollow", "centerShape", "evenShape"])
     assert.ok(await page.isChecked("#" + id), id);
   await run("set b_type remove | set b_region 0");
   await pressed("[data-tool=erase]");

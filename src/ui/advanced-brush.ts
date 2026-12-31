@@ -33,11 +33,9 @@ export function advancedBrush({ brush, refresh, getSession, getTool, getColor, s
     <label class="row" data-extra="voxel line"><input type="checkbox" id="even">Чётный диаметр</label>
     <label class="row" data-extra="voxel line"><input type="checkbox" id="flatTip">Плоский след</label>
     <label class="row" data-extra="line"><input type="checkbox" id="projectLine">По поверхности</label>
-    <label class="row" data-extra="box cylinder sphere ellipse"><input type="checkbox" id="centerShape">От центра</label>
-    <label class="row" data-extra="box cylinder sphere ellipse"><input type="checkbox" id="evenShape">Чётная ширина и высота</label>
-    <label class="row" data-extra="box cylinder sphere ellipse"><input type="checkbox" id="equalSides">Одинаковые стороны</label>
-    <label class="row" data-extra="box cylinder"><input type="checkbox" id="taper">Сузить к вершине</label>
-    <label class="row" data-extra="sphere"><input type="checkbox" id="autoDepth">Глубина по диаметру</label>
+    <label class="row" data-extra="box ellipse"><input type="checkbox" id="centerShape">От центра</label>
+    <label class="row" data-extra="box ellipse"><input type="checkbox" id="evenShape">Чётная ширина и высота</label>
+    <label class="row" data-extra="box"><input type="checkbox" id="taper">Сузить к вершине</label>
     <label class="row" data-extra="face"><input type="checkbox" id="useFaceColor">Сохранить цвет грани</label>
     <label class="row" data-extra="face" title="Как в MagicaVoxel. При протяжке к ходу мыши прибавляется глубина клика"><input type="checkbox" id="faceFirst">Включать слой клика</label>
     <label class="row" data-extra="stamp"><input type="checkbox" id="stampColor">Цвет палитры</label>
@@ -52,9 +50,7 @@ export function advancedBrush({ brush, refresh, getSession, getTool, getColor, s
     "projectLine",
     "centerShape",
     "evenShape",
-    "equalSides",
     "taper",
-    "autoDepth",
     "useFaceColor",
     "faceFirst",
     "stampColor",
@@ -171,7 +167,6 @@ export function advancedBrush({ brush, refresh, getSession, getTool, getColor, s
     $("brush-axes").hidden = $("brush-reset").hidden = isSelect && brush.select !== "brush";
     for (const [i, b] of [...$("brush-axes").querySelectorAll("button")].entries())
       press(b, brush.axes[i]);
-    if (shape === "sphere" && brush.autoDepth) parent($("depth")).hidden = true;
     for (const b of forms.querySelectorAll("button")) b.disabled = !s.editable || !!s.placement;
   };
 }

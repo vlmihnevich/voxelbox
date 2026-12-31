@@ -8,8 +8,7 @@ import { cost, sweep } from "./sweep.ts";
 
 export type AxisFlags = [boolean, boolean, boolean];
 export type BrushTool = "add" | "erase" | "paint" | "select" | "pick";
-export type BrushShape =
-  "voxel" | "line" | "box" | "sphere" | "ellipse" | "cylinder" | "face" | "fill" | "stamp";
+export type BrushShape = "voxel" | "line" | "box" | "ellipse" | "face" | "fill" | "stamp";
 export type MaskMode = "inside" | "outside" | "off";
 export interface BrushPresets {
   group?: "face" | "rsel";
@@ -55,7 +54,6 @@ export interface Brush {
   equalSides: boolean;
   projectLine: boolean;
   taper: boolean;
-  autoDepth: boolean;
   stampColor: boolean;
   fillScope: "region" | "all" | "face";
   useFaceColor: boolean;
@@ -104,7 +102,6 @@ export function newBrush(): Brush {
     equalSides: false,
     projectLine: false,
     taper: false,
-    autoDepth: true,
     stampColor: false,
     fillScope: "region",
     useFaceColor: false,
@@ -209,7 +206,7 @@ export function reflected(brush: Pick<Brush, "mirror">, size: Point, visit: Voxe
 // for an eraser/paint stroke and outward when building geometry.
 export function geometryEnds(brush: Brush, start: Point, end: Point, normal: Point): [Point, Point] {
   if (
-    !["box", "sphere", "ellipse", "cylinder"].includes(brush.shape) ||
+    !["box", "ellipse"].includes(brush.shape) ||
     (!brush.centerShape && !brush.evenShape && !brush.equalSides)
   )
     return [start, end];
@@ -229,11 +226,8 @@ export function geometryEnds(brush: Brush, start: Point, end: Point, normal: Poi
   }
   return [a, b];
 }
-export function brushDepth(brush: Brush, start: Point, end: Point) {
-  if (brush.shape === "ellipse") return 1;
-  if (brush.shape === "sphere" && brush.autoDepth)
-    return Math.max(...start.map((n, i) => Math.abs(n - end[i]))) + 1;
-  return brush.depth;
+export function brushDepth(brush: Brush) {
+  return brush.shape === "ellipse" ? 1 : brush.depth;
 }
 export function solid(
   brush: Brush,
@@ -254,19 +248,14 @@ export function solid(
   const nx = Math.abs(start[a] - end[a]) + 1,
     ny = Math.abs(start[b] - end[b]) + 1;
   const { shape, hollow } = brush;
-  const nz = brushDepth(brush, start, end);
+  const nz = brushDepth(brush);
   const point: Vec3 = [...start];
   const inside = (x: number, y: number, z: number) => {
     if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) return false;
-    if (brush.taper && (shape === "box" || shape === "cylinder")) {
-      const t = (nz - z) / nz;
-      const dx = Math.abs(2 * x + 1 - nx) / nx,
-        dy = Math.abs(2 * y + 1 - ny) / ny;
-      return shape === "box" ? Math.max(dx, dy) <= t : dx * dx + dy * dy <= t * t;
-    }
-    if (shape === "box") return true;
-    const d2 = ((2 * x + 1 - nx) / nx) ** 2 + ((2 * y + 1 - ny) / ny) ** 2;
-    return d2 + (shape === "sphere" ? ((2 * z + 1 - nz) / nz) ** 2 : 0) <= 1;
+    const dx = Math.abs(2 * x + 1 - nx) / nx,
+      dy = Math.abs(2 * y + 1 - ny) / ny;
+    if (shape === "box") return !brush.taper || Math.max(dx, dy) <= (nz - z) / nz;
+    return dx * dx + dy * dy <= 1;
   };
   for (let z = 0; z < nz; z++) {
     point[axis] = start[axis] + z * normal[axis] * direction;

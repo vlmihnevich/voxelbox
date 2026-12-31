@@ -90,12 +90,10 @@ test("shape depth follows clicked normal, flat outlines allow a single pixel", (
   assert.equal(collect(solid, brush, [0, 0, 0], [2, 2, 0], [0, 0, 1], 1).length, 8);
   assert.equal(collect(solid, brush, [0, 0, 0], [0, 0, 0], [0, 0, 1], 1).length, 1);
   brush.depth = 3;
-  brush.shape = "sphere";
+  brush.shape = "ellipse";
   brush.hollow = false;
-  assert.equal(collect(solid, brush, [0, 0, 0], [2, 2, 0], [0, 0, 1], 1).length, 19);
-  brush.shape = "cylinder";
-  const cylinder = collect(solid, brush, [0, 0, 0], [4, 4, 0], [0, 0, 1], 1);
-  assert.equal(cylinder.length, 63);
+  // A circle stays flat whatever depth the box uses.
+  assert.equal(collect(solid, brush, [0, 0, 0], [4, 4, 0], [0, 0, 1], 1).length, 21);
 });
 test("extrusion visits only the coplanar connected surface and stops at an obstruction", () => {
   const stroke = fixture(),

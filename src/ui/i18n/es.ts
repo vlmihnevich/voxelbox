@@ -54,8 +54,29 @@ const messages: Catalog = {
   "Свободное рисование (V)": "Dibujo libre (V)",
   "Прямая линия (L)": "Línea recta (L)",
   "Прямоугольный объём (B)": "Bloque rectangular (B)",
-  Сфера: "Esfera",
+  "Цилиндр и сфера": "Cilindro y esfera",
+  "Цилиндр строят в два шага, как в MagicaVoxel.":
+    "Un cilindro se construye en dos pasos, como en MagicaVoxel.",
+  "и потяните диск вдоль стрелки до нужной высоты.":
+    "y tira del disco a lo largo de la flecha hasta la altura deseada.",
+  "Для сферы выберите": "Para una esfera, elige",
+  ", круглый след и": ", la punta redonda y",
+  ", затем щёлкните. Центр шара попадёт в ячейку под указателем, поэтому на полу останется верхняя половина. Целый шар впишет в выделение кнопка":
+    ", y haz clic. La esfera se centra en la celda bajo el puntero, por lo que en el suelo solo queda la mitad superior. Para inscribir una esfera completa en la selección, usa",
   Эллипс: "Elipse",
+  "Эллипс от центра. Shift — круг": "Elipse desde el centro. Shift para un círculo",
+  "Shift — равные стороны · Esc — отмена": "Shift para lados iguales · Esc para cancelar",
+  "Круг или квадрат": "Círculo o cuadrado",
+  "Протяните от центра к краю. Получится плоский диск толщиной в одну ячейку. С зажатым":
+    "Arrastra desde el centro hasta el borde. Obtendrás un disco plano de una celda de grosor. Mantén pulsado",
+  "выйдет ровный круг": "para obtener un círculo exacto",
+  ", зажмите": ", mantén pulsado",
+  "и протяните от центра к краю.": "y arrastra desde el centro hasta el borde.",
+  "оставляет фигуру полой. Чтобы стороны блока или эллипса были равны, держите":
+    "deja la figura hueca. Para que los lados de un bloque o una elipse sean iguales, mantén pulsado",
+  "во время протяжки. Отпустите его до кнопки мыши, и форма снова станет свободной.":
+    "mientras arrastras. Suéltalo antes que el botón del ratón para volver a las proporciones libres.",
+  Сфера: "Esfera",
   Цилиндр: "Cilindro",
   "Вытянуть или изменить грань (G)": "Extruir o editar una cara (G)",
   "Заполнить связную область": "Rellenar un área continua",
@@ -1238,9 +1259,7 @@ const messages: Catalog = {
   "По поверхности": "Sobre la superficie",
   "От центра": "Desde el centro",
   "Чётная ширина и высота": "Ancho y alto pares",
-  "Одинаковые стороны": "Similares lados",
   "Сузить к вершине": "Acercarse al límite",
-  "Глубина по диаметру": "Profundidad en relación con el diámetro",
   "Сохранить цвет грани": "Mantener el color de la piedra",
   "Включать слой клика": "Activar la capa de clic",
   "Цвет палитры": "El color de la paleta",
@@ -3816,12 +3835,6 @@ const messages: Catalog = {
     "· Mayús + Option ⌥ + clic para seleccionar esta capa",
   "Задайте два противоположных угла. На одной плоскости действует заданная глубина. Протяните со стенки на пол, чтобы задать все три размера. Для точной настройки включите":
     "Arrastra entre dos esquinas opuestas. En un mismo plano se aplica la profundidad indicada. Arrastra de la pared al suelo para definir las tres dimensiones. Para un ajuste preciso, activa",
-  "Нарисуйте основание.": "Dibuja la base.",
-  "подбирает третий размер, её можно выключить для вытянутой формы":
-    "selecciona el tercer tamaño, y se puede apagar para una forma más alargada",
-  "Сделайте плоский диск толщиной в одну ячейку": "Crea un disco plano de una celda de grosor",
-  "Протяните основание и задайте глубину.": "Extender la base y establecer la profundidad.",
-  "превращает форму в конус": "transforma la forma en un cono",
   "Потяните плоский участок вдоль стрелки. См.": "Tire una sección plana a lo largo de la flecha. Ver.",
   "Выдавливание грани": "Extruir una cara",
   "Щёлкните по существующему вокселю, чтобы изменить связанную область, грань или весь выбранный цвет":
@@ -3841,8 +3854,6 @@ const messages: Catalog = {
   переключатели: "interruptores",
   "продлевают след до границ сетки. Если вместо точки выходит длинная балка, нажмите":
     "se prolonga la investigación hasta los límites de la red. Si en lugar de un punto aparece una viga larga, pulse",
-  "оставляет фигуру полой. Для стенок одинаковой длины пригодится":
-    "deja la figura con un aspecto hueco. Para que las paredes tengan la misma longitud, será necesario",
   ". Выберите слой «Огонь и галерея». Нажмите": ". Seleccione la capa «Fuego y Galería». Haga clic",
   ", выберите": ", elige",
   ", включите": ", Por favor, active",

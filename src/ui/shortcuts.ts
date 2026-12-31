@@ -21,7 +21,7 @@ import { $ } from "./controls.ts";
 import { rotateFragment } from "../editor/transform.ts";
 import { modifySpace } from "../editor/patterns.ts";
 import { keys } from "./bindings.ts";
-import { nativeBrushAction, nativeBrushKey } from "./console-brush.ts";
+import { pickShape, nativeBrushAction, nativeBrushKey } from "./console-brush.ts";
 import { cameraKeys } from "./camera-keys.ts";
 
 const actions = ["add", "erase", "paint", "pick", "select"] as const satisfies readonly BrushTool[];
@@ -32,8 +32,6 @@ const shapes = [
   "face",
   "stamp",
   "ellipse",
-  "sphere",
-  "cylinder",
   "fill",
 ] as const satisfies readonly BrushShape[];
 const arrows: Record<string, Vec3> = {
@@ -86,7 +84,7 @@ export function shortcuts({
   openExport,
 }: ShortcutOptions) {
   const chooseShape = (name: BrushShape) => {
-    brush.shape = name;
+    pickShape(brush, name);
     if (getTool() === "select" && brush.select === "brush") refresh();
     else chooseTool(["pick", "select"].includes(getTool()) ? "add" : getTool());
   };

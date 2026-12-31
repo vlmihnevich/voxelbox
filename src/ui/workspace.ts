@@ -1,4 +1,5 @@
 import { bindingLabels } from "./bindings.ts";
+import { pickShape } from "./console-brush.ts";
 import { locale } from "./i18n/locale.ts";
 import type { EditorContext, Mode } from "./context.ts";
 import type { OrbitCamera } from "../view/camera.ts";
@@ -89,7 +90,14 @@ function brushControls({ getSession, brush, refresh }: EditorContext) {
   const choices: { button: HTMLButtonElement; key: ChoiceKey; value: string }[] = [];
   // Check every literal once when attaching the event. A misspelled panel
   // identifier cannot leak an invalid brush state into the next stroke.
-  function bindChoices<K extends ChoiceKey>(attribute: string, key: K, allowed: readonly Brush[K][]) {
+  function bindChoices<K extends ChoiceKey>(
+    attribute: string,
+    key: K,
+    allowed: readonly Brush[K][],
+    choose = (value: Brush[K]) => {
+      brush[key] = value;
+    },
+  ) {
     for (const button of $("inspector").querySelectorAll<HTMLButtonElement>(
       "[data-" + attribute + "]",
     )) {
@@ -100,22 +108,14 @@ function brushControls({ getSession, brush, refresh }: EditorContext) {
       choices.push({ button, key, value });
       button.onclick = () => {
         if (key === "select") getSession().anchor = null;
-        brush[key] = value;
+        choose(value);
         refresh();
       };
     }
   }
-  bindChoices("brush", "shape", [
-    "voxel",
-    "line",
-    "box",
-    "sphere",
-    "cylinder",
-    "ellipse",
-    "face",
-    "fill",
-    "stamp",
-  ]);
+  bindChoices("brush", "shape", ["voxel", "line", "box", "ellipse", "face", "fill", "stamp"], (shape) =>
+    pickShape(brush, shape),
+  );
   bindChoices("tip", "tip", ["cube", "round"]);
   bindChoices("select", "select", ["box", "marquee", "lasso", "brush", "connected", "color"]);
   bindChoices("combine", "combine", ["replace", "add", "subtract", "intersect"]);
@@ -192,9 +192,8 @@ function brushControls({ getSession, brush, refresh }: EditorContext) {
     $("mask-mode").hidden = !draw || select || !s.selection;
     dropdown("mask").value = brush.mask;
     $("connected-options").hidden = !connected;
-    parent($("hollow")).hidden =
-      !draw || !["box", "sphere", "cylinder", "ellipse"].includes(brush.shape);
-    parent($("depth")).hidden = !draw || !["box", "sphere", "cylinder", "face"].includes(brush.shape);
+    parent($("hollow")).hidden = !draw || !["box", "ellipse"].includes(brush.shape);
+    parent($("depth")).hidden = !draw || !["box", "face"].includes(brush.shape);
     $("stamp-hint").hidden = brush.shape !== "stamp" || !!(brush.stamp || s.clipboard);
     $("stamp-offset").hidden = brush.shape !== "stamp" || !(brush.stamp || s.clipboard);
     if (!$("stamp-offset").hidden) setAxes(offset, brush.offset);

@@ -54,8 +54,29 @@ const messages: Catalog = {
   "Свободное рисование (V)": "Freihandzeichnen (V)",
   "Прямая линия (L)": "Gerade Linie (L)",
   "Прямоугольный объём (B)": "Quader (B)",
-  Сфера: "Kugel",
+  "Цилиндр и сфера": "Zylinder und Kugel",
+  "Цилиндр строят в два шага, как в MagicaVoxel.":
+    "Ein Zylinder entsteht wie in MagicaVoxel in zwei Schritten.",
+  "и потяните диск вдоль стрелки до нужной высоты.":
+    "und ziehen Sie die Scheibe entlang des Pfeils bis zur gewünschten Höhe.",
+  "Для сферы выберите": "Wählen Sie für eine Kugel",
+  ", круглый след и": ", die runde Spitze und",
+  ", затем щёлкните. Центр шара попадёт в ячейку под указателем, поэтому на полу останется верхняя половина. Целый шар впишет в выделение кнопка":
+    ", und klicken Sie. Die Kugel ist auf die Zelle unter dem Zeiger zentriert, daher bleibt am Boden nur die obere Hälfte. Eine ganze Kugel passt in die Auswahl mit",
   Эллипс: "Ellipse",
+  "Эллипс от центра. Shift — круг": "Ellipse vom Mittelpunkt aus. Shift für einen Kreis",
+  "Shift — равные стороны · Esc — отмена": "Shift für gleiche Seiten · Esc zum Abbrechen",
+  "Круг или квадрат": "Kreis oder Quadrat",
+  "Протяните от центра к краю. Получится плоский диск толщиной в одну ячейку. С зажатым":
+    "Ziehen Sie vom Mittelpunkt zum Rand. Es entsteht eine flache Scheibe mit einer Zelle Dicke. Halten Sie",
+  "выйдет ровный круг": "für einen exakten Kreis gedrückt",
+  ", зажмите": ", halten Sie",
+  "и протяните от центра к краю.": "gedrückt und ziehen Sie vom Mittelpunkt zum Rand.",
+  "оставляет фигуру полой. Чтобы стороны блока или эллипса были равны, держите":
+    "macht die Form hohl. Für gleiche Seiten bei Block oder Ellipse halten Sie",
+  "во время протяжки. Отпустите его до кнопки мыши, и форма снова станет свободной.":
+    "beim Ziehen gedrückt. Lassen Sie die Taste vor der Maustaste los, um wieder freie Proportionen zu erhalten.",
+  Сфера: "Kugel",
   Цилиндр: "Zylinder",
   "Вытянуть или изменить грань (G)": "Fläche extrudieren oder bearbeiten (G)",
   "Заполнить связную область": "Füllen Sie einen zusammenhängenden Bereich aus",
@@ -1261,9 +1282,7 @@ const messages: Catalog = {
   "По поверхности": "Auf die Oberfläche",
   "От центра": "Vom Zentrum",
   "Чётная ширина и высота": "Gleichmäßige Breite und Höhe",
-  "Одинаковые стороны": "Gleichartige Seiten",
   "Сузить к вершине": "Zur Spitze gelangen",
-  "Глубина по диаметру": "Tiefe im Verhältnis zum Durchmesser",
   "Сохранить цвет грани": "Die Farbe des Steins bewahren",
   "Включать слой клика": "Die Schicht aktivieren",
   "Цвет палитры": "Die Farbpalette",
@@ -3888,13 +3907,6 @@ const messages: Catalog = {
     "· Umschalt + Option ⌥ + Klick zum Auswählen der Ebene",
   "Задайте два противоположных угла. На одной плоскости действует заданная глубина. Протяните со стенки на пол, чтобы задать все три размера. Для точной настройки включите":
     "Ziehen Sie zwischen zwei gegenüberliegenden Ecken. Auf einer Ebene gilt die eingestellte Tiefe. Ziehen Sie von der Wand zum Boden, um alle drei Maße festzulegen. Für genaue Anpassungen aktivieren Sie",
-  "Нарисуйте основание.": "Zeichnen Sie die Grundlage.",
-  "подбирает третий размер, её можно выключить для вытянутой формы":
-    "Es wird die dritte Größe gewählt, und sie kann für eine längere Form ausgeschaltet werden",
-  "Сделайте плоский диск толщиной в одну ячейку":
-    "Bitte erstellen Sie eine flache Scheibe mit einer Dicke von einer Zelle",
-  "Протяните основание и задайте глубину.": "Verlängern Sie die Basis und geben Sie die Tiefe an.",
-  "превращает форму в конус": "wandelt die Form in einen Kegel um",
   "Потяните плоский участок вдоль стрелки. См.":
     "Ziehen Sie einen flachen Abschnitt entlang der Markierung. Siehe.",
   "Выдавливание грани": "Eine Fläche extrudieren",
@@ -3915,8 +3927,6 @@ const messages: Catalog = {
   переключатели: "Schalter",
   "продлевают след до границ сетки. Если вместо точки выходит длинная балка, нажмите":
     "Die Nachforschung wird bis zu den Grenzen des Gitters fortgesetzt. Wenn anstelle eines Punktes eine lange Stütze erscheint, bitte klicken",
-  "оставляет фигуру полой. Для стенок одинаковой длины пригодится":
-    "Es lässt die Form hohl. Für Wände gleicher Länge wird es benötigt",
   ". Выберите слой «Огонь и галерея». Нажмите":
     ". Wählen Sie die Schicht „Feuer und Galerie“. Klicken Sie",
   ", выберите": ", wählen Sie",

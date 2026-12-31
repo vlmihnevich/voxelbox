@@ -77,7 +77,7 @@ function id<T extends object>(map: T, value: unknown) {
 }
 const regionSelection = (b: Brush) => b.select === "connected" || b.select === "color";
 const centered = (b: Brush) =>
-  b.centerShape && b.equalSides && (b.shape === "ellipse" || b.shape === "box");
+  b.centerShape && (b.shape === "ellipse" || (b.shape === "box" && b.equalSides));
 const isGeometry = (b: Brush) => b.shape === "line" || centered(b);
 
 // The panel reuses two checkboxes. Changing tools must not overwrite the
@@ -153,6 +153,19 @@ function setShape(b: Brush, mode: string) {
     hollow: p.hollow ?? false,
     evenShape: p.even ?? false,
   });
+}
+
+// The panel and shortcuts draw free proportions, Shift makes the sides equal
+// for one gesture. Only the native geometry preset keeps them equal by itself.
+export function pickShape(b: Brush, shape: Brush["shape"]) {
+  if (shape === "ellipse") {
+    if (b.shape !== shape) {
+      b.presets.geo = "circle";
+      setShape(b, "geo");
+    }
+    b.equalSides = false;
+  } else if (shape === "box") setShape(b, shape);
+  else b.shape = shape;
 }
 
 // Use the same transitions for F1 and the corresponding physical shortcuts.

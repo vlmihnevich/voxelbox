@@ -54,8 +54,28 @@ const messages: Catalog = {
   "Свободное рисование (V)": "Freehand drawing (V)",
   "Прямая линия (L)": "Straight line (L)",
   "Прямоугольный объём (B)": "Rectangular box (B)",
-  Сфера: "Sphere",
+  "Цилиндр и сфера": "Cylinder and sphere",
+  "Цилиндр строят в два шага, как в MagicaVoxel.": "A cylinder takes two steps, as in MagicaVoxel.",
+  "и потяните диск вдоль стрелки до нужной высоты.":
+    "and pull the disc along the arrow to the height you need.",
+  "Для сферы выберите": "For a sphere, choose",
+  ", круглый след и": ", the round tip and",
+  ", затем щёлкните. Центр шара попадёт в ячейку под указателем, поэтому на полу останется верхняя половина. Целый шар впишет в выделение кнопка":
+    ", then click. The ball is centered on the cell under the pointer, so on the floor only its upper half remains. To fit a whole ball into the selection, use",
   Эллипс: "Ellipse",
+  "Эллипс от центра. Shift — круг": "Ellipse from the center. Shift for a circle",
+  "Shift — равные стороны · Esc — отмена": "Shift for equal sides · Esc to cancel",
+  "Круг или квадрат": "Circle or square",
+  "Протяните от центра к краю. Получится плоский диск толщиной в одну ячейку. С зажатым":
+    "Drag from the center to the edge. You get a flat disc one cell thick. Hold",
+  "выйдет ровный круг": "for an exact circle",
+  ", зажмите": ", hold",
+  "и протяните от центра к краю.": "and drag from the center to the edge.",
+  "оставляет фигуру полой. Чтобы стороны блока или эллипса были равны, держите":
+    "makes the shape hollow. To keep the sides of a box or ellipse equal, hold",
+  "во время протяжки. Отпустите его до кнопки мыши, и форма снова станет свободной.":
+    "while dragging. Release it before the mouse button to return to free proportions.",
+  Сфера: "Sphere",
   Цилиндр: "Cylinder",
   "Вытянуть или изменить грань (G)": "Extrude or edit a face (G)",
   "Заполнить связную область": "Fill a contiguous area",
@@ -1219,9 +1239,7 @@ const messages: Catalog = {
   "По поверхности": "Along the surface",
   "От центра": "From the center",
   "Чётная ширина и высота": "Even width and height",
-  "Одинаковые стороны": "Equal sides",
   "Сузить к вершине": "Taper to the top",
-  "Глубина по диаметру": "Depth matches diameter",
   "Сохранить цвет грани": "Maintain the color of the edge",
   "Включать слой клика": "Include clicked layer",
   "Цвет палитры": "Palette color",
@@ -3764,12 +3782,6 @@ const messages: Catalog = {
   "· Shift + Option ⌥ + щелчок, чтобы выбрать слой": "· Shift + Option ⌥ + click to select this layer",
   "Задайте два противоположных угла. На одной плоскости действует заданная глубина. Протяните со стенки на пол, чтобы задать все три размера. Для точной настройки включите":
     "Drag between opposite corners. On one plane, the depth setting applies. Drag from a wall to the floor to set all three dimensions. For precise adjustments, enable",
-  "Нарисуйте основание.": "Draw the base.",
-  "подбирает третий размер, её можно выключить для вытянутой формы":
-    "it selects the third size; it can be turned off for an elongated shape",
-  "Сделайте плоский диск толщиной в одну ячейку": "Create a flat disc with a thickness of one cell",
-  "Протяните основание и задайте глубину.": "Extend the base and set the depth.",
-  "превращает форму в конус": "transforms a shape into a cone",
   "Потяните плоский участок вдоль стрелки. См.": "Pull a flat section along the arrow. See:",
   "Выдавливание грани": "Extruding a face",
   "Щёлкните по существующему вокселю, чтобы изменить связанную область, грань или весь выбранный цвет":
@@ -3789,8 +3801,6 @@ const messages: Catalog = {
   переключатели: "switches",
   "продлевают след до границ сетки. Если вместо точки выходит длинная балка, нажмите":
     "extend the line to the edge of the grid. If, instead of a point, a long beam appears, press",
-  "оставляет фигуру полой. Для стенок одинаковой длины пригодится":
-    "it creates a hollow shape. For the walls, equal length will be needed",
   ". Выберите слой «Огонь и галерея». Нажмите": '. Select the "Fire and Gallery" layer. Click',
   ", выберите": ", choose",
   ", включите": ", turn on",
