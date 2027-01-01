@@ -19,7 +19,12 @@ type FileContext = Pick<EditorContext, "getProject" | "getSession" | "refresh" |
 };
 type ReadStored = () => Uint8Array | Promise<Uint8Array>;
 type BeforeReplace = () => unknown;
-type OpenOptions = { guard?: () => void; beforeReplace?: BeforeReplace; builtIn?: boolean };
+type OpenOptions = {
+  guard?: () => void;
+  beforeReplace?: BeforeReplace;
+  builtIn?: boolean;
+  link?: string;
+};
 function aborted(error: unknown) {
   return isRecord(error) && error.name === "AbortError";
 }
@@ -32,6 +37,7 @@ import { VoxelVolume } from "../model/volume.ts";
 import { artistPalette } from "../model/palette.ts";
 import type { Lesson } from "./manual/request.ts";
 import { chooseExample } from "./example-gallery.ts";
+import { exampleHref, rememberExample } from "./example-link.ts";
 import { Project } from "../scene/project.ts";
 import { saveBackup, backups } from "../io/recovery.ts";
 import { askSize, promptDialog } from "./dialogs.ts";
@@ -154,7 +160,7 @@ export function fileActions({
     view: WorkspaceView = {},
     warnings: readonly string[] = [],
     recovered = false,
-    { guard, beforeReplace, builtIn = false }: OpenOptions = {},
+    { guard, beforeReplace, builtIn = false, link }: OpenOptions = {},
   ) {
     if (warnings.length) {
       const ok = await promptDialog(
@@ -182,6 +188,7 @@ export function fileActions({
     localized = builtIn;
     if (builtIn) markExample(project);
     replace(project, view);
+    rememberExample(link);
     if (recovered) project.saved = Symbol();
     refresh();
     status(recovered ? "Восстановлена копия. Сохраните её в файл." : "Открыт " + filename());
@@ -398,6 +405,16 @@ export function fileActions({
         {
           guard,
           builtIn: true,
+          // A lesson changes the render setup, so a plain link to the
+          // example would not bring the reader back to the same scene.
+          ...(!lesson?.recipe &&
+            !lesson?.tour && {
+              link: exampleHref({
+                id: sample.id,
+                plan: sample.plan,
+                ...(lesson?.worldCamera !== undefined && { worldCamera: lesson.worldCamera }),
+              }),
+            }),
         },
       );
     } catch (error) {

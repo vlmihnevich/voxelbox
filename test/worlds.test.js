@@ -58,8 +58,9 @@ for (const ex of largeWorlds)
     assert.equal(view.mode, "world");
     assert.ok(p.graph.byId.get(view.id).visible);
     assert.equal(p.graph.visible.length, ex.scale.objects);
-    assert.deepEqual(p.doc.size, [1024, 1024, 1024]);
-    assert.equal(ex.scale.edge, 1024);
+    assert.deepEqual(p.doc.size, ex.scale.size);
+    const [w, d, h] = ex.scale.size;
+    const [bw, bd] = ex.scale.size.map((n) => n / 8);
     assert.deepEqual(
       Object.values(data.cameras).map((v) => v.projection),
       ["ortho", "ortho", "perspective", "perspective"],
@@ -77,7 +78,10 @@ for (const ex of largeWorlds)
     assert.equal(reference.count, voxels.count);
     const result = packScene(voxels, materialTable(p.doc), { shape: "cube", sparseVolume: true }, 1024);
     assert.ok(result.cells.byteLength <= 64 * 1024 * 1024);
-    assert.deepEqual(result.coarse, [128, 128, 128]);
+    assert.deepEqual(
+      result.coarse,
+      ex.scale.size.map((n) => n / 8),
+    );
     assert.equal(
       result.blocks.reduce((n, b) => n + Number(b > 0), 0),
       voxels.allocatedChunks,
@@ -88,10 +92,10 @@ for (const ex of largeWorlds)
       if (!x) planes |= 1;
       if (!y) planes |= 2;
       if (!z) planes |= 4;
-      if (x === 1023) planes |= 8;
-      if (y === 1023) planes |= 16;
-      if (z === 1023) planes |= 32;
-      const page = result.blocks[(x >> 3) + 128 * ((y >> 3) + 128 * (z >> 3))];
+      if (x === w - 1) planes |= 8;
+      if (y === d - 1) planes |= 16;
+      if (z === h - 1) planes |= 32;
+      const page = result.blocks[(x >> 3) + bw * ((y >> 3) + bd * (z >> 3))];
       const idx = (page - 1) * 512 + (x & 7) + 8 * ((y & 7) + 8 * (z & 7));
       if (!page || result.cells[idx] !== c) assert.fail([x, y, z, c].join());
       seen++;

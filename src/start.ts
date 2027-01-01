@@ -7,6 +7,7 @@ import { currentKeys } from "./ui/coach/commands.ts";
 import { isRecord } from "./model/values.ts";
 import { applyAppearance } from "./ui/appearance.ts";
 import { installLanguages } from "./ui/i18n/index.ts";
+import { currentExample } from "./ui/example-link.ts";
 
 const portable = isPortable();
 watchIntent();
@@ -31,7 +32,7 @@ function launch(action: EditorAction = "editor") {
   if (reading()) {
     bookmark = portable ? location.hash : location.pathname + location.search;
     scrollPosition = document.getElementById("manual-scroll")?.scrollTop ?? 0;
-    history.pushState(null, "", entry);
+    history.pushState(null, "", entry + currentExample());
   }
   unmount?.();
   unmount = undefined;

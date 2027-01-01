@@ -98,5 +98,13 @@ test("Pages opens the editor and deep links from a subdirectory in a clean brows
   await page.click(".manual-exit");
   await page.waitForSelector("#view-cube polygon");
   assert.equal(page.url(), root);
+  // A shared example link must work in a fresh tab on static hosting.
+  await page.goto("about:blank");
+  await page.goto(root + "#examples/canyon?view=2");
+  await page.waitForFunction(
+    (name) => document.getElementById("filename")?.textContent === name,
+    english["Каньон семи песков"] + ".vbox",
+  );
+  assert.equal(page.url(), root + "#examples/canyon?view=2");
   assert.deepEqual(failures, []);
 });

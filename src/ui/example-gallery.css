@@ -207,7 +207,13 @@
   background-image: url("./examples/Harbor.webp");
 }
 
-/* Two scene-scale studies lead the catalogue. Preserve the entire frame. */
+/* Scene-scale studies lead the catalogue. Preserve the entire frame. */
+[data-example="Arctic"] .example-cover {
+  background-image: url("./examples/Arctic.webp");
+}
+[data-example="Canyon"] .example-cover {
+  background-image: url("./examples/Canyon.webp");
+}
 [data-example="Highlands"] .example-cover {
   background-image: url("./examples/Highlands.webp");
 }

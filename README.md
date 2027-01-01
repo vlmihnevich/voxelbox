@@ -47,13 +47,17 @@ In the renderer, click the [resolution](out/Formats.png) to choose a frame. Clic
 
 In the [video planner](https://vlmihnevich.github.io/voxelbox/#/docs/video?format=full-hd&container=webm&seconds=6&fps=24), frame size, container and duration are chosen independently. The offline guide uses preview copies in its adjacent `media/` folder. The originals and projects are stored separately in `out/tutorials/`. Open `index.html` there to switch between MP4 and WebM without a server. To edit a scene, choose **File → Open…** and select the VBOX file next to the video. **Open with settings** in the guide also carries the recording settings into the editor.
 
-## Ten editable examples
+## Twelve editable examples
 
 In **File → Examples…**, choose an [overview or a close-up](out/ExampleGallery.png). "Citadel of Clouds" and "Neon Meridian" span 1024 cells on each axis, including air. Their first frames fill 35.7 million and 44.9 million positions. In **World** mode, orbit the scene and edit its objects. Press **F2** to path trace it.
 
 [![A mountain archipelago and a city with two express trains](out/Worlds.png)](https://vlmihnevich.github.io/voxelbox/#/docs/worlds)
 
 [See four views of each world](https://vlmihnevich.github.io/voxelbox/#/docs/worlds) · [Both worlds in VBOX and VOX](out/Worlds.zip) · [Trains in motion](out/tutorials/trains.mp4) · [Geometry and measurements](parity/SCALE.md)
+
+"Canyon of Seven Sands" and "Arctic of Blue Ice" are four times larger, 2048 × 2048 × 1024 cells each, with 12.9 million and 26.7 million filled positions. Path trace them with **F2** to see dust, glass and water. [Open the canyon](https://vlmihnevich.github.io/voxelbox/#examples/canyon) · [Open the Arctic](https://vlmihnevich.github.io/voxelbox/#examples/arctic)
+
+Every example has its own link. Opening one from the gallery puts its address in the browser bar, ready to share. Add `?view=2`, `3` or `4` for another camera, for example [`#examples/arctic?view=3`](https://vlmihnevich.github.io/voxelbox/#examples/arctic?view=3).
 
 The gallery also has "Lighthouse", "Bay" and six dioramas with separate layers and materials. In "Heart of the Marsh", try turning off the "Amber veins" layer.
 

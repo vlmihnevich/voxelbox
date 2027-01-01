@@ -7,7 +7,7 @@ import { restoreCheckpoint } from "./document-open.ts";
 import { icon } from "./icons.ts";
 import { query } from "./controls.ts";
 
-type Selection = Workspace & { name: string };
+type Selection = Workspace & ExampleRequest & { name: string };
 
 // Keep one focus stop in the gallery. Measure on key presses so the same
 // navigation works when the dialog reflows from four to two columns.
@@ -77,6 +77,7 @@ export function chooseExample(request?: ExampleRequest) {
     const controller = new AbortController();
     const { signal } = controller;
     let busy = false;
+    let chosen = request;
     const views = Array.from(dialog.querySelectorAll<HTMLButtonElement>(".example-views button"));
     let plan: ExampleRequest["plan"] = "overview";
     for (const [index, button] of views.entries())
@@ -118,7 +119,8 @@ export function chooseExample(request?: ExampleRequest) {
           const title = document.createElement("strong");
           title.textContent = name;
           const volume = document.createElement("span");
-          volume.textContent = scale.edge + "³";
+          const [w, d, h] = scale.size;
+          volume.textContent = w === d && d === h ? w + "³" : scale.size.join(" × ");
           const details = document.createElement("small");
           details.id = "scale-" + id;
           const cells = document.createElement("span");
@@ -146,7 +148,8 @@ export function chooseExample(request?: ExampleRequest) {
           message.textContent = "";
           dialog.setAttribute("aria-busy", "true");
           tile.setAttribute("aria-busy", "true");
-          worker.postMessage({ id, plan } satisfies ExampleRequest);
+          chosen = { id, plan };
+          worker.postMessage(chosen);
         };
         return tile;
       });
@@ -159,16 +162,22 @@ export function chooseExample(request?: ExampleRequest) {
       if ("error" in data) return fail(data.error);
       if ("items" in data) {
         if (!request) return populate(data.items);
-        const item = data.items.find((entry) => entry.id === request.id);
-        if (!item) return fail("Такого примера нет.");
+        const item = data.items.find(({ id }) => id.toLowerCase() === request.id.toLowerCase());
+        if (!item) {
+          // A mistyped or retired link still leads to the whole catalogue.
+          query(dialog, ".example-views").hidden = false;
+          populate(data.items);
+          return fail("Такого примера нет.");
+        }
+        chosen = { id: item.id, plan: request.plan };
         message.textContent = "Открываем «" + item.name + "»…";
         dialog.setAttribute("aria-busy", "true");
-        worker.postMessage(request);
+        worker.postMessage(chosen);
         return;
       }
       try {
         const result = await restoreDocument(data.result, restoreCheckpoint(signal));
-        if (dialog.open) finish({ ...result, name: data.name });
+        if (dialog.open && chosen) finish({ ...result, ...chosen, name: data.name });
       } catch (error) {
         fail(errorText(error) || "Не удалось собрать пример.");
       }

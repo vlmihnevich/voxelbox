@@ -228,7 +228,7 @@ for (const name of (process.env.VOXELBOX_ENGINES || "webkit,firefox").split(",")
     await page.click("#file-button");
     await page.click("#demo");
     await page.waitForSelector("#example-gallery .example-cover");
-    assert.equal(await page.locator("#example-gallery [data-example]").count(), 10);
+    assert.equal(await page.locator("#example-gallery [data-example]").count(), 12);
     await page.getByRole("button", { name: "Крупный план" }).click();
     await page.click('[data-example="Obelisk"]');
     await page.click('dialog.vb-dialog button[value="discard"]');

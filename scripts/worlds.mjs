@@ -14,7 +14,8 @@ const out = (name) => new URL("../out/" + name, import.meta.url);
 const entries = {};
 await mkdir(out("worlds/"), { recursive: true });
 entries["worlds/README.md"] = await readFile(new URL("./worlds.md", import.meta.url));
-for (const item of largeWorlds) {
+// The 2048 worlds take about 50 MB each. They stay in the gallery only.
+for (const item of largeWorlds.filter(({ scale }) => scale.size[0] <= 1024)) {
   const { data, view } = item.create();
   const name = "worlds/" + item.id;
   const original = encodeWorkspace(data, view);

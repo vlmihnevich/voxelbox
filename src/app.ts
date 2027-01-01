@@ -1,3 +1,4 @@
+import { currentExample, exampleHref, parseExampleLink, syncExampleLink } from "./ui/example-link.ts";
 import { withSourceNames } from "./model/names.ts";
 import { locale } from "./ui/i18n/locale.ts";
 import type { EditorAction } from "./ui/manual/request.ts";
@@ -660,11 +661,21 @@ viewport.options.frame = false;
 resetView();
 refresh();
 
-function openLinkedGallery() {
-  if (location.hash === "#examples" && !document.querySelector("dialog[open]")) runFileAction("demo");
+async function openLinkedExample() {
+  const link = parseExampleLink(location.hash);
+  // Back from the handbook returns to the example that is already open.
+  // Reloading it here would discard the edits made in the meantime.
+  if (link && exampleHref(link) === currentExample()) return;
+  if (link) document.querySelector<HTMLDialogElement>("#example-gallery[open]")?.close();
+  if (document.querySelector("dialog[open]")) return;
+  if (location.hash === "#examples") runFileAction("demo");
+  else if (link) {
+    time.stop();
+    if (!(await files.openExample(link))) syncExampleLink();
+  }
 }
-window.addEventListener("hashchange", openLinkedGallery);
-openLinkedGallery();
+window.addEventListener("hashchange", () => void openLinkedExample());
+void openLinkedExample();
 
 bindFileAction("file-manual", () => window.dispatchEvent(new Event("voxelbox-manual")));
 bindFileAction("inspect-control", inspectControl);

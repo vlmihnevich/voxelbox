@@ -144,7 +144,9 @@ async function overview() {
       return (
         "<section><header><h2>" +
         name +
-        "</h2><span>1024³ · " +
+        "</h2><span>" +
+        scale.size.join(" × ") +
+        " · " +
         number +
         " млн вокселей · " +
         scale.objects +

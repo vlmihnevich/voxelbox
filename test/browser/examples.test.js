@@ -50,7 +50,7 @@ test("the gallery is lazy, reflows with its keyboard grid and keeps every captio
       }),
     ),
   );
-  assert.equal(await p.evaluate(() => document.activeElement.dataset.example), "Highlands");
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.example), "Canyon");
   for (const [width, height, secondRow] of [
     [1280, 720, "Caldera"],
     [800, 600, "Caldera"],
